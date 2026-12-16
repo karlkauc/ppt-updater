@@ -87,6 +87,14 @@ public final class DriverFolder {
                 LOG.warn("Treiber {} nicht angemeldet: {}", driver.getClass().getName(), e.getMessage());
             }
         }
+        if (names.isEmpty()) {
+            // nothing new: release the JAR files (on Windows they would stay locked otherwise)
+            try {
+                loader.close();
+            } catch (java.io.IOException e) {
+                LOG.debug("Klassenlader für {} nicht geschlossen: {}", dir, e.getMessage());
+            }
+        }
         LOG.info("Treiber aus {} geladen: {}", dir, names);
         return names;
     }

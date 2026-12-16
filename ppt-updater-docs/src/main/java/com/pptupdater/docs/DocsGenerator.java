@@ -24,6 +24,7 @@ import javax.imageio.ImageIO;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
+import picocli.CommandLine;
 
 /**
  * Generates the documentation site in {@code docs/} (GitHub Pages) from the sources in
@@ -468,7 +469,10 @@ public final class DocsGenerator {
     private static Call cli(String... args) {
         var out = new StringWriter();
         var err = new StringWriter();
-        int exit = Main.commandLine(new PrintWriter(out, true), new PrintWriter(err, true)).execute(args);
+        // without colors: picocli would add ANSI codes on some systems (e.g. Windows runners)
+        int exit = Main.commandLine(new PrintWriter(out, true), new PrintWriter(err, true))
+                .setColorScheme(CommandLine.Help.defaultColorScheme(CommandLine.Help.Ansi.OFF))
+                .execute(args);
         return new Call(exit, out.toString(), err.toString());
     }
 
