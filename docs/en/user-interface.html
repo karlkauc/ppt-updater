@@ -69,12 +69,20 @@
 <p>The user interface looks and works like Microsoft Office: ribbon with tabs, the <em>File</em> view, status bar, KeyTips and the usual keyboard shortcuts. It serves both roles: business users create presentations on the <em>Home</em> tab, power users set things up under <em>Presentations</em>, <em>Data Sources</em> and <em>Library</em>. The interface is available in English and German (see <a href="#ui-design">language</a>); messages from processing and the run report follow the chosen language.</p>
 
 <h3 id="ui-start">Installing and starting</h3>
-<p>There are two packages for Windows, both with a bundled Java (no Java installation required):</p>
+<p>The <a href="https://github.com/karlkauc/ppt-updater/releases">releases</a> contain packages for Windows, macOS and Linux, all with a bundled Java (no Java installation required). The file names follow the pattern <code>PPT-Updater-&lt;version&gt;-&lt;platform&gt;</code>:</p>
+<div class="table-wrap"><table>
+  <tr><th>System</th><th>Installer</th><th>Portable (no installation)</th></tr>
+  <tr><td>Windows 10/11 (x64)</td><td><code>…-windows-x64.msi</code>: installs for the current user without administrator rights, with a Start menu entry and optionally a desktop shortcut. A newer version replaces the older one.</td><td><code>…-windows-x64-portable.zip</code>: unzip and start <code>PPT Updater.exe</code>, e.g. from a network drive.</td></tr>
+  <tr><td>macOS (Apple Silicon <code>arm64</code>, Intel <code>x64</code>)</td><td><code>…-macos-arm64.dmg</code> or <code>…-macos-x64.dmg</code>: open and drag <em>PPT Updater</em> into <em>Applications</em>.</td><td><code>…-macos-arm64-portable.zip</code> / <code>…-macos-x64-portable.zip</code> with <code>PPT Updater.app</code>.</td></tr>
+  <tr><td>Linux (<code>x64</code>, <code>arm64</code>)</td><td><code>…-linux-x64.deb</code> (Debian, Ubuntu) or <code>…-linux-x64.rpm</code> (Fedora, RHEL, openSUSE); <code>arm64</code> likewise. Installs to <code>/opt/ppt-updater</code> with a menu entry.</td><td><code>…-linux-x64-portable.tar.gz</code>: unpack and start <code>PPT Updater/bin/PPT Updater</code>.</td></tr>
+</table></div>
+<p>Each package contains two programs: the user interface and <code>ppt-updater</code> for the <a href="cli.html#cli">command line</a>:</p>
 <ul>
-  <li><strong>Installer</strong> <code>PPT Updater-&lt;version&gt;.msi</code>: installs for the current user without administrator rights, with a Start menu entry and optionally a desktop shortcut. A newer version replaces the older one.</li>
-  <li><strong>Portable</strong> <code>PPT-Updater-&lt;version&gt;-windows-portable.zip</code>: unzip and start <code>PPT Updater.exe</code>, e.g. from a network drive.</li>
+  <li><strong>Windows:</strong> <code>PPT Updater.exe</code> and <code>ppt-updater.exe</code> in the program folder.</li>
+  <li><strong>macOS:</strong> <code>/Applications/PPT Updater.app/Contents/MacOS/ppt-updater</code>. The app is not signed by Apple: on the first start macOS refuses to open it; open <em>System Settings → Privacy &amp; Security</em> and click <em>Open Anyway</em> (older macOS: right-click → <em>Open</em>), or remove the download flag with <code>xattr -dr com.apple.quarantine "/Applications/PPT Updater.app"</code>.</li>
+  <li><strong>Linux:</strong> <code>/opt/ppt-updater/bin/ppt-updater</code> (installed) or <code>PPT Updater/bin/ppt-updater</code> (portable).</li>
 </ul>
-<p>The program folder contains two programs: <code>PPT Updater.exe</code> (user interface) and <code>ppt-updater.exe</code> (<a href="cli.html#cli">command line</a>). How the packages are built is described in <a href="https://github.com/karlkauc/ppt-updater/blob/main/DEVELOPMENT.md">DEVELOPMENT.md</a>.</p>
+<p>On macOS and Linux there is no Windows Credential Manager: passwords of the data sources come from environment variables (<code>passwordEnv</code>, see <a href="configuration.html#passwords">passwords</a>). How the packages are built is described in <a href="https://github.com/karlkauc/ppt-updater/blob/main/DEVELOPMENT.md">DEVELOPMENT.md</a>.</p>
 <p>For developers, <code>./gradlew :ppt-updater-ui:run</code> starts the user interface directly; <code>./gradlew :ppt-updater-ui:shadowJar</code> builds a JAR that runs with an installed Java 25 (<code>java -jar ppt-updater-ui-0.1.0-SNAPSHOT-all.jar</code>).</p>
 
 <h3 id="workspace">Workspace</h3>

@@ -18,6 +18,18 @@ val hostPlatform = System.getProperty("os.name").lowercase().let {
         else -> "linux"
     }
 }
+// architecture of the build machine: packages are built per system and architecture (aarch64 or x64)
+val hostArch = System.getProperty("os.arch").lowercase().let {
+    if (it == "aarch64" || it == "arm64") "aarch64" else "x64"
+}
+// JavaFX classifier of the build machine: win, mac, mac-aarch64, linux, linux-aarch64
+val javafxClassifier = if (hostArch == "aarch64" && hostPlatform != "win") "$hostPlatform-aarch64" else hostPlatform
+// platform in the file names of the packages: windows-x64, macos-arm64, macos-x64, linux-x64, linux-arm64
+val platformId = when (hostPlatform) {
+    "win" -> "windows"
+    "mac" -> "macos"
+    else -> "linux"
+} + "-" + (if (hostArch == "aarch64") "arm64" else "x64")
 
 // target platform Windows: its JavaFX libraries always go into the distributable JAR
 val windowsRuntime: Configuration = configurations.create("windowsRuntime")
@@ -31,7 +43,7 @@ dependencies {
     implementation(libs.ikonli.feather)
     implementation(libs.richtextfx)
     for (module in javafxModules) {
-        implementation("org.openjfx:javafx-$module:$javafxVersion:$hostPlatform")
+        implementation("org.openjfx:javafx-$module:$javafxVersion:$javafxClassifier")
         windowsRuntime("org.openjfx:javafx-$module:$javafxVersion:win")
     }
     runtimeOnly(libs.postgresql)
@@ -191,11 +203,12 @@ val jpackageTool = jdkHome.map { "$it/bin/jpackage$exe" }
 
 // package JAR: like shadowJar, but only with the native libraries of the build platform (= target platform of the package);
 // the distributable shadowJar (JavaFX for Windows and the build machine) stays unchanged
-val jnaPrefix = when (hostPlatform) {
+// JNA folder of the build platform (com/sun/jna/<folder>/), e.g. linux-x86-64 or darwin-aarch64
+val jnaFolder = when (hostPlatform) {
     "win" -> "win32-"
     "mac" -> "darwin-"
     else -> "linux-"
-}
+} + (if (hostArch == "aarch64") "aarch64" else "x86-64")
 val foreignNatives = when (hostPlatform) {
     "win" -> listOf("**/*.so", "**/*.dylib", "**/*.jnilib", "nativelib/**")
     "mac" -> listOf("**/*.so", "**/*.dll", "nativelib/**")
@@ -219,12 +232,12 @@ val packageJar = tasks.register<com.github.jengelman.gradle.plugins.shadow.tasks
     // signatures of the libraries no longer match the merged JAR
     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/*.EC", "META-INF/maven/**",
         "module-info.class", "META-INF/versions/*/module-info.class")
-    val prefix = jnaPrefix
-    // JNA ships libraries for ~20 platforms (com/sun/jna/<platform>/…)
+    val keep = jnaFolder
+    // JNA ships libraries for ~25 platforms (com/sun/jna/<system>-<architecture>/…); only the own one stays
     exclude { e ->
         val parts = e.relativePath.segments
         parts.size >= 4 && parts[0] == "com" && parts[1] == "sun" && parts[2] == "jna"
-            && (parts.size > 4 || !e.isDirectory) && parts[3].contains('-') && !parts[3].startsWith(prefix)
+            && (parts.size > 4 || !e.isDirectory) && parts[3].contains('-') && parts[3] != keep
     }
     manifest.attributes(
         "Main-Class" to "com.pptupdater.ui.Launcher",
@@ -356,12 +369,12 @@ val prepareJpackageLicenses = tasks.register<Sync>("prepareJpackageLicenses") {
     into(jpackageLicenses)
 }
 
-/** Shared arguments for program folder and installer (fixed values, configuration cache compatible). */
+/** Shared arguments for program folder and installers (fixed values, configuration cache compatible). */
 val jpackageCommon: List<String> = listOf(
     "--name", appName,
     "--app-version", appVersion,
     "--vendor", "PPT Updater",
-    "--description", "Aktualisiert PowerPoint-Präsentationen aus Datenbanken",
+    "--description", "Fills PowerPoint, Excel and Word templates with data from databases, Excel/CSV and REST",
     "--input", jpackageInput.get().asFile.absolutePath,
     "--main-jar", "ppt-updater-ui-${project.version}-app.jar",
     "--main-class", "com.pptupdater.ui.Launcher",
@@ -377,13 +390,14 @@ val jpackageCommon: List<String> = listOf(
     "--java-options", "--enable-native-access=ALL-UNNAMED",
     "--app-content", jpackageContent.get().asFile.absolutePath,
     "--app-content", jpackageLicenses.get().asFile.absolutePath,
-    "--dest", jpackageOutput.get().asFile.absolutePath,
     // own runtime from jlinkRuntime instead of the default modules of jpackage
     "--runtime-image", jlinkOutput.get().asFile.absolutePath,
 )
 // on macOS jpackage creates an application bundle "PPT Updater.app"
 val appImageName = if (isMac) "$appName.app" else appName
 val appImageDir = jpackageOutput.get().dir(appImageName).asFile
+// file names of the packages: PPT-Updater-<version>-<platform>.<type>, e.g. PPT-Updater-0.1.0-linux-arm64.deb
+val packageBaseName = "PPT-Updater-${project.version}-$platformId"
 
 // ./gradlew :ppt-updater-ui:packageApp → build/jpackage/PPT Updater/ (runnable, with Java)
 tasks.register<Exec>("packageApp") {
@@ -403,40 +417,94 @@ tasks.register<Exec>("packageApp") {
         }
     }
     executable(jpackageTool.get())
-    args(listOf("--type", "app-image") + jpackageCommon)
+    args(listOf("--type", "app-image", "--dest", jpackageOutput.get().asFile.absolutePath) + jpackageCommon)
 }
 
-// ./gradlew :ppt-updater-ui:packageInstaller → build/jpackage/PPT Updater-<version>.msi (Windows only)
-tasks.register<Exec>("packageInstaller") {
-    group = "distribution"
-    description = "Windows installer (.msi) with bundled Java; installs without administrator rights"
-    dependsOn(prepareJpackageInput, prepareJpackageContent, prepareJpackageLicenses, jlinkRuntime)
-    val windows = isWindows
-    onlyIf("nur unter Windows") { windows }
-    executable(jpackageTool.get())
-    args(listOf("--type", "msi") + jpackageCommon + listOf(
+/** True if all programs are found on the PATH (checked while configuring; part of the configuration cache key). */
+fun onPath(vararg programs: String): Boolean = programs.all { program ->
+    System.getenv("PATH").orEmpty().split(File.pathSeparator).any { dir ->
+        File(dir, program).isFile || File(dir, "$program.exe").isFile
+    }
+}
+
+// installers per system: type → (programs jpackage needs, extra options)
+val installerTypes: Map<String, Pair<List<String>, List<String>>> = when (hostPlatform) {
+    "win" -> mapOf("msi" to (listOf("candle", "light") to listOf(
         "--win-menu", "--win-menu-group", appName,
         "--win-shortcut", "--win-shortcut-prompt",
         "--win-dir-chooser", "--win-per-user-install",
         // fixed ID so that new versions replace the old one
         "--win-upgrade-uuid", "6f2c3a1e-58b4-4f0e-9d0a-2b7c1e5a9f31",
-    ))
+    )))
+    "mac" -> mapOf("dmg" to (emptyList<String>() to listOf(
+        "--mac-package-identifier", "com.pptupdater.ui",
+        "--mac-package-name", appName,
+    )))
+    else -> {
+        val linux = listOf(
+            "--linux-package-name", "ppt-updater",
+            "--linux-shortcut", "--linux-menu-group", "Office",
+            "--about-url", "https://karlkauc.github.io/ppt-updater/",
+        )
+        mapOf(
+            "deb" to (listOf("dpkg-deb", "fakeroot") to linux + listOf("--linux-app-category", "misc")),
+            "rpm" to (listOf("rpmbuild") to linux + listOf("--linux-app-category", "Applications/Productivity")),
+        )
+    }
 }
 
-// ./gradlew :ppt-updater-ui:packagePortable → build/jpackage/PPT-Updater-<version>-<system>-portable.zip
-// (program folder from packageApp; unzip and start "PPT Updater.exe", no installation)
-val portableZip = "PPT-Updater-${project.version}-" + (if (isWindows) "windows" else hostPlatform) + "-portable.zip"
-tasks.register<Zip>("packagePortable") {
+// ./gradlew :ppt-updater-ui:packageMsi | packageDmg | packageDeb | packageRpm → build/jpackage/<packageBaseName>.<type>
+// (only the types of the build system; skipped with a note if a required program is missing)
+val installerTasks = installerTypes.map { (type, spec) ->
+    val (programs, options) = spec
+    tasks.register<Exec>("package" + type.replaceFirstChar { it.uppercase() }) {
+        group = "distribution"
+        description = "Installer (.$type) with bundled Java for this system"
+        dependsOn(prepareJpackageInput, prepareJpackageContent, prepareJpackageLicenses, jlinkRuntime)
+        mustRunAfter("packageApp")
+        val available = onPath(*programs.toTypedArray())
+        val missing = programs.joinToString(", ")
+        onlyIf("needs $missing on the PATH") { available }
+        // own folder per type, so that the file jpackage names itself can be found and renamed
+        val work = jpackageOutput.get().dir("installer-$type").asFile
+        val target = jpackageOutput.get().file("$packageBaseName.$type").asFile
+        doFirst {
+            work.deleteRecursively()
+            target.delete()
+        }
+        executable(jpackageTool.get())
+        args(listOf("--type", type, "--dest", work.absolutePath) + jpackageCommon + options)
+        doLast {
+            val built = work.listFiles { f -> f.isFile && f.name.endsWith(".$type") }.orEmpty().singleOrNull()
+                ?: throw GradleException("jpackage hat kein .$type-Paket in $work erzeugt")
+            built.copyTo(target, overwrite = true)
+            work.deleteRecursively()
+            println("Installer: $target")
+        }
+    }
+}
+
+// ./gradlew :ppt-updater-ui:packageInstaller → all installers of this system (Windows .msi, macOS .dmg, Linux .deb/.rpm)
+tasks.register("packageInstaller") {
     group = "distribution"
-    description = "Portable ZIP file with the program folder (runs without installation)"
+    description = "All installers for this system: .msi (Windows), .dmg (macOS), .deb and .rpm (Linux)"
+    dependsOn(installerTasks)
+}
+
+// ./gradlew :ppt-updater-ui:packagePortable → build/jpackage/<packageBaseName>-portable.zip (Linux: .tar.gz)
+// (program folder from packageApp; unpack and start, no installation)
+val portableArchive = "$packageBaseName-portable" + if (hostPlatform == "linux") ".tar.gz" else ".zip"
+
+/** Content of the portable archive: program folder plus README-portable.txt. */
+fun AbstractArchiveTask.portableContent(source: File, imageName: String, readme: File, besideBundle: Boolean) {
+    group = "distribution"
+    description = "Portable archive with the program folder (runs without installation)"
     // after packageApp, but without triggering it again if it already ran (e.g. after signing in the workflow)
     mustRunAfter("packageApp")
-    val source = appImageDir
     onlyIf("Programmverzeichnis vorhanden (zuerst packageApp)") { source.isDirectory }
-    from(source) { into(appImageName) }
+    from(source) { into(imageName) }
     // on macOS next to the application bundle, not inside (otherwise the .app bundle changes)
-    from(packagingDir.file("LIESMICH-portabel.txt")) { if (!isMac) into(appName) }
-    archiveFileName = portableZip
+    from(readme) { if (!besideBundle) into(imageName) }
     destinationDirectory = jpackageOutput
     isPreserveFileTimestamps = true
     // executable files (launchers, bundled Java) stay executable on Linux/macOS
@@ -446,27 +514,37 @@ tasks.register<Zip>("packagePortable") {
         }
     }
 }
-
-// WiX 3 (candle.exe, light.exe) must be on the PATH for the MSI
-fun wixAvailable(): Boolean = System.getenv("PATH").orEmpty().split(File.pathSeparator)
-    .any { File(it, "candle.exe").isFile && File(it, "light.exe").isFile }
-
-// ./gradlew :ppt-updater-ui:packageWindows → program folder, portable ZIP and (with WiX 3) MSI
-tasks.register("packageWindows") {
-    group = "distribution"
-    description = "Everything for Windows: program folder with EXE, portable ZIP and, if WiX 3 is installed, MSI"
-    dependsOn("packageApp", "packagePortable")
-    if (isWindows && wixAvailable()) {
-        dependsOn("packageInstaller")
+val portableReadme = packagingDir.file("README-portable.txt").asFile
+if (hostPlatform == "linux") {
+    tasks.register<Tar>("packagePortable") {
+        portableContent(appImageDir, appImageName, portableReadme, false)
+        compression = Compression.GZIP
+        archiveFileName = portableArchive
     }
-    val dir = jpackageOutput.get().asFile
-    val wix = isWindows && wixAvailable()
-    val app = File(dir, appName)
-    val zip = File(dir, portableZip)
-    doLast {
-        println("Programmverzeichnis: $app")
-        println("Portable ZIP:        $zip")
-        println(if (wix) "Installer (MSI):     $dir" else "Installer (MSI):     übersprungen – WiX Toolset 3 nicht im PATH")
+} else {
+    tasks.register<Zip>("packagePortable") {
+        portableContent(appImageDir, appImageName, portableReadme, isMac)
+        archiveFileName = portableArchive
     }
 }
-tasks.named("packageInstaller") { mustRunAfter("packageApp") }
+
+// ./gradlew :ppt-updater-ui:packageAll → program folder, portable archive and the installers of this system
+tasks.register("packageAll") {
+    group = "distribution"
+    description = "Everything for this system: program folder, portable archive and installers"
+    dependsOn("packageApp", "packagePortable", "packageInstaller")
+    val dir = jpackageOutput.get().asFile
+    val prefix = packageBaseName
+    val app = appImageDir
+    doLast {
+        println("Programmverzeichnis: $app")
+        dir.listFiles { f -> f.isFile && f.name.startsWith(prefix) }.orEmpty().sortedBy { it.name }
+            .forEach { println("Paket:               ${it.name} (${it.length() / (1024 * 1024)} MB)") }
+    }
+}
+// older name, used by bauen-windows.bat
+tasks.register("packageWindows") {
+    group = "distribution"
+    description = "Same as packageAll (older name)"
+    dependsOn("packageAll")
+}

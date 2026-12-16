@@ -89,6 +89,7 @@
   <tr><td>Log</td><td><code>%LOCALAPPDATA%\PPT Updater\logs\ppt-updater.log</code></td><td>Ablauf der Oberfläche, Fehlermeldungen (immer deutsch, unabhängig von der Sprache der Oberfläche). Ab 5 MB gewechselt, eine Vorgängerdatei. Kommandozeile: nur mit <code>--log-file</code>.</td></tr>
   <tr><td>Temporäre Dateien</td><td><code>%TEMP%</code></td><td>Während einer PDF-Erzeugung (danach gelöscht) und für die Folienvorschau mit Daten (beim Beenden der App gelöscht).</td></tr>
 </table></div>
+<p>Unter macOS und Linux: Programm in <code>/Applications/PPT Updater.app</code> bzw. <code>/opt/ppt-updater</code> (oder im entpackten Ordner), Einstellungen in <code>~/Library/Preferences</code> (macOS) bzw. <code>~/.java/.userPrefs</code> (Linux), Protokoll in <code>~/.local/state/ppt-updater/logs</code>. Eine Anmeldeinformationsverwaltung gibt es dort nicht; Passwörter kommen aus Umgebungsvariablen (<code>passwordEnv</code>).</p>
 
 <!-- ================================================================== -->
 <h2 id="datenfluesse">Datenflüsse</h2>
@@ -221,9 +222,12 @@
 
 <h3 id="installation">Installation</h3>
 <ul>
-  <li><strong>Installer</strong> (<code>.msi</code>): Installation je Benutzer ohne Administratorrechte, still z. B. mit <code>msiexec /i "PPT Updater-1.0.0.msi" /qn</code>. Ein neuerer Installer ersetzt die vorhandene Version.</li>
+  <li><strong>Installer</strong> (<code>.msi</code>): Installation je Benutzer ohne Administratorrechte, still z. B. mit <code>msiexec /i "PPT-Updater-1.0.0-windows-x64.msi" /qn</code>. Ein neuerer Installer ersetzt die vorhandene Version.</li>
   <li><strong>Portable ZIP-Datei:</strong> entpacken, fertig. Geeignet für Server und Aufgabenplanung; kein Eintrag in der Registry außer den Einstellungen der Oberfläche.</li>
-  <li><strong>Voraussetzungen:</strong> Windows 10/11 64 Bit, Netzzugang zu den Datenquellen. Kein Java nötig. Für PDF-Ausgaben LibreOffice (oder Pfad in <code>PPT_UPDATER_SOFFICE</code>).</li>
+  <li><strong>macOS:</strong> <code>.dmg</code> (Apple Silicon oder Intel) oder portables ZIP. Die App ist nicht von Apple signiert oder notarisiert; für die Verteilung per MDM die Quarantäne-Markierung entfernen (<code>xattr -dr com.apple.quarantine "/Applications/PPT Updater.app"</code>) oder mit eigenem Zertifikat signieren.</li>
+  <li><strong>Linux:</strong> <code>.deb</code> oder <code>.rpm</code> (x64, arm64; installiert nach <code>/opt/ppt-updater</code>, z. B. <code>sudo apt install ./PPT-Updater-&lt;Version&gt;-linux-x64.deb</code>) oder portables <code>.tar.gz</code>. Geplante Läufe mit cron oder systemd-Timern über <code>/opt/ppt-updater/bin/ppt-updater</code>; die Kommandozeile läuft auch ohne Desktop.</li>
+  <li><strong>Voraussetzungen:</strong> Windows 10/11 64 Bit, macOS 12 oder neuer oder ein aktuelles 64-Bit-Linux; Netzzugang zu den Datenquellen. Kein Java nötig. Für PDF-Ausgaben LibreOffice (oder Pfad in <code>PPT_UPDATER_SOFFICE</code>).</li>
+  <li><strong>Passwörter unter macOS und Linux:</strong> Die Windows-Anmeldeinformationsverwaltung gibt es dort nicht; <code>passwordEnv</code> verwenden (Umgebungsvariable, z. B. aus der systemd-Unit oder einem Secrets-Manager).</li>
   <li><strong>Datenbankzugang:</strong> je Datenquelle ein Benutzer mit reinen Leserechten (Beispiele unter <a href="operation.html#administration">Administration</a>). Kennwörter einmal je Windows-Benutzer mit <code>ppt-updater password set &lt;id&gt;</code> hinterlegen oder <code>passwordEnv</code> nutzen.</li>
   <li>Prüfen nach der Einrichtung: <code>ppt-updater test-connection -d datasources.json</code> und <code>ppt-updater validate --queries …</code> (<a href="cli.html#cmd-test-connection">test-connection</a>, <a href="cli.html#cmd-validate">validate</a>).</li>
 </ul>
@@ -263,7 +267,7 @@
 
 <h3 id="deinstallation">Deinstallation</h3>
 <ul>
-  <li>Installer: über „Apps und Features“ oder still mit <code>msiexec /x "PPT Updater-1.0.0.msi" /qn</code>. Portabel: Ordner löschen.</li>
+  <li>Installer: über „Apps und Features“ oder still mit <code>msiexec /x "PPT-Updater-1.0.0-windows-x64.msi" /qn</code>. Portabel: Ordner löschen. macOS: App in den Papierkorb ziehen. Linux: <code>sudo apt remove ppt-updater</code> bzw. <code>sudo dnf remove ppt-updater</code>.</li>
   <li>Bleiben bestehen und sind bei Bedarf von Hand zu entfernen: Arbeitsverzeichnisse, Log-Ordner, Einstellungen in der Registry (<code>HKCU\Software\JavaSoft\Prefs\com\pptupdater</code>) und Kennwörter (<code>ppt-updater password delete &lt;id&gt;</code> vor der Deinstallation oder in der Anmeldeinformationsverwaltung).</li>
 </ul>
 
@@ -292,7 +296,7 @@
   <tr><td>Kommandozeile</td><td>Alle Befehle, Optionen und Exit-Codes</td><td>JUnit 5, picocli</td><td>jeder Build</td></tr>
   <tr><td>Oberfläche</td><td>Bedienabläufe aller Seiten ohne Bildschirm, in Deutsch und Englisch; die Screenshots des Handbuchs entstehen dabei</td><td>TestFX, Monocle</td><td>jeder Build</td></tr>
   <tr><td>PostgreSQL</td><td>Datentypen, Schreibschutz, Abbruch, Beispiel von Anfang bis Ende gegen echtes PostgreSQL</td><td><code>scripts/postgres-test.sh</code> (Docker, nur 127.0.0.1)</td><td>vor Freigaben</td></tr>
-  <tr><td>Windows</td><td>Anmeldeinformationsverwaltung, Oberfläche, Demo-Lauf des gebauten Programms</td><td>Workflow <code>windows.yml</code></td><td>jede Freigabe</td></tr>
+  <tr><td>Pakete</td><td>Windows: Anmeldeinformationsverwaltung und Oberfläche; unter Windows, macOS (arm64, x64) und Linux (x64, arm64): Pakete gebaut und Demo-Lauf mit dem eingebauten Programm</td><td>Workflow <code>release.yml</code></td><td>jede Freigabe</td></tr>
   <tr><td>Statische Analyse</td><td>typische Fehler (null, Ressourcen, Nebenläufigkeit)</td><td>SpotBugs</td><td>jeder Build</td></tr>
   <tr><td>Dokumentation</td><td>Handbuch aktuell; jeder Befehl, jede Option, jedes Feld und jeder Exit-Code beschrieben, in beiden Sprachen</td><td>DocsTest</td><td>jeder Build</td></tr>
   <tr><td>Lizenzen, Schwachstellen</td><td>nur freigegebene Lizenzen; keine bekannte Schwachstelle ab CVSS 7</td><td>CycloneDX, OWASP Dependency-Check</td><td>Build bzw. jede Freigabe</td></tr>

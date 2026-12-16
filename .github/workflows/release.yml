@@ -1,0 +1,175 @@
+# Packages for Windows, macOS and Linux (jpackage: program with bundled Java). Runs on demand
+# (Actions → Release → Run workflow) and for a version tag (v1.2.3); then a GitHub release is created as well.
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x64
+            files: ".msi -portable.zip"
+          - os: macos-latest
+            platform: macos-arm64
+            files: ".dmg -portable.zip"
+          - os: macos-15-intel
+            platform: macos-x64
+            files: ".dmg -portable.zip"
+          # Ubuntu 22.04: jpackage takes the package dependencies of the .deb from the build system;
+          # the names of 22.04 are also provided by newer Debian/Ubuntu releases
+          - os: ubuntu-22.04
+            platform: linux-x64
+            files: ".deb .rpm -portable.tar.gz"
+          - os: ubuntu-22.04-arm
+            platform: linux-arm64
+            files: ".deb .rpm -portable.tar.gz"
+    env:
+      # Windows code signing (optional): certificate as Base64 PFX and its password as repository secrets
+      SIGNING_CERT: ${{ secrets.WINDOWS_SIGNING_CERT }}
+      SIGNING_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PASSWORD }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Check version (for tags it must match the tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(grep '^version=' gradle.properties | cut -d= -f2)
+          if [ "v$version" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match version=$version in gradle.properties"
+            exit 1
+          fi
+
+      - name: Build and test (Windows only, incl. Windows Credential Manager and user interface)
+        if: runner.os == 'Windows'
+        # --continue: test all modules even if one fails
+        run: ./gradlew build :ppt-updater-docs:testNachweis --continue
+
+      - name: Provide WiX Toolset 3 for the MSI installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $wix = Get-ChildItem "${env:ProgramFiles(x86)}" -Filter "WiX Toolset v3*" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $wix) {
+            choco install wixtoolset --version 3.14.1 -y --no-progress
+            $wix = Get-ChildItem "${env:ProgramFiles(x86)}" -Filter "WiX Toolset v3*" -Directory | Select-Object -First 1
+          }
+          "$($wix.FullName)\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Provide rpmbuild and fakeroot for the Linux packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q rpm fakeroot
+
+      - name: Build program folder and installers
+        # hdiutil (macOS .dmg) sometimes fails with "Resource busy" on hosted runners: retry
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew :ppt-updater-ui:packageApp :ppt-updater-ui:packageInstaller && exit 0
+            echo "Attempt $attempt failed"; sleep 15
+          done
+          exit 1
+
+      - name: Smoke test of the bundled program
+        run: |
+          out=ppt-updater-ui/build/jpackage
+          case "$RUNNER_OS" in
+            Windows) cli="$out/PPT Updater/ppt-updater.exe" ;;
+            macOS)   cli="$out/PPT Updater.app/Contents/MacOS/ppt-updater" ;;
+            *)       cli="$out/PPT Updater/bin/ppt-updater" ;;
+          esac
+          "$cli" --version
+          # exit code 1 = finished with warnings (expected for the demo)
+          "$cli" run -c examples/monthly-report.json -d examples/datasources-demo.json \
+            -p asOfDate=31.10.2026 -p fundId=F001 -o build/smoke --excel || [ $? -eq 1 ]
+          test -f build/smoke/MonthlyReport_F001_2026-10-31.pptx
+          test -f build/smoke/MonthlyReport_F001_2026-10-31.report.xlsx
+
+      - name: Sign installer and programs (Windows, only with a stored certificate)
+        if: runner.os == 'Windows' && env.SIGNING_CERT != ''
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP "signing.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_CERT))
+          try {
+            $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe |
+              Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName | Select-Object -Last 1
+            $files = @(Get-ChildItem "ppt-updater-ui/build/jpackage" -Filter *.msi) +
+                     @(Get-ChildItem "ppt-updater-ui/build/jpackage/PPT Updater" -Filter *.exe)
+            foreach ($f in $files) {
+              & $signtool.FullName sign /f $pfx /p $env:SIGNING_PASSWORD /fd SHA256 `
+                /tr http://timestamp.digicert.com /td SHA256 $f.FullName
+              if ($LASTEXITCODE -ne 0) { throw "Signing failed: $($f.Name)" }
+            }
+          } finally {
+            Remove-Item $pfx -ErrorAction SilentlyContinue
+          }
+
+      - name: Create portable archive (from the possibly signed program folder)
+        run: ./gradlew :ppt-updater-ui:packagePortable
+
+      - name: Check that all packages exist
+        run: |
+          version=$(grep '^version=' gradle.properties | cut -d= -f2)
+          base="ppt-updater-ui/build/jpackage/PPT-Updater-$version-${{ matrix.platform }}"
+          for suffix in ${{ matrix.files }}; do
+            test -f "$base$suffix" || { echo "Missing: $base$suffix"; exit 1; }
+            ls -l "$base$suffix"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ppt-updater-${{ matrix.platform }}
+          path: ppt-updater-ui/build/jpackage/PPT-Updater-*
+          if-no-files-found: error
+
+      - name: Save test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-${{ matrix.platform }}
+          path: |
+            **/build/reports/tests/
+            ppt-updater-docs/build/docs-expected/
+            ppt-updater-ui/build/screenshots/
+
+  release:
+    name: GitHub release
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ppt-updater-*
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

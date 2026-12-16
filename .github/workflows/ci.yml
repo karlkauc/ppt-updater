@@ -31,7 +31,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: testberichte-linux
+          name: test-reports-linux
           path: |
             **/build/reports/tests/
             ppt-updater-docs/build/docs-expected/

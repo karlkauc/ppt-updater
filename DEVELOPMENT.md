@@ -10,7 +10,7 @@ reads the template with Apache POI, runs one read-only SQL query per binding and
 images and shapes. The result is a new `.pptx` (optionally a PDF via LibreOffice) and a JSON run report
 (`<output>.report.json`).
 
-- **Language and platform:** Java 25, JavaFX 25 (both LTS), Gradle 9.9.4 (wrapper). Target platform is Windows.
+- **Language and platform:** Java 25, JavaFX 25 (both LTS), Gradle 9.9.4 (wrapper). Main target platform is Windows; packages are also built for macOS and Linux.
 - **Dependency versions:** `gradle/libs.versions.toml`; shared build settings in `buildSrc`.
 - **App version:** only in `gradle.properties` (`version=…`).
 
@@ -110,19 +110,31 @@ scripts/postgres-test.sh                     # integration test against PostgreS
 ```
 ./gradlew :ppt-updater-ui:packageApp         # program folder with bundled Java (jpackage)
 ./gradlew :ppt-updater-ui:jlinkRuntime       # only the slim Java runtime (build/jlink/runtime)
-./gradlew :ppt-updater-ui:packageInstaller   # Windows installer (.msi, Windows only, needs WiX 3)
-./gradlew :ppt-updater-ui:packagePortable    # portable ZIP of the program folder
-./gradlew :ppt-updater-ui:packageWindows     # everything for Windows; on Windows also bauen-windows.bat
+./gradlew :ppt-updater-ui:packageInstaller   # installers of this system: .msi (WiX 3), .dmg, .deb/.rpm
+./gradlew :ppt-updater-ui:packagePortable    # portable archive of the program folder (.zip, Linux .tar.gz)
+./gradlew :ppt-updater-ui:packageAll         # all of the above for this system (packageWindows: same, older name)
 ```
+
+Packages are built for the system and architecture of the build machine; all files are named
+`PPT-Updater-<version>-<platform>.<type>` in `ppt-updater-ui/build/jpackage` with the platforms `windows-x64`,
+`macos-arm64`, `macos-x64`, `linux-x64` and `linux-arm64`. The single installer tasks are `packageMsi`,
+`packageDmg`, `packageDeb` and `packageRpm`; a task is skipped with a note if a program it needs is not on the
+`PATH` (WiX 3 `candle`/`light`, `dpkg-deb` and `fakeroot`, `rpmbuild`). JavaFX and JNA are resolved for the
+architecture of the build machine (`hostArch`, `javafxClassifier`, `jnaFolder` in `ppt-updater-ui/build.gradle.kts`).
 
 - **Windows:** double-click `bauen-windows.bat` (or run `gradlew.bat :ppt-updater-ui:packageWindows`). Result in
   `ppt-updater-ui\build\jpackage`: the folder `PPT Updater` with `PPT Updater.exe` (user interface) and
-  `ppt-updater.exe` (command line), both with bundled Java, plus `PPT-Updater-<version>-windows-portable.zip` and,
-  if WiX Toolset 3 is on the `PATH`, the `.msi`. Without WiX only the installer is skipped.
-- **macOS and Linux:** `packageApp` builds a program with bundled Java for the own system; on macOS the bundle
-  `PPT Updater.app` (icon `ppt-updater.icns`). macOS does not allow a version starting with 0, so the bundle carries
-  version 1.0.0 until version 1.0; the program shows its real version. `packagePortable` puts the bundle into a ZIP
-  with `LIESMICH-portabel.txt`. The bundle is not signed: confirm the first start with right-click → "Open".
+  `ppt-updater.exe` (command line), both with bundled Java, plus `PPT-Updater-<version>-windows-x64-portable.zip`
+  and, if WiX Toolset 3 is on the `PATH`, the `.msi`. Without WiX only the installer is skipped.
+- **macOS:** the bundle `PPT Updater.app` (icon `ppt-updater.icns`), the command line in
+  `Contents/MacOS/ppt-updater`; `.dmg` and portable ZIP. macOS does not allow a version starting with 0, so the
+  bundle carries version 1.0.0 until version 1.0; the program shows its real version. The bundle is not signed:
+  confirm the first start under System Settings → Privacy & Security → "Open Anyway".
+- **Linux:** program folder `PPT Updater` with `bin/PPT Updater` and `bin/ppt-updater`; `.deb` and `.rpm`
+  (package name `ppt-updater`, installs to `/opt/ppt-updater`, menu entry) and portable `.tar.gz`. jpackage takes
+  the package dependencies of the `.deb` from the build system, so the release builds them on Ubuntu 22.04
+  (its package names are also provided by newer releases).
+- **Portable archives** contain `README-portable.txt` (start instructions per system, English and German).
 - **Bundled Java:** the packages contain their own slim runtime built with jlink: the modules from `runtimeModules` in
   `ppt-updater-ui/build.gradle.kts` and the locales `de,en`, compressed (about 130 MB instead of 210 MB).
   `checkRuntimeModules` uses jdeps to check that no required module is missing. More languages:
@@ -145,10 +157,15 @@ LICENSE/NOTICE files of the libraries.
 
 - **CI** (`.github/workflows/ci.yml`): on every push to `main` and for pull requests, builds and runs all tests on
   Linux. Every commit is still checked locally with `./gradlew build` first.
-- **Windows** (`.github/workflows/windows.yml`): for version tags and on demand (*Actions → Windows → Run workflow*).
-  It tests on Windows (including the Credential Manager and the user interface), builds installer and portable ZIP,
-  checks the bundled program with a demo run and provides both as artifacts. If the secrets `WINDOWS_SIGNING_CERT`
-  (PFX file as Base64) and `WINDOWS_SIGNING_PASSWORD` are set, it signs installer and programs with a timestamp.
+- **Release** (`.github/workflows/release.yml`): for version tags and on demand (*Actions → Release → Run
+  workflow*). One job per platform: `windows-latest` (windows-x64), `macos-latest` (macos-arm64), `macos-15-intel`
+  (macos-x64), `ubuntu-22.04` (linux-x64) and `ubuntu-22.04-arm` (linux-arm64). The Windows job also runs all tests
+  (including the Credential Manager and the user interface) and the test evidence. Every job builds program folder,
+  installers and portable archive, checks the bundled command line with a demo run and uploads the packages as the
+  artifact `ppt-updater-<platform>`. For a tag, the job `release` then creates the GitHub release with all files.
+- **Signing:** if the secrets `WINDOWS_SIGNING_CERT` (PFX file as Base64) and `WINDOWS_SIGNING_PASSWORD` are set, the
+  Windows job signs installer and programs with a timestamp. macOS packages are not signed or notarized; that would
+  need an Apple Developer ID certificate and `jpackage --mac-sign` plus `notarytool` as an additional step.
 
 Releasing a version:
 
@@ -158,10 +175,10 @@ Releasing a version:
    `config/dependency-check/suppressions.xml`. The NVD key is free
    (<https://nvd.nist.gov/developers/request-an-api-key>) and never goes into the repository.
 2. Set the version without `-SNAPSHOT` in `gradle.properties`, run `./gradlew docs`, commit. Optionally run
-   `./gradlew testNachweis` locally (test evidence in `build/testnachweis`, part of the package); `windows.yml`
-   creates it for the release packages itself.
-3. Create and push the tag: `git tag v<version> && git push origin v<version>`. `windows.yml` checks that tag and
-   version match, builds MSI and portable ZIP and creates a GitHub release.
+   `./gradlew testNachweis` locally (test evidence in `build/testnachweis`, part of the package); `release.yml`
+   creates it for the Windows packages itself.
+3. Create and push the tag: `git tag v<version> && git push origin v<version>`. `release.yml` checks that tag and
+   version match, builds the packages for all five platforms and creates a GitHub release with them.
 4. Then set the next development version, e.g. `1.1.0-SNAPSHOT`.
 
 ## Updating the documentation

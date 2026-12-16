@@ -100,9 +100,17 @@ operation and the Windows Task Scheduler the same runs are available on the comm
 
 ## Installation
 
-For Windows there is an installer (`.msi`, no administrator rights needed) and a portable ZIP file, both with
-bundled Java, under [Releases](../../releases). A demo with sample template, sample database and Excel workbook
-starts directly in the app (*Try the demo*).
+Under [Releases](../../releases) there are packages with bundled Java (no Java installation needed):
+
+| System | Installer | Portable |
+|---|---|---|
+| Windows 10/11 (x64) | `.msi` (no administrator rights needed) | `-portable.zip` |
+| macOS (Apple Silicon, Intel) | `.dmg` | `-portable.zip` |
+| Linux (x64, arm64) | `.deb`, `.rpm` | `-portable.tar.gz` |
+
+The macOS app is not signed by Apple: on the first start, allow it under *System Settings → Privacy & Security →
+Open Anyway*. A demo with sample template, sample database and Excel workbook starts directly in the app
+(*Try the demo*).
 
 ## Documentation
 
@@ -128,5 +136,5 @@ and it is in the `licenses` folder of the program directory. The included Oracle
 
 PPT Updater befüllt wiederkehrende PowerPoint-, Excel- und Word-Berichte automatisch mit aktuellen Zahlen aus
 Datenbanken (JDBC), Excel-/CSV-Dateien und REST-Schnittstellen – Texte, Tabellen, echte Diagramme und Bilder im
-Layout der eigenen Vorlage. Windows-Desktop-App mit Kommandozeile; Oberfläche, Meldungen und Handbuch auf Deutsch und
+Layout der eigenen Vorlage. Desktop-App für Windows, macOS und Linux mit Kommandozeile; Oberfläche, Meldungen und Handbuch auf Deutsch und
 Englisch. Das vollständige Handbuch auf Deutsch: <https://karlkauc.github.io/ppt-updater/de/>.

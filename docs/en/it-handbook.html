@@ -89,6 +89,7 @@
   <tr><td>Log</td><td><code>%LOCALAPPDATA%\PPT Updater\logs\ppt-updater.log</code></td><td>Activity of the user interface, error messages (written in German regardless of the interface language). Rotated at 5 MB, one previous file. Command line: only with <code>--log-file</code>.</td></tr>
   <tr><td>Temporary files</td><td><code>%TEMP%</code></td><td>During PDF creation (deleted afterwards) and for the slide preview with data (deleted when the app exits).</td></tr>
 </table></div>
+<p>On macOS and Linux: program in <code>/Applications/PPT Updater.app</code> or <code>/opt/ppt-updater</code> (or the unpacked folder), settings in <code>~/Library/Preferences</code> (macOS) or <code>~/.java/.userPrefs</code> (Linux), log in <code>~/.local/state/ppt-updater/logs</code>. There is no Credential Manager; passwords come from environment variables (<code>passwordEnv</code>).</p>
 
 <!-- ================================================================== -->
 <h2 id="data-flows">Data flows</h2>
@@ -221,9 +222,12 @@
 
 <h3 id="installation">Installation</h3>
 <ul>
-  <li><strong>Installer</strong> (<code>.msi</code>): per-user installation without administrator rights, silently e.g. with <code>msiexec /i "PPT Updater-1.0.0.msi" /qn</code>. A newer installer replaces the existing version.</li>
+  <li><strong>Installer</strong> (<code>.msi</code>): per-user installation without administrator rights, silently e.g. with <code>msiexec /i "PPT-Updater-1.0.0-windows-x64.msi" /qn</code>. A newer installer replaces the existing version.</li>
   <li><strong>Portable ZIP file:</strong> unpack, done. Suitable for servers and the Task Scheduler; no registry entries apart from the user interface settings.</li>
-  <li><strong>Requirements:</strong> Windows 10/11 64-bit, network access to the data sources. No Java needed. For PDF output LibreOffice (or its path in <code>PPT_UPDATER_SOFFICE</code>).</li>
+  <li><strong>macOS:</strong> <code>.dmg</code> (Apple Silicon or Intel) or portable ZIP. The app is not signed or notarized by Apple; for distribution via MDM, remove the quarantine flag (<code>xattr -dr com.apple.quarantine "/Applications/PPT Updater.app"</code>) or sign it with your own certificate.</li>
+  <li><strong>Linux:</strong> <code>.deb</code> or <code>.rpm</code> (x64, arm64; installs to <code>/opt/ppt-updater</code>, e.g. <code>sudo apt install ./PPT-Updater-&lt;version&gt;-linux-x64.deb</code>) or portable <code>.tar.gz</code>. Scheduled runs with cron or systemd timers via <code>/opt/ppt-updater/bin/ppt-updater</code>; the command line also works without a desktop.</li>
+  <li><strong>Requirements:</strong> Windows 10/11 64-bit, macOS 12 or newer, or a current 64-bit Linux; network access to the data sources. No Java needed. For PDF output LibreOffice (or its path in <code>PPT_UPDATER_SOFFICE</code>).</li>
+  <li><strong>Passwords on macOS and Linux:</strong> the Windows Credential Manager is not available; use <code>passwordEnv</code> (environment variable, e.g. from the systemd unit or a secrets manager).</li>
   <li><strong>Database access:</strong> one user with read-only rights per data source (examples under <a href="operation.html#administration">administration</a>). Store passwords once per Windows user with <code>ppt-updater password set &lt;id&gt;</code> or use <code>passwordEnv</code>.</li>
   <li>Check after setting up: <code>ppt-updater test-connection -d datasources.json</code> and <code>ppt-updater validate --queries …</code> (<a href="cli.html#cmd-test-connection">test-connection</a>, <a href="cli.html#cmd-validate">validate</a>).</li>
 </ul>
@@ -263,7 +267,7 @@
 
 <h3 id="uninstall">Uninstalling</h3>
 <ul>
-  <li>Installer: via “Apps &amp; features” or silently with <code>msiexec /x "PPT Updater-1.0.0.msi" /qn</code>. Portable: delete the folder.</li>
+  <li>Installer: via “Apps &amp; features” or silently with <code>msiexec /x "PPT-Updater-1.0.0-windows-x64.msi" /qn</code>. Portable: delete the folder. macOS: move the app to the Trash. Linux: <code>sudo apt remove ppt-updater</code> or <code>sudo dnf remove ppt-updater</code>.</li>
   <li>Kept and to be removed by hand if needed: workspaces, log folder, settings in the registry (<code>HKCU\Software\JavaSoft\Prefs\com\pptupdater</code>) and passwords (<code>ppt-updater password delete &lt;id&gt;</code> before uninstalling, or in the Credential Manager).</li>
 </ul>
 
@@ -292,7 +296,7 @@
   <tr><td>Command line</td><td>All commands, options and exit codes</td><td>JUnit 5, picocli</td><td>every build</td></tr>
   <tr><td>User interface</td><td>Workflows of all pages without a screen, in German and English; the documentation screenshots are created along the way</td><td>TestFX, Monocle</td><td>every build</td></tr>
   <tr><td>PostgreSQL</td><td>Data types, read-only protection, cancellation, example end to end against real PostgreSQL</td><td><code>scripts/postgres-test.sh</code> (Docker, 127.0.0.1 only)</td><td>before releases</td></tr>
-  <tr><td>Windows</td><td>Credential Manager, user interface, demo run of the built program</td><td>workflow <code>windows.yml</code></td><td>every release</td></tr>
+  <tr><td>Packages</td><td>Windows: Credential Manager and user interface; on Windows, macOS (arm64, x64) and Linux (x64, arm64): packages built and the demo run with the bundled program</td><td>workflow <code>release.yml</code></td><td>every release</td></tr>
   <tr><td>Static analysis</td><td>typical bugs (null, resources, concurrency)</td><td>SpotBugs</td><td>every build</td></tr>
   <tr><td>Documentation</td><td>Documentation up to date; every command, option, field and exit code described, in both languages</td><td>DocsTest</td><td>every build</td></tr>
   <tr><td>Licenses, vulnerabilities</td><td>only approved licenses; no known vulnerability from CVSS 7</td><td>CycloneDX, OWASP Dependency-Check</td><td>build or every release</td></tr>

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Desktop app (prototype: command line) that fills PowerPoint templates (also Excel and Word) via named shapes from
 data sources: JDBC, Excel/CSV, REST (no OData).
-Target platform is **Windows**.
+Main target platform is **Windows**; packages are also built for macOS and Linux (x64, arm64).
 Repository: public on GitHub, `git@github.com:karlkauc/ppt-updater.git` (Apache-2.0, `LICENSE`/`NOTICE`).
 
 ## Build and test
@@ -24,9 +24,9 @@ Repository: public on GitHub, `git@github.com:karlkauc/ppt-updater.git` (Apache-
 ./gradlew :ppt-updater-docs:docsPages        # only the documentation pages, no screenshots
 ./gradlew :ppt-updater-ui:packageApp         # program folder with bundled Java (jpackage)
 ./gradlew :ppt-updater-ui:jlinkRuntime        # slim Java runtime (jlink, runtimeModules; -Pruntime=full = full one)
-./gradlew :ppt-updater-ui:packageInstaller   # Windows MSI (Windows only, WiX 3)
-./gradlew :ppt-updater-ui:packagePortable    # portable ZIP of the program folder (after packageApp)
-./gradlew :ppt-updater-ui:packageWindows     # everything: program folder, portable ZIP, MSI (if WiX); bauen-windows.bat
+./gradlew :ppt-updater-ui:packageInstaller   # installers of this system: .msi (WiX 3), .dmg, .deb/.rpm
+./gradlew :ppt-updater-ui:packagePortable    # portable archive of the program folder (after packageApp; Linux .tar.gz)
+./gradlew :ppt-updater-ui:packageAll         # everything for this system (packageWindows = same); bauen-windows.bat
 ./gradlew test jacocoTestReport              # test coverage (build/reports/jacoco)
 ./gradlew dependencyUpdates                  # newer versions of the libraries
 ./gradlew securityCheck                      # vulnerability scan (OWASP Dependency-Check, needs NVD_API_KEY, from CVSS 7)
@@ -55,8 +55,9 @@ JavaFX libraries. `--enable-native-access=ALL-UNNAMED` (manifest, tests, jpackag
 
 Version: only in `gradle.properties` (`version=…`); `PptUpdater.VERSION` reads it from the generated
 `version.properties`. Release: `securityCheck`, set the version without `-SNAPSHOT`, `./gradlew docs`, commit, push
-tag `v<version>` → workflow `windows.yml` builds MSI and portable ZIP and creates a GitHub release.
-CI (`ci.yml`) runs on push to `main` and for pull requests, `windows.yml` for tags and on demand.
+tag `v<version>` → workflow `release.yml` builds packages for windows-x64, macos-arm64, macos-x64, linux-x64 and
+linux-arm64 and creates a GitHub release.
+CI (`ci.yml`) runs on push to `main` and for pull requests, `release.yml` for tags and on demand.
 Still check locally with `./gradlew build` before every commit.
 
 Java 25, Gradle wrapper, versions in `gradle/libs.versions.toml`, shared settings in `buildSrc`.

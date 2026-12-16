@@ -150,12 +150,20 @@
 <p>Die Oberfläche ist aufgebaut und bedient sich wie Microsoft Office: Menüband mit Registerkarten, <em>Datei</em>-Ansicht, Statusleiste, KeyTips und die üblichen Tastenkürzel. Sie richtet sich an beide Rollen: Der Fachbereich erzeugt Präsentationen auf der Registerkarte <em>Start</em>, der Power-User richtet unter <em>Präsentationen</em>, <em>Datenquellen</em> und <em>Bibliothek</em> ein.</p>
 
 <h3 id="ui-start">Installieren und starten</h3>
-<p>Für Windows gibt es zwei Pakete, beide mit eingebautem Java (keine Java-Installation nötig):</p>
+<p>Die <a href="https://github.com/karlkauc/ppt-updater/releases">Releases</a> enthalten Pakete für Windows, macOS und Linux, alle mit eingebautem Java (keine Java-Installation nötig). Die Dateinamen folgen dem Muster <code>PPT-Updater-&lt;Version&gt;-&lt;Plattform&gt;</code>:</p>
+<div class="table-wrap"><table>
+  <tr><th>System</th><th>Installer</th><th>Portabel (ohne Installation)</th></tr>
+  <tr><td>Windows 10/11 (x64)</td><td><code>…-windows-x64.msi</code>: installiert für den angemeldeten Benutzer, ohne Administratorrechte, mit Eintrag im Startmenü und optional auf dem Desktop. Eine neuere Version ersetzt die ältere.</td><td><code>…-windows-x64-portable.zip</code>: entpacken und <code>PPT Updater.exe</code> starten, z. B. von einem Netzlaufwerk.</td></tr>
+  <tr><td>macOS (Apple Silicon <code>arm64</code>, Intel <code>x64</code>)</td><td><code>…-macos-arm64.dmg</code> bzw. <code>…-macos-x64.dmg</code>: öffnen und <em>PPT Updater</em> nach <em>Programme</em> ziehen.</td><td><code>…-macos-arm64-portable.zip</code> / <code>…-macos-x64-portable.zip</code> mit <code>PPT Updater.app</code>.</td></tr>
+  <tr><td>Linux (<code>x64</code>, <code>arm64</code>)</td><td><code>…-linux-x64.deb</code> (Debian, Ubuntu) oder <code>…-linux-x64.rpm</code> (Fedora, RHEL, openSUSE); <code>arm64</code> ebenso. Installiert nach <code>/opt/ppt-updater</code> mit Menüeintrag.</td><td><code>…-linux-x64-portable.tar.gz</code>: entpacken und <code>PPT Updater/bin/PPT Updater</code> starten.</td></tr>
+</table></div>
+<p>Jedes Paket enthält zwei Programme: die Oberfläche und <code>ppt-updater</code> für die <a href="#kommandozeile">Kommandozeile</a>:</p>
 <ul>
-  <li><strong>Installer</strong> <code>PPT Updater-&lt;Version&gt;.msi</code>: installiert für den angemeldeten Benutzer, ohne Administratorrechte, mit Eintrag im Startmenü und optional auf dem Desktop. Eine neuere Version ersetzt die ältere.</li>
-  <li><strong>Portabel</strong> <code>PPT-Updater-&lt;Version&gt;-windows-portable.zip</code>: entpacken und <code>PPT Updater.exe</code> starten, z. B. von einem Netzlaufwerk.</li>
+  <li><strong>Windows:</strong> <code>PPT Updater.exe</code> und <code>ppt-updater.exe</code> im Programmordner.</li>
+  <li><strong>macOS:</strong> <code>/Applications/PPT Updater.app/Contents/MacOS/ppt-updater</code>. Die App ist nicht von Apple signiert: Beim ersten Start verweigert macOS das Öffnen; unter <em>Systemeinstellungen → Datenschutz &amp; Sicherheit</em> auf <em>Dennoch öffnen</em> klicken (ältere Versionen: Rechtsklick → <em>Öffnen</em>) oder die Download-Markierung mit <code>xattr -dr com.apple.quarantine "/Applications/PPT Updater.app"</code> entfernen.</li>
+  <li><strong>Linux:</strong> <code>/opt/ppt-updater/bin/ppt-updater</code> (installiert) bzw. <code>PPT Updater/bin/ppt-updater</code> (portabel).</li>
 </ul>
-<p>Im Programmordner liegen zwei Programme: <code>PPT Updater.exe</code> (Oberfläche) und <code>ppt-updater.exe</code> (<a href="#kommandozeile">Kommandozeile</a>). Wie die Pakete entstehen, beschreibt <a href="https://github.com/karlkauc/ppt-updater/blob/main/DEVELOPMENT.md">DEVELOPMENT.md</a> (englisch).</p>
+<p>Unter macOS und Linux gibt es keine Windows-Anmeldeinformationsverwaltung: Passwörter der Datenquellen kommen aus Umgebungsvariablen (<code>passwordEnv</code>, siehe <a href="#passwoerter">Passwörter</a>). Wie die Pakete entstehen, beschreibt <a href="https://github.com/karlkauc/ppt-updater/blob/main/DEVELOPMENT.md">DEVELOPMENT.md</a> (englisch).</p>
 <p>Für Entwickler startet <code>./gradlew :ppt-updater-ui:run</code> die Oberfläche direkt; <code>./gradlew :ppt-updater-ui:shadowJar</code> baut ein JAR, das mit installiertem Java 25 läuft (<code>java -jar ppt-updater-ui-<!--@version-->-all.jar</code>).</p>
 
 <h3 id="arbeitsverzeichnis">Arbeitsverzeichnis</h3>
@@ -1394,6 +1402,7 @@ ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
   <li><strong>Relative H2-Pfade</strong> (<code>jdbc:h2:file:./datenbank/fund</code>) gelten relativ zur <code>datasources.json</code>; Arbeitsverzeichnisse mit Datenbank lassen sich so kopieren.</li>
   <li><strong>Präsentation öffnen</strong> und Ordner öffnen nutzen unter Windows PowerPoint bzw. den Explorer statt des Browsers.</li>
   <li><strong>Windows-Programm selbst bauen</strong> mit <code>bauen-windows.bat</code> bzw. <code>packageWindows</code>; Portable-ZIP auch lokal (<code>packagePortable</code>).</li>
+  <li><strong>Pakete für macOS und Linux:</strong> Neben Windows enthält jedes Release ein <code>.dmg</code> und ein portables ZIP für macOS (Apple Silicon und Intel) sowie <code>.deb</code>, <code>.rpm</code> und ein portables <code>.tar.gz</code> für Linux (x64 und arm64), alle mit eingebautem Java (<a href="#ui-start">Installieren</a>).</li>
   <li><strong>Vorschlagswerte für Laufparameter</strong> (<code>defaults</code>, im Editor neben dem Parameter), auch relativ wie <code>endOfMonth(-1)</code>.</li>
   <li><strong>Text für leere Werte</strong> in Formaten: <code>{wert:0.00%|-}</code>.</li>
   <li><strong>Folgefolien für lange Tabellen</strong> (<code>rowsPerSlide</code>, <em>Zeilen je Folie</em>) mit <code>{page}</code>/<code>{pages}</code>.</li>
