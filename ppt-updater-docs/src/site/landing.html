@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPT Updater – fill PowerPoint, Excel and Word templates from your data</title>
+<meta name="description" content="PPT Updater fills PowerPoint, Excel and Word templates from databases, Excel, CSV and REST sources: texts, tables and native, editable charts – with a report for every shape.">
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<header class="titlebar">
+  <a class="app" href="index.html"><img src="assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Version <!--@version--></span></a>
+  <nav class="tabs" aria-label="Language"><a href="en/index.html">Manual</a><a href="de/index.html" hreflang="de">Handbuch (Deutsch)</a></nav>
+  <button class="theme-toggle" type="button" title="Light/Dark">Light/Dark</button>
+</header>
+<main class="landing">
+
+<section class="hero">
+  <h1>PPT Updater</h1>
+  <p class="lead">Refresh recurring presentations at the push of a button: PPT Updater fills PowerPoint, Excel and Word templates from your databases and files – texts, tables and native, still editable charts – and writes a report for every shape.</p>
+  <div class="buttons">
+    <a class="primary" href="https://github.com/karlkauc/ppt-updater/releases">Download for Windows</a>
+    <a href="en/index.html">Read the manual</a>
+    <a href="en/tutorial.html">Tutorial</a>
+    <a href="https://github.com/karlkauc/ppt-updater">Source code on GitHub</a>
+  </div>
+  <p class="meta">Free and open source (Apache License 2.0) · Windows installer and portable ZIP with bundled Java · <a href="de/index.html" hreflang="de">Dokumentation auf Deutsch</a></p>
+</section>
+
+<figure class="ui-shot"><a href="images/ui-en-main.png"><img src="images/ui-en-main.png" alt="PPT Updater: run page with parameters, ribbon and status bar" loading="lazy"></a></figure>
+
+<div class="features">
+  <div><h3>Your templates stay yours</h3><p>Name shapes in PowerPoint, cells and tables in Excel, content controls in Word. Layout, fonts and colors remain exactly as designed.</p></div>
+  <div><h3>Native charts</h3><p>Bar, line, pie, scatter, stock and combination charts get new data and stay editable in PowerPoint – with your corporate colors.</p></div>
+  <div><h3>Many data sources</h3><p>Any JDBC database (read-only), Excel and CSV files, REST services and fixed values, combined in one presentation.</p></div>
+  <div><h3>No SQL for the business</h3><p>A power user sets a presentation up once; afterwards anyone creates it for a new reporting date with a few clicks or one command.</p></div>
+  <div><h3>Series and automation</h3><p>One file per fund, region or client in a single run; the command line fits scheduled tasks and exit codes report the result.</p></div>
+  <div><h3>Traceable results</h3><p>Checks before the run, a report with the origin of every value, optional PDF export and encrypted output.</p></div>
+</div>
+
+<h2>How it works</h2>
+<div class="shots">
+  <figure><p class="label">Template</p><a href="images/template-1.png"><img src="images/template-1.png" alt="Template slide with named placeholders" loading="lazy"></a></figure>
+  <figure><p class="label">Result</p><a href="images/result-1.png"><img src="images/result-1.png" alt="Filled slide for fund F001" loading="lazy"></a></figure>
+  <figure><p class="label">Template</p><a href="images/template-2.png"><img src="images/template-2.png" alt="Template slide with chart and table" loading="lazy"></a></figure>
+  <figure><p class="label">Result</p><a href="images/result-2.png"><img src="images/result-2.png" alt="Filled slide with current chart and table" loading="lazy"></a></figure>
+</div>
+<ol>
+  <li><strong>Prepare a template</strong> – give the shapes a name, e.g. <code>chart_performance</code> or <code>tbl_key_figures</code>.</li>
+  <li><strong>Connect data</strong> – link every shape to a query of a data source, or pick one from the shared query library.</li>
+  <li><strong>Run</strong> – choose the reporting date and get a finished presentation and a report.</li>
+</ol>
+
+<h2>See the application</h2>
+<div class="shots">
+  <figure><p class="label">Presentations: bindings and slide preview</p><a href="images/ui-en-presentations-preview.png"><img src="images/ui-en-presentations-preview.png" alt="Presentation editor with slide preview" loading="lazy"></a></figure>
+  <figure><p class="label">Data sources</p><a href="images/ui-en-datasources.png"><img src="images/ui-en-datasources.png" alt="Data source page with connection test" loading="lazy"></a></figure>
+  <figure><p class="label">Query library</p><a href="images/ui-en-library.png"><img src="images/ui-en-library.png" alt="Query library with SQL editor" loading="lazy"></a></figure>
+  <figure><p class="label">Run result</p><a href="images/ui-en-run-result.png"><img src="images/ui-en-run-result.png" alt="Run result with status per shape" loading="lazy"></a></figure>
+</div>
+
+<h2>Documentation</h2>
+<div class="features">
+  <div><h3><a href="en/index.html">User manual</a></h3><p>Quick start, user interface, templates, configuration, bindings, command line and troubleshooting.</p></div>
+  <div><h3><a href="en/it-handbook.html">IT handbook</a></h3><p>Data flows, security concept, operation and test evidence for IT departments.</p></div>
+  <div><h3><a href="de/index.html" hreflang="de">Deutsch</a></h3><p>Das vollständige Handbuch und das IT-Handbuch auf Deutsch.</p></div>
+</div>
+
+<p class="meta">PPT Updater <!--@version--> · Apache License 2.0 · <a href="https://github.com/karlkauc/ppt-updater/blob/main/DEVELOPMENT.md">For developers</a></p>
+</main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!-- Generated from ppt-updater-docs/src/site/de.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meldungen und FAQ – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="en" href="../en/messages-faq.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="messages-faq">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menü">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Handbuch · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Suchen" aria-label="Suchen" autocomplete="off" data-none="Keine Treffer">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Sprache"><a href="../en/messages-faq.html" hreflang="en">English</a><a href="messages-faq.html" hreflang="de" aria-current="page">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Hell/Dunkel">Hell/Dunkel</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Inhalt">
+  <p class="sidebar-title">Handbuch</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Einführung</a></li>
+      <li><a href="user-interface.html">Oberfläche</a></li>
+      <li><a href="templates.html">Vorlagen</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Konfiguration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Zahlen- und Datumsformate</a></li>
+      <li><a href="run-report.html">Lauf und Protokoll</a></li>
+      <li><a href="cli.html">Kommandozeile</a></li>
+      <li class="current"><a href="messages-faq.html" aria-current="page">Meldungen und FAQ</a>
+        <ol>
+          <li><a href="#meldungen">Meldungen und Fehlerbehebung</a></li>
+          <li><a href="#faq">Häufige Fragen</a></li>
+        </ol>
+      </li>
+      <li><a href="operation.html">Betrieb und Sicherheit</a></li>
+      <li><a href="changes.html">Änderungen</a></li>
+    </ol>
+    <p class="group">Für die IT</p>
+    <ol>
+      <li><a href="it-handbook.html">IT-Handbuch</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1>Meldungen und FAQ</h1>
+
+<h2 id="meldungen">Meldungen und Fehlerbehebung</h2>
+<div class="table-wrap"><table>
+  <tr><th>Meldung</th><th>Ursache und Lösung</th></tr>
+  <tr><td>Shape '…' nicht in der Vorlage gefunden</td><td>Name im Auswahlbereich prüfen; bei anderer Groß-/Kleinschreibung schlägt die App den richtigen Namen vor. <code>shapes</code> zeigt alle Namen.</td></tr>
+  <tr><td>Umgebungsvariable … mit dem Passwort … ist nicht gesetzt</td><td>Variable vor dem Start setzen (siehe <a href="configuration.html#datenquellen">Datenquellen</a>).</td></tr>
+  <tr><td>Kein JDBC-Treiber für diese URL gefunden</td><td><code>jdbcUrl</code> prüfen; enthalten sind PostgreSQL, Oracle, SQL Server, MariaDB/MySQL und H2. Andere Treiber in den Ordner <code>drivers</code> neben der <code>datasources.json</code> legen.</td></tr>
+  <tr><td>Regel '…': Spalte '…' wird in der Tabelle nicht angezeigt</td><td>Eine <a href="bindings.html#regeln">Formatregel</a> bezieht sich auf eine Spalte, die nicht in <code>columns</code> steht.</td></tr>
+  <tr><td>Kategorie '…' und Reihe '…' kommen mehrfach vor</td><td>Lange Form eines Charts: Die Abfrage liefert dieselbe Kombination zweimal; in der Abfrage zusammenfassen (z. B. <code>GROUP BY</code>).</td></tr>
+  <tr><td>PDF nicht erzeugt: LibreOffice nicht gefunden</td><td>LibreOffice installieren oder den Pfad zu <code>soffice.exe</code> in <code>PPT_UPDATER_SOFFICE</code> angeben.</td></tr>
+  <tr><td>Prüfung '…' verhindert den Lauf</td><td>Eine blockierende <a href="configuration.html#pruefregeln">Prüfregel</a> hat Befunde geliefert; die Meldung nennt sie. Daten korrigieren oder die Prüfung anpassen.</td></tr>
+  <tr><td>Abfrage-Datei nicht lesbar</td><td>Pfad in <code>queryFile</code> prüfen; er gilt relativ zur Präsentationskonfiguration.</td></tr>
+  <tr><td>Abfrage '…' nicht in der Bibliothek gefunden</td><td><code>libraryQuery</code> prüfen: Die ID ist der Pfad der <code>.sql</code>-Datei in der <a href="configuration.html#abfrage-bibliothek">Bibliothek</a> ohne Endung. <code>library check</code> zeigt fehlerhafte Dateien, <code>library list</code> alle Abfragen.</td></tr>
+  <tr><td>Parameter :… der Bibliotheks-Abfrage hat keinen Wert</td><td>Parameter in <code>arguments</code> zuordnen (<code>":parameter"</code> oder fester Wert) oder in der Präsentation einen gleichnamigen Parameter definieren.</td></tr>
+  <tr><td>Bilddatei nicht lesbar / Unbekanntes Bildformat</td><td><a href="bindings.html#bild">Bild-Binding</a>: Pfad prüfen (relativ zur Konfiguration) bzw. PNG, JPEG, GIF, BMP, TIFF, SVG, EMF oder WMF verwenden.</td></tr>
+  <tr><td>Nur lesende Abfragen erlaubt (SELECT oder WITH)</td><td>Die App schreibt nie in Datenbanken.</td></tr>
+  <tr><td>Nur lesende Abfragen erlaubt: '…' ist nicht zulässig</td><td>Die Abfrage enthält ein Schlüsselwort, das schreibt oder sperrt (z. B. <code>DELETE</code> in einem <code>WITH</code>, <code>FOR UPDATE</code>, <code>SELECT … INTO</code>). Abfrage umformulieren.</td></tr>
+  <tr><td>Nur eine Anweisung je Abfrage erlaubt</td><td>Je Binding genau eine Abfrage; ein Semikolon ist nur am Ende erlaubt.</td></tr>
+  <tr><td>Abfrage liefert mehr als … Zeilen</td><td>Die Abfrage überschreitet <code>maxRows</code> der Datenquelle. Abfrage einschränken oder die Grenze erhöhen.</td></tr>
+  <tr><td>Passwort nicht in der JDBC-URL angeben</td><td>Passwort aus der URL entfernen und im Passwortspeicher oder über <code>passwordEnv</code> hinterlegen.</td></tr>
+  <tr><td>H2: INIT ist nur als RUNSCRIPT FROM '&lt;lokale Datei&gt;' erlaubt</td><td>H2 dient nur der Demo; andere Init-Anweisungen könnten beim Verbinden Code ausführen.</td></tr>
+  <tr><td>Lauf abgebrochen</td><td>Der Lauf wurde mit <strong>Abbrechen</strong> beendet; es wurde keine Präsentation geschrieben.</td></tr>
+  <tr><td>Kein Wert für Parameter :…</td><td>Parameter in der Konfiguration anlegen und beim Lauf angeben.</td></tr>
+  <tr><td>Spalte '…' fehlt im Abfrageergebnis</td><td>Spaltennamen in <code>columns</code> bzw. <code>mapping</code> prüfen; die Meldung listet die vorhandenen Spalten.</td></tr>
+  <tr><td>Vorlage hat … Datenzeile(n), Abfrage lieferte …</td><td>Warnung: Tabellenlänge geändert, Layout prüfen. Vorlagen mit fester Zeilenzahl vermeiden das.</td></tr>
+  <tr><td>Platzhalter {…} nicht ersetzt</td><td>Weder Parameter noch Spalte heißt so, oder die Abfrage lieferte keine Zeilen.</td></tr>
+  <tr><td>Wert '…' … ist keine Zahl</td><td>Chart-Reihen brauchen Zahlen; ggf. in der Abfrage umwandeln.</td></tr>
+  <tr><td>… ist kein unterstützter Chart</td><td>Neuere Charttypen (Wasserfall, Treemap, Sunburst …) und think-cell-Charts werden nicht unterstützt.</td></tr>
+  <tr><td>Unbekanntes Feld '…'</td><td>Tippfehler in der Konfiguration; die Meldung nennt die erlaubten Felder.</td></tr>
+</table></div>
+
+
+<h2 id="faq">Häufige Fragen</h2>
+<dl class="faq">
+  <dt>Muss PowerPoint installiert sein?</dt>
+  <dd>Nein. Die App liest und schreibt PPTX-Dateien selbst; auf einem Server oder in der Aufgabenplanung läuft sie ohne Office. Nur für PDF wird LibreOffice gebraucht.</dd>
+  <dt>Bleiben meine Charts nach dem Lauf in PowerPoint bearbeitbar?</dt>
+  <dd>Ja. Charts bleiben native PowerPoint-Charts; „Daten bearbeiten“ zeigt die neuen Werte in der eingebetteten Arbeitsmappe.</dd>
+  <dt>Kann die App etwas in der Datenbank ändern?</dt>
+  <dd>Nein. Nur einzelne lesende Abfragen werden ausgeführt, die Verbindung ist schreibgeschützt und wird am Ende zurückgerollt (siehe <a href="operation.html#sicherheit">Sicherheit</a>). Trotzdem einen Benutzer mit reinen Leserechten verwenden.</dd>
+  <dt>Wo steht das Passwort?</dt>
+  <dd>Nie in den Dateien, sondern in der Windows-Anmeldeinformationsverwaltung des angemeldeten Benutzers oder in einer Umgebungsvariable (<code>passwordEnv</code>).</dd>
+  <dt>Was passiert, wenn eine Abfrage fehlschlägt?</dt>
+  <dd>Das betroffene Shape bleibt wie in der Vorlage, alle anderen werden befüllt; das Protokoll zeigt den Fehler. Blockierende <a href="configuration.html#pruefregeln">Prüfregeln</a> verhindern dagegen den ganzen Lauf.</dd>
+  <dt>Die Tabelle hat mehr Zeilen als die Vorlage – geht das?</dt>
+  <dd>Ja, die letzte Datenzeile wird kopiert (Warnung im Protokoll, damit das Layout geprüft wird). Weniger Zeilen werden entfernt.</dd>
+  <dt>Wie bekomme ich einen Bericht je Fonds?</dt>
+  <dd>Mit einem <a href="configuration.html#serienlauf">Serienlauf</a>: eine Präsentation je Wert eines Parameters, in der Oberfläche oder mit <code>run --series</code>.</dd>
+  <dt>Kann ich Englisch statt Deutsch formatieren?</dt>
+  <dd>Ja, mit <code>locale</code> je Präsentation, z. B. <code>en-GB</code> (siehe <a href="formats.html#locale">Ländereinstellung</a>). Die Oberfläche selbst ist deutsch.</dd>
+  <dt>Wie belege ich, mit welchen Daten ein Bericht entstand?</dt>
+  <dd>Das Protokoll enthält die Prüfsumme der Vorlage, alle Abfragen, die Herkunft jedes Textwerts und eine Prüfsumme jedes Abfrageergebnisses (siehe <a href="run-report.html#protokoll">Protokoll</a>).</dd>
+  <dt>Darf ich PPT Updater im Unternehmen einsetzen und weitergeben?</dt>
+  <dd>Ja. PPT Updater ist Open Source unter der Apache License 2.0: Nutzung, Änderung und Weitergabe sind frei, auch kommerziell; bei Weitergabe gehören Lizenztext und Hinweise dazu (siehe <a href="operation.html#lizenzen">Drittlizenzen und Stückliste</a>). Sicherheitslücken bitte vertraulich über das GitHub-Repository melden (<code>SECURITY.md</code>).</dd>
+  <dt>Mehrere Kollegen nutzen dasselbe Arbeitsverzeichnis – geht das?</dt>
+  <dd>Ja. Hat jemand anderes eine Datei seit dem Laden geändert, fragt die App vor dem Überschreiben nach.</dd>
+</dl>
+
+<nav class="pager"><a class="previous" href="cli.html"><small>Zurück</small>Kommandozeile</a><a class="next" href="operation.html"><small>Weiter</small>Betrieb und Sicherheit</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

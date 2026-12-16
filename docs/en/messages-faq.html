@@ -1,0 +1,126 @@
+<!-- Generated from ppt-updater-docs/src/site/en.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messages and FAQ – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="de" href="../de/messages-faq.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="messages-faq">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Language"><a href="messages-faq.html" hreflang="en" aria-current="page">English</a><a href="../de/messages-faq.html" hreflang="de">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Light/Dark">Light/Dark</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Contents">
+  <p class="sidebar-title">Manual</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="user-interface.html">User interface</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Number and date formats</a></li>
+      <li><a href="run-report.html">Run and report</a></li>
+      <li><a href="cli.html">Command line</a></li>
+      <li class="current"><a href="messages-faq.html" aria-current="page">Messages and FAQ</a>
+        <ol>
+          <li><a href="#messages">Messages and troubleshooting</a></li>
+          <li><a href="#faq">Frequently asked questions</a></li>
+        </ol>
+      </li>
+      <li><a href="operation.html">Operation and security</a></li>
+      <li><a href="changes.html">Changes</a></li>
+    </ol>
+    <p class="group">For IT departments</p>
+    <ol>
+      <li><a href="it-handbook.html">IT handbook</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1>Messages and FAQ</h1>
+
+<h2 id="messages">Messages and troubleshooting</h2>
+<div class="table-wrap"><table>
+  <tr><th>Message</th><th>Meaning, cause and solution</th></tr>
+  <tr><td>Shape '…' not found in the template</td><td>Shape not found. Check the name in the Selection Pane; if only the case differs, the app suggests the correct name. <code>shapes</code> lists all names.</td></tr>
+  <tr><td>Environment variable … with the password for data source '…' is not set</td><td>The password environment variable is not set. Set it before starting (see <a href="configuration.html#datasources">data sources</a>).</td></tr>
+  <tr><td>No JDBC driver found for this URL</td><td>No JDBC driver for this URL. Check <code>jdbcUrl</code>; PostgreSQL, Oracle, SQL Server, MariaDB/MySQL and H2 are included. Put other drivers into the folder <code>drivers</code> next to <code>datasources.json</code>.</td></tr>
+  <tr><td>Rule '…': column '…' is not shown in the table</td><td>A <a href="bindings.html#rules">formatting rule</a> refers to a column that is not in <code>columns</code>.</td></tr>
+  <tr><td>Category '…' and series '…' occur more than once</td><td>Long form of a chart: the query returns the same combination twice; aggregate it in the query (e.g. <code>GROUP BY</code>).</td></tr>
+  <tr><td>PDF not created: LibreOffice not found</td><td>Install LibreOffice or give the path to <code>soffice.exe</code> in <code>PPT_UPDATER_SOFFICE</code>.</td></tr>
+  <tr><td>Check '…' blocks the run</td><td>A blocking <a href="configuration.html#checks">check</a> returned findings; the message lists them. Correct the data or adjust the check.</td></tr>
+  <tr><td>Query file not readable</td><td>Check the path in <code>queryFile</code>; it is relative to the presentation configuration.</td></tr>
+  <tr><td>Query '…' not found in the library</td><td>Check <code>libraryQuery</code>: the ID is the path of the <code>.sql</code> file in the <a href="configuration.html#query-library">library</a> without extension. <code>library check</code> shows faulty files, <code>library list</code> all queries.</td></tr>
+  <tr><td>Parameter :… of the library query has no value</td><td>Map the parameter in <code>arguments</code> (<code>":parameter"</code> or a fixed value) or define a parameter with the same name in the presentation.</td></tr>
+  <tr><td>Image file not readable / Unknown image format</td><td><a href="bindings.html#image">Image binding</a>: check the path (relative to the configuration) or use PNG, JPEG, GIF, BMP, TIFF, SVG, EMF or WMF.</td></tr>
+  <tr><td>Only read-only queries are allowed (SELECT or WITH)</td><td>Only read queries are allowed. The app never writes to databases.</td></tr>
+  <tr><td>Only read-only queries are allowed: '…' is not permitted</td><td>The query contains a keyword that writes or locks (e.g. <code>DELETE</code> inside a <code>WITH</code>, <code>FOR UPDATE</code>, <code>SELECT … INTO</code>). Rephrase the query.</td></tr>
+  <tr><td>Only one statement per query is allowed</td><td>Exactly one statement per binding; a semicolon is only allowed at the end.</td></tr>
+  <tr><td>Query returns more than … rows</td><td>The query exceeds the data source's <code>maxRows</code>. Restrict the query or raise the limit.</td></tr>
+  <tr><td>Do not put the password in the JDBC URL</td><td>Remove the password from the URL and store it in the password store or via <code>passwordEnv</code>.</td></tr>
+  <tr><td>H2: INIT is only allowed as RUNSCRIPT FROM '&lt;local file&gt;'</td><td>H2 is for the demo only; other init statements could execute code when connecting.</td></tr>
+  <tr><td>Run cancelled</td><td>The run was stopped with <strong>Cancel</strong>; no presentation was written.</td></tr>
+  <tr><td>No value for parameter :…</td><td>No value for a query parameter. Define it in the configuration and supply it for the run.</td></tr>
+  <tr><td>Column '…' is missing from the query result</td><td>Column missing in the query result. Check column names in <code>columns</code> or <code>mapping</code>; the message lists the available columns.</td></tr>
+  <tr><td>Template has … data row(s), query returned …</td><td>Warning: table length changed; check the layout. Templates with a fixed number of rows avoid this.</td></tr>
+  <tr><td>Placeholder {…} not replaced</td><td>Placeholder not replaced: no parameter or column has that name, or the query returned no rows.</td></tr>
+  <tr><td>Value '…' … is not a number</td><td>Value is not a number. Chart series need numbers; convert them in the query if necessary.</td></tr>
+  <tr><td>… is not a supported chart</td><td>Not a supported chart. Newer chart types (waterfall, treemap, sunburst …) and think-cell charts are not supported.</td></tr>
+  <tr><td>Unknown field '…'</td><td>Unknown field: a typo in the configuration; the message lists the allowed fields.</td></tr>
+</table></div>
+
+
+<h2 id="faq">Frequently asked questions</h2>
+<dl class="faq">
+  <dt>Does PowerPoint have to be installed?</dt>
+  <dd>No. The app reads and writes PPTX files itself; on a server or in the Task Scheduler it runs without Office. Only PDF needs LibreOffice.</dd>
+  <dt>Do my charts remain editable in PowerPoint after the run?</dt>
+  <dd>Yes. Charts remain native PowerPoint charts; “Edit Data” shows the new values in the embedded workbook.</dd>
+  <dt>Can the app change anything in the database?</dt>
+  <dd>No. Only single reading queries are executed, the connection is read-only and is rolled back at the end (see <a href="operation.html#security">security</a>). Still, use an account with read-only privileges.</dd>
+  <dt>Where is the password stored?</dt>
+  <dd>Never in the files, but in the Windows Credential Manager of the signed-in user or in an environment variable (<code>passwordEnv</code>).</dd>
+  <dt>What happens if a query fails?</dt>
+  <dd>The affected shape stays as in the template, all others are filled; the report shows the error. Blocking <a href="configuration.html#checks">checks</a>, however, prevent the whole run.</dd>
+  <dt>The table has more rows than the template – does that work?</dt>
+  <dd>Yes, the last data row is copied (a warning in the report so the layout gets checked). Fewer rows are removed.</dd>
+  <dt>How do I get one report per fund?</dt>
+  <dd>With a <a href="configuration.html#series">series run</a>: one presentation per value of a parameter, in the user interface or with <code>run --series</code>.</dd>
+  <dt>Can I format in English instead of German?</dt>
+  <dd>Yes, with <code>locale</code> per presentation, e.g. <code>en-GB</code> (see <a href="formats.html#locale">locale</a>). Independently of that, the user interface, messages and the run report are available in English and German (<em>File → Options → Sprache / Language</em>, on the command line <a href="cli.html#cli"><code>--lang</code></a>).</dd>
+  <dt>How do I prove which data a report was created from?</dt>
+  <dd>The report contains the template checksum, all queries, the origin of every text value and a checksum of every query result (see <a href="run-report.html#report">run report</a>).</dd>
+  <dt>May I use PPT Updater in my company and pass it on?</dt>
+  <dd>Yes. PPT Updater is open source under the Apache License 2.0: use, modification and redistribution are free, also commercially; when passing it on, include the license text and notices (see <a href="operation.html#licenses">third-party licenses and SBOM</a>). Please report security vulnerabilities privately via the GitHub repository (<code>SECURITY.md</code>).</dd>
+  <dt>Several colleagues use the same workspace – does that work?</dt>
+  <dd>Yes. If someone else changed a file since it was loaded, the app asks before overwriting it.</dd>
+</dl>
+
+<nav class="pager"><a class="previous" href="cli.html"><small>Previous</small>Command line</a><a class="next" href="operation.html"><small>Next</small>Operation and security</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

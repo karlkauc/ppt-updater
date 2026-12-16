@@ -333,13 +333,11 @@ val prepareJpackageInput = tasks.register<Sync>("prepareJpackageInput") {
     into(jpackageInput)
 }
 
-// Dokumentation für „Hilfe“ (F1) und IT-Handbuch ins Paket, ohne die Quellen unter docs/src;
+// documentation for "Help" (F1) and the IT handbook (docs/: start page, en/, de/, images, assets);
 // dazu der Testnachweis, falls vorher ./gradlew testNachweis lief (build/testnachweis)
 val jpackageContent = layout.buildDirectory.dir("jpackage/content/docs")
 val prepareJpackageContent = tasks.register<Sync>("prepareJpackageContent") {
-    from(rootDir.resolve("docs")) {
-        exclude("src/**")
-    }
+    from(rootDir.resolve("docs"))
     from(rootDir.resolve("build/testnachweis"))
     mustRunAfter(":ppt-updater-docs:testNachweis")
     into(jpackageContent)

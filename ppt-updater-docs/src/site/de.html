@@ -1,97 +1,8 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PPT Updater – Dokumentation</title>
-<link rel="stylesheet" href="assets/docs.css">
-<link rel="icon" type="image/png" href="assets/favicon.png">
-<script>
-  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-</script>
-</head>
-<body>
-<header class="titlebar">
-  <a class="app" href="#top"><img src="assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Dokumentation · Version <!--@version--></span></a>
-  <nav class="tabs" aria-label="Sprache"><a href="de.html" aria-current="page">Deutsch</a><a href="en.html">English</a></nav>
-  <button class="theme-toggle" type="button" onclick="toggleTheme()">Hell/Dunkel</button>
-</header>
-<div class="layout">
-<nav class="sidebar" aria-label="Inhalt">
-  <p class="sidebar-title">Inhalt</p>
-  <div class="toc">
-    <ol>
-      <li><a href="#ueberblick">Überblick</a></li>
-      <li><a href="#schnellstart">Schnellstart</a></li>
-      <li><a href="#oberflaeche">Oberfläche</a>
-        <ol>
-          <li><a href="#ui-start">Installieren und starten</a></li>
-          <li><a href="#arbeitsverzeichnis">Arbeitsverzeichnis</a></li>
-          <li><a href="#ui-bedienung">Menüband und Bedienung</a></li>
-          <li><a href="#ui-ausfuehren">Ausführen</a></li>
-          <li><a href="#ui-datenquellen">Datenquellen einrichten</a></li>
-          <li><a href="#ui-farben">CI-Farben pflegen</a></li>
-          <li><a href="#ui-bibliothek">Abfrage-Bibliothek pflegen</a></li>
-          <li><a href="#ui-presentations">Präsentationen einrichten</a></li>
-          <li><a href="#ui-design">Kürzel, Design, Hilfe</a></li>
-        </ol>
-      </li>
-      <li><a href="#vorlage">Vorlage vorbereiten</a></li>
-      <li><a href="#tutorial">Tutorial: eigene Präsentation</a></li>
-      <li><a href="#konfiguration">Konfiguration</a>
-        <ol>
-          <li><a href="#datenquellen">Datenquellen</a></li>
-          <li><a href="#praesentation">Präsentation</a></li>
-          <li><a href="#parameter">Laufparameter</a></li>
-          <li><a href="#pruefregeln">Prüfregeln</a></li>
-          <li><a href="#serienlauf">Serienlauf</a></li>
-          <li><a href="#abfrage-bibliothek">Abfrage-Bibliothek</a></li>
-        </ol>
-      </li>
-      <li><a href="#bindings">Bindings</a>
-        <ol>
-          <li><a href="#text">Text</a></li>
-          <li><a href="#tabelle">Tabelle</a></li>
-          <li><a href="#chart">Chart</a> und <a href="#ci-farben">CI-Farben</a></li>
-          <li><a href="#folie">Folie</a></li>
-          <li><a href="#form">Form</a></li>
-          <li><a href="#bild">Bild</a></li>
-          <li><a href="#manuell">Manuell gepflegt</a></li>
-        </ol>
-      </li>
-      <li><a href="#formate">Zahlen- und Datumsformate</a></li>
-      <li><a href="#lauf">Ein Lauf im Detail</a></li>
-      <li><a href="#kommandozeile">Kommandozeile</a>
-        <ol>
-          <li><a href="#cmd-run">run</a></li>
-          <li><a href="#cmd-validate">validate</a></li>
-          <li><a href="#cmd-shapes">shapes</a></li>
-          <li><a href="#cmd-test-connection">test-connection</a></li>
-          <li><a href="#cmd-library">library</a></li>
-          <li><a href="#cmd-password">password</a></li>
-          <li><a href="#exit-codes">Exit-Codes</a></li>
-        </ol>
-      </li>
-      <li><a href="#protokoll">Protokoll</a></li>
-      <li><a href="#meldungen">Meldungen und Fehlerbehebung</a></li>
-      <li><a href="#faq">Häufige Fragen</a></li>
-      <li><a href="#betrieb">Betrieb</a></li>
-      <li><a href="#administration">Administration</a></li>
-      <li><a href="#sicherheit">Sicherheit</a></li>
-      <li><a href="#grenzen">Grenzen des Prototyps</a></li>
-      <li><a href="#aenderungen">Änderungen</a></li>
-      <li><a href="#entwicklung">Für Entwickler</a></li>
-    </ol>
-  </div>
-</nav>
-
-<main>
-<div class="content">
-
+<!--@page index | Einführung-->
 <h1 id="top">PPT Updater</h1>
 <p class="lead">Wiederkehrende PowerPoint-Präsentationen per Knopfdruck aus Datenbanken aktualisieren – mit nativen, weiter editierbaren Charts und einem Protokoll für jedes Shape.</p>
 
-<!-- ================================================================== -->
+
 <h2 id="ueberblick">Überblick</h2>
 
 <p>Viele Präsentationen müssen regelmäßig mit aktuellen Zahlen befüllt werden: Monatsreports, Fondsberichte, Kennzahlen-Übersichten. PPT Updater übernimmt diese Handarbeit. Ein Power-User verknüpft einmalig die benannten Shapes einer Vorlage mit Datenbankabfragen. Danach erzeugt der Fachbereich für jeden Stichtag eine neue, befüllte Präsentation, ohne SQL-Kenntnisse.</p>
@@ -122,7 +33,7 @@
 
 <div class="callout"><strong>Bedienung</strong><p>Eingerichtet und ausgeführt wird über die <a href="#oberflaeche">Oberfläche</a>. Für Batch-Läufe und Planer gibt es dieselben Läufe über die <a href="#kommandozeile">Kommandozeile</a>.</p></div>
 
-<!-- ================================================================== -->
+
 <h2 id="schnellstart">Schnellstart</h2>
 
 <p>Das Projekt enthält eine vollständige Demo, die alle Funktionen zeigt: Monatsreport mit 19 Folien wie in der Praxis (Kennzahlen, tägliche Wertentwicklung, Performanceübersicht und -Contribution, Positionierung, Bestand, Risiko mit Stress-Szenarien, Anteilsklassen, Transaktionen) mit allen Chart-Typen, mehreren Tabellenarten, Bildern, Formen und Folien je Datenzeile; dazu Konfiguration, eine Beispieldatenbank im Speicher, eine Excel-Mappe mit Risikodaten, eine CSV-Datei, feste Zielwerte und eine angehängte Hinweisfolie. Die Beispieldaten beruhen auf täglichen Kursen seit Auflage; Kennzahlen, Monats- und Jahresrenditen sind daraus berechnet und passen zueinander. Voraussetzung ist Java 25.</p>
@@ -214,7 +125,8 @@
   <p class="shot-caption">Angehängt aus <code>Disclaimer.pptx</code> (<code>append</code>).</p>
 </div>
 
-<!-- ================================================================== -->
+
+<!--@page user-interface | Oberfläche-->
 <h2 id="oberflaeche">Oberfläche</h2>
 
 <p>Die Oberfläche ist aufgebaut und bedient sich wie Microsoft Office: Menüband mit Registerkarten, <em>Datei</em>-Ansicht, Statusleiste, KeyTips und die üblichen Tastenkürzel. Sie richtet sich an beide Rollen: Der Fachbereich erzeugt Präsentationen auf der Registerkarte <em>Start</em>, der Power-User richtet unter <em>Präsentationen</em>, <em>Datenquellen</em> und <em>Bibliothek</em> ein.</p>
@@ -225,7 +137,7 @@
   <li><strong>Installer</strong> <code>PPT Updater-&lt;Version&gt;.msi</code>: installiert für den angemeldeten Benutzer, ohne Administratorrechte, mit Eintrag im Startmenü und optional auf dem Desktop. Eine neuere Version ersetzt die ältere.</li>
   <li><strong>Portabel</strong> <code>PPT-Updater-&lt;Version&gt;-windows-portable.zip</code>: entpacken und <code>PPT Updater.exe</code> starten, z. B. von einem Netzlaufwerk.</li>
 </ul>
-<p>Im Programmordner liegen zwei Programme: <code>PPT Updater.exe</code> (Oberfläche) und <code>ppt-updater.exe</code> (<a href="#kommandozeile">Kommandozeile</a>). Wie die Pakete entstehen, steht unter <a href="#freigabe">Freigabe</a>.</p>
+<p>Im Programmordner liegen zwei Programme: <code>PPT Updater.exe</code> (Oberfläche) und <code>ppt-updater.exe</code> (<a href="#kommandozeile">Kommandozeile</a>). Wie die Pakete entstehen, beschreibt <a href="https://github.com/karlkauc/ppt-updater/blob/main/DEVELOPMENT.md">DEVELOPMENT.md</a> (englisch).</p>
 <p>Für Entwickler startet <code>./gradlew :ppt-updater-ui:run</code> die Oberfläche direkt; <code>./gradlew :ppt-updater-ui:shadowJar</code> baut ein JAR, das mit installiertem Java 25 läuft (<code>java -jar ppt-updater-ui-<!--@version-->-all.jar</code>).</p>
 
 <h3 id="arbeitsverzeichnis">Arbeitsverzeichnis</h3>
@@ -401,7 +313,8 @@
 <p><strong>Sprache:</strong> Die Sprache der Oberfläche wird in der Statusleiste (<em>DE</em>/<em>EN</em>), unter <em>Datei → Optionen → Sprache / Language</em> oder auf dem Startbildschirm (<em>Deutsch | English</em> unten links) gewählt: <em>Wie Windows</em> (Deutsch, wenn Windows auf Deutsch eingestellt ist, sonst Englisch), <em>Deutsch</em> oder <em>English</em>. Die Wahl wirkt sofort: Die Oberfläche wird in der neuen Sprache neu aufgebaut, Registerkarte und gewählte Präsentation bleiben. Ungespeicherte Änderungen werden vorher wie beim Schließen abgefragt (<em>Speichern</em>, <em>Nicht speichern</em>, <em>Abbrechen</em>); während eines Laufs lässt sich die Sprache nicht umschalten. <kbd>F1</kbd> öffnet die Dokumentation in derselben Sprache. Meldungen aus der Verarbeitung (Prüfung der Konfiguration, Fehler von Bindings, Protokoll) folgen derselben Sprache. Die Kommandozeile wählt ihre Sprache mit <a href="#kommandozeile"><code>--lang</code></a>. Ein Protokoll behält die Sprache, in der der Lauf stattfand; Statuswerte und Feldnamen im JSON sind in beiden Sprachen gleich.</p>
 <p><strong>Fenster:</strong> Größe, Position, die Breite der Listen und ob das Menüband reduziert ist merkt sich die App für den nächsten Start; fehlt ein zweiter Bildschirm, holt sie das Fenster auf den vorhandenen zurück.</p>
 
-<!-- ================================================================== -->
+
+<!--@page templates | Vorlagen-->
 <h2 id="vorlage">Vorlage vorbereiten</h2>
 
 <p>Die App bindet <strong>Shape-Namen</strong> an Abfragen, nicht Foliennummern. Folien dürfen also umsortiert werden; die Namen bleiben stabil.</p>
@@ -434,7 +347,7 @@
 
 <div class="callout"><strong>Tipp</strong><p>Welche benannten Shapes die App in einer Vorlage findet, zeigt der Reiter <a href="#ui-presentations">Shapes der Vorlage</a> oder der Befehl <a href="#cmd-shapes"><code>shapes</code></a>.</p></div>
 
-<!-- ================================================================== -->
+
 <h2 id="excel">Excel-Vorlagen</h2>
 <p>Statt einer PowerPoint-Vorlage lässt sich auch eine Excel-Arbeitsmappe (<code>.xlsx</code>, als Vorlage <code>.xltx</code>) befüllen, ebenso ein <a href="#word">Word-Dokument</a>. Das Format folgt aus der Endung von <code>template</code>; <code>output</code> muss dann auf <code>.xlsx</code> enden. Parameter, Prüfregeln, Serienlauf, Abfrage-Bibliothek, Dokumenteigenschaften, Verschlüsselung, PDF und Protokoll funktionieren wie bei PowerPoint. Beispiel: <code>examples/risk-report.json</code> mit <code>RiskReport_Template.xlsx</code>; die Demo der Oberfläche enthält es als „Fund Risk Report (Excel)“.</p>
 
@@ -474,7 +387,7 @@
   <li>Bilder werden im Rahmen der Vorlage mit Seitenverhältnis eingepasst; SVG-Bilder als PNG-Vorschau.</li>
 </ul>
 
-<!-- ================================================================== -->
+
 <h2 id="word">Word-Vorlagen</h2>
 <p>Word-Dokumente (<code>.docx</code>, als Vorlage <code>.dotx</code>) werden genauso befüllt; <code>output</code> endet dann auf <code>.docx</code>. Beispiel: <code>examples/factsheet.json</code> mit <code>Factsheet_Template.docx</code>, in der Demo der Oberfläche „Fund Summary (Word)“.</p>
 
@@ -506,7 +419,8 @@
   <li><strong>Bilder</strong> behalten ihr Seitenverhältnis und werden in den Rahmen der Vorlage eingepasst; SVG als PNG-Vorschau.</li>
 </ul>
 
-<!-- ================================================================== -->
+
+<!--@page tutorial | Tutorial-->
 <h2 id="tutorial">Tutorial: eigene Präsentation einrichten</h2>
 <p>Von der eigenen PowerPoint-Datei zum ersten automatischen Lauf, in der Oberfläche und ohne JSON von Hand. Beispiel: ein Quartalsbericht mit Stichtag, Fondsname, Kennzahlentabelle und Chart.</p>
 <ol>
@@ -520,7 +434,8 @@
 </ol>
 <div class="callout"><strong>Tipp</strong><p>Bei Problemen hilft das Protokoll: Jede Zeile nennt Shape, Abfrage und Ursache; <a href="#meldungen">Meldungen und Fehlerbehebung</a> erklärt die häufigsten.</p></div>
 
-<!-- ================================================================== -->
+
+<!--@page configuration | Konfiguration-->
 <h2 id="konfiguration">Konfiguration</h2>
 
 <p>Die Konfiguration besteht aus JSON-Dateien, die sich versionieren und ohne Zugangsdaten weitergeben lassen:</p>
@@ -831,7 +746,8 @@ SELECT label, value_month, value_ytd
   ...
 }</code></pre>
 
-<!-- ================================================================== -->
+
+<!--@page bindings | Bindings-->
 <h2 id="bindings">Bindings</h2>
 
 <p>Ein Binding verknüpft ein Shape mit Daten. Es gibt sechs Typen: <code>text</code>, <code>table</code>, <code>chart</code> und <code>image</code> befüllen das Shape, <code>shape</code> färbt, versteckt oder skaliert eine Form, <code>slide</code> steuert seine Folie.</p>
@@ -1072,7 +988,8 @@ ORDER BY reihenfolge</code></pre>
 <h3 id="manuell">Manuell gepflegt</h3>
 <p>Mit <code>"manual": true</code> wird ein Shape nie überschrieben, z. B. ein Kommentar des Fondsmanagements. Im Protokoll erscheint es als <span class="status skip">Übersprungen</span>.</p>
 
-<!-- ================================================================== -->
+
+<!--@page formats | Zahlen- und Datumsformate-->
 <h2 id="formate">Zahlen- und Datumsformate</h2>
 
 <p>Ohne Format schreibt die App Werte einheitlich im deutschen Format (Ländereinstellung siehe unten):</p>
@@ -1102,7 +1019,8 @@ ORDER BY reihenfolge</code></pre>
 <p>Zahlenformate folgen Javas <code>DecimalFormat</code> (<code>#</code> optionale Ziffer, <code>0</code> Pflichtziffer, <code>,</code> Tausendertrennung, <code>.</code> Dezimaltrennung, <code>%</code> multipliziert mit 100). Datumsformate folgen <code>DateTimeFormatter</code> mit deutschen Monatsnamen.</p>
 <p id="locale"><strong>Ländereinstellung:</strong> Das Feld <code>locale</code> der Präsentation (z. B. <code>"locale": "en-GB"</code>, <code>de-AT</code>, <code>de-CH</code>) ändert Dezimal- und Tausendertrennzeichen, Monatsnamen und Ja/Nein für alle Bindings und die Dokumenteigenschaften dieser Präsentation. Deutschsprachige Länder schreiben Datumswerte als <code>31.10.2026</code>, andere im üblichen Format des Landes (en-GB: <code>31 Oct 2026</code>, <code>1,234.50</code>, <code>Yes</code>/<code>No</code>). Ohne Angabe gilt <code>de-DE</code>. Dateinamen und Laufparameter sind davon nicht betroffen.</p>
 
-<!-- ================================================================== -->
+
+<!--@page run-report | Lauf und Protokoll-->
 <h2 id="lauf">Ein Lauf im Detail</h2>
 <ol>
   <li><strong>Prüfen:</strong> Konfiguration, Datenquellen und Parameter werden geprüft. Alle Probleme werden auf einmal gemeldet; bei Fehlern entsteht keine Datei.</li>
@@ -1114,7 +1032,24 @@ ORDER BY reihenfolge</code></pre>
   <li><strong>Protokoll schreiben</strong> neben die Ausgabe.</li>
 </ol>
 
-<!-- ================================================================== -->
+
+<h2 id="protokoll">Protokoll</h2>
+<p>Jeder Lauf schreibt neben die Ausgabe eine Datei <code>&lt;Ausgabe&gt;.report.json</code>. Sie macht jede Zahl auf ihre Abfrage zurückführbar.</p>
+<div class="table-wrap"><table>
+  <tr><th>Status</th><th>Bedeutung</th></tr>
+  <tr><td><span class="status ok">OK</span> (<code>OK</code>)</td><td>Ohne Auffälligkeiten befüllt.</td></tr>
+  <tr><td><span class="status warn">Warnung</span> (<code>WARNING</code>)</td><td>Befüllt, aber bitte prüfen (z. B. Zeilenzahl geändert, Platzhalter ohne Wert).</td></tr>
+  <tr><td><span class="status err">Fehler</span> (<code>ERROR</code>)</td><td>Nicht befüllt; das Shape ist wie in der Vorlage.</td></tr>
+  <tr><td><span class="status skip">Übersprungen</span> (<code>SKIPPED</code>)</td><td>Manuell gepflegt, absichtlich nicht befüllt.</td></tr>
+</table></div>
+<p><strong>Excel-Export:</strong> Über <em>Excel-Protokoll</em> in der Oberfläche oder <code>run --excel</code> entsteht dasselbe Protokoll als Excel-Datei: oben die Kopfdaten (Status, Start, Dauer, Parameter, Ausgabe, Vorlage mit Prüfsumme), darunter eine Zeile je Binding mit farbigem Status, Folien, Datenquelle, Zeilen, Dauer, Meldungen und Abfrage – mit Filter und fixierter Kopfzeile, zum Weitergeben und Archivieren.</p>
+<p><strong>Herkunft je Wert:</strong> Für Text-Bindings steht im Protokoll unter <code>origins</code> jeder eingesetzte Wert mit seiner Herkunft, z. B. <code>{fund_name} = Global Equity Fund ← Spalte FUND_NAME, Zeile 1</code> oder <code>← Parameter asOfDate</code>. Jedes Binding mit Abfrage erhält unter <code>dataSha256</code> eine Prüfsumme des Abfrageergebnisses: Gleiche Daten ergeben dieselbe Prüfsumme, so lässt sich später belegen, mit welchem Datenstand eine Präsentation entstand. Beides zeigt auch die Detailansicht einer Protokollzeile in der Oberfläche und das Excel-Protokoll. Die Ergebnisse der <a href="#pruefregeln">Prüfregeln</a> stehen unter <code>checks</code>. Kommt die Abfrage aus der <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a>, nennen <code>libraryQuery</code> die Abfrage (<code>library:id</code>) und <code>querySha256</code> eine Prüfsumme ihres SQL-Texts; so ist belegt, welche Fassung einer gemeinsam gepflegten Abfrage lief.</p>
+<p><strong>Wer und wo:</strong> <code>user</code> nennt den angemeldeten Benutzer, der den Lauf gestartet hat (unter Windows mit Domäne, z. B. <code>FIRMA\mmuster</code>), <code>host</code> den Rechner. Beides zeigen auch Lauf, Verlauf und Excel-Protokoll. Der Benutzername ist ein personenbezogenes Datum: Protokolle so aufbewahren und löschen wie die erzeugten Präsentationen. Bei geplanten Läufen steht hier das Dienstkonto der Aufgabe.</p>
+<p>Der Gesamtstatus ist der schlechteste Status aller Bindings und Prüfungen. Inhalt des Protokolls aus dem Schnellstart:</p>
+<!--@snippet report-json-->
+
+
+<!--@page cli | Kommandozeile-->
 <h2 id="kommandozeile">Kommandozeile</h2>
 <p>Alle Befehle zeigen mit <code>--help</code> ihre Optionen. Übersicht:</p>
 <!--@snippet help-->
@@ -1198,23 +1133,8 @@ ppt-updater password delete funddata</code></pre>
   <tr><td><code>4</code></td><td>Interner Fehler.</td></tr>
 </table></div>
 
-<!-- ================================================================== -->
-<h2 id="protokoll">Protokoll</h2>
-<p>Jeder Lauf schreibt neben die Ausgabe eine Datei <code>&lt;Ausgabe&gt;.report.json</code>. Sie macht jede Zahl auf ihre Abfrage zurückführbar.</p>
-<div class="table-wrap"><table>
-  <tr><th>Status</th><th>Bedeutung</th></tr>
-  <tr><td><span class="status ok">OK</span> (<code>OK</code>)</td><td>Ohne Auffälligkeiten befüllt.</td></tr>
-  <tr><td><span class="status warn">Warnung</span> (<code>WARNING</code>)</td><td>Befüllt, aber bitte prüfen (z. B. Zeilenzahl geändert, Platzhalter ohne Wert).</td></tr>
-  <tr><td><span class="status err">Fehler</span> (<code>ERROR</code>)</td><td>Nicht befüllt; das Shape ist wie in der Vorlage.</td></tr>
-  <tr><td><span class="status skip">Übersprungen</span> (<code>SKIPPED</code>)</td><td>Manuell gepflegt, absichtlich nicht befüllt.</td></tr>
-</table></div>
-<p><strong>Excel-Export:</strong> Über <em>Excel-Protokoll</em> in der Oberfläche oder <code>run --excel</code> entsteht dasselbe Protokoll als Excel-Datei: oben die Kopfdaten (Status, Start, Dauer, Parameter, Ausgabe, Vorlage mit Prüfsumme), darunter eine Zeile je Binding mit farbigem Status, Folien, Datenquelle, Zeilen, Dauer, Meldungen und Abfrage – mit Filter und fixierter Kopfzeile, zum Weitergeben und Archivieren.</p>
-<p><strong>Herkunft je Wert:</strong> Für Text-Bindings steht im Protokoll unter <code>origins</code> jeder eingesetzte Wert mit seiner Herkunft, z. B. <code>{fund_name} = Global Equity Fund ← Spalte FUND_NAME, Zeile 1</code> oder <code>← Parameter asOfDate</code>. Jedes Binding mit Abfrage erhält unter <code>dataSha256</code> eine Prüfsumme des Abfrageergebnisses: Gleiche Daten ergeben dieselbe Prüfsumme, so lässt sich später belegen, mit welchem Datenstand eine Präsentation entstand. Beides zeigt auch die Detailansicht einer Protokollzeile in der Oberfläche und das Excel-Protokoll. Die Ergebnisse der <a href="#pruefregeln">Prüfregeln</a> stehen unter <code>checks</code>. Kommt die Abfrage aus der <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a>, nennen <code>libraryQuery</code> die Abfrage (<code>library:id</code>) und <code>querySha256</code> eine Prüfsumme ihres SQL-Texts; so ist belegt, welche Fassung einer gemeinsam gepflegten Abfrage lief.</p>
-<p><strong>Wer und wo:</strong> <code>user</code> nennt den angemeldeten Benutzer, der den Lauf gestartet hat (unter Windows mit Domäne, z. B. <code>FIRMA\mmuster</code>), <code>host</code> den Rechner. Beides zeigen auch Lauf, Verlauf und Excel-Protokoll. Der Benutzername ist ein personenbezogenes Datum: Protokolle so aufbewahren und löschen wie die erzeugten Präsentationen. Bei geplanten Läufen steht hier das Dienstkonto der Aufgabe.</p>
-<p>Der Gesamtstatus ist der schlechteste Status aller Bindings und Prüfungen. Inhalt des Protokolls aus dem Schnellstart:</p>
-<!--@snippet report-json-->
 
-<!-- ================================================================== -->
+<!--@page messages-faq | Meldungen und FAQ-->
 <h2 id="meldungen">Meldungen und Fehlerbehebung</h2>
 <div class="table-wrap"><table>
   <tr><th>Meldung</th><th>Ursache und Lösung</th></tr>
@@ -1245,7 +1165,7 @@ ppt-updater password delete funddata</code></pre>
   <tr><td>Unbekanntes Feld '…'</td><td>Tippfehler in der Konfiguration; die Meldung nennt die erlaubten Felder.</td></tr>
 </table></div>
 
-<!-- ================================================================== -->
+
 <h2 id="faq">Häufige Fragen</h2>
 <dl class="faq">
   <dt>Muss PowerPoint installiert sein?</dt>
@@ -1272,7 +1192,8 @@ ppt-updater password delete funddata</code></pre>
   <dd>Ja. Hat jemand anderes eine Datei seit dem Laden geändert, fragt die App vor dem Überschreiben nach.</dd>
 </dl>
 
-<!-- ================================================================== -->
+
+<!--@page operation | Betrieb und Sicherheit-->
 <h2 id="betrieb">Betrieb</h2>
 
 <h3>Updates</h3>
@@ -1300,7 +1221,7 @@ echo %DATE% %TIME% Monatsreport fehlgeschlagen, Exit-Code %RC%, Details in %LOG%
 exit /b %RC%</code></pre>
 <p>Das Skript gibt den Exit-Code weiter, damit die Aufgabenplanung ihn weiterhin als „Letztes Ergebnis“ zeigt. In der Aufgabe dann <code>/TR "S:\Berichte\monthly-report.bat"</code> eintragen. Klammern in Meldungen innerhalb von <code>if (…)</code>-Blöcken vermeiden; deshalb endet das Skript oben bei Erfolg vorher mit <code>exit /b</code>, und die Meldung steht außerhalb eines Blocks.</p>
 
-<!-- ================================================================== -->
+
 <h2 id="administration">Administration</h2>
 <p>Hinweise für IT und Betrieb, die die App verteilen und Datenbankzugänge einrichten. Datenflüsse, Sicherheitskonzept, Betriebsanleitung und Testnachweis stehen im <a href="it-de.html">IT-Handbuch</a> (in der App unter <em>Hilfe → IT-Handbuch</em>).</p>
 <h3>Verteilung</h3>
@@ -1334,7 +1255,7 @@ ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
   <li>Jede Version wird vor der Freigabe mit OWASP Dependency-Check gegen die National Vulnerability Database (NVD) geprüft. Bekannte Schwachstellen ab CVSS 7 verhindern die Freigabe; bewusst hingenommene Funde stehen mit Begründung in <code>config/dependency-check/suppressions.xml</code> im Quellcode. Der Build bricht außerdem ab, sobald eine Bibliothek eine nicht freigegebene Lizenz hat.</li>
 </ul>
 
-<!-- ================================================================== -->
+
 <h2 id="sicherheit">Sicherheit</h2>
 <ul>
   <li><strong>Keine Passwörter in Dateien:</strong> Passwörter kommen aus der Windows-Anmeldeinformationsverwaltung (verschlüsselt je Windows-Benutzer) oder aus Umgebungsvariablen (<code>passwordEnv</code>). Ein Feld <code>password</code> in der Konfiguration wird abgelehnt.</li>
@@ -1346,7 +1267,7 @@ ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
   <li><strong>Bibliotheken:</strong> Stückliste (SBOM), Schwachstellen-Scan vor jeder Freigabe und Lizenzprüfung im Build, siehe <a href="#lizenzen">Drittlizenzen und Stückliste</a>.</li>
 </ul>
 
-<!-- ================================================================== -->
+
 <h2 id="grenzen">Grenzen des Prototyps</h2>
 <ul>
   <li>REST-Schnittstellen: Proxys mit Anmeldung werden nicht unterstützt (siehe <code>proxy</code> unter <a href="#rest">REST-Schnittstellen</a>). Seitenweise Antworten (Paging) werden nicht automatisch nachgeladen.</li>
@@ -1360,7 +1281,8 @@ ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
   <li>Getestet mit Vorlagen, die die App selbst erzeugt, und mit in PowerPoint (2010, Mac) erstellten Vorlagen mit Texten, Bildern, Master und Layouts. Charts und Tabellen aus aktuellen PowerPoint-Versionen sind noch nicht mit echten Dateien geprüft.</li>
 </ul>
 
-<!-- ================================================================== -->
+
+<!--@page changes | Änderungen-->
 <h2 id="aenderungen">Änderungen</h2>
 <p>Die wichtigsten Erweiterungen seit dem ersten Prototyp; die vollständige Liste steht in der Versionsgeschichte des Repositorys.</p>
 <ul>
@@ -1408,96 +1330,3 @@ ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
   <li><strong>Feste Werte als Datenquelle</strong> (<code>"type": "inline"</code>, <code>tables</code>): Zielwerte, Schwellen oder Kommentare direkt in der <code>datasources.json</code> pflegen und mit SQL abfragen; in der Oberfläche als Text bearbeitbar.</li>
   <li><strong>Bindings filtern</strong> nach Shape, Typ, Datenquelle, Abfrage oder Folie (<kbd>Strg</kbd>+<kbd>F</kbd>), Spalte <em>Folie</em> und verschiebbarer Teiler zwischen Tabelle und Editor.</li>
 </ul>
-
-<!-- ================================================================== -->
-<h2 id="entwicklung">Für Entwickler</h2>
-<h3>Aufbau</h3>
-<div class="table-wrap"><table>
-  <tr><th>Modul</th><th>Inhalt</th></tr>
-  <tr><td><code>ppt-updater-core</code></td><td>Konfiguration, Connectoren (JDBC; Excel, CSV, REST und feste Werte über H2 im Speicher), Bindings (Text, Tabelle, Chart), Lauf und Protokoll. Ohne Oberfläche, einzeln testbar.</td></tr>
-  <tr><td><code>ppt-updater-cli</code></td><td>Kommandozeile (picocli); baut das ausführbare JAR.</td></tr>
-  <tr><td><code>ppt-updater-ui</code></td><td>Oberfläche (JavaFX, AtlantaFX). Das JAR enthält JavaFX für Windows und den Build-Rechner. Tests laufen ohne Bildschirm (TestFX, Monocle) und erzeugen die Screenshots dieser Seite.</td></tr>
-  <tr><td><code>ppt-updater-docs</code></td><td>Generator dieser Dokumentation; nicht Teil der Auslieferung.</td></tr>
-</table></div>
-
-<h3>Bauen und testen</h3>
-<pre class="code"><code>./gradlew build                          # kompilieren, alle Tests, JAR
-./gradlew :ppt-updater-cli:shadowJar     # nur das ausführbare JAR
-./gradlew :ppt-updater-ui:shadowJar      # Oberfläche als JAR
-./gradlew :ppt-updater-ui:run            # Oberfläche starten
-./gradlew :ppt-updater-core:exampleTemplate   # Beispielvorlage neu erzeugen
-./gradlew :ppt-updater-core:exampleWorkbook   # Excel-Mappe der Demo (sample-risk.xlsx) neu erzeugen
-./gradlew :ppt-updater-core:exampleDatabase   # Beispieldaten (sample-database.sql, sample-annual-returns.csv) neu erzeugen
-./gradlew docs                           # diese Dokumentation neu erzeugen
-./gradlew :ppt-updater-ui:packageApp     # Programmverzeichnis mit eingebautem Java
-./gradlew :ppt-updater-ui:jlinkRuntime   # nur die schlanke Java-Laufzeit (build/jlink/runtime)
-./gradlew :ppt-updater-ui:packageInstaller   # Windows-Installer (.msi, nur unter Windows, braucht WiX 3)
-./gradlew :ppt-updater-ui:packagePortable    # Portable-ZIP aus dem Programmverzeichnis
-./gradlew :ppt-updater-ui:packageWindows     # alles für Windows (Programmverzeichnis, Portable-ZIP, MSI)
-./gradlew test jacocoTestReport          # Testabdeckung je Modul: build/reports/jacoco/test/html
-./gradlew dependencyUpdates              # neuere stabile Versionen der Abhängigkeiten anzeigen
-./gradlew securityCheck                  # Schwachstellen-Scan (OWASP Dependency-Check, braucht NVD_API_KEY)
-./gradlew testNachweis                   # Testnachweis der Version (build/testnachweis)
-scripts/postgres-test.sh                 # Integrationstest gegen PostgreSQL in Docker</code></pre>
-<ul>
-  <li><strong>Windows-Programm selbst bauen:</strong> Unter Windows genügt ein Doppelklick auf <code>bauen-windows.bat</code> im Projektverzeichnis (oder <code>gradlew.bat :ppt-updater-ui:packageWindows</code>). Ergebnis in <code>ppt-updater-ui\build\jpackage</code>: der Ordner <code>PPT Updater</code> mit <code>PPT Updater.exe</code> (Oberfläche) und <code>ppt-updater.exe</code> (Kommandozeile), beide mit eingebautem Java, dazu <code>PPT-Updater-&lt;Version&gt;-windows-portable.zip</code> und, wenn das WiX Toolset 3 im <code>PATH</code> liegt, der Installer (<code>.msi</code>). Ohne WiX wird nur der Installer übersprungen. Voraussetzung ist lediglich ein beliebiges JDK 17 oder neuer zum Starten von Gradle; das passende JDK 25 lädt Gradle selbst.</li>
-  <li><strong>macOS und Linux:</strong> <code>./gradlew :ppt-updater-ui:packageApp</code> baut auch dort ein Programm mit eingebautem Java für das eigene System, unter macOS das Programmpaket <code>PPT Updater.app</code> (Icon <code>ppt-updater.icns</code>). Weil macOS keine Version mit 0 am Anfang erlaubt, trägt das Paket bis zur Version 1.0 die Paketversion 1.0.0; das Programm selbst zeigt seine echte Version. <code>packagePortable</code> legt das Paket mit <code>LIESMICH-portabel.txt</code> daneben in ein ZIP. Das Paket ist nicht signiert: beim ersten Start im Finder mit Rechtsklick → „Öffnen“ bestätigen.</li>
-  <li><strong>Eingebautes Java:</strong> Die Pakete enthalten eine eigene, schlanke Java-Laufzeit (<code>jlinkRuntime</code>, mit jlink): nur die Module, die das Programm braucht, Monats- und Tagesnamen für Deutsch und Englisch, komprimiert. Das Programmverzeichnis ist damit etwa 130 MB statt 210 MB groß. Vorher prüft <code>checkRuntimeModules</code> mit jdeps, ob alle benötigten Module enthalten sind, und bricht sonst mit dem fehlenden Modul ab (dann in <code>runtimeModules</code> in <code>ppt-updater-ui/build.gradle.kts</code> ergänzen). Das JAR im Paket enthält nur die nativen Bibliotheken der eigenen Plattform. Weitere Sprachen: <code>-PruntimeLocales=de,en,fr</code> (oder <code>*</code> für alle). Rückfall auf die volle Laufzeit wie früher: <code>-Pruntime=full</code>, z. B. <code>gradlew.bat :ppt-updater-ui:packageWindows -Pruntime=full</code>.</li>
-  <li><strong>Statische Analyse:</strong> SpotBugs läuft in <code>./gradlew build</code> und lässt den Build bei neuen Funden fehlschlagen. Bewusst ausgeschlossene Meldungen stehen mit Begründung in <code>config/spotbugs/exclude.xml</code>.</li>
-  <li><strong>PostgreSQL-Test:</strong> <code>scripts/postgres-test.sh</code> startet einen Container nur auf <code>127.0.0.1</code> mit Zufallspasswort, spielt die Beispieldaten ein, führt <code>PostgresIT</code> aus (Datentypen, Schreibschutz, Abbruch, Beispiel von Anfang bis Ende) und entfernt den Container wieder. Ohne die Umgebungsvariablen wird der Test übersprungen.</li>
-  <li><strong>Abhängigkeiten:</strong> regelmäßig mit <code>./gradlew dependencyUpdates</code> prüfen. Java 25 und JavaFX 25 (beide LTS); Gradle lädt fehlende JDKs selbst (Temurin, wie in den Workflows). JDKs mit eingebautem JavaFX (z. B. Liberica „full“) sind bewusst ausgeschlossen, weil sie die JavaFX-Bibliotheken der Oberfläche verdecken würden.</li>
-  <li><strong>Icon und Doku-Look:</strong> <code>python3 ppt-updater-ui/src/packaging/make-icons.py</code> (Pillow) zeichnet das App-Icon in allen Größen (<code>.ico</code>, <code>.icns</code>, PNG, Fenster-Icons) sowie Logo und Favicon der Dokumentation. Farben von Icon und <code>docs/assets/docs.css</code> folgen den Office-Farben der Oberfläche (<code>office-light.css</code>, <code>office-dark.css</code>).</li>
-</ul>
-
-<h3 id="freigabe">Freigabe</h3>
-<p>Zwei GitHub-Workflows bauen und prüfen die App:</p>
-<ul>
-  <li><strong>CI</strong> (<code>.github/workflows/ci.yml</code>): bei jedem Push auf <code>main</code>, bei Pull Requests und auf Knopfdruck unter Linux bauen und alle Tests ausführen; vor jedem Commit wird zusätzlich lokal mit <code>./gradlew build</code> geprüft.</li>
-  <li><strong>Windows</strong> (<code>.github/workflows/windows.yml</code>): auf Knopfdruck (<em>Actions → Windows → Run workflow</em>) und bei einem Versions-Tag. Er testet unter Windows (auch die Anmeldeinformationsverwaltung und die Oberfläche), baut Installer und portable ZIP-Datei, prüft das eingebaute Programm mit einem Demo-Lauf und stellt beides als Artefakt bereit. Sind die Secrets <code>WINDOWS_SIGNING_CERT</code> (PFX-Datei als Base64) und <code>WINDOWS_SIGNING_PASSWORD</code> hinterlegt, signiert er Installer und Programme mit Zeitstempel.</li>
-</ul>
-<p>Eine Version freigeben:</p>
-<ol>
-  <li>Schwachstellen-Scan: <code>NVD_API_KEY=… ./gradlew securityCheck</code>. Funde ab CVSS 7 beheben oder begründet und befristet in <code>config/dependency-check/suppressions.xml</code> aufnehmen.</li>
-  <li>In <code>gradle.properties</code> <code>version=1.0.0</code> setzen (ohne <code>-SNAPSHOT</code>), <code>./gradlew docs</code> ausführen, committen.</li>
-  <li>Tag setzen und hochladen: <code>git tag v1.0.0 &amp;&amp; git push origin v1.0.0</code>. Der Windows-Workflow prüft, dass Tag und Version zusammenpassen, erzeugt den <a href="it-de.html#nachweis-je-version">Testnachweis</a>, legt ihn ins Paket und legt ein GitHub-Release mit Installer und ZIP-Datei an.</li>
-  <li>Danach die nächste Entwicklungsversion setzen, z. B. <code>version=1.1.0-SNAPSHOT</code>.</li>
-</ol>
-
-<h3>Dokumentation aktualisieren</h3>
-<p>Die Quellen sind <code>docs/src/de.html</code> und <code>docs/src/en.html</code> (Handbuch) sowie <code>docs/src/it-de.html</code> und <code>docs/src/it-en.html</code> (IT-Handbuch). <code>./gradlew docs</code> erzeugt daraus die Seiten in <code>docs/</code>. Dabei führt der Generator die Demo aus und setzt Hilfetexte, Ausgaben, Protokoll und Beispieldateien ein. Mit LibreOffice Impress (<code>soffice</code>, Pfad optional über die Umgebungsvariable <code>SOFFICE</code>) rendert er außerdem die Screenshots nach <code>docs/images/</code>.</p>
-<p>Zwei Tests im Build halten die Dokumentation aktuell:</p>
-<ul>
-  <li><strong>Aktualität:</strong> Die eingecheckten Seiten müssen dem entsprechen, was der Generator jetzt erzeugen würde. Ändert sich eine Ausgabe der App, schlägt der Build fehl, bis <code>./gradlew docs</code> gelaufen ist.</li>
-  <li><strong>Vollständigkeit:</strong> Jeder Befehl, jede Option, jedes Konfigurationsfeld, jeder Binding-Typ und jeder Exit-Code muss in beiden Sprachen beschrieben sein.</li>
-</ul>
-
-<p class="meta">PPT Updater <!--@version--></p>
-</div>
-</main>
-</div>
-<script>
-  function toggleTheme() {
-    var root = document.documentElement;
-    var dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = dark ? "light" : "dark";
-    try { localStorage.setItem("docs-theme", root.dataset.theme); } catch (e) {}
-  }
-  // Inhaltsverzeichnis: aktuellen Abschnitt markieren (wie die gewählte Seite in der Datei-Ansicht)
-  (function () {
-    if (!("IntersectionObserver" in window)) return;
-    var links = {};
-    document.querySelectorAll(".toc a[href^='#']").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
-    var current = null;
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting || !links[e.target.id]) return;
-        if (current) current.removeAttribute("aria-current");
-        current = links[e.target.id];
-        current.setAttribute("aria-current", "location");
-      });
-    }, { rootMargin: "-56px 0px -70% 0px" });
-    document.querySelectorAll("h2[id], h3[id]").forEach(function (h) { observer.observe(h); });
-  })();
-</script>
-</body>
-</html>

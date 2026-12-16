@@ -96,7 +96,7 @@ Java 25, Gradle Wrapper, Versionen in `gradle/libs.versions.toml`, gemeinsame Ei
   Sprache: Texte im Code deutsch in `tr("…")` (`core/i18n/I18n`), englisch in `<modul>-en.txt` je Modul
   (`core-en.txt`, `cli-en.txt`, `ui-en.txt`; Text ins unterste Modul, das ihn nutzt; Paare `de:`/`en:`);
   `I18nTest` verlangt für jeden `tr`-Text eine Übersetzung mit gleichen Platzhaltern (erstes Argument nur Literal).
-  Tests laufen deutsch (`-Dpptupdater.language=de`); `EnglishScreenshotsTest` erzeugt `en-*`-Screenshots für `en.html`.
+  Tests laufen deutsch (`-Dpptupdater.language=de`); `EnglishScreenshotsTest` erzeugt `en-*`-Screenshots für das englische Handbuch.
   SQL-Felder: `SqlEditor` (RichTextFX) mit `SqlHighlighter`.
 - `ppt-updater-docs`: Dokumentationsgenerator und Doku-Tests (nicht Teil der Auslieferung)
 - Passwörter: `core/secret` – Reihenfolge `passwordEnv` (Umgebungsvariable) → Windows-Anmeldeinformationsverwaltung
@@ -123,24 +123,30 @@ Java 25, Gradle Wrapper, Versionen in `gradle/libs.versions.toml`, gemeinsame Ei
 
 ## Dokumentation – bei jedem Feature aktualisieren
 
-Die Dokumentation gibt es auf Deutsch und Englisch. Jede Änderung an Funktionen, Optionen, Konfigurationsfeldern,
-Meldungen oder Verhalten gehört in **beide** Quellen:
+Die Dokumentation (GitHub Pages: https://karlkauc.github.io/ppt-updater/, aus `docs/` auf `main`) gibt es auf
+Englisch (Hauptsprache) und Deutsch. Jede Änderung an Funktionen, Optionen, Konfigurationsfeldern, Meldungen oder
+Verhalten gehört in **beide** Quellen:
 
-1. Text in `docs/src/de.html` **und** `docs/src/en.html` ergänzen (gleiche Struktur, gleiche `<h2>`-Abschnitte).
-   Betrifft es Datenflüsse, Sicherheit, Betrieb oder Tests, auch das IT-Handbuch `docs/src/it-de.html`/`it-en.html`
-   (Hilfe → IT-Handbuch; `DocsTest` prüft gleiche h2/h3 je Sprache und dass alle `#…`-Verweise ein Ziel haben).
-2. `./gradlew docs` ausführen: erzeugt `docs/de.html`, `docs/en.html`, `docs/it-*.html` und `docs/images/*.png` (braucht LibreOffice Impress).
+1. Text in `ppt-updater-docs/src/site/en.html` **und** `de.html` ergänzen (gleiche Seiten `<!--@page name | Titel-->`,
+   gleiche `<h2>`/`<h3>`-Struktur). Betrifft es Datenflüsse, Sicherheit, Betrieb oder Tests, auch das IT-Handbuch
+   `it-en.html`/`it-de.html`. Verweise in den Quellen bleiben einfach (`#id`, `it-en.html#id`, `de.html#id`); der
+   Generator setzt die Seite ein. Startseite `landing.html` (englisch), Rahmen aller Seiten `layout.html`,
+   Suche/Menü/Theme in `docs/assets/docs.js`.
+2. `./gradlew docs` ausführen: erzeugt `docs/index.html`, `docs/{en,de}/*.html`, `docs/{en,de}/search-index.js` und
+   `docs/images/*.png` (braucht LibreOffice Impress). Nur die Seiten ohne Screenshots: `./gradlew :ppt-updater-docs:docsPages`.
 3. Erzeugte Dateien mit einchecken.
 
 Doku-Look (`docs/assets/docs.css`) und App-Icon (`ppt-updater-ui/src/packaging/make-icons.py`, schreibt auch
 `docs/assets/icon.png`/`favicon.png`) folgen den Office-Farben der Oberfläche (`office-light.css`/`office-dark.css`).
+Hilfe (F1) öffnet `docs/<sprache>/user-interface.html#<anker>` (`Help.anchor`, `HelpTest` prüft die Anker).
 
-Generierte Inhalte (Hilfetexte, Ausgaben, Protokoll, Beispieldateien) nie von Hand in `docs/*.html` schreiben,
+Generierte Inhalte (Hilfetexte, Ausgaben, Protokoll, Beispieldateien) nie von Hand in `docs/` schreiben,
 sondern über Marker in den Quellen: `<!--@snippet name-->`, `<!--@file name-->`, `<!--@version-->`
 (siehe `DocsGenerator`). Neue Ausgaben als Snippet in `DocsGenerator.snippets` aufnehmen.
 
-`DocsTest` lässt den Build fehlschlagen, wenn die erzeugten Seiten veraltet sind oder ein Befehl, eine Option,
-ein Konfigurationsfeld, ein Binding-Typ, ein Status oder ein Exit-Code in einer Sprache nicht beschrieben ist.
+`DocsTest` lässt den Build fehlschlagen, wenn die erzeugten Seiten veraltet sind, ein Link der Seite kein Ziel hat
+oder ein Befehl, eine Option, ein Konfigurationsfeld, ein Binding-Typ, ein Status oder ein Exit-Code in einer
+Sprache nicht beschrieben ist. Entwicklerdoku: `DEVELOPMENT.md`.
 
 ## Zeilenenden
 

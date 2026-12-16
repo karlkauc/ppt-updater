@@ -396,7 +396,7 @@ final class MainView extends BorderPane {
             }
         });
         // F1: Hilfe zum Abschnitt der aktuellen Seite
-        accelerators.put(KeyCombination.keyCombination("F1"), () -> Help.documentation()
+        accelerators.put(KeyCombination.keyCombination("F1"), () -> Help.uiDocumentation()
                 .ifPresent(doc -> opener.openAt(doc, Help.anchor(current, doc))));
         accelerators.put(KeyCombination.keyCombination("Shortcut+F1"),
                 () -> ribbon.collapsedProperty().set(!ribbon.collapsedProperty().get()));

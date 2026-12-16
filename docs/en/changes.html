@@ -1,0 +1,110 @@
+<!-- Generated from ppt-updater-docs/src/site/en.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changes – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="de" href="../de/changes.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="changes">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Language"><a href="changes.html" hreflang="en" aria-current="page">English</a><a href="../de/changes.html" hreflang="de">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Light/Dark">Light/Dark</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Contents">
+  <p class="sidebar-title">Manual</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="user-interface.html">User interface</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Number and date formats</a></li>
+      <li><a href="run-report.html">Run and report</a></li>
+      <li><a href="cli.html">Command line</a></li>
+      <li><a href="messages-faq.html">Messages and FAQ</a></li>
+      <li><a href="operation.html">Operation and security</a></li>
+      <li class="current"><a href="changes.html" aria-current="page">Changes</a></li>
+    </ol>
+    <p class="group">For IT departments</p>
+    <ol>
+      <li><a href="it-handbook.html">IT handbook</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1 id="changes">Changes</h1>
+<p>The most important extensions since the first prototype; the complete list is in the repository’s version history.</p>
+<ul>
+  <li><strong>Preview for Excel and Word:</strong> the <a href="user-interface.html#slide-preview">slide preview</a> also shows Excel sheets and Word pages with clickable targets.</li>
+  <li><strong>Word templates:</strong> documents (<code>.docx</code>/<code>.dotx</code>) with placeholders throughout the document, content controls, bookmarks, tables, charts and pictures (<a href="templates.html#word">Word templates</a>).</li>
+  <li><strong>Excel templates:</strong> workbooks (<code>.xlsx</code>/<code>.xltx</code>) are filled like presentations – text in cells and headers/footers, Excel tables and named ranges with formulas that grow along, charts and pictures. Targets are table names, named ranges, object names and sheets (<a href="templates.html#excel">Excel templates</a>).</li>
+  <li><strong>Naming shapes in the app:</strong> click a shape in the slide preview and <a href="user-interface.html#rename-shape">rename</a> it without PowerPoint’s Selection Pane; bindings are adjusted.</li>
+  <li><strong>REST behind a proxy:</strong> the proxy from the Windows settings is used; per data source, <code>proxy</code> sets a fixed proxy or <code>none</code>.</li>
+  <li><strong>Named ranges from Excel</strong> can be queried like Excel tables, single cells as column <code>VALUE</code>.</li>
+  <li><strong>Query library:</strong> reusable SQL queries as <code>.sql</code> files with title and description in German and English, typed parameters and result columns; several libraries are possible, e.g. a central one on a network drive. Bindings, checks and series runs refer to them with <code>libraryQuery</code>, <code>arguments</code> maps the parameters. In the user interface, the <a href="user-interface.html#ui-presentations">“From library”</a> mode chooses a query with search and parameter mapping; <em>Add to Library …</em> turns an existing query into a library query. The <a href="user-interface.html#ui-library">Library</a> page (<kbd>Ctrl</kbd>+<kbd>5</kbd>) edits, tests, duplicates, renames (with all references) and deletes queries, shows where they are used and manages the libraries.</li>
+  <li><strong>Chart labels:</strong> date axes always show the first and last date, data labels of clustered bars sit outside the bar end; in the demo, months and axis values sit at the bottom edge for negative values, and edge bars are no longer cut off in PowerPoint.</li>
+  <li><strong>Demo like a real monthly report:</strong> daily prices of one year (date axis) and since launch, performance overview per share class, performance contribution, asset classes over time, bond positioning, top 10 from the full holdings, six risk classes with stress scenarios, transactions in the appendix and detailed document properties; all figures from a generated price series (<code>./gradlew :ppt-updater-core:exampleDatabase</code>).</li>
+  <li><strong>Demo shows every feature:</strong> 14 slides with all chart types (doughnut, bar, combo with secondary axis, multi-level categories, area, bubble, radar, stock, scatter), tables with merged cells, totals row, continuation slides and columns from the data, slides per share class with logo and link, CSV and fixed values as data sources, appendix.</li>
+  <li><strong>Missing query file</strong> is reported by the check also in presentations with repeated slides (<code>repeat</code>), not only during the run.</li>
+  <li><strong>Robustness and security:</strong> stricter read-only check, checked JDBC URLs, row limit <code>maxRows</code>, time limit for establishing connections, cancellable runs.</li>
+  <li><strong>Operation:</strong> relative reporting dates (<code>endOfMonth(-1)</code>), number parameter type, <code>validate --queries</code>, <code>test-connection</code>, <code>--log-file</code>, <code>--lang</code>.</li>
+  <li><strong>Test Query</strong> with unsaved changes to the data sources.</li>
+  <li><strong>Charts with an external workbook</strong> (e.g. on SharePoint) get an embedded workbook with the new values; before, the run failed with several such charts.</li>
+  <li><strong>Slide copies</strong> (following slides, slide per row) keep line breaks and fields; slide numbers are also correct in the PDF.</li>
+  <li><strong>Output name</strong> with a format, e.g. <code>{asOfDate:yyyyMM}</code>, is no longer rejected by the check.</li>
+  <li><strong>Queries in parallel</strong> over several connections per data source (<code>maxConnections</code>, default 4); identical queries only once.</li>
+  <li><strong>Columns in the binding editor as a list</strong> with format presets, example value and order instead of free text.</li>
+  <li><strong>Relative H2 paths</strong> (<code>jdbc:h2:file:./datenbank/fund</code>) are relative to <code>datasources.json</code>; workspaces with a database can thus be copied.</li>
+  <li><strong>Open presentation</strong> and open folder use PowerPoint and Explorer on Windows instead of the browser.</li>
+  <li><strong>Building the Windows program yourself</strong> with <code>bauen-windows.bat</code> or <code>packageWindows</code>; portable ZIP also locally (<code>packagePortable</code>).</li>
+  <li><strong>Default values for run parameters</strong> (<code>defaults</code>, in the editor next to the parameter), also relative like <code>endOfMonth(-1)</code>.</li>
+  <li><strong>Text for empty values</strong> in formats: <code>{value:0.00%|-}</code>.</li>
+  <li><strong>Following slides for long tables</strong> (<code>rowsPerSlide</code>, <em>Rows per slide</em>) with <code>{page}</code>/<code>{pages}</code>.</li>
+  <li><strong>CI colors per presentation</strong> (<code>colors</code>, <em>Colors</em> tab), adding to or overriding <code>colors.json</code>.</li>
+  <li><strong>Slides:</strong> repeat per data row (<code>repeat</code>), hide (<code>hide</code>), move (<code>move</code>), append slides from other files (<code>append</code>), placeholders in speaker notes (<code>target: notes</code>).</li>
+  <li><strong>Texts, shapes, tables:</strong> list per row, links and line breaks from data, rules for texts, new type <code>shape</code> (traffic light, hide, progress bar, link), alternative text, tables with footer rows, columns from the result and merged cells.</li>
+  <li><strong>Document and output:</strong> document properties with placeholders, mark as final, password protection (<code>protection</code>, <code>--password-env</code>), design templates (<code>.potx</code>), placeholders in SmartArt.</li>
+  <li><strong>Charts and images:</strong> value axis, data labels and number format, bubble, stock and surface charts, multi-level categories; images as TIFF, SVG, EMF and WMF, image as a shape fill, old images are removed from the file.</li>
+  <li><strong>CI colors</strong> (<code>colors.json</code>): palette for new chart series, fixed colors per series and category, color names in formatting rules; own <em>Colors</em> page for editing.</li>
+  <li><strong>Appearance:</strong> app icon and documentation in the PowerPoint look of the user interface (title bar, sidebar like the File view, the app’s colors, light and dark).</li>
+  <li><strong>Features:</strong> PDF export, formatting rules for tables, removing slides (<code>slide</code>), images (<code>image</code>), charts with added series and long form, locale, placeholders in table cells, chart titles, master and notes, drivers for SQL Server and MariaDB/MySQL.</li>
+  <li><strong>Traceability:</strong> checks, origin of every value and data checksum in the report, queries in <code>.sql</code> files.</li>
+  <li><strong>User interface:</strong> column picker, tables and columns of the data source, undo/redo, drag &amp; drop, preview with data, F1 to the matching section, protection against overwriting changes made by others.</li>
+  <li><strong>Quality:</strong> PostgreSQL integration test, static analysis (SpotBugs), test coverage (JaCoCo), the log file is appended to, switch to Java 25 and JavaFX 25 (LTS).</li>
+  <li><strong>English:</strong> user interface (File → Options → Sprache / Language), messages, run report and command line (<code>--lang en</code>); SQL highlighting in the query fields.</li>
+  <li><strong>Slimmer Windows packages:</strong> own Java runtime built with jlink (only the required modules, German and English), program folder about 130 instead of 210 MB; German month names in the package as well.</li>
+  <li><strong>DuckDB</strong> as an add-on driver for SQL directly on CSV and Parquet files; drivers without read-only connections are supported.</li>
+  <li><strong>REST interfaces as a data source</strong> (<code>"type": "rest"</code>): query JSON endpoints with run parameters in the path as tables with SQL; authentication with user and password, bearer token or a custom header.</li>
+  <li><strong>Excel and CSV files as a data source</strong> (<code>"type": "excel"</code> or <code>"csv"</code>, <code>file</code>): query sheets, Excel tables and named ranges or CSV exports with SQL; delimiter, character set and decimal separator are detected.</li>
+  <li><strong>Fixed values as a data source</strong> (<code>"type": "inline"</code>, <code>tables</code>): keep targets, thresholds or comments directly in <code>datasources.json</code> and query them with SQL; editable as text in the UI.</li>
+  <li><strong>Filtering bindings</strong> by shape, type, data source, query or slide (<kbd>Ctrl</kbd>+<kbd>F</kbd>), a <em>Slide</em> column and a movable divider between table and editor.</li>
+</ul>
+
+<nav class="pager"><a class="previous" href="operation.html"><small>Previous</small>Operation and security</a><a class="next" href="it-handbook.html"><small>Next</small>IT handbook</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

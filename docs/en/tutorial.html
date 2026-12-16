@@ -1,0 +1,75 @@
+<!-- Generated from ppt-updater-docs/src/site/en.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="de" href="../de/tutorial.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="tutorial">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Language"><a href="tutorial.html" hreflang="en" aria-current="page">English</a><a href="../de/tutorial.html" hreflang="de">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Light/Dark">Light/Dark</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Contents">
+  <p class="sidebar-title">Manual</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="user-interface.html">User interface</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li class="current"><a href="tutorial.html" aria-current="page">Tutorial</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Number and date formats</a></li>
+      <li><a href="run-report.html">Run and report</a></li>
+      <li><a href="cli.html">Command line</a></li>
+      <li><a href="messages-faq.html">Messages and FAQ</a></li>
+      <li><a href="operation.html">Operation and security</a></li>
+      <li><a href="changes.html">Changes</a></li>
+    </ol>
+    <p class="group">For IT departments</p>
+    <ol>
+      <li><a href="it-handbook.html">IT handbook</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1 id="tutorial">Tutorial: setting up your own presentation</h1>
+<p>From your own PowerPoint file to the first automatic run, in the user interface and without editing JSON by hand. Example: a quarterly report with reporting date, fund name, key figures table and chart.</p>
+<ol>
+  <li><strong>Prepare the template.</strong> In PowerPoint, name the shapes in the Selection Pane (<kbd>Alt</kbd>+<kbd>F10</kbd>), e.g. <code>txt_titel</code>, <code>tbl_key_figures</code>, <code>chart_wertentwicklung</code>. Write a placeholder into the title: “Quarterly report {fund_name} as of {asOfDate:d. MMMM yyyy}”. Create the table with a header row and one formatted data row, the chart with sample data and the desired look. See <a href="templates.html#template">preparing a template</a>.</li>
+  <li><strong>Create a data source.</strong> Page <em>Data Sources</em> → <em>New Data Source</em>, ID e.g. <code>funddata</code>, insert and adjust the JDBC URL via <em>Template</em>, enter the user, <em>Store Password …</em>, <em>Test Connection</em>, <em>Save</em>. Ideally have a database account with read-only privileges created (see <a href="operation.html#administration">administration</a>).</li>
+  <li><strong>Create the presentation.</strong> Page <em>Presentations</em> → <em>New Presentation</em> (or drag the PPTX file onto the list), give it a name. On the <em>General</em> tab, check the run parameter <code>asOfDate</code> (type date) and add e.g. <code>fundId</code> (text); adjust the output file pattern, e.g. <code>Quartalsbericht_{fundId}_{asOfDate:yyyyMM}.pptx</code>.</li>
+  <li><strong>Create bindings.</strong> On the <em>Slide Preview</em> tab, click a shape and choose <em>Create Binding</em> – the type matches the kind of shape. Choose the data source and write the query; <em>Tables and columns of the data source</em> helps with the names. Enter test values and <em>Test Query</em> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>); then take over columns and series via the <em>Column</em> menu.</li>
+  <li><strong>Check and look.</strong> <em>Check</em> shows what is still missing for a run. In the <em>Slide Preview</em>, <em>With Data</em> shows the result of a dry run. Add formatting rules (e.g. negative values in red) and <a href="configuration.html#checks">checks</a> (e.g. “key figures for the reporting date present”). <em>Save</em>.</li>
+  <li><strong>Create.</strong> Page <em>Home</em>: choose the presentation, set the parameters, <em>Create presentation</em>. Check warnings in the report, open the result, save it as PDF if needed.</li>
+  <li><strong>Automate.</strong> Check the run on the command line with <code>validate --queries</code> and then set it up in the Task Scheduler with <code>asOfDate=endOfQuarter(-1)</code> (see <a href="operation.html#scheduler">scheduled runs</a>). A <a href="configuration.html#series">series run</a> creates one report per fund.</li>
+</ol>
+<div class="callout"><strong>Tip</strong><p>If something goes wrong, the report helps: every row names the shape, the query and the cause; <a href="messages-faq.html#messages">messages and troubleshooting</a> explains the most common ones.</p></div>
+
+<nav class="pager"><a class="previous" href="templates.html"><small>Previous</small>Templates</a><a class="next" href="configuration.html"><small>Next</small>Configuration</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

@@ -1,72 +1,4 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PPT Updater – IT-Handbuch</title>
-<link rel="stylesheet" href="assets/docs.css">
-<link rel="icon" type="image/png" href="assets/favicon.png">
-<script>
-  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-</script>
-</head>
-<body>
-<header class="titlebar">
-  <a class="app" href="#top"><img src="assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">IT-Handbuch · Version <!--@version--></span></a>
-  <nav class="tabs" aria-label="Sprache"><a href="it-de.html" aria-current="page">Deutsch</a><a href="it-en.html">English</a></nav>
-  <button class="theme-toggle" type="button" onclick="toggleTheme()">Hell/Dunkel</button>
-</header>
-<div class="layout">
-<nav class="sidebar" aria-label="Inhalt">
-  <p class="sidebar-title">Inhalt</p>
-  <div class="toc">
-    <ol>
-      <li><a href="#system">Systemüberblick</a>
-        <ol>
-          <li><a href="#komponenten">Komponenten</a></li>
-          <li><a href="#ablage">Wo was liegt</a></li>
-        </ol>
-      </li>
-      <li><a href="#datenfluesse">Datenflüsse</a>
-        <ol>
-          <li><a href="#daten">Daten im Überblick</a></li>
-          <li><a href="#netz">Netzverbindungen</a></li>
-          <li><a href="#personenbezug">Personenbezogene Daten</a></li>
-        </ol>
-      </li>
-      <li><a href="#sicherheitskonzept">Sicherheitskonzept</a>
-        <ol>
-          <li><a href="#schutzziele">Schutzziele</a></li>
-          <li><a href="#massnahmen">Bedrohungen und Maßnahmen</a></li>
-          <li><a href="#lieferkette">Lieferkette</a></li>
-          <li><a href="#restrisiken">Restrisiken</a></li>
-        </ol>
-      </li>
-      <li><a href="#betrieb">Betriebsanleitung</a>
-        <ol>
-          <li><a href="#installation">Installation</a></li>
-          <li><a href="#datensicherung">Arbeitsverzeichnis und Datensicherung</a></li>
-          <li><a href="#geplante-laeufe">Geplante Läufe und Exit-Codes</a></li>
-          <li><a href="#ueberwachung">Logs und Überwachung</a></li>
-          <li><a href="#aktualisierung">Update und Formatversion</a></li>
-          <li><a href="#deinstallation">Deinstallation</a></li>
-          <li><a href="#fehlerbilder">Typische Fehlerbilder</a></li>
-        </ol>
-      </li>
-      <li><a href="#testnachweis">Testnachweis</a>
-        <ol>
-          <li><a href="#teststrategie">Teststrategie</a></li>
-          <li><a href="#nachweis-je-version">Nachweis je Version</a></li>
-        </ol>
-      </li>
-      <li><a href="#anhang">Anhang</a></li>
-    </ol>
-  </div>
-</nav>
-
-<main>
-<div class="content">
-
+<!--@page it-handbook | IT-Handbuch-->
 <h1 id="top">IT-Handbuch</h1>
 <p class="lead">Unterlagen für IT, Informationssicherheit und Betrieb: was PPT Updater tut, welche Daten wohin fließen, wie die App geschützt ist, wie sie betrieben wird und wie sie getestet wurde.</p>
 <div class="callout"><strong>Zum Handbuch</strong><p>Bedienung, Konfiguration und alle Befehle beschreibt das <a href="de.html">Handbuch</a>. Dieses Dokument verweist an den passenden Stellen darauf.</p></div>
@@ -317,36 +249,6 @@
   <tr><td>NOTICE-Dateien und Lizenztexte der Bibliotheken</td><td><code>licenses/NOTICE.txt</code>, <code>licenses/libraries/&lt;Bibliothek&gt;/</code></td></tr>
   <tr><td>Lizenzen der Java-Laufzeit</td><td><code>runtime/legal</code> im Programmverzeichnis</td></tr>
   <tr><td>Testnachweis</td><td><code>docs/testnachweis-de.html</code> im Programmverzeichnis (siehe <a href="#nachweis-je-version">Nachweis je Version</a>)</td></tr>
-  <tr><td>Handbuch</td><td><a href="de.html">de.html</a>, in der App über <em>Hilfe</em> (<kbd>F1</kbd>)</td></tr>
+  <tr><td>Handbuch</td><td><a href="de.html">Handbuch</a> (<code>docs/de/</code>), in der App über <em>Hilfe</em> (<kbd>F1</kbd>)</td></tr>
   <tr><td>Sicherheit im Handbuch</td><td><a href="de.html#sicherheit">Sicherheit</a>, <a href="de.html#passwoerter">Passwörter</a>, <a href="de.html#administration">Administration</a></td></tr>
 </table></div>
-
-<p class="meta">PPT Updater <!--@version--></p>
-</div>
-</main>
-</div>
-<script>
-  function toggleTheme() {
-    var root = document.documentElement;
-    var dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = dark ? "light" : "dark";
-    try { localStorage.setItem("docs-theme", root.dataset.theme); } catch (e) {}
-  }
-  (function () {
-    if (!("IntersectionObserver" in window)) return;
-    var links = {};
-    document.querySelectorAll(".toc a[href^='#']").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
-    var current = null;
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting || !links[e.target.id]) return;
-        if (current) current.removeAttribute("aria-current");
-        current = links[e.target.id];
-        current.setAttribute("aria-current", "location");
-      });
-    }, { rootMargin: "-56px 0px -70% 0px" });
-    document.querySelectorAll("h2[id], h3[id]").forEach(function (h) { observer.observe(h); });
-  })();
-</script>
-</body>
-</html>

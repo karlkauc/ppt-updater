@@ -8,34 +8,42 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Findet die mitgelieferte Dokumentation (HTML): Handbuch und IT-Handbuch. Im Paket liegt sie über {@code jpackage --app-content} neben dem
- * Programm, beim Entwickeln im Projektordner {@code docs/}.
+ * Finds the bundled documentation (HTML pages in {@code docs/en} and {@code docs/de}): user manual and IT handbook.
+ * In the package it lies next to the program ({@code jpackage --app-content}), during development in the project
+ * folder {@code docs/}.
  */
 final class Help {
 
     private Help() {
     }
 
-    /** Dokumentation in der Sprache der Oberfläche. */
+    /** Start page of the manual in the language of the user interface. */
     static Optional<Path> documentation() {
-        return find(I18n.english() ? "en.html" : "de.html");
+        return find("index.html");
     }
 
-    /** IT-Handbuch (Datenflüsse, Sicherheitskonzept, Betrieb, Testnachweis) in der Sprache der Oberfläche. */
+    /** IT handbook (data flows, security concept, operation, test evidence) in the language of the user interface. */
     static Optional<Path> itDocumentation() {
-        return find(I18n.english() ? "it-en.html" : "it-de.html");
+        return find("it-handbook.html");
     }
 
-    private static Optional<Path> find(String file) {
-        return candidates().stream().map(dir -> dir.resolve(file)).filter(Files::isRegularFile).findFirst();
+    /** Page of the manual that describes the pages of the user interface (target of F1). */
+    static Optional<Path> uiDocumentation() {
+        return find("user-interface.html");
     }
 
-    /** Sprungmarke des Abschnitts zu einer Seite der Oberfläche, passend zur Sprache der Dokumentation. */
+    private static Optional<Path> find(String page) {
+        String lang = I18n.english() ? "en" : "de";
+        return candidates().stream().map(dir -> dir.resolve(lang).resolve(page)).filter(Files::isRegularFile)
+                .findFirst();
+    }
+
+    /** Anchor of the section about a page of the user interface, matching the language of the document. */
     static String anchor(MainView.Page page, Path document) {
-        boolean german = document.getFileName().toString().startsWith("de");
+        boolean german = document.getParent() != null && document.getParent().getFileName().toString().equals("de");
         return switch (page) {
             case RUN -> german ? "ui-ausfuehren" : "ui-run";
-            case PRESENTATIONS -> german ? "ui-praesentationen" : "ui-presentations";
+            case PRESENTATIONS -> "ui-presentations";
             case DATASOURCES -> german ? "ui-datenquellen" : "ui-datasources";
             case COLORS -> german ? "ui-farben" : "ui-colors";
             case LIBRARY -> german ? "ui-bibliothek" : "ui-library";

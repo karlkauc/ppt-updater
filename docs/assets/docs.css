@@ -343,7 +343,8 @@ dl.faq dd { margin: .25em 0 0 0; }
     border-bottom: 1px solid var(--border-muted);
     padding: 12px 0;
   }
-  .toc ol ol { display: none; }
+  .sidebar { display: none; }
+  body.menu-open .sidebar { display: block; }
   main { padding: 24px 16px 60px; }
   .flow { grid-template-columns: 1fr; }
   .flow .arrow { transform: rotate(90deg); }
@@ -358,7 +359,7 @@ dl.faq dd { margin: .25em 0 0 0; }
 }
 
 @media print {
-  .titlebar, .sidebar { display: none; }
+  .titlebar, .sidebar, .pager { display: none; }
   main { padding: 0; }
   pre { white-space: pre-wrap; }
 }
@@ -374,3 +375,92 @@ dl.faq dd { margin: .25em 0 0 0; }
 .diagram text.label { fill: var(--muted); font-size: 12px; }
 .diagram .flowline { stroke: var(--muted); stroke-width: 1.6; fill: none; }
 .diagram marker path { fill: var(--muted); }
+
+/* Pages of the manual in the sidebar: the current page shows its sections */
+.toc > ol > li > a { font-weight: 600; }
+.toc > ol > li.current > a { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .group { margin: 14px 0 4px; padding: 0 18px; font-size: .78rem; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--muted); }
+.toc ol ol ol a { padding-left: 47px; font-size: .82rem; }
+.sidebar-links { margin: 18px 0 0; padding: 0 18px; font-size: .85rem; color: var(--muted); }
+
+.menu-toggle {
+  display: none;
+  font: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--on-accent);
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+/* Search in the title bar */
+.search { position: relative; margin-left: auto; }
+.search input {
+  width: 220px;
+  font: inherit;
+  font-size: .87rem;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, .55);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .16);
+  color: var(--on-accent);
+}
+.search input::placeholder { color: var(--on-accent); opacity: .8; }
+.search input:focus { outline: none; background: var(--bg); color: var(--text); }
+.search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(480px, 92vw);
+  max-height: 70vh;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  z-index: 20;
+}
+.search-results a { display: block; padding: 8px 12px; color: var(--text); border-bottom: 1px solid var(--border-muted); }
+.search-results a:hover { background: var(--hover); text-decoration: none; }
+.search-results small { margin-left: 8px; color: var(--muted); }
+.search-results span { display: block; font-size: .84rem; color: var(--muted); }
+.search-results mark { background: var(--accent-soft); color: inherit; }
+.search-results .none { margin: 0; padding: 10px 12px; color: var(--muted); }
+.tabs { margin-left: 0; }
+
+/* Previous / next page */
+.pager { display: flex; justify-content: space-between; gap: 16px; margin: 56px 0 20px; padding-top: 18px;
+  border-top: 1px solid var(--border-muted); }
+.pager a { display: block; padding: 10px 14px; border: 1px solid var(--border-muted); min-width: 40%; color: var(--text); }
+.pager a:hover { background: var(--hover); text-decoration: none; }
+.pager a small { display: block; color: var(--muted); font-size: .8rem; }
+.pager .next { margin-left: auto; text-align: right; }
+
+/* Start page (GitHub Pages) */
+.landing { max-width: 1040px; margin: 0 auto; padding: 0 24px 64px; }
+.hero { padding: 56px 0 16px; }
+.hero h1 { font-size: 2.4rem; }
+.hero .lead { font-size: 1.2rem; max-width: 760px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 8px; }
+.buttons a { padding: 9px 18px; border: 1px solid var(--accent); color: var(--accent-fg); font-weight: 600; }
+.buttons a.primary { background: var(--accent); color: var(--on-accent); }
+.buttons a:hover { text-decoration: none; background: var(--accent-soft); }
+.buttons a.primary:hover { background: var(--accent-fg); }
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 28px 0; }
+.features div { padding: 16px 18px; border: 1px solid var(--border-muted); border-left: 3px solid var(--accent);
+  background: var(--surface); }
+.features h3 { margin: 0 0 6px; font-size: 1rem; }
+.features p { margin: 0; color: var(--muted); font-size: .92rem; }
+
+@media (max-width: 900px) {
+  .menu-toggle { display: block; }
+  .search input { width: 140px; }
+  .features { grid-template-columns: 1fr; }
+  .hero { padding: 32px 0 8px; }
+}
+@media (max-width: 520px) {
+  .search { display: none; }
+}

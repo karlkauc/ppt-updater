@@ -13,10 +13,10 @@ dependencies {
 val uiScreenshots = project(":ppt-updater-ui").layout.buildDirectory.dir("screenshots")
 val docsArgs = listOf("--root", rootDir.absolutePath)
 
-// ./gradlew docs: erzeugt docs/de.html, docs/en.html und die Screenshots in docs/images
+// ./gradlew docs: writes the site in docs/ (index.html, en/, de/) and the screenshots in docs/images
 tasks.register<JavaExec>("docs") {
     group = "documentation"
-    description = "Erzeugt die HTML-Dokumentation (DE/EN) inkl. Screenshots"
+    description = "Writes the documentation site (EN/DE) including screenshots"
     classpath = sourceSets["main"].runtimeClasspath
     mainClass = "com.pptupdater.docs.DocsGenerator"
     // Screenshots der Oberfläche entstehen in den UI-Tests, die den Ablauf durchspielen
@@ -32,6 +32,7 @@ tasks.test {
     systemProperty("project.root", rootDir.absolutePath)
     inputs.dir(rootDir.resolve("docs"))
     inputs.dir(rootDir.resolve("examples"))
+    inputs.dir(layout.projectDirectory.dir("src/site"))
 }
 
 // ./gradlew testNachweis: Testnachweis der Version aus den Ergebnissen des Builds (build/testnachweis, nicht im Git)
@@ -49,4 +50,15 @@ tasks.register<JavaExec>("testNachweis") {
     args(docsArgs + listOf("--out", testEvidenceDir.get().asFile.absolutePath))
     outputs.dir(testEvidenceDir)
     outputs.upToDateWhen { false }
+}
+
+// ./gradlew docsPages: only the pages (no UI tests, no slide screenshots), e.g. while writing the manual
+tasks.register<JavaExec>("docsPages") {
+    group = "documentation"
+    description = "Writes the documentation pages without regenerating screenshots"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass = "com.pptupdater.docs.DocsGenerator"
+    args(docsArgs + listOf("--no-images"))
+    systemProperty("pptupdater.user", "MUSTER\\mmuster")
+    systemProperty("pptupdater.host", "PC-4711")
 }

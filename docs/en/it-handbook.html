@@ -1,68 +1,61 @@
-<!-- Generiert aus docs/src/it-en.html mit ./gradlew docs – nicht direkt bearbeiten -->
+<!-- Generated from ppt-updater-docs/src/site/it-en.html by ./gradlew docs – do not edit -->
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PPT Updater – IT handbook</title>
-<link rel="stylesheet" href="assets/docs.css">
-<link rel="icon" type="image/png" href="assets/favicon.png">
+<title>IT handbook – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="de" href="../de/it-handbook.html">
 <script>
   try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 </head>
-<body>
+<body data-page="it-handbook">
 <header class="titlebar">
-  <a class="app" href="#top"><img src="assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">IT handbook · Version 0.1.0-SNAPSHOT</span></a>
-  <nav class="tabs" aria-label="Language"><a href="it-de.html">Deutsch</a><a href="it-en.html" aria-current="page">English</a></nav>
-  <button class="theme-toggle" type="button" onclick="toggleTheme()">Light/Dark</button>
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Language"><a href="it-handbook.html" hreflang="en" aria-current="page">English</a><a href="../de/it-handbook.html" hreflang="de">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Light/Dark">Light/Dark</button>
 </header>
 <div class="layout">
-<nav class="sidebar" aria-label="Contents">
-  <p class="sidebar-title">Contents</p>
+<nav id="sidebar" class="sidebar" aria-label="Contents">
+  <p class="sidebar-title">Manual</p>
   <div class="toc">
     <ol>
-      <li><a href="#system">System overview</a>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="user-interface.html">User interface</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Number and date formats</a></li>
+      <li><a href="run-report.html">Run and report</a></li>
+      <li><a href="cli.html">Command line</a></li>
+      <li><a href="messages-faq.html">Messages and FAQ</a></li>
+      <li><a href="operation.html">Operation and security</a></li>
+      <li><a href="changes.html">Changes</a></li>
+    </ol>
+    <p class="group">For IT departments</p>
+    <ol>
+      <li class="current"><a href="it-handbook.html" aria-current="page">IT handbook</a>
         <ol>
-          <li><a href="#components">Components</a></li>
-          <li><a href="#locations">Where things are</a></li>
+          <li><a href="#system">System overview</a><ol><li><a href="#components">Components</a></li><li><a href="#locations">Where things are</a></li></ol></li>
+          <li><a href="#data-flows">Data flows</a><ol><li><a href="#data">Data at a glance</a></li><li><a href="#network">Network connections</a></li><li><a href="#personal-data">Personal data</a></li></ol></li>
+          <li><a href="#security-concept">Security concept</a><ol><li><a href="#objectives">Protection objectives</a></li><li><a href="#measures">Threats and measures</a></li><li><a href="#supply-chain">Supply chain</a></li><li><a href="#residual-risks">Residual risks</a></li></ol></li>
+          <li><a href="#operations">Operations guide</a><ol><li><a href="#installation">Installation</a></li><li><a href="#backup">Workspace and backup</a></li><li><a href="#scheduled-runs">Scheduled runs and exit codes</a></li><li><a href="#monitoring">Logs and monitoring</a></li><li><a href="#updating">Updates and format version</a></li><li><a href="#uninstall">Uninstalling</a></li><li><a href="#troubleshooting">Common problems</a></li></ol></li>
+          <li><a href="#test-evidence">Test evidence</a><ol><li><a href="#test-strategy">Test strategy</a></li><li><a href="#evidence-per-version">Evidence per version</a></li></ol></li>
+          <li><a href="#appendix">Appendix</a></li>
         </ol>
       </li>
-      <li><a href="#data-flows">Data flows</a>
-        <ol>
-          <li><a href="#data">Data at a glance</a></li>
-          <li><a href="#network">Network connections</a></li>
-          <li><a href="#personal-data">Personal data</a></li>
-        </ol>
-      </li>
-      <li><a href="#security-concept">Security concept</a>
-        <ol>
-          <li><a href="#objectives">Protection objectives</a></li>
-          <li><a href="#measures">Threats and measures</a></li>
-          <li><a href="#supply-chain">Supply chain</a></li>
-          <li><a href="#residual-risks">Residual risks</a></li>
-        </ol>
-      </li>
-      <li><a href="#operations">Operations guide</a>
-        <ol>
-          <li><a href="#installation">Installation</a></li>
-          <li><a href="#backup">Workspace and backup</a></li>
-          <li><a href="#scheduled-runs">Scheduled runs and exit codes</a></li>
-          <li><a href="#monitoring">Logs and monitoring</a></li>
-          <li><a href="#updating">Updates and format version</a></li>
-          <li><a href="#uninstall">Uninstalling</a></li>
-          <li><a href="#troubleshooting">Common problems</a></li>
-        </ol>
-      </li>
-      <li><a href="#test-evidence">Test evidence</a>
-        <ol>
-          <li><a href="#test-strategy">Test strategy</a></li>
-          <li><a href="#evidence-per-version">Evidence per version</a></li>
-        </ol>
-      </li>
-      <li><a href="#appendix">Appendix</a></li>
     </ol>
   </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
 </nav>
 
 <main>
@@ -70,7 +63,7 @@
 
 <h1 id="top">IT handbook</h1>
 <p class="lead">Documents for IT, information security and operations: what PPT Updater does, which data flows where, how the app is protected, how to run it and how it was tested.</p>
-<div class="callout"><strong>User documentation</strong><p>Usage, configuration and all commands are described in the <a href="en.html">documentation</a>. This handbook links to it where relevant.</p></div>
+<div class="callout"><strong>User documentation</strong><p>Usage, configuration and all commands are described in the <a href="index.html">documentation</a>. This handbook links to it where relevant.</p></div>
 
 <!-- ================================================================== -->
 <h2 id="system">System overview</h2>
@@ -90,7 +83,7 @@
 <div class="table-wrap"><table>
   <tr><th>What</th><th>Location (Windows)</th><th>Content</th></tr>
   <tr><td>Program</td><td><code>%LOCALAPPDATA%\PPT Updater</code> (installer, per user) or the unpacked folder (portable)</td><td>Programs, Java runtime, documentation (<code>docs</code>), third-party licenses and SBOM (<code>licenses</code>). Only read.</td></tr>
-  <tr><td>Workspace</td><td>freely chosen, local or network drive</td><td>Configuration (<code>datasources.json</code>, <code>colors.json</code>, <code>libraries.json</code>, <code>presentations/</code>), templates, query library, created presentations and run reports (<code>output/</code>). See <a href="en.html#workspace">workspace</a>.</td></tr>
+  <tr><td>Workspace</td><td>freely chosen, local or network drive</td><td>Configuration (<code>datasources.json</code>, <code>colors.json</code>, <code>libraries.json</code>, <code>presentations/</code>), templates, query library, created presentations and run reports (<code>output/</code>). See <a href="user-interface.html#workspace">workspace</a>.</td></tr>
   <tr><td>Passwords</td><td>the user's Windows Credential Manager, entries “PPT Updater/&lt;id&gt;”</td><td>Passwords of the data sources, encrypted by Windows (DPAPI). Alternatively environment variables (<code>passwordEnv</code>).</td></tr>
   <tr><td>Settings</td><td>Registry <code>HKCU\Software\JavaSoft\Prefs\com\pptupdater\ui</code></td><td>Recently used workspaces, window size, theme, language. No passwords.</td></tr>
   <tr><td>Log</td><td><code>%LOCALAPPDATA%\PPT Updater\logs\ppt-updater.log</code></td><td>Activity of the user interface, error messages. Rotated at 5 MB, one previous file. Command line: only with <code>--log-file</code>.</td></tr>
@@ -159,13 +152,13 @@
   <tr><td>Run report per run</td><td>app → <code>&lt;output&gt;.report.json</code></td><td>next to the presentation</td><td>like the presentation</td><td>like <code>output/</code></td></tr>
   <tr><td>Log of the user interface</td><td>app → user profile</td><td>two files of at most 5 MB</td><td>rotating</td><td>user, support on request</td></tr>
 </table></div>
-<p>The run report contains, per shape, the status, data source, SQL text or reference into the query library, row count, checksums of template, query and result, and the inserted texts (origin of each value). Table and chart contents are not in the run report, only their checksum. Details: <a href="en.html#report">run report</a>.</p>
+<p>The run report contains, per shape, the status, data source, SQL text or reference into the query library, row count, checksums of template, query and result, and the inserted texts (origin of each value). Table and chart contents are not in the run report, only their checksum. Details: <a href="run-report.html#report">run report</a>.</p>
 
 <h3 id="network">Network connections</h3>
 <ul>
   <li><strong>Outgoing</strong> only to the data sources in <code>datasources.json</code>: databases via JDBC (host and port of the server) and REST APIs via <code>https</code>. Excel, CSV and fixed values are files or configuration without network traffic.</li>
   <li><strong>Incoming</strong> none: the app opens no port.</li>
-  <li>REST APIs use the proxy from the Windows settings (Internet Options of the signed-in or service account). Per data source, <code>proxy</code> sets a fixed proxy or <code>none</code> (see <a href="en.html#rest">REST interfaces</a>). Start options such as <code>-Dhttps.proxyHost=…</code> or <code>-Djava.net.useSystemProxies=false</code> take precedence. Proxies requiring authentication (HTTP 407) are not supported; JDBC connections never use the proxy.</li>
+  <li>REST APIs use the proxy from the Windows settings (Internet Options of the signed-in or service account). Per data source, <code>proxy</code> sets a fixed proxy or <code>none</code> (see <a href="configuration.html#rest">REST interfaces</a>). Start options such as <code>-Dhttps.proxyHost=…</code> or <code>-Djava.net.useSystemProxies=false</code> take precedence. Proxies requiring authentication (HTTP 407) are not supported; JDBC connections never use the proxy.</li>
   <li>The workspace may be on a network drive; its share permissions then apply.</li>
 </ul>
 
@@ -192,13 +185,13 @@
 <div class="table-wrap"><table>
   <tr><th>Threat</th><th>Measure</th></tr>
   <tr><td>Passwords in configuration files or on the network drive</td><td>A <code>password</code> field and passwords in JDBC URLs are rejected. Passwords come from the Windows Credential Manager (per user) or from environment variables (<code>passwordEnv</code>). Driver error messages are cleaned of passwords (<code>***</code>).</td></tr>
-  <tr><td>Changing data in the database</td><td>Read-only connections, auto-commit off, rollback at the end. Only single <code>SELECT</code>/<code>WITH</code> statements; writing or locking keywords are rejected before sending. Recommended: database user with read-only rights (<a href="en.html#administration">administration</a>).</td></tr>
+  <tr><td>Changing data in the database</td><td>Read-only connections, auto-commit off, rollback at the end. Only single <code>SELECT</code>/<code>WITH</code> statements; writing or locking keywords are rejected before sending. Recommended: database user with read-only rights (<a href="operation.html#administration">administration</a>).</td></tr>
   <tr><td>SQL injection through run parameters</td><td>Parameters are always passed as bound values, never inserted into the SQL text.</td></tr>
   <tr><td>Code execution through JDBC URLs</td><td>JDBC URLs are checked; for H2 (demo only) <code>INIT</code> is only allowed as <code>RUNSCRIPT FROM</code> a local file. Additional drivers only from the <code>drivers</code> folder next to <code>datasources.json</code>.</td></tr>
   <tr><td>Data leaks through REST APIs</td><td>Authentication only over <code>https</code>, no credentials in addresses, no redirects, only <code>GET</code>.</td></tr>
   <tr><td>Overloading databases</td><td>Time limit per query and for connecting (<code>queryTimeoutSeconds</code>), maximum rows (<code>maxRows</code>), at most <code>maxConnections</code> simultaneous connections per source.</td></tr>
   <tr><td>Half-written or damaged presentations</td><td>Atomic writing via a temporary file in the target folder. Binding errors are detected before anything is changed; the shape stays as in the template and the run report names the error.</td></tr>
-  <tr><td>Passing on confidential presentations</td><td>Optionally encrypted output (AES-256, password from an environment variable, <a href="en.html#presentation"><code>protection</code></a>) and marking as final (<code>markFinal</code>).</td></tr>
+  <tr><td>Passing on confidential presentations</td><td>Optionally encrypted output (AES-256, password from an environment variable, <a href="configuration.html#presentation"><code>protection</code></a>) and marking as final (<code>markFinal</code>).</td></tr>
   <tr><td>Unnoticed changes to shared queries</td><td>Central query library read-only (<code>"readOnly": true</code>); the run report records reference and checksum of the version used.</td></tr>
   <tr><td>Configuration files of a newer version</td><td>Every file carries a format version (<code>formatVersion</code>); newer formats are rejected with a clear message instead of being misread.</td></tr>
   <tr><td>Tampered installation package</td><td>Packages are only built in the release workflow; with a configured certificate the installer and programs are signed (with timestamp).</td></tr>
@@ -208,7 +201,7 @@
 <ul>
   <li><strong>Software bill of materials (SBOM):</strong> every package contains <code>licenses/ppt-updater-sbom.cdx.json</code> (CycloneDX) with all shipped libraries including version, checksum and license. It can be imported into tools such as Dependency-Track.</li>
   <li><strong>Vulnerability scan:</strong> before every release OWASP Dependency-Check checks all libraries against the National Vulnerability Database. From CVSS 7 there is no release; consciously accepted findings are listed with reason and expiry date in <code>config/dependency-check/suppressions.xml</code>.</li>
-  <li><strong>Licenses:</strong> the build fails if a library has no license or one that is not approved. The list is shipped as <code>licenses/THIRD-PARTY-LICENSES.html</code> and shown under <em>File → Info</em> in the app (<a href="en.html#licenses">third-party licenses and SBOM</a>).</li>
+  <li><strong>Licenses:</strong> the build fails if a library has no license or one that is not approved. The list is shipped as <code>licenses/THIRD-PARTY-LICENSES.html</code> and shown under <em>File → Info</em> in the app (<a href="operation.html#licenses">third-party licenses and SBOM</a>).</li>
   <li><strong>Static analysis:</strong> SpotBugs runs in every build and fails on new findings.</li>
   <li><strong>Source code and license:</strong> PPT Updater is open source under the Apache License 2.0; the source code can be fully reviewed and built yourself (<code>./gradlew build</code>). Security vulnerabilities are reported privately via the GitHub repository's “private vulnerability reporting” (<code>SECURITY.md</code>), not through public issues.</li>
   <li><strong>Library updates:</strong> regularly via <code>./gradlew dependencyUpdates</code>; Java and JavaFX in LTS version 25.</li>
@@ -231,8 +224,8 @@
   <li><strong>Installer</strong> (<code>.msi</code>): per-user installation without administrator rights, silently e.g. with <code>msiexec /i "PPT Updater-1.0.0.msi" /qn</code>. A newer installer replaces the existing version.</li>
   <li><strong>Portable ZIP file:</strong> unpack, done. Suitable for servers and the Task Scheduler; no registry entries apart from the user interface settings.</li>
   <li><strong>Requirements:</strong> Windows 10/11 64-bit, network access to the data sources. No Java needed. For PDF output LibreOffice (or its path in <code>PPT_UPDATER_SOFFICE</code>).</li>
-  <li><strong>Database access:</strong> one user with read-only rights per data source (examples under <a href="en.html#administration">administration</a>). Store passwords once per Windows user with <code>ppt-updater password set &lt;id&gt;</code> or use <code>passwordEnv</code>.</li>
-  <li>Check after setting up: <code>ppt-updater test-connection -d datasources.json</code> and <code>ppt-updater validate --queries …</code> (<a href="en.html#cmd-test-connection">test-connection</a>, <a href="en.html#cmd-validate">validate</a>).</li>
+  <li><strong>Database access:</strong> one user with read-only rights per data source (examples under <a href="operation.html#administration">administration</a>). Store passwords once per Windows user with <code>ppt-updater password set &lt;id&gt;</code> or use <code>passwordEnv</code>.</li>
+  <li>Check after setting up: <code>ppt-updater test-connection -d datasources.json</code> and <code>ppt-updater validate --queries …</code> (<a href="cli.html#cmd-test-connection">test-connection</a>, <a href="cli.html#cmd-validate">validate</a>).</li>
 </ul>
 
 <h3 id="backup">Workspace and backup</h3>
@@ -244,7 +237,7 @@
 </ul>
 
 <h3 id="scheduled-runs">Scheduled runs and exit codes</h3>
-<p>Scheduled runs use the command line, e.g. via the Windows Task Scheduler (example under <a href="en.html#scheduler">scheduled runs</a>). The task runs under a service account; store its passwords under exactly that account. The exit code shows the result and appears in the Task Scheduler as “Last Run Result”:</p>
+<p>Scheduled runs use the command line, e.g. via the Windows Task Scheduler (example under <a href="operation.html#scheduler">scheduled runs</a>). The task runs under a service account; store its passwords under exactly that account. The exit code shows the result and appears in the Task Scheduler as “Last Run Result”:</p>
 <div class="table-wrap"><table>
   <tr><th>Code</th><th>Meaning</th><th>Response in operations</th></tr>
   <tr><td><code>0</code></td><td>All bindings OK.</td><td>none</td></tr>
@@ -264,8 +257,8 @@
 <h3 id="updating">Updates and format version</h3>
 <ul>
   <li>A new installer is installed over the old version; workspaces, settings and passwords are kept.</li>
-  <li>Every configuration file carries <code>formatVersion</code>. A newer app reads older files and upgrades them to its format the next time they are saved. An older app rejects files of a newer format with a clear message. With shared workspaces, therefore update <strong>all workstations at the same time</strong> (<a href="en.html#format-version">format version and updates</a>).</li>
-  <li>Before an update, read the test evidence and the changes of the new version (<a href="en.html#changes">changes</a>).</li>
+  <li>Every configuration file carries <code>formatVersion</code>. A newer app reads older files and upgrades them to its format the next time they are saved. An older app rejects files of a newer format with a clear message. With shared workspaces, therefore update <strong>all workstations at the same time</strong> (<a href="configuration.html#format-version">format version and updates</a>).</li>
+  <li>Before an update, read the test evidence and the changes of the new version (<a href="changes.html#changes">changes</a>).</li>
 </ul>
 
 <h3 id="uninstall">Uninstalling</h3>
@@ -286,7 +279,7 @@
   <tr><td>Output cannot be written</td><td>The file is open in PowerPoint, or write access to <code>output/</code> is missing.</td></tr>
   <tr><td>SmartScreen warning on start</td><td>The package is unsigned; “More info → Run anyway”, or distribute a signed version.</td></tr>
 </table></div>
-<p>All messages of the app with cause and solution: <a href="en.html#messages">messages and troubleshooting</a>.</p>
+<p>All messages of the app with cause and solution: <a href="messages-faq.html#messages">messages and troubleshooting</a>.</p>
 
 <!-- ================================================================== -->
 <h2 id="test-evidence">Test evidence</h2>
@@ -318,36 +311,15 @@
   <tr><td>NOTICE files and license texts of the libraries</td><td><code>licenses/NOTICE.txt</code>, <code>licenses/libraries/&lt;library&gt;/</code></td></tr>
   <tr><td>Licenses of the Java runtime</td><td><code>runtime/legal</code> in the program folder</td></tr>
   <tr><td>Test evidence</td><td><code>docs/testnachweis-en.html</code> in the program folder (see <a href="#evidence-per-version">evidence per version</a>)</td></tr>
-  <tr><td>Documentation</td><td><a href="en.html">en.html</a>, in the app via <em>Help</em> (<kbd>F1</kbd>)</td></tr>
-  <tr><td>Security in the documentation</td><td><a href="en.html#security">security</a>, <a href="en.html#passwords">passwords</a>, <a href="en.html#administration">administration</a></td></tr>
+  <tr><td>Documentation</td><td><a href="index.html">Manual</a> (<code>docs/en/</code>), in the app via <em>Help</em> (<kbd>F1</kbd>)</td></tr>
+  <tr><td>Security in the documentation</td><td><a href="operation.html#security">security</a>, <a href="configuration.html#passwords">passwords</a>, <a href="operation.html#administration">administration</a></td></tr>
 </table></div>
 
+<nav class="pager"><a class="previous" href="changes.html"><small>Previous</small>Changes</a></nav>
 <p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
 </div>
 </main>
 </div>
-<script>
-  function toggleTheme() {
-    var root = document.documentElement;
-    var dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = dark ? "light" : "dark";
-    try { localStorage.setItem("docs-theme", root.dataset.theme); } catch (e) {}
-  }
-  (function () {
-    if (!("IntersectionObserver" in window)) return;
-    var links = {};
-    document.querySelectorAll(".toc a[href^='#']").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
-    var current = null;
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting || !links[e.target.id]) return;
-        if (current) current.removeAttribute("aria-current");
-        current = links[e.target.id];
-        current.setAttribute("aria-current", "location");
-      });
-    }, { rootMargin: "-56px 0px -70% 0px" });
-    document.querySelectorAll("h2[id], h3[id]").forEach(function (h) { observer.observe(h); });
-  })();
-</script>
+<script src="../assets/docs.js"></script>
 </body>
 </html>

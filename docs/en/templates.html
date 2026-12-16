@@ -1,0 +1,194 @@
+<!-- Generated from ppt-updater-docs/src/site/en.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Templates – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="de" href="../de/templates.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="templates">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Language"><a href="templates.html" hreflang="en" aria-current="page">English</a><a href="../de/templates.html" hreflang="de">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Light/Dark">Light/Dark</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Contents">
+  <p class="sidebar-title">Manual</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="user-interface.html">User interface</a></li>
+      <li class="current"><a href="templates.html" aria-current="page">Templates</a>
+        <ol>
+          <li><a href="#template">Preparing a template</a></li>
+          <li><a href="#excel">Excel templates</a><ol><li><a href="#excel-ziele">Naming targets</a></li><li><a href="#excel-text">Text in cells</a></li><li><a href="#excel-tabelle">Tables</a></li><li><a href="#excel-chart">Charts and pictures</a></li></ol></li>
+          <li><a href="#word">Word templates</a><ol><li><a href="#word-ziele">Naming targets</a></li><li><a href="#word-text">Text</a></li><li><a href="#word-tabelle">Tables, charts and pictures</a></li></ol></li>
+        </ol>
+      </li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Number and date formats</a></li>
+      <li><a href="run-report.html">Run and report</a></li>
+      <li><a href="cli.html">Command line</a></li>
+      <li><a href="messages-faq.html">Messages and FAQ</a></li>
+      <li><a href="operation.html">Operation and security</a></li>
+      <li><a href="changes.html">Changes</a></li>
+    </ol>
+    <p class="group">For IT departments</p>
+    <ol>
+      <li><a href="it-handbook.html">IT handbook</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1>Templates</h1>
+
+<h2 id="template">Preparing a template</h2>
+
+<p>The app binds <strong>shape names</strong> to queries, not slide numbers. Slides may therefore be reordered; the names stay stable.</p>
+
+<h3>Naming shapes</h3>
+<ol>
+  <li>Open the presentation in PowerPoint.</li>
+  <li>Open the Selection Pane: <em>Home → Arrange → Selection Pane</em> or <kbd>Alt</kbd>+<kbd>F10</kbd>.</li>
+  <li>Select a shape, double-click its name in the Selection Pane and enter a unique name.</li>
+  <li>Save as the template (a regular <code>.pptx</code> file).</li>
+</ol>
+
+<p>Alternatively in the app: click the shape in the <a href="user-interface.html#slide-preview">slide preview</a> and choose <a href="user-interface.html#rename-shape">Rename</a>.</p>
+
+<p>A prefix per kind has proven useful:</p>
+<div class="table-wrap"><table>
+  <tr><th>Prefix</th><th>Kind</th><th>Example</th></tr>
+  <tr><td><code>txt_</code></td><td>Text box or shape with text</td><td><code>txt_as_of_date</code>, <code>txt_fund_name</code></td></tr>
+  <tr><td><code>tbl_</code></td><td>Table</td><td><code>tbl_key_figures</code></td></tr>
+  <tr><td><code>chart_</code></td><td>Chart</td><td><code>chart_performance</code></td></tr>
+</table></div>
+
+<ul>
+  <li><strong>Same name on several slides:</strong> allowed and useful, e.g. a footer <code>txt_footer</code> on every slide. The binding fills all occurrences.</li>
+  <li><strong>Groups:</strong> shapes inside groups are found.</li>
+  <li><strong>Text:</strong> type placeholders such as <code>{asOfDate}</code> directly into the text. The inserted value takes over the formatting of the placeholder (font, colour, bold).</li>
+  <li><strong>Tables:</strong> create the header row(s) and at least one data row, formatted the way all data rows should look.</li>
+  <li><strong>Charts:</strong> insert a regular PowerPoint chart with any sample data and style it. The number and order of data series should match the binding. If values can be negative, set the category axis labels to <em>Format Axis → Labels → Label Position: Low</em> so they sit at the bottom edge rather than inside the negative columns.</li>
+</ul>
+
+<div class="callout"><strong>Tip</strong><p>The tab <a href="user-interface.html#ui-presentations">template shapes</a> or the command <a href="cli.html#cmd-shapes"><code>shapes</code></a> shows which named shapes the app finds in a template.</p></div>
+
+
+<h2 id="excel">Excel templates</h2>
+<p>Instead of a PowerPoint template, an Excel workbook (<code>.xlsx</code>, as a template <code>.xltx</code>) can be filled as well, and likewise a <a href="#word">Word document</a>. The format follows from the extension of <code>template</code>; <code>output</code> must then end in <code>.xlsx</code>. Parameters, checks, series runs, the query library, document properties, encryption, PDF and the report work as with PowerPoint. Example: <code>examples/risk-report.json</code> with <code>RiskReport_Template.xlsx</code>; the demo of the user interface contains it as “Fund Risk Report (Excel)”.</p>
+
+<h3 id="excel-ziele">Naming targets</h3>
+<p>For Excel, <code>shape</code> names a <strong>target</strong>. The app looks in this order:</p>
+<div class="table-wrap"><table>
+  <tr><th>Target</th><th>Create in Excel</th><th>Binding types</th></tr>
+  <tr><td>Excel table</td><td><em>Insert → Table</em>, name under <em>Table Design → Table Name</em></td><td><code>table</code>, <code>text</code></td></tr>
+  <tr><td>Named range</td><td><em>Formulas → Name Manager</em> (scope: workbook, contiguous range)</td><td><code>table</code>, <code>text</code></td></tr>
+  <tr><td>Chart, picture, shape</td><td>Name in the selection pane (<em>Home → Find &amp; Select → Selection Pane</em>)</td><td><code>chart</code>, <code>image</code>, <code>text</code></td></tr>
+  <tr><td>Sheet</td><td>Name of the worksheet</td><td><code>text</code></td></tr>
+</table></div>
+<p>The binding types <code>slide</code> and <code>shape</code>, <code>rowsPerSlide</code>, <code>append</code>, <code>target: notes</code> and <code>rows: paragraphs</code> exist for PowerPoint only; <a href="cli.html#cmd-validate">validation</a> reports them before the run.</p>
+<pre class="command"><code>ppt-updater shapes -c risk-report.json</code></pre>
+<pre class="terminal"><code>Targets in RiskReport_Template.xlsx:
+  Kind         Name                       Location                     Binding
+  Table        tbl_key_figures            Report!A6:C8                 table
+  Range        kf_volatility              Report!B4                    text
+  Range        positions                  Positions!A1:E3              table
+  Chart        chart_performance          Report!E3                    chart
+  Chart        chart_risk                 Report!E20                   chart
+  Image        img_logo                   Report!N1                    image
+  Sheet        Report                     Report                       text
+  Sheet        Positions                  Positions                    -
+  Sheet        Data                       Data                         -</code></pre>
+
+<h3 id="excel-text">Text in cells</h3>
+<ul>
+  <li><strong>Sheet or range:</strong> placeholders such as <code>{fund_name}</code> are replaced in all cells of the target, for a sheet also in headers and footers. If a cell consists of a single placeholder without format, it gets the value with its type (number, date, boolean) so that formulas keep calculating.</li>
+  <li><strong>Named single cell without placeholders:</strong> receives the first value of the query, also typed. A date gets a date format if the cell has none.</li>
+  <li><code>rules</code> colour the changed cells; <code>links</code> set a cell hyperlink (a cell has at most one).</li>
+</ul>
+
+<h3 id="excel-tabelle">Tables</h3>
+<ul>
+  <li>The target is an Excel table or a named range. Header and totals rows of an Excel table count automatically; for a range, <code>headerRows</code> and <code>footerRows</code> apply.</li>
+  <li>The last data row of the template is the <strong>format template</strong>. Missing rows are inserted after it; formulas, named ranges, conditional formatting, the table range and chart references that end at it grow along (e.g. <code>SUM(D2:D2)</code> in the totals row becomes <code>SUM(D2:D21)</code>). Surplus rows are removed.</li>
+  <li>Values are written with their type so that the number formats of the template apply. A format in <code>columns</code> (e.g. <code>weight:0.0 %</code>) writes the formatted text instead.</li>
+  <li>If the query returns no rows, one empty data row remains. Further options as with PowerPoint: <code>columns</code>, <code>rules</code>, <code>mergeColumns</code>, <code>dynamicColumns</code>.</li>
+  <li>Excel recalculates formulas when the file is opened.</li>
+</ul>
+
+<h3 id="excel-chart">Charts and pictures</h3>
+<ul>
+  <li>A chart in Excel reads its values from cells. The app writes the data into the cells the series of the template refer to (categories and values per series, downwards from the first cell) and adjusts the references to the new number of rows. <strong>Cells below these ranges are overwritten</strong> – best put chart data on a sheet of its own, like the sheet “Daten” in the demo.</li>
+  <li>Options as with PowerPoint: <code>mapping</code>, <code>axis</code>, <code>dataLabels</code>, <code>numberFormat</code>, colours, <code>altText</code>.</li>
+  <li>Pictures are fitted into the frame of the template keeping their aspect ratio; SVG images as a PNG preview.</li>
+</ul>
+
+
+<h2 id="word">Word templates</h2>
+<p>Word documents (<code>.docx</code>, as a template <code>.dotx</code>) are filled the same way; <code>output</code> then ends in <code>.docx</code>. Example: <code>examples/factsheet.json</code> with <code>Factsheet_Template.docx</code>, in the demo of the user interface “Fund Summary (Word)”.</p>
+
+<h3 id="word-ziele">Naming targets</h3>
+<div class="table-wrap"><table>
+  <tr><th>Target</th><th>Create in Word</th><th>Binding types</th></tr>
+  <tr><td>Content control</td><td><em>Developer → Controls</em>, then <em>Properties → Tag</em> (or title)</td><td><code>text</code>; with exactly one table <code>table</code>, with only one picture or chart <code>image</code>/<code>chart</code></td></tr>
+  <tr><td>Bookmark</td><td>Select text, <em>Insert → Link → Bookmark</em></td><td><code>text</code></td></tr>
+  <tr><td>Table</td><td><em>Table Properties → Alt Text → Title</em></td><td><code>table</code>, <code>text</code></td></tr>
+  <tr><td>Picture, chart</td><td>Name in the selection pane (<em>Home → Select → Selection Pane</em>) or title in the alt text</td><td><code>image</code>, <code>chart</code> (a chart also <code>text</code> for its title)</td></tr>
+  <tr><td>Whole document</td><td>fixed name <code>document</code></td><td><code>text</code></td></tr>
+</table></div>
+<p>If a name occurs more than once, the kind higher up wins. In addition to the restrictions for <a href="#excel">Excel</a>, <code>links</code> and <code>dynamicColumns</code> exist for PowerPoint and Excel only.</p>
+<pre class="command"><code>ppt-updater shapes -c factsheet.json</code></pre>
+<pre class="terminal"><code>Targets in Factsheet_Template.docx:
+  Kind         Name                       Location                     Binding
+  Text         ctl_comment                Main text                    text
+  Bookmark     bm_currency                Main text                    text
+  Table        tbl_key_figures            Main text                    table
+  Table        tbl_positions              Main text                    table
+  Image        img_logo                   Main text                    image
+  Chart        chart_performance          Main text                    chart
+  Chart        chart_risk                 Main text                    chart
+  Text         Comment                    Main text                    -
+  Document     document                   whole document               text</code></pre>
+
+<h3 id="word-text">Text</h3>
+<ul>
+  <li><strong><code>document</code>:</strong> replaces placeholders such as <code>{fund_name}</code> in the main text, in headers and footers and in text boxes. It skips content controls with a tag and tables with a title – those are filled by their own bindings.</li>
+  <li><strong>Content control and bookmark:</strong> placeholders inside are replaced; without placeholders the first value of the query replaces the whole text. An empty bookmark gets the value in the format of the text before it. A content control loses its grey placeholder text.</li>
+  <li>Word often splits text invisibly into several pieces (spell checking, revisions). Placeholders are found nevertheless; the value takes the format of the start of the placeholder. Line breaks in the value become line breaks in Word.</li>
+  <li><code>rules</code> colour the inserted values (font, shading, bold, italic).</li>
+</ul>
+
+<h3 id="word-tabelle">Tables, charts and pictures</h3>
+<ul>
+  <li><strong>Tables</strong> as with PowerPoint: <code>headerRows</code> (default 1) and <code>footerRows</code> stay, the last data row is the format template, missing rows are inserted as copies, surplus rows removed. <code>columns</code> with formats, <code>rules</code> (cell shading for <code>fill</code>), <code>mergeColumns</code> (vertically merged cells) and totals in the footer (<code>{count}</code>, <code>{column:format}</code>) work the same. A header row with “Repeat as header row” appears on every page.</li>
+  <li><strong>Charts</strong> as with PowerPoint; the data lives in the embedded workbook of the chart.</li>
+  <li><strong>Pictures</strong> keep their aspect ratio and are fitted into the frame of the template; SVG as a PNG preview.</li>
+</ul>
+
+<nav class="pager"><a class="previous" href="user-interface.html"><small>Previous</small>User interface</a><a class="next" href="tutorial.html"><small>Next</small>Tutorial</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

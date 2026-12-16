@@ -1,0 +1,671 @@
+<!-- Generated from ppt-updater-docs/src/site/en.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command line – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="de" href="../de/cli.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="cli">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Language"><a href="cli.html" hreflang="en" aria-current="page">English</a><a href="../de/cli.html" hreflang="de">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Light/Dark">Light/Dark</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Contents">
+  <p class="sidebar-title">Manual</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="user-interface.html">User interface</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Number and date formats</a></li>
+      <li><a href="run-report.html">Run and report</a></li>
+      <li class="current"><a href="cli.html" aria-current="page">Command line</a>
+        <ol>
+          <li><a href="#cmd-run">run – create a presentation</a></li>
+          <li><a href="#cmd-validate">validate – check a configuration</a></li>
+          <li><a href="#cmd-shapes">shapes – list the shapes of a template</a></li>
+          <li><a href="#cmd-test-connection">test-connection – check connections</a></li>
+          <li><a href="#cmd-library">library – show and check the query library</a></li>
+          <li><a href="#cmd-password">password – store passwords</a></li>
+          <li><a href="#exit-codes">Exit codes</a></li>
+        </ol>
+      </li>
+      <li><a href="messages-faq.html">Messages and FAQ</a></li>
+      <li><a href="operation.html">Operation and security</a></li>
+      <li><a href="changes.html">Changes</a></li>
+    </ol>
+    <p class="group">For IT departments</p>
+    <ol>
+      <li><a href="it-handbook.html">IT handbook</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1 id="cli">Command line</h1>
+<p>Every command shows its options with <code>--help</code>. Overview:</p>
+<pre class="terminal"><code>Usage: ppt-updater [-hV] [--lang=&lt;language&gt;] [COMMAND]
+Updates PowerPoint presentations from databases.
+  -h, --help              Show this help message and exit.
+      --lang=&lt;language&gt;   Language of output and messages: de or en (default:
+                            environment variable PPT_UPDATER_LANG, otherwise
+                            the system language).
+  -V, --version           Print version information and exit.
+Commands:
+  run              Creates an updated presentation and a run report.
+  validate         Checks configuration, data sources and template without
+                     running queries.
+  shapes           Lists the named shapes or targets of a template; with
+                     --config also which ones are bound.
+  test-connection  Checks the connection to data sources (all or the given
+                     ones).
+  library          Show and check the query library.
+  password         Manage data source passwords in the Windows Credential
+                     Manager.
+
+Exit codes:
+  0   All bindings OK
+  1   Output created, with warnings
+  2   Output created, at least one binding failed
+  3   No run possible (command line, configuration, parameters, files)
+  4   Internal error</code></pre>
+
+<h3 id="cmd-run">run – create a presentation</h3>
+<pre class="terminal"><code>Usage: ppt-updater run [-hvV] [--excel] [--json] [--pdf] [--series] -c=&lt;file&gt;
+                       [-d=&lt;file&gt;] [--lang=&lt;language&gt;] [--log-file=&lt;file&gt;]
+                       [-o=&lt;directory&gt;] [--password-env=&lt;variable&gt;]
+                       [-p=&lt;name=value&gt;]... [--series-values=&lt;value&gt;[,
+                       &lt;value&gt;...]]...
+Creates an updated presentation and a run report.
+  -c, --config=&lt;file&gt;        Presentation configuration (JSON)
+  -d, --datasources=&lt;file&gt;   Data sources (JSON); default: datasources.json
+                               next to the configuration
+      --excel                Also save the run report as an Excel file next to
+                               the output
+  -h, --help                 Show this help message and exit.
+      --json                 Print the run report as JSON instead of text
+      --lang=&lt;language&gt;      Language of output and messages: de or en
+                               (default: environment variable PPT_UPDATER_LANG,
+                               otherwise the system language).
+      --log-file=&lt;file&gt;      Write the log to this file instead of the console
+                               (e.g. for scheduled runs)
+  -o, --output-dir=&lt;directory&gt;
+                             Output directory; default: directory of the
+                               configuration
+  -p, --param=&lt;name=value&gt;   Run parameter, e.g. asOfDate=31.10.2026
+                               (repeatable)
+      --password-env=&lt;variable&gt;
+                             Encrypt the output with the password from this
+                               environment variable (overrides 'protection')
+      --pdf                  Also create a PDF next to the presentation
+                               (requires LibreOffice)
+      --series               Series run: one presentation per value of the
+                               series parameter
+      --series-values=&lt;value&gt;[,&lt;value&gt;...]
+                             Values for the series run instead of the
+                               configured ones, e.g. F001,F002
+  -v, --verbose              Verbose log output
+  -V, --version              Print version information and exit.
+
+Example:
+  ppt-updater run -c monthly-report.json -p asOfDate=31.10.2026 -p fundId=F001</code></pre>
+<ul>
+  <li><code>--config</code>: presentation configuration.</li>
+  <li><code>--datasources</code>: data sources; default is <code>datasources.json</code> in the configuration’s directory.</li>
+  <li><code>--param</code>: run parameter as <code>name=value</code>, once per parameter.</li>
+  <li><code>--output-dir</code>: target directory; default is the configuration’s directory.</li>
+  <li><code>--json</code>: print the report as JSON to standard output, e.g. for further processing.</li>
+  <li><code>--excel</code>: also save the report as an Excel file <code>&lt;output&gt;.report.xlsx</code> next to the output.</li>
+  <li id="pdf"><code>--pdf</code>: also save the presentation as a PDF <code>&lt;output&gt;.pdf</code>, in a series run one per value. This uses <strong>LibreOffice</strong> (free; PowerPoint is not needed). The app looks for it in <code>C:\Program Files\LibreOffice</code> and on the <code>PATH</code>; another location is given in the environment variable <code>PPT_UPDATER_SOFFICE</code> (path to <code>soffice.exe</code>). If the PDF fails, the presentation is kept, the message goes to the error output and the exit code is at least 1. Removed slides (<a href="bindings.html#slide"><code>slide</code></a>) are missing from the PDF as well.</li>
+  <li><code>--series</code>: <a href="configuration.html#series">series run</a> with the configured values; the series parameter is not given. One line per value with status and file is printed; the exit code is the worst of the series.</li>
+  <li><code>--series-values</code>: series run with your own values instead of the configured ones, e.g. <code>--series-values F001,F002</code>.</li>
+  <li><code>--verbose</code>: detailed log output for troubleshooting.</li>
+  <li><code>--log-file</code>: write the log to a file instead of the console, e.g. for <a href="operation.html#scheduler">scheduled runs</a>. The file is appended to (every line with date and time), at least at level info. Messages and the report still appear on the console. Also works for <code>validate</code>, <code>shapes</code> and <code>test-connection</code>.</li>
+  <li><code>--password-env</code>: encrypt the output with the password from this environment variable; overrides <code>protection</code> in the configuration. With <code>--pdf</code>, the PDF is still created (from the decrypted version).</li>
+  <li><code>--lang</code>: language of output, messages, help and run report: <code>de</code> or <code>en</code>. Without it, the environment variable <code>PPT_UPDATER_LANG</code> applies, otherwise the system language (German if Windows is set to German, otherwise English). Works for all commands, e.g. <code>ppt-updater --lang en run …</code> or <code>ppt-updater run --lang en …</code>. For scheduled runs, set it explicitly so that the log and report do not depend on the language settings of the service account.</li>
+</ul>
+<p>Invalid input is rejected before the run:</p>
+<pre class="command"><code>ppt-updater run -c monthly-report.json -p asOfDate=31.13.2026</code></pre>
+<pre class="terminal"><code>Run not possible:
+  - Parameter 'asOfDate': '31.13.2026' is not a valid date (expected 2026-10-31, 31.10.2026 or e.g. endOfMonth(-1))
+  - Parameter 'fundId' is missing
+
+Exit code: 3</code></pre>
+
+<h3 id="cmd-validate">validate – check a configuration</h3>
+<p>Checks the configuration, the data sources and whether every bound shape exists in the template. Without <code>--queries</code> it does not run any queries. Under <em>Notes</em> it lists findings that do not prevent a run, e.g. columns of a binding that the <a href="configuration.html#query-library">library query</a> does not describe in <code>@column</code>.</p>
+<pre class="terminal"><code>Usage: ppt-updater validate [-hvV] [--queries] -c=&lt;file&gt; [-d=&lt;file&gt;]
+                            [--lang=&lt;language&gt;] [--log-file=&lt;file&gt;]
+                            [-p=&lt;name=value&gt;]...
+Checks configuration, data sources and template without running queries.
+With --queries also a dry run: all queries and bindings, without writing files.
+  -c, --config=&lt;file&gt;        Presentation configuration (JSON)
+  -d, --datasources=&lt;file&gt;   Data sources (JSON); default: datasources.json
+                               next to the configuration
+  -h, --help                 Show this help message and exit.
+      --lang=&lt;language&gt;      Language of output and messages: de or en
+                               (default: environment variable PPT_UPDATER_LANG,
+                               otherwise the system language).
+      --log-file=&lt;file&gt;      Write the log to this file instead of the console
+                               (e.g. for scheduled runs)
+  -p, --param=&lt;name=value&gt;   Run parameter for --queries, e.g. asOfDate=31.
+                               10.2026 (repeatable)
+      --queries              Dry run: execute queries and bindings, write
+                               nothing
+  -v, --verbose              Verbose log output
+  -V, --version              Print version information and exit.
+
+Example:
+  ppt-updater validate -c monthly-report.json --queries -p asOfDate=endOfMonth
+(-1) -p fundId=F001</code></pre>
+<pre class="command"><code>ppt-updater validate -c monthly-report.json</code></pre>
+<pre class="terminal"><code>Configuration valid: monthly-report.json</code></pre>
+<p><code>--queries</code> additionally performs a <strong>dry run</strong>: all queries and bindings run as with <code>run</code>, but neither presentation nor report is written. The run parameters are given with <code>--param</code>. The exit code is the same as for a real run (0, 1 or 2; 3 if no run is possible).</p>
+<pre class="command"><code>ppt-updater validate -c monthly-report.json --queries -p asOfDate=31.10.2026 -p fundId=F001</code></pre>
+<pre class="terminal"><code>Configuration valid: monthly-report.json
+Dry run (nothing was written):
+Fund Monthly Report – Warning
+Output:    MonthlyReport_F001_2026-10-31.pptx
+Template:  MonthlyReport_Template.pptx
+Parameters: {asOfDate=31.10.2026, fundId=F001}
+Started by: MUSTER\mmuster @ PC-4711
+Bindings:  73 OK, 3 warning(s), 0 error(s), 1 skipped (850 ms)
+  [OK]            txt_as_of_date           Slide 1
+                  - 1 placeholder(s) replaced
+  [OK]            txt_fund_name            Slide 1
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18, 19
+                  - 30 placeholder(s) replaced in 15 shapes
+  [OK]            txt_footer               Slide 13
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 14
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 15
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 20
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 21
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 22
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 23
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 24
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 25
+                  - 2 placeholder(s) replaced
+  [Warning]       tbl_key_figures          Slide 2
+                  - Template has 2 data row(s), query returned 4; 2 row(s) added
+                  - 4 rows, 3 columns written
+                  - 3 cells conditionally formatted
+  [OK]            chart_performance        Slide 3
+                  - Value axis from the data: 90 to 120, interval 5
+                  - CI colors: 2 series, 0 data point(s)
+                  - Date axis from 31.10.2025 to 30.10.2026, 7 interval(s)
+                  - 258 categories, 2 series written
+  [OK]            chart_risk               Slide 16
+                  - CI colors: 0 series, 6 data point(s)
+                  - 6 categories, 1 series written
+                  - Alternative text set: Risk classes as of Oct 31, 2026
+  [OK]            txt_positions            Slide 12
+                  - 10 row(s) written as paragraphs
+                  - 21 placeholder(s) replaced
+                  - 10 link(s) set
+  [OK]            light_status             Slide 12
+                  - 1 rule(s) applied
+  [OK]            bar_ratio                Slide 12
+                  - Size 94.30 % of the template
+  [OK]            txt_ratio                Slide 12
+                  - 1 placeholder(s) replaced
+  [Skipped]       txt_comment              Slide 2
+                  - Maintained manually, not overwritten
+  [OK]            chart_asset_classes      Slide 9
+                  - CI colors: 0 series, 4 data point(s)
+                  - 4 categories, 1 series written
+  [OK]            chart_sectors            Slide 9
+                  - Value axis from the data: 0 to 0.5, interval 0.1
+                  - CI colors: 2 series, 0 data point(s)
+                  - 9 categories, 2 series written
+  [OK]            chart_comparison         Slide 6
+                  - Value axis from the data: 95 to 120, interval 5
+                  - CI colors: 3 series, 0 data point(s)
+                  - Template has 1 series; added: [Benchmark, Peergroup] with palette colors
+                  - 13 categories, 3 series written
+  [OK]            chart_flows              Slide 6
+                  - Value axis from the data: -15 to 25, interval 5
+                  - 12 categories, 2 series written
+  [OK]            txt_source               Slide 6
+                  - 2 placeholder(s) replaced
+  [OK]            chart_monthly_returns    Slide 7
+                  - Value axis from the data: -0.06 to 0.1, interval 0.02
+                  - CI colors: 2 series, 0 data point(s)
+                  - 12 categories, 2 series written
+  [OK]            chart_volume             Slide 7
+                  - CI colors: 1 series, 0 data point(s)
+                  - Template has 2 series; added: [Class USD hedged] with palette colors
+                  - 12 categories, 3 series written
+  [OK]            chart_risk_return        Slide 17
+                  - Value axis from the data: 0 to 0.2, interval 0.05
+                  - 7 categories, 1 series written
+  [OK]            chart_profile            Slide 17
+                  - CI colors: 2 series, 0 data point(s)
+                  - 6 categories, 2 series written
+  [OK]            chart_price              Slide 8
+                  - Value axis from the data: 114 to 126, interval 2
+                  - 10 categories, 3 series written
+  [OK]            chart_dispersion         Slide 8
+                  - Value axis from the data: -0.06 to 0.1, interval 0.02
+                  - 12 categories, 1 series written
+  [OK]            title_positions          Slide 13
+                  - 2 placeholder(s) replaced
+  [OK]            title_positions          Slide 14
+                  - 2 placeholder(s) replaced
+  [OK]            title_positions          Slide 15
+                  - 2 placeholder(s) replaced
+  [OK]            tbl_positions            Slide 13
+                  - 1 cell group(s) merged
+                  - 12 rows, 5 columns written
+                  - 3 cells conditionally formatted
+  [OK]            tbl_positions            Slide 14
+                  - 1 cell group(s) merged
+                  - 12 rows, 5 columns written
+                  - 10 cells conditionally formatted
+  [OK]            tbl_positions            Slide 15
+                  - 2 cell group(s) merged
+                  - 8 rows, 5 columns written
+                  - 10 cells conditionally formatted
+  [Warning]       tbl_annual_returns       Slide 19
+                  - Template has 1 data row(s), query returned 3; 2 row(s) added
+                  - 3 rows, 5 columns written
+                  - 2 cells conditionally formatted
+  [OK]            txt_class                Slide 18
+                  - Slide 18: 3 slides, one per row
+  [OK]            txt_class                Slide 20
+                  - 6 placeholder(s) replaced
+  [OK]            txt_class                Slide 21
+                  - 6 placeholder(s) replaced
+  [OK]            txt_class                Slide 22
+                  - 6 placeholder(s) replaced
+  [OK]            txt_class_return         Slide 20
+                  - 1 placeholder(s) replaced
+  [OK]            txt_class_return         Slide 21
+                  - 1 placeholder(s) replaced
+  [OK]            txt_class_return         Slide 22
+                  - 1 placeholder(s) replaced
+  [OK]            txt_target               Slide 20
+                  - 2 placeholder(s) replaced
+  [OK]            txt_target               Slide 21
+                  - 2 placeholder(s) replaced
+  [OK]            txt_target               Slide 22
+                  - 2 placeholder(s) replaced
+  [OK]            img_logo                 Slide 20
+                  - Image replaced (SVG, 240×80 pixels)
+                  - Alternative text set: Logo F001
+  [OK]            img_logo                 Slide 21
+                  - Image replaced (SVG, 240×80 pixels)
+                  - Alternative text set: Logo F001
+  [OK]            img_logo                 Slide 22
+                  - Image replaced (SVG, 240×80 pixels)
+                  - Alternative text set: Logo F001
+  [OK]            btn_factsheet            Slide 20
+                  - Link set: https://example.com/factsheets/F001-A
+  [OK]            btn_factsheet            Slide 21
+                  - Link set: https://example.com/factsheets/F001-I
+  [OK]            btn_factsheet            Slide 22
+                  - Link set: https://example.com/factsheets/F001-USD
+  [OK]            badge_hedging            Slide 20
+                  - 1 rule(s) applied
+  [OK]            badge_hedging            Slide 21
+                  - 1 rule(s) applied
+  [OK]            badge_hedging            Slide 22
+                  - No rule applies
+  [OK]            txt_warning              Slide 18
+                  - Slide 18 kept
+  [OK]            txt_warning              Slide 18
+                  - 1 placeholder(s) replaced
+  [OK]            tbl_period_returns       Slide 3
+                  - 2 rows, 5 columns written
+                  - 0 cells conditionally formatted
+  [Warning]       tbl_performance          Slide 4
+                  - Template has 2 data row(s), query returned 4; 2 row(s) added
+                  - 4 rows, 8 columns written
+                  - 14 cells conditionally formatted
+  [OK]            chart_since_inception    Slide 4
+                  - Value axis from the data: 70 to 130, interval 10
+                  - CI colors: 2 series, 0 data point(s)
+                  - Date axis from 04.01.2021 to 30.10.2026, 5 interval(s)
+                  - 1510 categories, 2 series written
+  [OK]            tbl_contribution_top     Slide 5
+                  - 5 rows, 4 columns written
+                  - 0 cells conditionally formatted
+  [OK]            tbl_contribution_flop    Slide 5
+                  - 5 rows, 4 columns written
+                  - 10 cells conditionally formatted
+  [OK]            chart_contribution       Slide 5
+                  - Value axis from the data: 0 to 0.08, interval 0.02
+                  - CI colors: 0 series, 2 data point(s)
+                  - 3 categories, 1 series written
+  [OK]            chart_asset_classes_history Slide 10
+                  - CI colors: 4 series, 0 data point(s)
+                  - Template has 2 series; added: [Equities Asia/Emerging markets, Bonds, Commodities, Cash] with palette colors
+                  - 12 categories, 6 series written
+  [OK]            tbl_bond_key_figures     Slide 11
+                  - 5 rows, 2 columns written
+  [OK]            chart_bond_rating        Slide 11
+                  - CI colors: 0 series, 3 data point(s)
+                  - 3 categories, 1 series written
+  [OK]            chart_bond_maturity      Slide 11
+                  - Value axis from the data: 0 to 0.5, interval 0.1
+                  - 6 categories, 1 series written
+  [OK]            chart_currencies         Slide 11
+                  - Value axis from the data: 0 to 0.6, interval 0.1
+                  - 6 categories, 1 series written
+  [OK]            tbl_stress               Slide 16
+                  - 8 rows, 3 columns written
+                  - 7 cells conditionally formatted
+  [OK]            title_transactions       Slide 23
+                  - 2 placeholder(s) replaced
+  [OK]            title_transactions       Slide 24
+                  - 2 placeholder(s) replaced
+  [OK]            title_transactions       Slide 25
+                  - 2 placeholder(s) replaced
+  [OK]            tbl_transactions         Slide 23
+                  - 12 rows, 7 columns written
+                  - 6 cells conditionally formatted
+  [OK]            tbl_transactions         Slide 24
+                  - 12 rows, 7 columns written
+                  - 6 cells conditionally formatted
+  [OK]            tbl_transactions         Slide 25
+                  - 2 rows, 7 columns written
+                  - 1 cell conditionally formatted
+Checks:
+  [OK]            Risk allocation adds up to 100 %
+                  - Passed
+  [OK]            Key figures available for the reporting date
+                  - Passed
+
+Exit code: 1</code></pre>
+
+<h3 id="cmd-shapes">shapes – list the shapes of a template</h3>
+<p>Lists all named shapes with slide and kind, for Excel and Word templates the targets with their location (<a href="templates.html#excel-ziele">Excel</a>, <a href="templates.html#word-ziele">Word</a>). With <code>--config</code>, the last column shows how a shape is bound (<code>-</code> = not bound). With <code>--template</code>, a template without configuration is enough.</p>
+<pre class="terminal"><code>Usage: ppt-updater shapes [-hV] [--lang=&lt;language&gt;] (-t=&lt;template&gt; | -c=&lt;file&gt;)
+Lists the named shapes or targets of a template; with --config also which ones
+are bound.
+  -c, --config=&lt;file&gt;     Presentation configuration; lists the shapes of its
+                            template with bindings
+  -h, --help              Show this help message and exit.
+      --lang=&lt;language&gt;   Language of output and messages: de or en (default:
+                            environment variable PPT_UPDATER_LANG, otherwise
+                            the system language).
+  -t, --template=&lt;template&gt;
+                          Template (PPTX, XLSX or DOCX)
+  -V, --version           Print version information and exit.</code></pre>
+<pre class="command"><code>ppt-updater shapes -c monthly-report.json</code></pre>
+<pre class="terminal"><code>Named shapes in MonthlyReport_Template.pptx:
+  Slide  Kind         Name                       Binding
+  1      Text         txt_fund_name              text
+  1      Text         txt_as_of_date             text
+  1      Text         txt_note                   -
+  2      Text         title                      -
+  3      Text         title                      -
+  4      Text         title                      -
+  5      Text         title                      -
+  6      Text         title                      -
+  7      Text         title                      -
+  8      Text         title                      -
+  9      Text         title                      -
+  10     Text         title                      -
+  11     Text         title                      -
+  12     Text         title                      -
+  14     Text         title                      -
+  15     Text         title                      -
+  16     Text         title                      -
+  17     Text         title                      -
+  2      Table        tbl_key_figures            table
+  2      Text         txt_comment                text (manual)
+  2      Text         txt_footer                 text
+  3      Text         txt_footer                 text
+  4      Text         txt_footer                 text
+  5      Text         txt_footer                 text
+  6      Text         txt_footer                 text
+  7      Text         txt_footer                 text
+  8      Text         txt_footer                 text
+  9      Text         txt_footer                 text
+  10     Text         txt_footer                 text
+  11     Text         txt_footer                 text
+  12     Text         txt_footer                 text
+  13     Text         txt_footer                 text
+  14     Text         txt_footer                 text
+  15     Text         txt_footer                 text
+  16     Text         txt_footer                 text
+  17     Text         txt_footer                 text
+  18     Text         txt_footer                 text
+  19     Text         txt_footer                 text
+  3      Chart        chart_performance          chart
+  3      Table        tbl_period_returns         table
+  4      Table        tbl_performance            table
+  4      Text         title_chart                -
+  5      Text         title_chart                -
+  5      Text         title_chart                -
+  5      Text         title_chart                -
+  6      Text         title_chart                -
+  6      Text         title_chart                -
+  7      Text         title_chart                -
+  7      Text         title_chart                -
+  8      Text         title_chart                -
+  8      Text         title_chart                -
+  9      Text         title_chart                -
+  9      Text         title_chart                -
+  11     Text         title_chart                -
+  11     Text         title_chart                -
+  11     Text         title_chart                -
+  15     Text         title_chart                -
+  15     Text         title_chart                -
+  4      Chart        chart_since_inception      chart
+  4      Text         txt_demo_note              -
+  5      Text         txt_demo_note              -
+  6      Text         txt_demo_note              -
+  7      Text         txt_demo_note              -
+  8      Text         txt_demo_note              -
+  9      Text         txt_demo_note              -
+  10     Text         txt_demo_note              -
+  11     Text         txt_demo_note              -
+  13     Text         txt_demo_note              -
+  15     Text         txt_demo_note              -
+  16     Text         txt_demo_note              -
+  17     Text         txt_demo_note              -
+  18     Text         txt_demo_note              -
+  19     Text         txt_demo_note              -
+  5      Table        tbl_contribution_top       table
+  5      Table        tbl_contribution_flop      table
+  5      Chart        chart_contribution         chart
+  6      Chart        chart_comparison           chart
+  6      Chart        chart_flows                chart
+  6      Text         txt_source                 text
+  7      Chart        chart_monthly_returns      chart
+  7      Chart        chart_volume               chart
+  8      Chart        chart_price                chart
+  8      Chart        chart_dispersion           chart
+  9      Chart        chart_asset_classes        chart
+  9      Chart        chart_sectors              chart
+  10     Chart        chart_asset_classes_history chart
+  11     Table        tbl_bond_key_figures       table
+  11     Chart        chart_bond_rating          chart
+  11     Chart        chart_bond_maturity        chart
+  11     Chart        chart_currencies           chart
+  12     Text         txt_positions              text
+  12     Text         title_status               -
+  12     Text         light_status               shape
+  12     Text         txt_status                 -
+  12     Text         title_ratio                -
+  12     Text         bar_background             -
+  12     Text         bar_ratio                  shape
+  12     Text         txt_ratio                  text
+  13     Text         title_positions            text
+  13     Table        tbl_positions              table
+  14     Chart        chart_risk                 chart
+  14     Text         title_stress               -
+  14     Table        tbl_stress                 table
+  15     Chart        chart_risk_return          chart
+  15     Chart        chart_profile              chart
+  16     Text         symbol_warning             -
+  16     Text         txt_warning                text
+  17     Table        tbl_annual_returns         table
+  17     Text         txt_note_csv               -
+  18     Text         txt_class                  text
+  18     Image        img_logo                   image
+  18     Text         txt_class_return           text
+  18     Text         txt_target                 text
+  18     Text         badge_hedging              shape
+  18     Text         btn_factsheet              shape
+  19     Text         title_transactions         text
+  19     Table        tbl_transactions           table</code></pre>
+
+<h3 id="cmd-test-connection">test-connection – check connections</h3>
+<p>Connects to all data sources in the file or only to the given IDs and shows database and version. Passwords come from <code>passwordEnv</code> or the password store, as for a run. Exit code 0 if all are reachable, otherwise 3.</p>
+<pre class="terminal"><code>Usage: ppt-updater test-connection [-hvV] -d=&lt;file&gt; [--lang=&lt;language&gt;]
+                                   [--log-file=&lt;file&gt;] [&lt;id&gt;...]
+Checks the connection to data sources (all or the given ones).
+      [&lt;id&gt;...]              IDs of the data sources; default: all
+  -d, --datasources=&lt;file&gt;   Data sources (JSON)
+  -h, --help                 Show this help message and exit.
+      --lang=&lt;language&gt;      Language of output and messages: de or en
+                               (default: environment variable PPT_UPDATER_LANG,
+                               otherwise the system language).
+      --log-file=&lt;file&gt;      Write the log to this file instead of the console
+  -v, --verbose              Verbose log output
+  -V, --version              Print version information and exit.
+
+Example:
+  ppt-updater test-connection -d datasources.json funddata</code></pre>
+<pre class="command"><code>ppt-updater test-connection -d datasources.json</code></pre>
+<pre class="terminal"><code>  [OK]            funddata        Connected: H2 2.5.252 (2026-09-23)
+  [OK]            risk            Connected: Excel file: 3 table(s)
+  [OK]            returns         Connected: CSV file: 1 table(s)
+  [OK]            targets         Connected: Fixed values: 1 table(s)
+4 of 4 data source(s) reachable</code></pre>
+
+<h3 id="cmd-library">library – show and check the query library</h3>
+<p>Shows the <a href="configuration.html#query-library">query library</a> without opening a database. All subcommands need the data source file with <code>--datasources</code>; the libraries are next to it (<code>libraries.json</code> or the folder <code>library</code>). Titles and descriptions appear in the selected language (<code>--lang</code>).</p>
+<pre class="terminal"><code>Usage: ppt-updater library [-hV] [--lang=&lt;language&gt;] [COMMAND]
+Show and check the query library.
+  -h, --help              Show this help message and exit.
+      --lang=&lt;language&gt;   Language of output and messages: de or en (default:
+                            environment variable PPT_UPDATER_LANG, otherwise
+                            the system language).
+  -V, --version           Print version information and exit.
+Commands:
+  list    List all queries of the libraries with title and parameters.
+  show    Show a query with description, parameters, columns and SQL.
+  check   Check all queries of the libraries: header, parameters, data sources,
+            translations.
+  usages  Shows which presentations use a query.</code></pre>
+<div class="table-wrap"><table>
+  <tr><th>Subcommand</th><th>Meaning</th></tr>
+  <tr><td><code>list</code></td><td>All queries with title and parameters. <code>--tag</code> shows only queries with this tag, <code>--search</code> only those whose ID, title, description or tags contain the text.</td></tr>
+  <tr><td><code>show &lt;query&gt;</code></td><td>One query with description, file, data source, parameters, columns and SQL.</td></tr>
+  <tr><td><code>check</code></td><td>Checks all files: errors in the header or SQL, unknown data sources (<code>@source</code>); notes for missing translations and for queries shadowed by one with the same ID in an earlier library. Exit code 0 without findings, 1 with notes, 3 with errors – suitable as a check before changes to a central library are released.</td></tr>
+  <tr><td><code>usages &lt;query&gt;</code></td><td>Which presentations (bindings, checks, series run) use the query; useful before changing or deleting it. Searches the folder <code>presentations</code> next to the data source file or the folder given with <code>--presentations</code>.</td></tr>
+</table></div>
+<pre class="command"><code>ppt-updater library list -d datasources.json</code></pre>
+<pre class="terminal"><code>library:bonds/breakdown                 Breakdown of the bond portfolio (fundId, asOfDate, dimension)
+library:bonds/key-figures               Key figures of the bond portfolio (fundId, asOfDate)
+library:funds/flows                     Net flows and fund volume (fundId, asOfDate)
+library:funds/key-figures               Key figures of a fund (fundId, asOfDate)
+library:funds/list                      All funds ()
+library:funds/master-data               Master data of a fund (fundId)
+library:funds/peer-group                Peer group comparison (fundId, asOfDate)
+library:funds/positions                 Holdings of a fund (fundId, asOfDate)
+library:funds/profile                   Profile against benchmark (fundId, asOfDate)
+library:funds/share-class               One share class (fundId, share_class)
+library:funds/share-class-volume        Volume per share class (fundId, asOfDate)
+library:funds/share-classes             Share classes of a fund (fundId)
+library:funds/status                    Status light and investment ratio (fundId, asOfDate)
+library:holdings/asset-classes          Breakdown by asset class (fundId, asOfDate)
+library:holdings/asset-classes-history  Asset classes over time (fundId, asOfDate)
+library:holdings/sectors                Sectors against benchmark (fundId, asOfDate)
+library:holdings/top-positions          Largest holdings (fundId, asOfDate, count)
+library:holdings/transactions           Transactions (fundId, asOfDate)
+library:performance/comparison          Fund and benchmark indexed (fundId, asOfDate)
+library:performance/contributions       Performance contributions (fundId, asOfDate)
+library:performance/monthly-returns     Monthly returns (fundId, asOfDate)
+library:performance/one-year            Performance over one year (fundId, asOfDate)
+library:performance/periods             Performance by period (fundId, asOfDate)
+library:performance/price-range         Price range (fundId, asOfDate)
+library:performance/since-inception     Performance since inception (fund, until)
+library:risk/risk-classes               Breakdown by risk class (fundId, asOfDate)
+library:risk/stress-tests               Stress tests (fundId, asOfDate)
+27 query(ies)</code></pre>
+<pre class="command"><code>ppt-updater library show -d datasources.json funds/key-figures</code></pre>
+<pre class="terminal"><code>library:funds/key-figures
+Key figures of a fund
+
+Monthly and year-to-date key figures (volatility, Sharpe ratio, max. drawdown …) as of the reporting date, in factsheet order.
+
+Datei:         library/funds/key-figures.sql
+Data source:   funddata
+Tags:          key-figures, factsheet
+
+Parameters:
+  fundId         string             Fund ID
+  asOfDate       date               Reporting date
+
+Columns:
+  label          string             Key figure
+  value_month    number             Value for the month
+  value_ytd      number             Year-to-date value
+
+SQL:
+  SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY sort_order</code></pre>
+<pre class="command"><code>ppt-updater library check -d datasources.json</code></pre>
+<pre class="terminal"><code>library      library
+27 query(ies), 0 error(s), 0 note(s)</code></pre>
+
+<h3 id="cmd-password">password – store passwords</h3>
+<p>Manages the data source passwords in the Windows Credential Manager (see <a href="configuration.html#passwords">passwords</a>). The password is never displayed.</p>
+<pre class="code"><code>ppt-updater password set funddata              # hidden input, twice
+ppt-updater password set funddata --user report_reader
+echo %PASSWORD% | ppt-updater password set funddata --stdin   # for scripts
+ppt-updater password status funddata risiko    # stored / not stored
+ppt-updater password delete funddata</code></pre>
+<p>The entries belong to the Windows user running the command. For scheduled runs under a service account, store them under that account. On systems without a credential store (e.g. Linux) the command says so and refers to <code>passwordEnv</code>.</p>
+
+<h3 id="exit-codes">Exit codes</h3>
+<p>For batch runs and schedulers (e.g. Windows Task Scheduler):</p>
+<div class="table-wrap"><table>
+  <tr><th>Code</th><th>Meaning</th></tr>
+  <tr><td><code>0</code></td><td>All bindings OK.</td></tr>
+  <tr><td><code>1</code></td><td>Output created, with warnings.</td></tr>
+  <tr><td><code>2</code></td><td>Output created, at least one binding failed.</td></tr>
+  <tr><td><code>3</code></td><td>No run possible: invalid invocation, configuration, parameters or files.</td></tr>
+  <tr><td><code>4</code></td><td>Internal error.</td></tr>
+</table></div>
+
+<nav class="pager"><a class="previous" href="run-report.html"><small>Previous</small>Run and report</a><a class="next" href="messages-faq.html"><small>Next</small>Messages and FAQ</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

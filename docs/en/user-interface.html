@@ -1,0 +1,259 @@
+<!-- Generated from ppt-updater-docs/src/site/en.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User interface – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="de" href="../de/user-interface.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="user-interface">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Language"><a href="user-interface.html" hreflang="en" aria-current="page">English</a><a href="../de/user-interface.html" hreflang="de">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Light/Dark">Light/Dark</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Contents">
+  <p class="sidebar-title">Manual</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Introduction</a></li>
+      <li class="current"><a href="user-interface.html" aria-current="page">User interface</a>
+        <ol>
+          <li><a href="#ui-start">Installing and starting</a></li>
+          <li><a href="#workspace">Workspace</a></li>
+          <li><a href="#ui-ribbon">Ribbon and operation</a></li>
+          <li><a href="#ui-run">Running</a></li>
+          <li><a href="#ui-datasources">Setting up data sources</a></li>
+          <li><a href="#ui-colors">Maintaining CI colors</a></li>
+          <li><a href="#ui-library">Maintaining the query library</a></li>
+          <li><a href="#ui-presentations">Setting up presentations</a></li>
+          <li><a href="#ui-design">Shortcuts, theme and help</a></li>
+        </ol>
+      </li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Number and date formats</a></li>
+      <li><a href="run-report.html">Run and report</a></li>
+      <li><a href="cli.html">Command line</a></li>
+      <li><a href="messages-faq.html">Messages and FAQ</a></li>
+      <li><a href="operation.html">Operation and security</a></li>
+      <li><a href="changes.html">Changes</a></li>
+    </ol>
+    <p class="group">For IT departments</p>
+    <ol>
+      <li><a href="it-handbook.html">IT handbook</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1 id="user-interface">User interface</h1>
+
+<p>The user interface looks and works like Microsoft Office: ribbon with tabs, the <em>File</em> view, status bar, KeyTips and the usual keyboard shortcuts. It serves both roles: business users create presentations on the <em>Home</em> tab, power users set things up under <em>Presentations</em>, <em>Data Sources</em> and <em>Library</em>. The interface is available in English and German (see <a href="#ui-design">language</a>); messages from processing and the run report follow the chosen language.</p>
+
+<h3 id="ui-start">Installing and starting</h3>
+<p>There are two packages for Windows, both with a bundled Java (no Java installation required):</p>
+<ul>
+  <li><strong>Installer</strong> <code>PPT Updater-&lt;version&gt;.msi</code>: installs for the current user without administrator rights, with a Start menu entry and optionally a desktop shortcut. A newer version replaces the older one.</li>
+  <li><strong>Portable</strong> <code>PPT-Updater-&lt;version&gt;-windows-portable.zip</code>: unzip and start <code>PPT Updater.exe</code>, e.g. from a network drive.</li>
+</ul>
+<p>The program folder contains two programs: <code>PPT Updater.exe</code> (user interface) and <code>ppt-updater.exe</code> (<a href="cli.html#cli">command line</a>). How the packages are built is described in <a href="https://github.com/karlkauc/ppt-updater/blob/main/DEVELOPMENT.md">DEVELOPMENT.md</a>.</p>
+<p>For developers, <code>./gradlew :ppt-updater-ui:run</code> starts the user interface directly; <code>./gradlew :ppt-updater-ui:shadowJar</code> builds a JAR that runs with an installed Java 25 (<code>java -jar ppt-updater-ui-0.1.0-SNAPSHOT-all.jar</code>).</p>
+
+<h3 id="workspace">Workspace</h3>
+<p>Presentations, templates and data sources live in a workspace folder. It can be on a network drive and shared by several people; the app remembers the last one used.</p>
+<div class="table-wrap"><table>
+  <tr><th>Content</th><th>Meaning</th></tr>
+  <tr><td><code>datasources.json</code></td><td>Shared <a href="configuration.html#datasources">data sources</a> of all presentations.</td></tr>
+  <tr><td><code>presentations/</code></td><td>One <a href="configuration.html#presentation">configuration</a> per presentation.</td></tr>
+  <tr><td><code>templates/</code></td><td>Copies of the PowerPoint templates.</td></tr>
+  <tr><td><code>output/</code></td><td>Generated presentations and run reports.</td></tr>
+  <tr><td><code>library/</code></td><td>Default <a href="configuration.html#query-library">query library</a>: reusable SQL queries as <code>.sql</code> files.</td></tr>
+  <tr><td><code>libraries.json</code></td><td>Optional: further or other <a href="configuration.html#query-library">query libraries</a>, e.g. a central one on a network drive.</td></tr>
+  <tr><td><code>colors.json</code></td><td>Optional: <a href="bindings.html#ci-colors">corporate colors</a> for charts and format rules.</td></tr>
+</table></div>
+<p>Older workspaces with the former German names (<code>praesentationen/</code>, <code>vorlagen/</code>, <code>ausgabe/</code>, <code>bibliothek/</code>, <code>farben.json</code>, <code>bibliotheken.json</code>, <code>treiber/</code>) keep working: if only the German name exists, it is used; new folders and files always get the English name. Likewise the run history still lists older reports <code>*.protokoll.json</code>.</p>
+<p>On first start the app shows a start screen as in Office: <strong>Open workspace</strong> selects an existing or empty folder, <strong>Try the demo</strong> creates a ready-to-run example in an empty folder, with template, the presentation “Fund Monthly Report”, a sample database and an Excel workbook as a second data source. Below, under <em>Recent</em>, the most recently used workspaces (up to five) can be opened directly. Later, <em>File → Open</em> (<kbd>Ctrl</kbd>+<kbd>O</kbd>) switches to another workspace and <em>File → Close</em> returns to the start screen.</p>
+<figure class="ui-shot"><a href="../images/ui-en-welcome-recent.png"><img src="../images/ui-en-welcome-recent.png" alt="Start screen: open a workspace, try the demo and recently used workspaces" loading="lazy"></a><figcaption>Start screen with recently used workspaces.</figcaption></figure>
+
+<h3 id="ui-ribbon">Ribbon and operation</h3>
+<p>The window is laid out like PowerPoint:</p>
+<ul>
+  <li><strong>Title bar</strong> in PowerPoint orange-red with the <strong>Quick Access Toolbar</strong>: save, create presentation and refresh act on the page currently shown.</li>
+  <li><strong>Ribbon</strong> with the tabs <em>Home</em> (create presentations), <em>Presentations</em>, <em>Data Sources</em>, <em>Colors</em>, <em>View</em> (theme, ribbon, pages) and <em>Help</em>. Commands are arranged in groups; a command’s tooltip names its shortcut and purpose. To save space, collapse the ribbon with <kbd>Ctrl</kbd>+<kbd>F1</kbd>, a double-click on a tab or the arrow on the right; clicking a tab then opens it only temporarily.</li>
+  <li><strong>Contextual tab:</strong> while the <em>Bindings</em> tab of the presentation editor is open, <em>Binding Tools</em> appears in a different colour, with new binding, remove, order, test query and jumps to the shapes and the slide preview.</li>
+  <li><strong>Status bar</strong> at the bottom: on the left “Ready”, “Creating …” or “Unsaved changes”, next to it the selection, on the right the workspace (click: <em>File → Open</em>), the language selector (<em>DE</em>/<em>EN</em>) and the version.</li>
+</ul>
+<figure class="ui-shot"><a href="../images/ui-en-main.png"><img src="../images/ui-en-main.png" alt="Main window with title bar, ribbon (Home tab), presentation list, run parameters and status bar" loading="lazy"></a><figcaption>Main window: Quick Access Toolbar, ribbon, content and status bar.</figcaption></figure>
+<figure class="ui-shot"><a href="../images/ui-en-ribbon-contextual.png"><img src="../images/ui-en-ribbon-contextual.png" alt="Binding Tools tab in the ribbon while the Bindings tab is open" loading="lazy"></a><figcaption>Contextual tab “Binding Tools”.</figcaption></figure>
+<p><strong>File view:</strong> as in Office, <em>File</em> opens a separate view over the window. <em>Home</em> and <em>Open</em> show the recently used workspaces, <em>Close</em> closes the workspace, <em>Info</em> shows version, Java, workspace and log file (with buttons for the log folder, help and Explorer), <em>Options</em> the Office theme, the ribbon and the language. The arrow or <kbd>Esc</kbd> goes back.</p>
+<figure class="ui-shot"><a href="../images/ui-en-backstage.png"><img src="../images/ui-en-backstage.png" alt="File view with Home, Open, Close, Info and Options" loading="lazy"></a><figcaption>File view: Home with recently used workspaces.</figcaption></figure>
+<p><strong>KeyTips:</strong> pressing <kbd>Alt</kbd> (or <kbd>F10</kbd>) shows letters over the ribbon: <kbd>D</kbd> File, <kbd>S</kbd> Home, <kbd>P</kbd> Presentations, <kbd>Q</kbd> Data Sources, <kbd>F</kbd> Colors, <kbd>L</kbd> Library, <kbd>A</kbd> View, <kbd>H</kbd> Help, <kbd>B</kbd> Binding Tools, <kbd>1</kbd>–<kbd>3</kbd> Quick Access Toolbar. After the tab, its commands get letters (e.g. <kbd>Alt</kbd>, <kbd>Q</kbd>, <kbd>N</kbd> = <em>New Data Source</em>). <kbd>Alt</kbd>+letter jumps straight to the tab; <kbd>Esc</kbd> goes back one level.</p>
+<figure class="ui-shot"><a href="../images/ui-en-keytips-commands.png"><img src="../images/ui-en-keytips-commands.png" alt="KeyTips: letters over the commands of the Presentations tab" loading="lazy"></a><figcaption>KeyTips after Alt, P.</figcaption></figure>
+<p><strong>Context menus:</strong> right-clicking the lists of presentations and data sources offers new, rename, duplicate, delete (for data sources also test connection); on the history open presentation, open folder and Excel report; in the report copy. Double-clicking a run in the history opens its presentation.</p>
+<p><strong>Unsaved changes:</strong> before switching the presentation or the workspace and before closing, the app asks like Office “Do you want to save the changes to …?” with <em>Save</em>, <em>Don't Save</em> and <em>Cancel</em>.</p>
+
+<h3 id="ui-run">Running</h3>
+<ol>
+  <li>Select the presentation on the left.</li>
+  <li>Set the run parameters: dates via the calendar or as <code>31.10.2026</code>, text in the input field. The app suggests the values used last or the presentation's <a href="configuration.html#defaults">default values</a>; a new reporting date without a default value defaults to the last day of the previous month. The demo suggests the reporting date of its sample data (31.10.2026) and the fund F001; when the demo is created again, the app forgets the values last used for the demo presentation so that these suggestions apply.</li>
+  <li>Click <strong>Create presentation</strong> in the form or the ribbon, or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. The run happens in the background; the progress shows the current binding, the status bar “Creating …”. <strong>Cancel</strong> stops the run and cancels a running query; no presentation is written then (in a series run, presentations already created are kept).</li>
+</ol>
+<figure class="ui-shot"><a href="../images/ui-en-run-form.png"><img src="../images/ui-en-run-form.png" alt="Run page: presentation Fund Monthly Report with reporting date 31.10.2026 and fund F001" loading="lazy"></a><figcaption>Select a presentation and set the run parameters.</figcaption></figure>
+<p>Afterwards the app shows the result in the colour of the <a href="run-report.html#report">overall status</a>, with start time, parameters and buttons to open the presentation and the folder. If there are warnings or errors, the message bar lists the full messages of the affected shapes (up to ten; the rest are in the report). The same commands are in the ribbon group <em>Result</em>. <strong>Excel report</strong> saves the run report as an Excel file (suggested next to the presentation) and opens it. <strong>PDF</strong> also saves the presentation as a PDF next to it and opens it; this needs an installed LibreOffice (see <a href="cli.html#pdf">PDF</a>). Below, the report lists every binding; clicking a row shows all messages, the data source and the query.</p>
+<figure class="ui-shot"><a href="../images/ui-en-run-result.png"><img src="../images/ui-en-run-result.png" alt="Result: presentation created with one warning, followed by the report per binding" loading="lazy"></a><figcaption>Result with report; the table with a warning is selected.</figcaption></figure>
+<p>If a parameter is missing or the configuration is invalid, a red message with all problems appears instead of the result; no file is created. <strong>Copy error text</strong> (or right-click the message, <em>Copy</em>) puts the heading and messages on the clipboard, e.g. for a support request.</p>
+<p><strong>Series run:</strong> if a <a href="configuration.html#series">series run</a> is set up for the presentation, the switch <em>Series run: one presentation per …</em> appears below the parameters. When switched on, the series parameter is greyed out, the button reads <em>Create series</em>, and the progress shows value and binding. Afterwards a table lists all runs of the series with status and file; selecting a row shows the result and report of that run.</p>
+<figure class="ui-shot"><a href="../images/ui-en-run-series.png"><img src="../images/ui-en-run-series.png" alt="Series created: two presentations for F001 and F002, below them result and report of F002" loading="lazy"></a><figcaption>Series run over all funds with a result per run.</figcaption></figure>
+<p>At the bottom is the <strong>History</strong>: all earlier runs of the presentation from the <code>output/</code> folder, newest first, with time, file, parameters and status. Selecting a run shows its result and report; older reports can be exported to Excel this way as well. A double-click opens the presentation.</p>
+<figure class="ui-shot"><a href="../images/ui-en-run-history.png"><img src="../images/ui-en-run-history.png" alt="Report of a run and below it the history with two runs for F002 and F001" loading="lazy"></a><figcaption>Report and history of earlier runs.</figcaption></figure>
+
+<h3 id="ui-datasources">Setting up data sources</h3>
+<p>The page <em>Data Sources</em> manages the shared data sources (<code>datasources.json</code>). All data sources are listed on the left with their database type or “Excel file”, “CSV file”, “REST interface” or “Fixed values”. New, duplicate, delete, save, discard and test connection are in the ribbon on the <em>Data Sources</em> tab, most of them also in the list’s context menu. <kbd>F2</kbd> selects the ID for renaming, <kbd>Del</kbd> in the list deletes.</p>
+<ul>
+  <li><strong>Type:</strong> <em>Database (JDBC)</em>, <em>Excel file</em>, <em>CSV file</em>, <em>REST interface</em> or <em>Fixed values</em>. The form only shows the fields that apply to the type. See <a href="configuration.html#files">Excel and CSV files</a>, <a href="configuration.html#rest">REST interfaces</a> and <a href="configuration.html#fixed-values">Fixed values</a>.</li>
+  <li><strong>JDBC URL:</strong> <em>Template</em> inserts a URL for PostgreSQL, Oracle, SQL Server, MariaDB/MySQL or H2 that can then be adjusted.</li>
+  <li><strong>Store Password …</strong> stores the password encrypted in the Windows Credential Manager of the current user (entry “PPT Updater/&lt;ID&gt;”); <em>Remove</em> deletes it. The status below shows whether a password is stored. See <a href="configuration.html#passwords">passwords</a>.</li>
+  <li><strong>Password from environment variable:</strong> alternatively, e.g. for servers: if a variable is entered, it takes precedence. The app shows whether it is set; on Windows, set it with <code>setx NAME "password"</code> and restart the app afterwards.</li>
+  <li><strong>Test Connection</strong> checks the current input, even before saving, and shows database product and version or the error message.</li>
+  <li><strong>Save</strong> validates all input (e.g. duplicate IDs, URL without <code>jdbc:</code>) before writing. <em>Discard</em> restores the saved state.</li>
+  <li><strong>Renaming an ID:</strong> saving updates the references in all presentations; a stored password moves along. Deleting a data source removes its stored password.</li>
+  <li><strong>Deleting</strong> a data source that is in use asks for confirmation and names the affected presentations.</li>
+</ul>
+<figure class="ui-shot"><a href="../images/ui-en-datasources.png"><img src="../images/ui-en-datasources.png" alt="Data sources: list with funddata and risiko, form with JDBC URL and a successful connection test" loading="lazy"></a><figcaption>Editing a data source and testing the connection.</figcaption></figure>
+<p><strong>Fixed values</strong> are entered as text in the field below: one line <code>[name]</code> per table, followed by the column names and the rows, values separated by <code>;</code>. Numbers may use a decimal comma or point (no thousands separators). Text in quotation marks stays text, e.g. <code>"007"</code>. Errors such as a row with too few values appear right below the field. <em>Test connection</em> loads the values and reports the number of tables.</p>
+<figure class="ui-shot"><a href="../images/ui-en-datasources-inline.png"><img src="../images/ui-en-datasources-inline.png" alt="Data source of type Fixed values: table targets with columns fund, target and as_of, connection test successful" loading="lazy"></a><figcaption>Data source with fixed values.</figcaption></figure>
+<p><strong>Excel and CSV files:</strong> <em>Browse …</em> chooses the file; if it is inside the workspace, the path is stored relative to it, so the workspace can be copied. For CSV, delimiter, character set, decimal separator and table name can be set; empty means automatic. <em>Test connection</em> reads the file and reports the number of tables.</p>
+<figure class="ui-shot"><a href="../images/ui-en-datasources-file.png"><img src="../images/ui-en-datasources-file.png" alt="Data source of type CSV file: file data/export.csv, delimiter and character set automatic" loading="lazy"></a><figcaption>Data source from a CSV file.</figcaption></figure>
+<p><strong>REST interfaces:</strong> <em>Address</em> is the base address of the interface. <em>Endpoints</em> holds one line <code>name = path | rows</code> per endpoint; errors appear right below. <em>Authentication</em> selects how user and password or token are sent; the password or token is stored as for databases with <em>Store Password …</em> or via an environment variable. <em>Test connection</em> calls the endpoints without parameters; endpoints with <code>:parameter</code> in the path are only called during a run or <em>Test query</em>.</p>
+<figure class="ui-shot"><a href="../images/ui-en-datasources-rest.png"><img src="../images/ui-en-datasources-rest.png" alt="Data source of type REST interface: address, two endpoints funds and kpis, no authentication" loading="lazy"></a><figcaption>Data source from a REST interface.</figcaption></figure>
+
+<h3 id="ui-colors">Maintaining CI colors</h3>
+<p>The <em>Colors</em> page (<kbd>Ctrl</kbd>+<kbd>4</kbd>) edits the <a href="bindings.html#ci-colors">CI colors</a> in the workspace's <code>colors.json</code>. If the file does not exist, <em>Save</em> creates it.</p>
+<ul>
+  <li><strong>Colors:</strong> name and color value per row; the color picker on the left and the <code>RRGGBB</code> field stay in sync. <em>New Color</em> (<kbd>Ctrl</kbd>+<kbd>N</kbd>) adds a row, the arrows change the order. When a color is renamed, the palette and the assignments follow.</li>
+  <li><strong>Palette for new series:</strong> order of the colors for series added during the run; the preview is shown above. If empty, all colors apply in their order.</li>
+  <li><strong>Fixed colors per series</strong> and <strong>per category:</strong> name of the series or category and color (color name from the list or <code>RRGGBB</code>). A dashed swatch indicates an unknown color.</li>
+  <li><strong>Save</strong> checks everything (valid names and values, known color names) before writing; <em>Discard</em> restores the saved state. Afterwards, the presentations show the color names below the color fields of a chart binding.</li>
+</ul>
+<figure class="ui-shot"><a href="../images/ui-en-colors.png"><img src="../images/ui-en-colors.png" alt="Colors page with named CI colors, color pickers and palette" loading="lazy"></a><figcaption>CI colors of the demo: named colors and palette preview.</figcaption></figure>
+
+<h3 id="ui-library">Maintaining the query library</h3>
+<p>The <em>Library</em> page (<kbd>Ctrl</kbd>+<kbd>5</kbd>) shows the queries of the <a href="configuration.html#query-library">query library</a>: on the left as a tree of libraries, folders and queries (title in the language of the user interface, next to it the file name), on the right the selected query. The search field (<kbd>Ctrl</kbd>+<kbd>F</kbd>) filters by ID, title, description and tags in both languages. Read-only libraries (<code>readOnly</code>) show a lock; their queries can be viewed, tested and duplicated but not changed. Invalid files are listed below the tree.</p>
+<ul>
+  <li><strong>Description:</strong> title and description in German and English, default data source (<code>@source</code>, empty = every binding specifies one) and tags.</li>
+  <li><strong>Query and parameters:</strong> the SQL with highlighting and auto-completion. Every <code>:name</code> in the SQL immediately appears as a parameter with type (suggested from the name, e.g. <em>Date</em> for <code>asOfDate</code>), default value and description in both languages; when it disappears from the SQL, the parameter disappears too.</li>
+  <li><strong>Result columns</strong> (<code>@column</code>, optional): name, type and description per column. <em>Columns from test result</em> adds the columns of the last test with a type based on their first value.</li>
+  <li><strong>Test Query</strong> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>): runs the query with the test values and shows the first 50 rows. Empty test values use the default value; dates may be relative (<code>endOfMonth(-1)</code>).</li>
+  <li><strong>Used in:</strong> all bindings, checks and series runs that use the query, also via the short reference. Double-click or <kbd>Enter</kbd> opens the presentation at the binding.</li>
+</ul>
+<p>In the ribbon: <em>New Query</em> (<kbd>Ctrl</kbd>+<kbd>N</kbd>) asks for the ID (folder/name) in the selected library, suggested in the selected folder. <em>Save</em> (<kbd>Ctrl</kbd>+<kbd>S</kbd>) checks the query as when loading (title, parameters matching the SQL, read-only SQL) and writes the <code>.sql</code> file with its header; a note points out a missing description. If someone else changed the file since it was loaded, the app asks before overwriting. <em>Duplicate</em> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) creates a copy – from a read-only library into the first writable one, to adapt a central query. <em>Rename</em> (<kbd>F2</kbd>) changes the ID or moves the query to another folder and switches all presentations that use it to the new ID. <em>Delete</em> (<kbd>Del</kbd>) is only possible once no presentation uses the query.</p>
+<p><em>Manage Libraries</em> edits <code>libraries.json</code>: per library the ID, folder (relative to the workspace or absolute, also <code>\\server\share</code>), read-only and description. The order determines which library applies to short references. Missing folders of writable libraries are created. <em>Open folder</em> shows the folder of the selected library in Explorer.</p>
+<p>In a presentation’s query editor, <em>Open in Library</em> (mode <a href="#ui-presentations">“From library”</a>) jumps straight to the query used.</p>
+<figure class="ui-shot"><a href="../images/ui-en-library.png"><img src="../images/ui-en-library.png" alt="Library page: on the left the tree with library, folders and queries, on the right title and description in German and English, data source, tags and SQL" loading="lazy"></a><figcaption>Query <code>funds/master-data</code> of the demo library.</figcaption></figure>
+<figure class="ui-shot"><a href="../images/ui-en-library-manage.png"><img src="../images/ui-en-library-manage.png" alt="Manage Libraries dialog with a read-only library on a network share and the local library" loading="lazy"></a><figcaption>Manage Libraries: central read-only library before the local one.</figcaption></figure>
+
+<h3 id="ui-presentations">Setting up presentations</h3>
+<p>The page <em>Presentations</em> is the power user’s workspace. All presentations are listed on the left; the commands are in the ribbon on the <em>Presentations</em> tab and in the list’s context menu. <em>New Presentation</em> (<kbd>Ctrl</kbd>+<kbd>N</kbd>) asks for the PowerPoint template and a name and copies the template to <code>templates/</code>. Alternatively, drag a PPTX file from the Explorer onto the list. Duplicate (<kbd>Ctrl</kbd>+<kbd>D</kbd>) creates a copy, delete (<kbd>Del</kbd>) removes only the configuration (template and generated files remain).</p>
+<p>On the right there are five tabs. Changes are written only with <strong>Save</strong> (<em>Discard</em> returns to the saved state); <strong>Check</strong> shows the same problems as a run (missing data source, unknown parameter, shape not in the template …). A long list can be scrolled in the message bar. An incomplete presentation is saved as well; the message then lists what is still missing for a run. After saving, the selected binding, the filter of the binding list and the last edited input field including the cursor are kept, so you can continue right away.</p>
+<p><strong>Undo and redo</strong> (ribbon group <em>Save</em>, or <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>) apply to all changes in the editor: typing is combined into one step after a short pause; adding, removing and moving bindings, parameters and checks are separate steps. The history is kept after saving and starts anew when switching presentations.</p>
+<p><strong>Shared workspace:</strong> if someone else (or a second window) has changed the presentation or <code>datasources.json</code> since it was loaded, the app asks before saving whether to overwrite those changes. <em>Cancel</em> followed by <em>Discard</em> loads the new state.</p>
+
+<h4>General</h4>
+<p>Name, template (<em>Replace Template …</em> replaces it), pattern for the output file with an example file name, <em>Number format</em> (<a href="formats.html#locale">locale</a>, empty = de-DE) and the <a href="configuration.html#parameters">run parameters</a> of type <em>Date</em>, <em>Text</em> or <em>Number</em>. Below, the <a href="configuration.html#series">series run</a> is set up: parameter, data source and value query or fixed values; <em>Determine Values</em> shows in advance which values the series will run for. At the bottom are the <a href="configuration.html#checks">checks</a>: name, data source, query and whether the check prevents the run. The value query and the checks have the same <em>Inline</em> / <em>From file</em> / <em>From library</em> switch, file selection, library selection with parameter mapping, auto-completion and large editor as the bindings.</p>
+<figure class="ui-shot"><a href="../images/ui-en-presentations-series.png"><img src="../images/ui-en-presentations-series.png" alt="Series run section: parameter fundId, data source funddata, value query and resolved values F001, F002" loading="lazy"></a><figcaption>Setting up a series run and checking its values.</figcaption></figure>
+<figure class="ui-shot"><a href="../images/ui-en-presentations-general.png"><img src="../images/ui-en-presentations-general.png" alt="General tab: name, template, output file with example, run parameters asOfDate and fundId" loading="lazy"></a><figcaption>General settings and run parameters.</figcaption></figure>
+
+<h4>Bindings</h4>
+<p>The table lists all bindings in execution order (changeable with the arrows or by dragging a row), the slide(s) of their shape and whether the shape exists in the template. While this tab is open, the commands are also on the <em>Binding Tools</em> ribbon tab. The selected binding is edited below; drag the divider between table and editor to see more rows when there are many bindings.</p>
+<p><strong>Filtering bindings:</strong> The search field above the table (<kbd>Ctrl</kbd>+<kbd>F</kbd>, also from the other tabs) shows only the bindings containing all entered words – it searches shape name, type, data source, query or query file and slide (e.g. <code>slide 4</code>, <code>chart risiko</code> or a table name from the query). Next to it you see how many bindings match. <kbd>↓</kbd> or <kbd>Enter</kbd> moves into the table, <kbd>Esc</kbd> or × clears the filter. While a filter is set, the order cannot be changed; a new binding or <em>Open binding</em> from the slide preview or the shapes tab clears the filter.</p>
+<ul>
+  <li>Choose the <strong>Shape</strong> from the template’s list or type it; <strong>Type</strong> text, table, chart, slide or image; <strong>Maintained manually (never overwrite)</strong> excludes the shape from filling.</li>
+  <li><strong>Data source</strong> from the list and the <strong>Query (SQL)</strong> with parameters as <code>:name</code>. The switch above the query field shows where the query comes from: <em>Inline</em> (stored in the configuration), <em>From file</em> (its own <code>.sql</code> file, <a href="bindings.html#bindings"><code>queryFile</code></a>) or <em>From library</em> (see below); the active option is highlighted in colour. Switching to <em>From file</em> moves an existing query into a new file (save dialog, suggested <code>sql/&lt;shape&gt;.sql</code>); without a query you choose an existing file. In file mode, <em>Browse …</em> picks another file and <em>New file …</em> creates a new one with the current query; the path is always stored and shown relative to the presentation configuration so the workspace can be moved. The query field then shows the file’s contents; it can be edited there, and saving the presentation writes the file (a missing file is created). Switching back to <em>Inline</em> takes over the file’s contents as the query; the file stays where it is.</li>
+  <li><strong>From library:</strong> uses a query from the <a href="configuration.html#query-library">query library</a> (<code>libraryQuery</code>). <em>Choose …</em> opens the list of all queries with title, data source, parameters and description in the current language; the search finds words in ID, title, description (both languages) and tags. The ID can also be typed. Below are the query’s title, description and data source and the <strong>parameter mapping</strong> (<code>arguments</code>): one field per parameter of the library query that takes a run parameter of matching type (<code>:name</code>, offered for selection) or a fixed value. Left empty, the run parameter of the same name or the query’s default value applies – the grey placeholder shows which; a parameter that would get no value is marked red. The SQL is shown read-only and maintained in the library. A data source in the binding takes precedence over the library’s; otherwise the table shows “funddata (library)”. <em>Test Query</em> uses the mapping with the test values. If the query describes its result columns (<code>@column</code>), they are available right away in the column choices of tables and charts, without testing; <em>Check</em> and saving list columns that are not described there as notes. Switching back to <em>Inline</em> restores the previous own query or – if there was none – a copy of the library SQL to adapt. <em>Open in Library</em> shows the query on the <a href="#ui-library">Library</a> page to edit or test it.</li>
+  <li><strong>Add to Library …</strong> (below an inline or file query) turns the query into a library query: in the dialog you choose the library (only writable ones, without <code>readOnly</code>) and the ID (e.g. <code>funds/key-figures</code>, suggested from the shape name) and add title and description in German and English, tags, and type and description of the parameters. The parameters come from the <code>:name</code> in the SQL, their types from the presentation’s run parameters; the binding’s data source becomes <code>@source</code>. If the ID already exists or a title is missing, the dialog states the reason and stays open. The file is written immediately; the binding then uses the new query (saved with the presentation). This way existing presentations can be moved to the library step by step.</li>
+  <li><strong>Editing SQL:</strong> The query fields highlight SQL in colour (keywords, parameters such as <code>:asOfDate</code>, strings, numbers, comments) and show line numbers. The grip at the bottom right makes the field taller; the height is remembered. <kbd>Ctrl</kbd>+<kbd>Space</kbd> opens <strong>auto-completion</strong>, and it appears by itself after <code>.</code> and <code>:</code>: columns of the tables in <code>FROM</code>/<code>JOIN</code> (after <code>alias.</code> only that table’s columns), tables of the data source (first right after <code>FROM</code>/<code>JOIN</code>), keywords and, after <code>:</code>, the run parameters. <kbd>↑</kbd>/<kbd>↓</kbd> select, <kbd>Enter</kbd> or <kbd>Tab</kbd> accept, <kbd>Esc</kbd> closes. The tables are loaded in the background on first use. In addition, <kbd>Enter</kbd> keeps the indentation of the previous line, <kbd>Tab</kbd>/<kbd>Shift</kbd>+<kbd>Tab</kbd> indent and outdent, and <kbd>Ctrl</kbd>+<kbd>/</kbd> comments the selected lines out or back in.</li>
+  <li><strong>Large editor:</strong> The ⤢ button to the right above the query field (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> in the field) opens the query in a separate, resizable window, with the tables and columns of the data source next to it. <em>Apply</em> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>) writes the text back, <em>Cancel</em> discards it. The window size and divider are remembered.</li>
+  <li>For tables: <strong>Columns</strong> as a list: choose the column from the result of “Test query”, a format from presets such as number, percent or date (or your own), “empty as “-””, next to it the example value of the first row; order with ↑/↓, <em>Take all from query</em> fills the list in one step. Columns missing in the result are marked red, <strong>Template header rows</strong> and <strong>Formatting rules</strong> (one <a href="bindings.html#rules">formatting rule</a> per line). For charts: <strong>Category column</strong> and <strong>Series columns</strong> (also as a list, in the chart’s order) or, for the <a href="bindings.html#chart">long form</a>, <strong>Series name column</strong> and <strong>Value column</strong>, plus <strong>Series colors</strong> and <strong>Category colors</strong> (“name = color” per line, see <a href="bindings.html#ci-colors">CI colors</a>); below them, the color names from <code>colors.json</code> are listed.</li>
+  <li><strong>Test Query</strong> runs the query with the test values and shows the first 50 rows; only that many rows are read, even if the query would return more. If columns expected by the binding are missing, this is shown next to the row count. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> starts the test as well.</li>
+  <li><strong>Unsaved data sources:</strong> if the <em>Data Sources</em> page has valid changes that are not saved yet (e.g. a new data source or a changed JDBC URL), <em>Test Query</em>, the table list, <em>Determine Values</em> and the preview with data use them; the result then says “unsaved data sources”. This way a connection can be tried out before it is saved. <em>Check</em> and the run always use the saved <code>datasources.json</code>. A renamed entry finds its stored password only after saving.</li>
+  <li><strong>Column</strong> next to the fields for columns, category and series offers the columns of the last test query, which avoids typos.</li>
+  <li><strong>Tables and columns of the data source</strong> (expandable below the query) lists the schema’s tables and views with their columns, with a filter. Double-clicking inserts the name into the query at the cursor.</li>
+</ul>
+<figure class="ui-shot"><a href="../images/ui-en-presentations-bindings.png"><img src="../images/ui-en-presentations-bindings.png" alt="Bindings tab: chart binding with query, category and series columns and a data preview with twelve rows" loading="lazy"></a><figcaption>Editing a chart binding and testing the query with a data preview.</figcaption></figure>
+<figure class="ui-shot"><a href="../images/ui-en-binding-query-file.png"><img src="../images/ui-en-binding-query-file.png" alt="Binding query with the active switch “From file”, path sql/performance.sql, Browse and New file buttons, hint and the file’s contents with line numbers" loading="lazy"></a><figcaption>Switch “Inline” / “From file” / “From library”, here with a relative path.</figcaption></figure>
+<figure class="ui-shot"><a href="../images/ui-en-binding-library.png"><img src="../images/ui-en-binding-library.png" alt="Binding query in “From library” mode: reference performance/since-inception, title and description, mapping :fonds = :fundId and :bis = :asOfDate, below the read-only SQL" loading="lazy"></a><figcaption>Library query with parameter mapping.</figcaption></figure>
+<figure class="ui-shot"><a href="../images/ui-en-library-picker.png"><img src="../images/ui-en-library-picker.png" alt="Dialog Choose a query from the library: search field and list with title, reference, data source, parameters and description per query" loading="lazy"></a><figcaption>Choose a query from the library.</figcaption></figure>
+<figure class="ui-shot"><a href="../images/ui-en-library-adopt.png"><img src="../images/ui-en-library-adopt.png" alt="Dialog Add query to the library: library, ID, title and description in German and English, tags, parameters with type and description" loading="lazy"></a><figcaption>Add a query to the library.</figcaption></figure>
+<figure class="ui-shot"><a href="../images/ui-en-sql-completion.png"><img src="../images/ui-en-sql-completion.png" alt="Auto-completion after p.: columns fund_id, nav_date, nav and benchmark of table fund_performance" loading="lazy"></a><figcaption>Auto-completion: after <code>p.</code> only the columns of <code>fund_performance</code>.</figcaption></figure>
+<figure class="ui-shot"><a href="../images/ui-en-sql-editor-window.png"><img src="../images/ui-en-sql-editor-window.png" alt="Large editor window with SQL on the left, tables of the data source on the right, Apply and Cancel" loading="lazy"></a><figcaption>Large editor with the tables of the data source.</figcaption></figure>
+
+<h4>Template Shapes</h4>
+<p>Lists all named shapes of the template with kind, slide and existing binding. <strong>Create Binding</strong> creates a binding of the matching type for the selected shape and switches to the <em>Bindings</em> tab.</p>
+<figure class="ui-shot"><a href="../images/ui-en-presentations-shapes.png"><img src="../images/ui-en-presentations-shapes.png" alt="Template shapes tab: named shapes with kind, slide and binding" loading="lazy"></a><figcaption>Named shapes of the template and their bindings.</figcaption></figure>
+<h4 id="slide-preview">Slide Preview</h4>
+<p>Shows the template’s slides with all named shapes: <span class="status ok">green</span> bound, dashed blue not yet bound, grey maintained manually. The arrows switch slides. Clicking a shape shows its name, kind and binding; <strong>Open Binding</strong> or <strong>Create Binding</strong> goes straight to the editor. The app renders the preview itself (Apache POI); it is meant for mapping shapes, not pixel-perfect, and charts appear only as an area.</p>
+<figure class="ui-shot"><a href="../images/ui-en-presentations-preview.png"><img src="../images/ui-en-presentations-preview.png" alt="Slide preview: slide 2 with outlined shapes, the bound table tbl_key_figures selected" loading="lazy"></a><figcaption>Slide preview with clickable shapes.</figcaption></figure>
+<p id="rename-shape"><strong>Rename</strong> gives the selected shape a new name directly in the template, without PowerPoint’s Selection Pane. Unsaved changes to the presentation are saved first. If the name is not bound, only the shape on this slide changes (e.g. one of the many “Title 1”). If a binding fills the name – also in another presentation with the same template –, all occurrences on all slides are renamed after a confirmation and the bindings of these presentations are adjusted. A name that already exists on the same slide is rejected; on other slides it is allowed (the binding then applies to all of them). If the template is open in PowerPoint, it stays unchanged: close it first. Nothing can be renamed in the <em>With Data</em> preview.</p>
+<p><strong>With Data</strong> performs a dry run with the test values from the <em>Bindings</em> tab (empty test values: suggested values) and shows the result instead of the template, including unsaved changes. Nothing is saved in the output folder. Above the slide, the values used and the overall status are shown; clicking again returns to the template.</p>
+<figure class="ui-shot"><a href="../images/ui-en-presentations-preview-data.png"><img src="../images/ui-en-presentations-preview-data.png" alt="Slide preview with data: key figures table with four rows, negative values in red" loading="lazy"></a><figcaption>Preview of a dry run with real data.</figcaption></figure>
+<p>For <strong>Excel and Word templates</strong> the preview is simplified: for <a href="templates.html#excel">Excel</a> one sheet per page with cell values, fill colours, pictures and chart areas (at most 60 rows and 26 columns), for <a href="templates.html#word">Word</a> the pages of the document with paragraphs, tables, pictures, chart areas and header and footer. The targets are outlined – Excel tables, named ranges and objects, or content controls, bookmarks, tables, pictures and charts; <code>document</code> and whole sheets are not. The app estimates fonts and page breaks, so they may differ from Excel or Word. Renaming is only possible in Excel or Word themselves; <em>With Data</em> works as for PowerPoint.</p>
+<figure class="ui-shot"><a href="../images/ui-en-presentations-preview-word.png"><img src="../images/ui-en-presentations-preview-word.png" alt="Preview of a Word template: page 1 with logo, title, bookmark and the selected content control ctl_comment" loading="lazy"></a><figcaption>Preview of a Word template.</figcaption></figure>
+<h4 id="presentation-colors">Colors</h4>
+<p>The <em>Colors</em> tab sets <a href="bindings.html#ci-colors">CI colors</a> for this presentation only: own named colors, an own palette and fixed colors per series or category. They add to the central <code>colors.json</code> or override it for the same name; whatever stays empty still comes from <code>colors.json</code>. Selection lists and preview show central and own colors together, as do the color names below the color fields of a chart binding.</p>
+<p>With unsaved changes, the app asks before switching the presentation or the workspace and before closing whether to save them (see <a href="#ui-ribbon">operation</a>).</p>
+
+
+<h3 id="ui-design">Shortcuts, theme and help</h3>
+<p><strong>Keyboard shortcuts</strong> as in Office (also shown in the tooltips):</p>
+<div class="table-wrap"><table>
+  <tr><th>Shortcut</th><th>Action</th></tr>
+  <tr><td><kbd>Alt</kbd> or <kbd>F10</kbd></td><td>Show or hide KeyTips</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd></td><td>Home / Presentations / Data Sources / Colors / Library</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save (presentations, data sources)</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Create presentation or series; on the <em>Bindings</em> tab: test the query. On other pages it switches to <em>Home</em> and creates the presentation selected there.</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Presentations: undo or redo a change (in text fields, the field’s own undo applies)</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>New presentation or new data source</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Duplicate the selected presentation or data source</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Presentations: filter bindings (search field on the <em>Bindings</em> tab)</td></tr>
+  <tr><td><kbd>F2</kbd></td><td>Rename (select name or ID)</td></tr>
+  <tr><td><kbd>Del</kbd></td><td>In the list: delete the selected item</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>File → Open (another workspace)</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>F1</kbd></td><td>Collapse or pin the ribbon</td></tr>
+  <tr><td><kbd>F5</kbd></td><td>Refresh (reload the page)</td></tr>
+  <tr><td><kbd>F1</kbd></td><td>Open this help at the section of the current page</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>Close the file view, KeyTips one level back</td></tr>
+</table></div>
+<p><strong>Theme:</strong> <em>View → Theme</em> or <em>File → Options</em> switches between <em>Same as Windows</em> (in the options: <em>Use system setting</em>), <em>Light</em> and <em>Dark</em>. <em>Same as Windows</em> follows the Windows “default app mode” setting and switches immediately when it changes. The accent colour is PowerPoint orange-red in both themes. The slide preview stays light, as in PowerPoint. The Windows title bar above the window stays light in both themes (a JavaFX limitation).</p>
+<figure class="ui-shot"><a href="../images/ui-en-dark-presentations.png"><img src="../images/ui-en-dark-presentations.png" alt="Presentation editor in the dark theme" loading="lazy"></a><figcaption>Presentation editor in the dark theme.</figcaption></figure>
+<p><strong>Feedback:</strong> successes (“Saved.”, “Excel report saved” …) appear briefly at the bottom right and disappear by themselves. Warnings and errors stay on the page until they are resolved.</p>
+<p><strong>Help and info:</strong> <kbd>F1</kbd> or <em>Help → Help</em> opens this documentation, which is installed with the program; <em>Help → IT handbook</em> opens the <a href="it-handbook.html">IT handbook</a> with data flows, security concept and operations guide. <em>File → Info</em> (also <em>Help → Info</em>) shows version, Java, workspace and log file and opens the log folder, the help or the workspace.</p>
+<figure class="ui-shot"><a href="../images/ui-en-backstage-info.png"><img src="../images/ui-en-backstage-info.png" alt="File view Info with version, Java, system, workspace, log file and third-party licenses" loading="lazy"></a><figcaption>File → Info, below it the <a href="operation.html#licenses">third-party licenses</a>.</figcaption></figure>
+<p><strong>Language:</strong> The language of the user interface is selected in the status bar (<em>DE</em>/<em>EN</em>), under <em>File → Options → Sprache / Language</em> or on the start screen (<em>Deutsch | English</em> at the bottom left): <em>Same as Windows</em> (German if Windows is set to German, otherwise English), <em>Deutsch</em> or <em>English</em>. The choice takes effect immediately: the user interface is rebuilt in the new language, the tab and the selected presentation stay. Unsaved changes are handled first as when closing (<em>Save</em>, <em>Don't Save</em>, <em>Cancel</em>); the language cannot be switched while a run is in progress. <kbd>F1</kbd> opens the documentation in the same language. Messages from processing (configuration check, binding errors, run report) follow the same language. The command line chooses its language with <a href="cli.html#cli"><code>--lang</code></a>. A run report keeps the language of the run it belongs to; status values and field names in the JSON are the same in both languages.</p>
+<p><strong>Window:</strong> the app remembers size, position, the width of the lists and whether the ribbon is collapsed for the next start; if a second screen is missing, it moves the window back onto an available one.</p>
+
+<nav class="pager"><a class="previous" href="index.html"><small>Previous</small>Introduction</a><a class="next" href="templates.html"><small>Next</small>Templates</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

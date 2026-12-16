@@ -1,0 +1,75 @@
+<!-- Generated from ppt-updater-docs/src/site/de.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="en" href="../en/tutorial.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="tutorial">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menü">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Handbuch · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Suchen" aria-label="Suchen" autocomplete="off" data-none="Keine Treffer">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Sprache"><a href="../en/tutorial.html" hreflang="en">English</a><a href="tutorial.html" hreflang="de" aria-current="page">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Hell/Dunkel">Hell/Dunkel</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Inhalt">
+  <p class="sidebar-title">Handbuch</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Einführung</a></li>
+      <li><a href="user-interface.html">Oberfläche</a></li>
+      <li><a href="templates.html">Vorlagen</a></li>
+      <li class="current"><a href="tutorial.html" aria-current="page">Tutorial</a></li>
+      <li><a href="configuration.html">Konfiguration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Zahlen- und Datumsformate</a></li>
+      <li><a href="run-report.html">Lauf und Protokoll</a></li>
+      <li><a href="cli.html">Kommandozeile</a></li>
+      <li><a href="messages-faq.html">Meldungen und FAQ</a></li>
+      <li><a href="operation.html">Betrieb und Sicherheit</a></li>
+      <li><a href="changes.html">Änderungen</a></li>
+    </ol>
+    <p class="group">Für die IT</p>
+    <ol>
+      <li><a href="it-handbook.html">IT-Handbuch</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1 id="tutorial">Tutorial: eigene Präsentation einrichten</h1>
+<p>Von der eigenen PowerPoint-Datei zum ersten automatischen Lauf, in der Oberfläche und ohne JSON von Hand. Beispiel: ein Quartalsbericht mit Stichtag, Fondsname, Kennzahlentabelle und Chart.</p>
+<ol>
+  <li><strong>Vorlage vorbereiten.</strong> In PowerPoint im Auswahlbereich (<kbd>Alt</kbd>+<kbd>F10</kbd>) die Shapes benennen, z. B. <code>txt_titel</code>, <code>tbl_key_figures</code>, <code>chart_wertentwicklung</code>. Im Titel einen Platzhalter schreiben: „Quartalsbericht {fund_name} per {asOfDate:d. MMMM yyyy}“. Die Tabelle mit Kopfzeile und einer gestalteten Datenzeile anlegen, den Chart mit Beispieldaten und gewünschtem Aussehen. Siehe <a href="templates.html#vorlage">Vorlage vorbereiten</a>.</li>
+  <li><strong>Datenquelle anlegen.</strong> Seite <em>Datenquellen</em> → <em>Neue Datenquelle</em>, ID z. B. <code>funddata</code>, über <em>Vorlage</em> die JDBC-URL einsetzen und anpassen, Benutzer eintragen, <em>Passwort speichern …</em>, <em>Verbindung testen</em>, <em>Speichern</em>. Den Datenbankbenutzer am besten mit reinen Leserechten anlegen lassen (siehe <a href="operation.html#administration">Administration</a>).</li>
+  <li><strong>Präsentation anlegen.</strong> Seite <em>Präsentationen</em> → <em>Neue Präsentation</em> (oder die PPTX-Datei auf die Liste ziehen), Name vergeben. Im Reiter <em>Allgemein</em> den Laufparameter <code>asOfDate</code> (Typ Datum) prüfen und z. B. <code>fundId</code> (Text) ergänzen; das Muster der Ausgabedatei anpassen, z. B. <code>Quartalsbericht_{fundId}_{asOfDate:yyyyMM}.pptx</code>.</li>
+  <li><strong>Bindings anlegen.</strong> Im Reiter <em>Folienvorschau</em> ein Shape anklicken und <em>Binding anlegen</em> wählen – der Typ passt zur Art des Shapes. Datenquelle wählen und die Abfrage schreiben; <em>Tabellen und Spalten der Datenquelle</em> hilft bei den Namen. Testwerte eintragen und <em>Abfrage testen</em> (<kbd>Strg</kbd>+<kbd>Enter</kbd>); danach Spalten und Reihen über das Menü <em>Spalte</em> übernehmen.</li>
+  <li><strong>Prüfen und ansehen.</strong> <em>Prüfen</em> zeigt, was für einen Lauf noch fehlt. In der <em>Folienvorschau</em> zeigt <em>Mit Daten</em> das Ergebnis eines Probelaufs. Formatregeln (z. B. negative Werte rot) und <a href="configuration.html#pruefregeln">Prüfregeln</a> (z. B. „Kennzahlen zum Stichtag vorhanden“) ergänzen. <em>Speichern</em>.</li>
+  <li><strong>Erzeugen.</strong> Seite <em>Start</em>: Präsentation wählen, Parameter setzen, <em>Präsentation erzeugen</em>. Warnungen im Protokoll prüfen, das Ergebnis öffnen, bei Bedarf als PDF speichern.</li>
+  <li><strong>Automatisieren.</strong> Mit <code>validate --queries</code> den Lauf auf der Kommandozeile prüfen und ihn dann in der Aufgabenplanung mit <code>asOfDate=endOfQuarter(-1)</code> einrichten (siehe <a href="operation.html#planer">Geplante Läufe</a>). Mit einem <a href="configuration.html#serienlauf">Serienlauf</a> entsteht ein Bericht je Fonds.</li>
+</ol>
+<div class="callout"><strong>Tipp</strong><p>Bei Problemen hilft das Protokoll: Jede Zeile nennt Shape, Abfrage und Ursache; <a href="messages-faq.html#meldungen">Meldungen und Fehlerbehebung</a> erklärt die häufigsten.</p></div>
+
+<nav class="pager"><a class="previous" href="templates.html"><small>Zurück</small>Vorlagen</a><a class="next" href="configuration.html"><small>Weiter</small>Konfiguration</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

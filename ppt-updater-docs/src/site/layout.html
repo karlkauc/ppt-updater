@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="{{other-lang}}" href="../{{other-lang}}/{{page}}.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="{{page}}">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="{{menu}}">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">{{manual}} · {{version-label}} {{version}}</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="{{search}}" aria-label="{{search}}" autocomplete="off" data-none="{{no-results}}">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="{{language}}">{{language-tabs}}</nav>
+  <button class="theme-toggle" type="button" title="{{theme}}">{{theme}}</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="{{contents}}">
+  <p class="sidebar-title">{{manual}}</p>
+  <div class="toc">
+{{nav}}
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">{{download}}</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+{{content}}
+
+{{pager}}
+<p class="meta">PPT Updater {{version}}</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

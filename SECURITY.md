@@ -17,7 +17,7 @@ Sicherheitskorrekturen gibt es für die jeweils neueste veröffentlichte Version
 
 PPT Updater greift nur lesend auf Datenquellen zu und speichert keine Passwörter in Konfigurationsdateien
 (Umgebungsvariable oder Windows-Anmeldeinformationsverwaltung). Datenflüsse und Betrieb beschreibt das IT-Handbuch
-(`docs/it-de.html`, `docs/it-en.html`).
+(<https://karlkauc.github.io/ppt-updater/en/it-handbook.html>, German: `de/it-handbook.html`).
 
 ---
 

@@ -1,72 +1,4 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PPT Updater – IT handbook</title>
-<link rel="stylesheet" href="assets/docs.css">
-<link rel="icon" type="image/png" href="assets/favicon.png">
-<script>
-  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-</script>
-</head>
-<body>
-<header class="titlebar">
-  <a class="app" href="#top"><img src="assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">IT handbook · Version <!--@version--></span></a>
-  <nav class="tabs" aria-label="Language"><a href="it-de.html">Deutsch</a><a href="it-en.html" aria-current="page">English</a></nav>
-  <button class="theme-toggle" type="button" onclick="toggleTheme()">Light/Dark</button>
-</header>
-<div class="layout">
-<nav class="sidebar" aria-label="Contents">
-  <p class="sidebar-title">Contents</p>
-  <div class="toc">
-    <ol>
-      <li><a href="#system">System overview</a>
-        <ol>
-          <li><a href="#components">Components</a></li>
-          <li><a href="#locations">Where things are</a></li>
-        </ol>
-      </li>
-      <li><a href="#data-flows">Data flows</a>
-        <ol>
-          <li><a href="#data">Data at a glance</a></li>
-          <li><a href="#network">Network connections</a></li>
-          <li><a href="#personal-data">Personal data</a></li>
-        </ol>
-      </li>
-      <li><a href="#security-concept">Security concept</a>
-        <ol>
-          <li><a href="#objectives">Protection objectives</a></li>
-          <li><a href="#measures">Threats and measures</a></li>
-          <li><a href="#supply-chain">Supply chain</a></li>
-          <li><a href="#residual-risks">Residual risks</a></li>
-        </ol>
-      </li>
-      <li><a href="#operations">Operations guide</a>
-        <ol>
-          <li><a href="#installation">Installation</a></li>
-          <li><a href="#backup">Workspace and backup</a></li>
-          <li><a href="#scheduled-runs">Scheduled runs and exit codes</a></li>
-          <li><a href="#monitoring">Logs and monitoring</a></li>
-          <li><a href="#updating">Updates and format version</a></li>
-          <li><a href="#uninstall">Uninstalling</a></li>
-          <li><a href="#troubleshooting">Common problems</a></li>
-        </ol>
-      </li>
-      <li><a href="#test-evidence">Test evidence</a>
-        <ol>
-          <li><a href="#test-strategy">Test strategy</a></li>
-          <li><a href="#evidence-per-version">Evidence per version</a></li>
-        </ol>
-      </li>
-      <li><a href="#appendix">Appendix</a></li>
-    </ol>
-  </div>
-</nav>
-
-<main>
-<div class="content">
-
+<!--@page it-handbook | IT handbook-->
 <h1 id="top">IT handbook</h1>
 <p class="lead">Documents for IT, information security and operations: what PPT Updater does, which data flows where, how the app is protected, how to run it and how it was tested.</p>
 <div class="callout"><strong>User documentation</strong><p>Usage, configuration and all commands are described in the <a href="en.html">documentation</a>. This handbook links to it where relevant.</p></div>
@@ -317,36 +249,6 @@
   <tr><td>NOTICE files and license texts of the libraries</td><td><code>licenses/NOTICE.txt</code>, <code>licenses/libraries/&lt;library&gt;/</code></td></tr>
   <tr><td>Licenses of the Java runtime</td><td><code>runtime/legal</code> in the program folder</td></tr>
   <tr><td>Test evidence</td><td><code>docs/testnachweis-en.html</code> in the program folder (see <a href="#evidence-per-version">evidence per version</a>)</td></tr>
-  <tr><td>Documentation</td><td><a href="en.html">en.html</a>, in the app via <em>Help</em> (<kbd>F1</kbd>)</td></tr>
+  <tr><td>Documentation</td><td><a href="en.html">Manual</a> (<code>docs/en/</code>), in the app via <em>Help</em> (<kbd>F1</kbd>)</td></tr>
   <tr><td>Security in the documentation</td><td><a href="en.html#security">security</a>, <a href="en.html#passwords">passwords</a>, <a href="en.html#administration">administration</a></td></tr>
 </table></div>
-
-<p class="meta">PPT Updater <!--@version--></p>
-</div>
-</main>
-</div>
-<script>
-  function toggleTheme() {
-    var root = document.documentElement;
-    var dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = dark ? "light" : "dark";
-    try { localStorage.setItem("docs-theme", root.dataset.theme); } catch (e) {}
-  }
-  (function () {
-    if (!("IntersectionObserver" in window)) return;
-    var links = {};
-    document.querySelectorAll(".toc a[href^='#']").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
-    var current = null;
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting || !links[e.target.id]) return;
-        if (current) current.removeAttribute("aria-current");
-        current = links[e.target.id];
-        current.setAttribute("aria-current", "location");
-      });
-    }, { rootMargin: "-56px 0px -70% 0px" });
-    document.querySelectorAll("h2[id], h3[id]").forEach(function (h) { observer.observe(h); });
-  })();
-</script>
-</body>
-</html>

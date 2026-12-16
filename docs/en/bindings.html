@@ -1,0 +1,339 @@
+<!-- Generated from ppt-updater-docs/src/site/en.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bindings – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="de" href="../de/bindings.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="bindings">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Language"><a href="bindings.html" hreflang="en" aria-current="page">English</a><a href="../de/bindings.html" hreflang="de">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Light/Dark">Light/Dark</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Contents">
+  <p class="sidebar-title">Manual</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="user-interface.html">User interface</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li class="current"><a href="bindings.html" aria-current="page">Bindings</a>
+        <ol>
+          <li><a href="#text">Text</a></li>
+          <li><a href="#table">Table</a></li>
+          <li><a href="#chart">Chart</a></li>
+          <li><a href="#slide">Slide (remove, hide, repeat, move)</a></li>
+          <li><a href="#shape-binding">Shape</a></li>
+          <li><a href="#image">Image</a></li>
+          <li><a href="#manual">Manually maintained</a></li>
+        </ol>
+      </li>
+      <li><a href="formats.html">Number and date formats</a></li>
+      <li><a href="run-report.html">Run and report</a></li>
+      <li><a href="cli.html">Command line</a></li>
+      <li><a href="messages-faq.html">Messages and FAQ</a></li>
+      <li><a href="operation.html">Operation and security</a></li>
+      <li><a href="changes.html">Changes</a></li>
+    </ol>
+    <p class="group">For IT departments</p>
+    <ol>
+      <li><a href="it-handbook.html">IT handbook</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1 id="bindings">Bindings</h1>
+
+<p>A binding links a shape to data. There are six types: <code>text</code>, <code>table</code>, <code>chart</code> and <code>image</code> fill the shape, <code>shape</code> colors, hides or resizes a shape, <code>slide</code> controls its slide.</p>
+
+<div class="table-wrap"><table>
+  <tr><th>Field</th><th>Applies to</th><th>Meaning</th></tr>
+  <tr><td><code>shape</code></td><td>all</td><td>Name of the shape from the Selection Pane. Each shape may be filled only once; an additional <code>slide</code> binding on the same shape is allowed.</td></tr>
+  <tr><td><code>type</code></td><td>all</td><td><code>text</code>, <code>table</code>, <code>chart</code>, <code>image</code>, <code>shape</code> or <code>slide</code>.</td></tr>
+  <tr><td><code>source</code></td><td>all</td><td>ID of the data source. Omit for text bindings without a query.</td></tr>
+  <tr><td><code>query</code></td><td>all</td><td>SQL query. Only <code>SELECT</code> or <code>WITH</code>. Parameters as <code>:name</code>; they are bound safely and never inserted into the SQL text.</td></tr>
+  <tr><td><code>queryFile</code></td><td>all</td><td>Instead of <code>query</code>: file containing the query, relative to the presentation configuration, e.g. <code>"sql/kennzahlen.sql"</code> (UTF-8). Long queries can thus be maintained in an SQL editor and compared in version control. The report contains the query text.</td></tr>
+  <tr><td><code>libraryQuery</code></td><td>all</td><td>Instead of <code>query</code>/<code>queryFile</code>: query from the <a href="configuration.html#query-library">query library</a>, e.g. <code>"funds/master-data"</code> or fully qualified <code>"firma:funds/master-data"</code>. <code>source</code> may then be omitted if the library query names a data source.</td></tr>
+  <tr><td><code>arguments</code></td><td>all</td><td>Only with <code>libraryQuery</code>: values for the parameters of the library query, e.g. <code>{ "fund": ":fundId", "dimension": "rating" }</code>; see <a href="configuration.html#library-usage">Using library queries</a>.</td></tr>
+  <tr><td><code>mapping</code></td><td>chart</td><td><code>category</code>: column with the categories; <code>series</code>: columns with the data series. Alternatively the long form with <code>seriesColumn</code> (column with the series name) and <code>valueColumn</code> (column with the value), see <a href="#chart">Chart</a>. Plus <code>size</code> (bubble size for bubble charts) and <code>categoryGroup</code> (outer category level).</td></tr>
+  <tr><td><code>columns</code></td><td>table</td><td>Columns in order, optionally with a format (<code>"value_ytd:#,##0.00 %"</code>). Empty: all columns of the result.</td></tr>
+  <tr><td><code>headerRows</code></td><td>table</td><td>Number of header rows of the template that are kept. Default: 1.</td></tr>
+  <tr><td><code>rules</code></td><td>table</td><td>Conditional formatting of single cells, e.g. <code>"value_month &lt; 0: color=C00000"</code>, see <a href="#rules">formatting rules</a>.</td></tr>
+  <tr><td><code>seriesColors</code></td><td>chart</td><td>Color per series name (color name or <code>RRGGBB</code>), e.g. <code>{ "Benchmark": "ci-gray" }</code>; see <a href="#ci-colors">CI colors</a>.</td></tr>
+  <tr><td><code>categoryColors</code></td><td>chart</td><td>Color per category for charts with one series, e.g. <code>{ "Equities": "ci-blue" }</code>; see <a href="#ci-colors">CI colors</a>.</td></tr>
+  <tr><td><code>mode</code></td><td>slide</td><td><code>remove</code> (default), <code>hide</code>, <code>repeat</code> or <code>move</code>; see <a href="#slide">Slide</a>.</td></tr>
+  <tr><td><code>target</code></td><td>text</td><td><code>shape</code> (default) or <code>notes</code>: replace placeholders in the speaker notes of the slide.</td></tr>
+  <tr><td><code>rows</code></td><td>text</td><td><code>first</code> (default: first row) or <code>paragraphs</code>: each paragraph with a column placeholder is repeated per result row (list).</td></tr>
+  <tr><td><code>links</code></td><td>text</td><td>Placeholder → column with an address, e.g. <code>{ "fund_name": "factsheet_url" }</code>: the inserted value is linked.</td></tr>
+  <tr><td><code>link</code></td><td>shape</td><td>Column with an address opened by clicking the shape.</td></tr>
+  <tr><td><code>size</code></td><td>shape</td><td>Size from a value, e.g. <code>{ "column": "quote", "max": 1, "direction": "width" }</code>; see <a href="#shape-binding">Shape</a>.</td></tr>
+  <tr><td><code>altText</code></td><td>all</td><td>Alternative text for screen readers with placeholders, e.g. <code>"Performance {fund_name}"</code>.</td></tr>
+  <tr><td><code>dynamicColumns</code></td><td>table</td><td><code>true</code>: add or remove columns according to the result, header row from the column names.</td></tr>
+  <tr><td><code>mergeColumns</code></td><td>table</td><td>Columns in which equal values below each other are merged into one cell, e.g. <code>["asset_class"]</code>.</td></tr>
+  <tr><td><code>footerRows</code></td><td>table</td><td>Last rows of the template that stay at the bottom as footer rows (e.g. total); <code>{column}</code> in them is the column sum.</td></tr>
+  <tr><td><code>rowsPerSlide</code></td><td>table</td><td>At most this many rows per slide; further rows on copies of the slide (following slides) with <code>{page}</code>/<code>{pages}</code>. In the UI: <em>Rows per slide</em>.</td></tr>
+  <tr><td><code>axis</code></td><td>chart</td><td>Value axis: <code>scale</code> (<code>template</code>, <code>fixed</code>, <code>auto</code>, <code>data</code>), <code>min</code>, <code>max</code>, <code>majorUnit</code>, <code>format</code>, with <code>data</code> also <code>padding</code>, <code>paddingOf</code>, <code>includeZero</code> (see <a href="#skalierung">Value axis scaling</a>); missing values stay as in the template.</td></tr>
+  <tr><td><code>dataLabels</code></td><td>chart</td><td>Data labels: <code>value</code>, <code>percent</code>, <code>category</code> (category and value) or <code>none</code>; without it as in the template.</td></tr>
+  <tr><td><code>numberFormat</code></td><td>chart</td><td>Number format of the values and labels in Excel format, e.g. <code>#,##0.0</code> or <code>0.0 %</code>.</td></tr>
+  <tr><td><code>manual</code></td><td>all</td><td><code>true</code>: the shape is maintained manually and never overwritten.</td></tr>
+</table></div>
+
+<h3 id="text">Text</h3>
+<p>Replaces placeholders in a text box, in all cells of a table or in the title and axis titles of a chart. A placeholder is <code>{name}</code> or, with a format, <code>{name:format}</code>, e.g. <code>{asOfDate:d. MMMM yyyy}</code> → “31. Oktober 2026”. After <code>|</code> follows the text for empty values: <code>{rendite_pa:0.00%|-}</code> writes “-” when the value is missing. This also applies to column formats of tables (<code>"duration:0.00|-"</code>).</p>
+<ul>
+  <li><strong>Where values come from:</strong> first a column of the <em>first result row</em> (case-insensitive), otherwise a run parameter. If both exist, the column wins.</li>
+  <li><strong>Without a query:</strong> omit <code>source</code> and <code>query</code>; only run parameters are available then.</li>
+  <li><strong>Several rows as a list:</strong> with <code>"rows": "paragraphs"</code>, each paragraph containing a placeholder with a query column is repeated per result row – with the template's bullets and indentation. Other paragraphs (e.g. a heading with <code>{asOfDate}</code>) stay once. Without rows, the paragraphs are dropped.</li>
+  <li><strong>Line breaks:</strong> if a value contains line breaks, they become line breaks in the text.</li>
+  <li><strong>Links:</strong> <code>"links": { "fund_name": "factsheet_url" }</code> links the inserted value to the address from the column of the same row.</li>
+  <li><strong>Rules:</strong> <code>rules</code> as for tables color the whole text box based on the first row, e.g. <code>"perf &lt; 0: color=ci-red"</code>; <code>fill</code> colors the shape.</li>
+  <li><strong>Speaker notes:</strong> with <code>"target": "notes"</code>, the binding replaces the placeholders in the notes of the slide(s) the shape is on instead of in the shape itself – e.g. talking points with current figures.</li>
+  <li><strong>SmartArt:</strong> placeholders in SmartArt graphics are replaced as well – in the data model and in the stored drawing, so the change stays visible even when PowerPoint rearranges the graphic.</li>
+  <li><strong>Formatting:</strong> the value takes over the formatting of the text run in which the placeholder starts. Placeholders that PowerPoint has internally split into several runs are recognised as well.</li>
+  <li>Only names made of letters, digits and <code>_</code> count as placeholders; other curly braces are left alone.</li>
+  <li>A placeholder without a value stays visible and produces a warning.</li>
+</ul>
+<pre class="code"><code>{
+  "shape": "txt_fund_name",
+  "type": "text",
+  "source": "funddata",
+  "query": "SELECT fund_name, currency FROM fund WHERE fund_id = :fundId"
+}</code></pre>
+<p>Text in the template: <code>{fund_name} ({currency})</code> → result: “Global Equity Fund (EUR)”.</p>
+
+<h3 id="table">Table</h3>
+<p>Writes the query result row by row into a table.</p>
+<ul>
+  <li>The first <code>headerRows</code> rows of the template remain unchanged.</li>
+  <li>Every cell keeps the formatting of the template cell (font, colour, fill, alignment).</li>
+  <li><strong>More result rows</strong> than data rows in the template: the last data row is copied including its formatting. <strong>Fewer:</strong> surplus rows are removed. Both produce a warning because the layout should be checked. The height of the table frame is adjusted.</li>
+  <li>A different number of columns produces a warning; surplus columns are not written, missing cells stay empty.</li>
+  <li>At least one data row must exist below the header rows as a formatting template.</li>
+  <li><strong>Footer rows:</strong> <code>"footerRows": 1</code> keeps the last template row (e.g. “Total”) below the data. Placeholders in it: <code>{column}</code> is the column sum over all rows, <code>{count}</code> the number of rows (formerly <code>{anzahl}</code>, still accepted), plus the run parameters; formats like <code>{value_month:#,##0.00 %}</code> apply.</li>
+  <li><strong>Columns from the result:</strong> <code>"dynamicColumns": true</code> creates as many columns as the result has (copy of the last column, the total width stays) and writes the column names into the (last) header row – useful for funds or months as columns.</li>
+  <li><strong>Merging cells:</strong> <code>"mergeColumns": ["asset_class"]</code> merges equal values below each other into one cell (groups as in Excel).</li>
+  <li><strong>Whole rows by a column that is not shown:</strong> a rule with <code>row</code> may test any column of the query result, even one that is not in the table, e.g. <code>"ebene = 0: bold, row"</code> for main and sub rows.</li>
+  <li><strong>Following slides:</strong> <code>"rowsPerSlide": 28</code> writes at most 28 rows onto the slide; further rows go onto copies of the slide directly after it (header and footer rows of the table and all other shapes are copied too). The query runs once. On each of these slides the parameters <code>{page}</code> and <code>{pages}</code> are available (the former names <code>{seite}</code>/<code>{seiten}</code> still work), e.g. for the title “Transactions ({page}/{pages})” (title as a text binding without query). The template table should have as many data rows as <code>rowsPerSlide</code>; a different row count gives no warning here.</li>
+</ul>
+<pre class="code"><code>{
+  "shape": "tbl_key_figures",
+  "type": "table",
+  "source": "funddata",
+  "query": "SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY sort_order",
+  "columns": ["label", "value_month:#,##0.00 %", "value_ytd:#,##0.00 %"],
+  "headerRows": 1,
+  "rules": ["value_month &lt; 0: color=C00000", "value_ytd &lt; 0: color=C00000"]
+}</code></pre>
+
+<h4 id="rules">Formatting rules</h4>
+<p>With <code>rules</code>, single cells are coloured depending on their value, e.g. negative values in red or a traffic light for risk classes. Each rule is one line of the form <code>column comparison value: format, format</code>:</p>
+<ul>
+  <li><strong>Column:</strong> a column of the query result that is shown in the table. Its cell is formatted.</li>
+  <li><strong>Comparison:</strong> <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>=</code>, <code>!=</code> (also <code>&lt;&gt;</code>). Numbers are compared as numbers (<code>0,05</code> or <code>0.05</code>), everything else as text ignoring case; text may be quoted with <code>'…'</code>. The value from the database is compared, not the formatted text (so <code>0.05</code> for 5 % with a percent format). Empty values never match.</li>
+  <li><strong>Formats:</strong> <code>color=RRGGBB</code> (font colour), <code>fill=RRGGBB</code> (cell background), <code>bold</code>, <code>italic</code>, <code>row</code> (whole row instead of only the cell). If several rules match, the later one wins for colours. Instead of <code>RRGGBB</code>, a color name from <a href="#ci-colors"><code>colors.json</code></a> works too, e.g. <code>color=ci-red</code>.</li>
+</ul>
+<pre class="code"><code>"rules": [
+  "value_month &lt; 0: color=C00000",
+  "risk_class = 'High': fill=FFC7CE, color=9C0006, bold",
+  "risk_class = 'Medium': fill=FFEB9C"
+]</code></pre>
+
+<h3 id="chart">Chart</h3>
+<p>Writes categories and data series into a native PowerPoint chart.</p>
+<ul>
+  <li><strong>Supported types:</strong> column/bar, line, pie, doughnut, area, radar, scatter (XY), bubble, stock and surface, including 3-D variants and combinations.</li>
+  <li><strong>Mapping:</strong> the columns in <code>mapping.series</code> are assigned to the chart’s data series in order. Name, colour and formatting of each series stay as in the template.</li>
+  <li><strong>“Edit Data”:</strong> the values are written to the chart and to the embedded Excel workbook. The cells are determined from the template’s references (e.g. <code>Tabelle1!$B$2:$B$7</code>).</li>
+  <li><strong>External workbook:</strong> if the chart data is linked to an Excel file outside the presentation (e.g. on SharePoint), the app replaces the link by an embedded workbook with the new values (note in the log). Otherwise PowerPoint would fetch the old values from the external file again when editing or refreshing.</li>
+  <li><strong>Categories</strong> may have a format: <code>"category": "nav_date:MMM yy"</code> → “Okt. 26”. Years appear without a thousands separator. If the template uses a date axis, dates remain real dates. The axis then runs from the first to the last date, and the major ticks divide this span into equal intervals (six if possible, at most ten; if that only gives one or two intervals, up to twenty), so the first and last date are always labelled. The label format comes from the template (e.g. <code>DD.MM.YY</code>).</li>
+  <li><strong>Scatter charts</strong> need numbers or dates as X values.</li>
+  <li>Empty values (<code>NULL</code>) appear as gaps.</li>
+  <li>If the template has more series than the mapping, the surplus series are removed (warning). If the mapping names more series than the template has, copies of the last series are appended; they are named after their column and get the colors of the <a href="#ci-colors">palette</a> (without a palette, the accent colors of the theme).</li>
+  <li>If the query returns no rows, the chart stays as in the template (warning).</li>
+  <li><strong>Axis, labels, format:</strong> <code>axis</code> scales the value axis (fixed, automatically or from the data) and sets its format (with several axes, the vertical one, see below), <code>dataLabels</code> shows or hides data labels (for clustered bars and columns outside the bar end), <code>numberFormat</code> sets the number format of the values (Excel format, also for “Edit Data” and the labels).</li>
+  <li><strong>Bubble charts:</strong> X values from <code>category</code>, Y values from <code>series</code>, bubble size from <code>mapping.size</code>.</li>
+  <li><strong>Multi-level categories:</strong> <code>mapping.categoryGroup</code> names the outer level, e.g. the year above the months. The template needs a chart with two category columns for this (create them in PowerPoint under “Edit Data”).</li>
+</ul>
+<pre class="code"><code>{
+  "shape": "chart_performance",
+  "type": "chart",
+  "source": "funddata",
+  "query": "SELECT nav_date, nav, benchmark FROM fund_performance WHERE fund_id = :fundId AND nav_date &lt;= :asOfDate ORDER BY nav_date",
+  "mapping": { "category": "nav_date", "series": ["nav", "benchmark"] },
+  "axis": { "scale": "data", "format": "0" }
+}</code></pre>
+<p id="skalierung"><strong>Value axis scaling:</strong> Without <code>axis</code> the axis stays as in the template – often fixed from 0 to 100. <code>axis.scale</code> chooses how it is scaled instead; in the user interface the field is called “Value axis”.</p>
+<div class="table-wrap"><table>
+  <tr><th><code>scale</code></th><th>User interface</th><th>Effect</th></tr>
+  <tr><td><code>template</code></td><td>As in the template</td><td>Scaling stays unchanged; only <code>format</code> is set. Default when none of <code>min</code>, <code>max</code> and <code>majorUnit</code> is given.</td></tr>
+  <tr><td><code>fixed</code></td><td>Fixed</td><td>Fixed values from <code>min</code>, <code>max</code> and <code>majorUnit</code> (distance of the major tick marks); missing values stay as in the template. Default when one of them is given.</td></tr>
+  <tr><td><code>auto</code></td><td>PowerPoint automatic</td><td>Fixed bounds and interval of the template are removed; PowerPoint scales the axis itself.</td></tr>
+  <tr><td><code>data</code></td><td>From the data</td><td>Smallest and largest value plus margin, rounded to round numbers (interval 1, 2 or 5 · 10ⁿ for about five sections, or <code>majorUnit</code>).</td></tr>
+</table></div>
+<p>With <code>data</code> these also apply:</p>
+<ul>
+  <li><code>padding</code>: margin as a fraction, default <code>0.1</code> (10 %). In the user interface in percent.</li>
+  <li><code>paddingOf</code>: <code>range</code> (default) relates the margin to the range: values from 95 to 110 → margin 1.5 → rounded 90 to 115. <code>value</code> relates it to the value itself (“minimum − 10 % to maximum + 10 %”): 85.5 to 121 → rounded 80 to 130. With values close together (1000 to 1010) <code>value</code> looks flat; <code>range</code> shows the movement more clearly.</li>
+  <li>The margin does not extend past 0: if all values are positive, the axis starts at 0 at the lowest.</li>
+  <li><code>includeZero</code>: <code>true</code> always includes 0. Recommended for column and bar charts, because their length is misleading otherwise.</li>
+  <li><code>min</code> or <code>max</code> replaces the calculated bound, e.g. <code>{ "scale": "data", "min": 0 }</code> for an axis starting at 0 with the maximum from the data.</li>
+  <li>The series on the value axis count; for stacked charts the sums per category. For 100 % stacked charts the axis stays as in the template (with a warning). The log names the calculated axis, e.g. “Value axis from the data: 98 to 110, interval 2”.</li>
+</ul>
+<pre class="code"><code>"axis": { "scale": "data", "padding": 0.05, "paddingOf": "value", "includeZero": false, "format": "0.0" }</code></pre>
+
+<p><strong>Long form:</strong> if the query returns one row per category and series (e.g. month, fund, value), use <code>seriesColumn</code> and <code>valueColumn</code> instead of <code>series</code>. The series are then created from the data, in the order of their first occurrence, and are named after the values in <code>seriesColumn</code>. The template needs only one series as a formatting template; missing series are added, surplus ones removed without a warning. A missing combination of category and series leaves a gap; a duplicate one makes the binding fail.</p>
+<pre class="code"><code>{
+  "shape": "chart_comparison",
+  "type": "chart",
+  "source": "funddata",
+  "query": "SELECT nav_date, fund_id, nav FROM fund_performance WHERE nav_date &lt;= :asOfDate ORDER BY nav_date, fund_id",
+  "mapping": { "category": "nav_date", "seriesColumn": "fund_id", "valueColumn": "nav" }
+}</code></pre>
+
+<h4 id="waterfall">Waterfall</h4>
+<p>The app does not bind PowerPoint’s newer waterfall charts (see <a href="operation.html#limits">limitations</a>). A waterfall can, however, be built with an ordinary <strong>stacked column chart</strong>: create three series in the template – <em>base</em> without fill and outline, <em>increase</em> e.g. green, <em>decrease</em> e.g. red. The query computes for each step where the column starts (running total) and how high it is. Example with the demo database: contribution of the asset classes to performance, with the total column at the end:</p>
+<pre class="code"><code>WITH beitrag AS (
+  SELECT asset_class AS kategorie, SUM(contribution) AS betrag
+  FROM fund_contribution
+  WHERE fund_id = :fundId AND as_of = :asOfDate
+  GROUP BY asset_class
+), schritte AS (
+  SELECT kategorie, betrag,
+         ROW_NUMBER() OVER (ORDER BY betrag DESC, kategorie) AS reihenfolge,
+         SUM(betrag) OVER (ORDER BY betrag DESC, kategorie) AS bis_hier
+  FROM beitrag
+)
+SELECT kategorie,
+       LEAST(bis_hier, bis_hier - betrag) AS basis,
+       GREATEST(betrag, 0)  AS zuwachs,
+       GREATEST(-betrag, 0) AS rueckgang,
+       reihenfolge
+FROM schritte
+UNION ALL
+SELECT 'Gesamt', 0, GREATEST(SUM(betrag), 0), GREATEST(-SUM(betrag), 0), 999
+FROM beitrag
+ORDER BY reihenfolge</code></pre>
+<pre class="code"><code>"mapping": { "category": "kategorie", "series": ["basis", "zuwachs", "rueckgang"] }</code></pre>
+<p>The formula for <code>basis</code> assumes that the running total does not fall below zero; if the waterfall crosses the zero line, drop the base series or choose a different chart. <code>LEAST</code>, <code>GREATEST</code> and window functions (<code>OVER</code>) exist in PostgreSQL, Oracle, H2 and MariaDB/MySQL; on SQL Server write <code>CASE WHEN … THEN … ELSE … END</code> instead.</p>
+<h4 id="ci-colors">CI colors</h4>
+<p>So that charts show the corporate design colors even when series come from the data, there is the file <code>colors.json</code> next to <code>datasources.json</code> (in the workspace of the user interface, or next to the file given with <code>-d</code>). It applies to all presentations and can be edited on the <a href="user-interface.html#ui-colors">Colors</a> page:</p>
+<pre class="code"><code>{
+  "formatVersion": 1,
+  "colors": {
+    "ci-blue": "2E86AB",
+    "ci-darkblue": "1F4E79",
+    "ci-gray": "6B7280",
+    "ci-yellow": "E0A800",
+    "ci-green": "4D9078",
+    "ci-orange": "E07A2E",
+    "ci-red": "C00000"
+  },
+  "palette": ["ci-blue", "ci-gray", "ci-orange", "ci-green", "ci-darkblue"],
+  "series": {
+    "Benchmark": "ci-gray"
+  },
+  "categories": {
+    "Very low": "ci-darkblue",
+    "Low": "ci-green",
+    "Medium": "ci-blue",
+    "Elevated": "ci-yellow",
+    "High": "ci-orange",
+    "Very high": "ci-red",
+    "Equities": "ci-blue",
+    "Bonds": "ci-darkblue",
+    "Cash": "ci-gray"
+  }
+}</code></pre>
+<ul>
+  <li><code>colors</code>: named colors as <code>RRGGBB</code>. The names (letters, digits, <code>-</code>, <code>_</code>) can be used anywhere instead of a color value, also in <a href="#rules">formatting rules</a> (<code>color=ci-red</code>).</li>
+  <li><code>palette</code>: colors for series added during the run, by their position in the chart (the third series gets the third color). Without a palette, all <code>colors</code> apply in their order; without <code>colors.json</code>, PowerPoint uses the accent colors of the template's theme.</li>
+  <li><code>series</code>: fixed color per series name, in every chart and every presentation; e.g. the benchmark always stays grey, and in the <a href="#chart">long form</a> the same fund has the same color everywhere. Also applies to series already colored in the template.</li>
+  <li><code>categories</code>: fixed color per category for charts with one series (pie, doughnut, bar), e.g. per asset or risk class, regardless of order and number.</li>
+</ul>
+<p><strong>Per presentation</strong>, the settings under <code>colors</code> of the presentation (<a href="user-interface.html#presentation-colors">Colors</a> tab) add to or override <code>colors.json</code>: named colors and fixed colors per series or category are merged (for the same name the presentation wins), an own palette replaces the central one. Precedence is thus: binding, then presentation, then <code>colors.json</code>.</p>
+<p>Per chart binding, <code>seriesColors</code> and <code>categoryColors</code> add to or override the settings from <code>colors.json</code>, e.g. <code>"seriesColors": { "F001": "ci-blue", "Benchmark": "8C8C8C" }</code>. Series and category names are compared case-insensitively. Series without an entry keep the formatting of the template. For line, scatter and radar charts the line (and marker) is colored, otherwise the fill; line width and dash style stay. The run report says how many series and data points were colored. An unknown color name makes the binding fail; <code>validate</code> and <em>Check</em> report it beforehand.</p>
+
+<h3 id="slide">Slide (remove, hide, repeat, move)</h3>
+<p>A <code>slide</code> binding decides about the slide the shape is on (for several shapes with the same name, about all those slides). <code>mode</code> defines what happens:</p>
+<ul>
+  <li><code>remove</code> (default): the slide is kept if the query returns at least one row whose first value is not empty, <code>0</code>, false, “no” or “nein”. Otherwise it is removed from the created presentation – only at the end of the run, so the other bindings run normally. The report names the slide number of the template.</li>
+  <li><code>hide</code>: like <code>remove</code>, but the slide stays in the file as a hidden slide (skipped in the slide show, visible in the slide sorter).</li>
+  <li><code>repeat</code>: one slide per result row, one after the other – e.g. one slide per fund or region. The first row applies to the slide itself, each further row creates a copy (with charts, tables, images and notes); without rows the slide is removed. On each copy, the columns of its row are available to the other bindings on this slide as placeholders <code>{column}</code> and query parameters <code>:column</code> (name as in the query or in lower case); run parameters with the same name take precedence. The report lists such bindings once per copy.</li>
+  <li><code>move</code>: the first value is the slide's new position (1 = first slide), e.g. to bring a slide forward depending on the fund. Moving happens after removing.</li>
+</ul>
+<pre class="code"><code>{ "shape": "chart_risk", "type": "slide", "mode": "repeat", "source": "risk",
+  "query": "SELECT DISTINCT fund_id FROM risk_allocation WHERE as_of = :asOfDate ORDER BY fund_id" },
+{ "shape": "chart_risk", "type": "chart", "source": "risk",
+  "query": "SELECT risk_class, share FROM risk_allocation WHERE fund_id = :fund_id AND as_of = :asOfDate",
+  "mapping": { "category": "risk_class", "series": ["share"] } }</code></pre>
+<p>With <code>repeat</code>, <code>validate</code> checks unknown <code>:parameters</code> in queries only during the run, because the row columns are only known then.</p>
+<p><strong>Appending slides:</strong> <code>append</code> in the presentation appends slides from other files at the end, e.g. a centrally maintained disclaimer. The layout is looked up by name in the template's slide master, otherwise the first layout is used. In the user interface: <em>Presentations</em> page, <em>General</em> tab, <em>Append slides</em>.</p>
+<p>Example for <code>remove</code>:</p>
+<pre class="code"><code>{
+  "shape": "chart_risk",
+  "type": "slide",
+  "source": "risk",
+  "query": "SELECT COUNT(*) FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate"
+}</code></pre>
+<p>Typically a shape that is on the slide anyway (here the chart, which also has its own <code>chart</code> binding), or a dedicated invisible marker shape.</p>
+
+<p><strong>Slide master, layouts and notes:</strong> if the shape name exists on no slide, the app also searches the slide master, the layouts and the notes pages. This way, e.g. a text box “Stand {asOfDate}” in the master is filled once for all slides, or a source note in the notes. A shape on a slide always takes precedence.</p>
+
+<h3 id="shape-binding">Shape</h3>
+<p>A <code>shape</code> binding changes a shape (rectangle, circle, arrow, text box, group) based on the first result row or the run parameters – without touching its text:</p>
+<ul>
+  <li><strong>Rules</strong> (<code>rules</code>) as for tables, plus <code>line=RRGGBB</code> (outline) and <code>hidden</code> (hide), e.g. a traffic light: <code>"status = 'red': fill=ci-red"</code>, <code>"status = 'green': fill=ci-green"</code>.</li>
+  <li><strong>Size</strong> (<code>size</code>): width (left stays) or height (bottom stays) in proportion to the value; the template shows the full size at <code>max</code> (default 1). This creates progress bars or simple bar graphics.</li>
+  <li><strong>Link</strong> (<code>link</code>): column with an address opened by clicking the shape.</li>
+</ul>
+<pre class="code"><code>{ "shape": "bar_ratio", "type": "shape", "source": "funddata",
+  "query": "SELECT quote, status, factsheet_url FROM fund_status WHERE fund_id = :fundId",
+  "size": { "column": "quote", "max": 1 }, "link": "factsheet_url",
+  "rules": ["status = 'red': fill=ci-red", "status = 'green': fill=ci-green"] }</code></pre>
+<p>For all types, <code>altText</code> sets the shape's alternative text (screen readers, accessibility), e.g. <code>"Risk classes {fund_name} as of {asOfDate}"</code>.</p>
+
+<h3 id="image">Image</h3>
+<p>Replaces an image of the template, e.g. the fund’s logo or an externally created graphic. The first value of the first result row is either</p>
+<ul>
+  <li><strong>binary data</strong> (BLOB, <code>bytea</code>, <code>VARBINARY</code>) or</li>
+  <li>a <strong>file path</strong>, absolute or relative to the presentation configuration.</li>
+</ul>
+<p>PNG, JPEG, GIF, BMP, TIFF, SVG, EMF and WMF are supported. SVG stays a vector graphic; a PNG preview is stored as well for older programs. The new image is fitted into the template’s frame: the aspect ratio is kept, the image is centred, any cropping of the template is dropped. If the target is a shape instead of a picture, the shape is filled with the image (stretched). The old image is removed from the file if it is no longer used anywhere. If the query returns no row or an empty value, the template image is kept (warning).</p>
+<pre class="code"><code>{
+  "shape": "img_logo",
+  "type": "image",
+  "source": "funddata",
+  "query": "SELECT 'logos/' || fund_id || '.png' FROM fund WHERE fund_id = :fundId"
+}</code></pre>
+
+<h3 id="manual">Manually maintained</h3>
+<p>With <code>"manual": true</code> a shape is never overwritten, e.g. a fund manager’s comment. In the report it appears as <span class="status skip">Skipped</span>.</p>
+
+<nav class="pager"><a class="previous" href="configuration.html"><small>Previous</small>Configuration</a><a class="next" href="formats.html"><small>Next</small>Number and date formats</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

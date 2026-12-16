@@ -1,0 +1,416 @@
+<!-- Generated from ppt-updater-docs/src/site/en.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="de" href="../de/index.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="index">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Language"><a href="index.html" hreflang="en" aria-current="page">English</a><a href="../de/index.html" hreflang="de">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Light/Dark">Light/Dark</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Contents">
+  <p class="sidebar-title">Manual</p>
+  <div class="toc">
+    <ol>
+      <li class="current"><a href="index.html" aria-current="page">Introduction</a>
+        <ol>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#quickstart">Quick start</a><ol><li><a href="#before-after">Before and after</a></li></ol></li>
+        </ol>
+      </li>
+      <li><a href="user-interface.html">User interface</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Number and date formats</a></li>
+      <li><a href="run-report.html">Run and report</a></li>
+      <li><a href="cli.html">Command line</a></li>
+      <li><a href="messages-faq.html">Messages and FAQ</a></li>
+      <li><a href="operation.html">Operation and security</a></li>
+      <li><a href="changes.html">Changes</a></li>
+    </ol>
+    <p class="group">For IT departments</p>
+    <ol>
+      <li><a href="it-handbook.html">IT handbook</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1 id="top">PPT Updater</h1>
+<p class="lead">Refresh recurring PowerPoint presentations from databases with a single command – with native, still editable charts and a report for every shape.</p>
+
+<div class="callout"><strong>Language of the application</strong><p>The user interface is available in English and German (status bar <em>DE</em>/<em>EN</em> or <em>File → Options → Sprache / Language</em>, takes effect immediately; by default it follows the Windows language). Messages from processing and the run report follow the same language; the command line chooses its language with <a href="cli.html#cli"><code>--lang</code></a> (otherwise <code>PPT_UPDATER_LANG</code> or the system language). This page shows the English output. Only the log file stays German.</p></div>
+
+
+<h2 id="overview">Overview</h2>
+
+<p>Many presentations have to be filled with current figures on a regular basis: monthly reports, fund factsheets, KPI overviews. PPT Updater takes over this manual work. A power user links the named shapes of a template to database queries once. From then on, the business department creates a new, filled presentation for every reporting date – without any SQL knowledge.</p>
+
+<div class="flow" role="img" aria-label="Flow: template, configuration and database go into PPT Updater, which produces a presentation and a run report">
+  <div class="box"><strong>Inputs</strong>PowerPoint template with named shapes<br>Configuration (JSON)<br>Databases (JDBC), Excel, CSV, REST, fixed values</div>
+  <div class="arrow" aria-hidden="true">→</div>
+  <div class="box engine"><strong>PPT Updater</strong>Run queries,<br>fill shapes</div>
+  <div class="arrow" aria-hidden="true">→</div>
+  <div class="box"><strong>Result</strong>New presentation per reporting date<br>Report per shape (JSON)</div>
+</div>
+
+<ul>
+  <li><strong>Layout stays in PowerPoint.</strong> The app only replaces content: text, table cells and chart data. Fonts, colours and positions come from the template.</li>
+  <li><strong>Native charts.</strong> Charts remain real PowerPoint charts; “Edit Data” shows the new values.</li>
+  <li><strong>The template is never modified.</strong> Every run writes a new file.</li>
+  <li><strong>Traceable.</strong> The run report lists status, data source, query and row count for every shape.</li>
+  <li><strong>Robust.</strong> An error in one shape does not abort the run; that shape stays as in the template.</li>
+</ul>
+
+<h3>Roles</h3>
+<div class="table-wrap"><table>
+  <tr><th>Role</th><th>Task</th><th>Prerequisite</th></tr>
+  <tr><td>Business user</td><td>Choose a presentation, set the reporting date, start the run, check the report</td><td>No SQL knowledge</td></tr>
+  <tr><td>Power user</td><td>Name template shapes, configure data sources and bindings, test queries</td><td>SQL, knowledge of the data models</td></tr>
+  <tr><td>IT and operations</td><td>Distribution, read-only database accounts, passwords as environment variables</td><td>–</td></tr>
+</table></div>
+
+<div class="callout"><strong>Operation</strong><p>Setup and runs are done in the <a href="user-interface.html#user-interface">user interface</a>. For batch runs and schedulers, the same runs are available from the <a href="cli.html#cli">command line</a>.</p></div>
+
+
+<h2 id="quickstart">Quick start</h2>
+
+<p>The project contains a complete demo that shows every feature: a monthly report with 19 slides as in practice (key figures, daily performance, performance overview and contribution, positioning, holdings, risk with stress scenarios, share classes, transactions) using all chart types, several kinds of tables, images, shapes and slides per data row; plus configuration, an in-memory sample database, an Excel workbook with risk data, a CSV file, fixed target values and an appended notice slide. The sample data are based on daily prices since launch; key figures, monthly and yearly returns are calculated from them and match each other. Java 25 is required.</p>
+
+<ol>
+  <li>Build the program (in the project directory):
+<pre class="command"><code>./gradlew :ppt-updater-cli:shadowJar</code></pre>
+<pre class="terminal"><code>BUILD SUCCESSFUL</code></pre>
+  The result is <code>ppt-updater-cli/build/libs/ppt-updater-0.1.0-SNAPSHOT-all.jar</code>. On Windows use <code>gradlew.bat</code>.</li>
+  <li>Run the demo (also from the project directory, because the demo database loads its script relative to it):
+<pre class="command"><code>java -jar ppt-updater-cli/build/libs/ppt-updater-0.1.0-SNAPSHOT-all.jar run \
+     -c examples/monthly-report.json -d examples/datasources-demo.json \
+     -p asOfDate=31.10.2026 -p fundId=F001</code></pre>
+<pre class="terminal"><code>Fund Monthly Report – Warning
+Output:    MonthlyReport_F001_2026-10-31.pptx
+Template:  MonthlyReport_Template.pptx
+Parameters: {asOfDate=31.10.2026, fundId=F001}
+Started by: MUSTER\mmuster @ PC-4711
+Bindings:  73 OK, 3 warning(s), 0 error(s), 1 skipped (850 ms)
+  [OK]            txt_as_of_date           Slide 1
+                  - 1 placeholder(s) replaced
+  [OK]            txt_fund_name            Slide 1
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18, 19
+                  - 30 placeholder(s) replaced in 15 shapes
+  [OK]            txt_footer               Slide 13
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 14
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 15
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 20
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 21
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 22
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 23
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 24
+                  - 2 placeholder(s) replaced
+  [OK]            txt_footer               Slide 25
+                  - 2 placeholder(s) replaced
+  [Warning]       tbl_key_figures          Slide 2
+                  - Template has 2 data row(s), query returned 4; 2 row(s) added
+                  - 4 rows, 3 columns written
+                  - 3 cells conditionally formatted
+  [OK]            chart_performance        Slide 3
+                  - Value axis from the data: 90 to 120, interval 5
+                  - CI colors: 2 series, 0 data point(s)
+                  - Date axis from 31.10.2025 to 30.10.2026, 7 interval(s)
+                  - 258 categories, 2 series written
+  [OK]            chart_risk               Slide 16
+                  - CI colors: 0 series, 6 data point(s)
+                  - 6 categories, 1 series written
+                  - Alternative text set: Risk classes as of Oct 31, 2026
+  [OK]            txt_positions            Slide 12
+                  - 10 row(s) written as paragraphs
+                  - 21 placeholder(s) replaced
+                  - 10 link(s) set
+  [OK]            light_status             Slide 12
+                  - 1 rule(s) applied
+  [OK]            bar_ratio                Slide 12
+                  - Size 94.30 % of the template
+  [OK]            txt_ratio                Slide 12
+                  - 1 placeholder(s) replaced
+  [Skipped]       txt_comment              Slide 2
+                  - Maintained manually, not overwritten
+  [OK]            chart_asset_classes      Slide 9
+                  - CI colors: 0 series, 4 data point(s)
+                  - 4 categories, 1 series written
+  [OK]            chart_sectors            Slide 9
+                  - Value axis from the data: 0 to 0.5, interval 0.1
+                  - CI colors: 2 series, 0 data point(s)
+                  - 9 categories, 2 series written
+  [OK]            chart_comparison         Slide 6
+                  - Value axis from the data: 95 to 120, interval 5
+                  - CI colors: 3 series, 0 data point(s)
+                  - Template has 1 series; added: [Benchmark, Peergroup] with palette colors
+                  - 13 categories, 3 series written
+  [OK]            chart_flows              Slide 6
+                  - Value axis from the data: -15 to 25, interval 5
+                  - 12 categories, 2 series written
+  [OK]            txt_source               Slide 6
+                  - 2 placeholder(s) replaced
+  [OK]            chart_monthly_returns    Slide 7
+                  - Value axis from the data: -0.06 to 0.1, interval 0.02
+                  - CI colors: 2 series, 0 data point(s)
+                  - 12 categories, 2 series written
+  [OK]            chart_volume             Slide 7
+                  - CI colors: 1 series, 0 data point(s)
+                  - Template has 2 series; added: [Class USD hedged] with palette colors
+                  - 12 categories, 3 series written
+  [OK]            chart_risk_return        Slide 17
+                  - Value axis from the data: 0 to 0.2, interval 0.05
+                  - 7 categories, 1 series written
+  [OK]            chart_profile            Slide 17
+                  - CI colors: 2 series, 0 data point(s)
+                  - 6 categories, 2 series written
+  [OK]            chart_price              Slide 8
+                  - Value axis from the data: 114 to 126, interval 2
+                  - 10 categories, 3 series written
+  [OK]            chart_dispersion         Slide 8
+                  - Value axis from the data: -0.06 to 0.1, interval 0.02
+                  - 12 categories, 1 series written
+  [OK]            title_positions          Slide 13
+                  - 2 placeholder(s) replaced
+  [OK]            title_positions          Slide 14
+                  - 2 placeholder(s) replaced
+  [OK]            title_positions          Slide 15
+                  - 2 placeholder(s) replaced
+  [OK]            tbl_positions            Slide 13
+                  - 1 cell group(s) merged
+                  - 12 rows, 5 columns written
+                  - 3 cells conditionally formatted
+  [OK]            tbl_positions            Slide 14
+                  - 1 cell group(s) merged
+                  - 12 rows, 5 columns written
+                  - 10 cells conditionally formatted
+  [OK]            tbl_positions            Slide 15
+                  - 2 cell group(s) merged
+                  - 8 rows, 5 columns written
+                  - 10 cells conditionally formatted
+  [Warning]       tbl_annual_returns       Slide 19
+                  - Template has 1 data row(s), query returned 3; 2 row(s) added
+                  - 3 rows, 5 columns written
+                  - 2 cells conditionally formatted
+  [OK]            txt_class                Slide 18
+                  - Slide 18: 3 slides, one per row
+  [OK]            txt_class                Slide 20
+                  - 6 placeholder(s) replaced
+  [OK]            txt_class                Slide 21
+                  - 6 placeholder(s) replaced
+  [OK]            txt_class                Slide 22
+                  - 6 placeholder(s) replaced
+  [OK]            txt_class_return         Slide 20
+                  - 1 placeholder(s) replaced
+  [OK]            txt_class_return         Slide 21
+                  - 1 placeholder(s) replaced
+  [OK]            txt_class_return         Slide 22
+                  - 1 placeholder(s) replaced
+  [OK]            txt_target               Slide 20
+                  - 2 placeholder(s) replaced
+  [OK]            txt_target               Slide 21
+                  - 2 placeholder(s) replaced
+  [OK]            txt_target               Slide 22
+                  - 2 placeholder(s) replaced
+  [OK]            img_logo                 Slide 20
+                  - Image replaced (SVG, 240×80 pixels)
+                  - Alternative text set: Logo F001
+  [OK]            img_logo                 Slide 21
+                  - Image replaced (SVG, 240×80 pixels)
+                  - Alternative text set: Logo F001
+  [OK]            img_logo                 Slide 22
+                  - Image replaced (SVG, 240×80 pixels)
+                  - Alternative text set: Logo F001
+  [OK]            btn_factsheet            Slide 20
+                  - Link set: https://example.com/factsheets/F001-A
+  [OK]            btn_factsheet            Slide 21
+                  - Link set: https://example.com/factsheets/F001-I
+  [OK]            btn_factsheet            Slide 22
+                  - Link set: https://example.com/factsheets/F001-USD
+  [OK]            badge_hedging            Slide 20
+                  - 1 rule(s) applied
+  [OK]            badge_hedging            Slide 21
+                  - 1 rule(s) applied
+  [OK]            badge_hedging            Slide 22
+                  - No rule applies
+  [OK]            txt_warning              Slide 18
+                  - Slide 18 kept
+  [OK]            txt_warning              Slide 18
+                  - 1 placeholder(s) replaced
+  [OK]            tbl_period_returns       Slide 3
+                  - 2 rows, 5 columns written
+                  - 0 cells conditionally formatted
+  [Warning]       tbl_performance          Slide 4
+                  - Template has 2 data row(s), query returned 4; 2 row(s) added
+                  - 4 rows, 8 columns written
+                  - 14 cells conditionally formatted
+  [OK]            chart_since_inception    Slide 4
+                  - Value axis from the data: 70 to 130, interval 10
+                  - CI colors: 2 series, 0 data point(s)
+                  - Date axis from 04.01.2021 to 30.10.2026, 5 interval(s)
+                  - 1510 categories, 2 series written
+  [OK]            tbl_contribution_top     Slide 5
+                  - 5 rows, 4 columns written
+                  - 0 cells conditionally formatted
+  [OK]            tbl_contribution_flop    Slide 5
+                  - 5 rows, 4 columns written
+                  - 10 cells conditionally formatted
+  [OK]            chart_contribution       Slide 5
+                  - Value axis from the data: 0 to 0.08, interval 0.02
+                  - CI colors: 0 series, 2 data point(s)
+                  - 3 categories, 1 series written
+  [OK]            chart_asset_classes_history Slide 10
+                  - CI colors: 4 series, 0 data point(s)
+                  - Template has 2 series; added: [Equities Asia/Emerging markets, Bonds, Commodities, Cash] with palette colors
+                  - 12 categories, 6 series written
+  [OK]            tbl_bond_key_figures     Slide 11
+                  - 5 rows, 2 columns written
+  [OK]            chart_bond_rating        Slide 11
+                  - CI colors: 0 series, 3 data point(s)
+                  - 3 categories, 1 series written
+  [OK]            chart_bond_maturity      Slide 11
+                  - Value axis from the data: 0 to 0.5, interval 0.1
+                  - 6 categories, 1 series written
+  [OK]            chart_currencies         Slide 11
+                  - Value axis from the data: 0 to 0.6, interval 0.1
+                  - 6 categories, 1 series written
+  [OK]            tbl_stress               Slide 16
+                  - 8 rows, 3 columns written
+                  - 7 cells conditionally formatted
+  [OK]            title_transactions       Slide 23
+                  - 2 placeholder(s) replaced
+  [OK]            title_transactions       Slide 24
+                  - 2 placeholder(s) replaced
+  [OK]            title_transactions       Slide 25
+                  - 2 placeholder(s) replaced
+  [OK]            tbl_transactions         Slide 23
+                  - 12 rows, 7 columns written
+                  - 6 cells conditionally formatted
+  [OK]            tbl_transactions         Slide 24
+                  - 12 rows, 7 columns written
+                  - 6 cells conditionally formatted
+  [OK]            tbl_transactions         Slide 25
+                  - 2 rows, 7 columns written
+                  - 1 cell conditionally formatted
+Checks:
+  [OK]            Risk allocation adds up to 100 %
+                  - Passed
+  [OK]            Key figures available for the reporting date
+                  - Passed
+Run report: MonthlyReport_F001_2026-10-31.report.json
+
+Exit code: 1</code></pre>
+  </li>
+  <li>Open the result: <code>examples/MonthlyReport_F001_2026-10-31.pptx</code>. The run report <code>MonthlyReport_F001_2026-10-31.report.json</code> is written next to it.</li>
+</ol>
+
+<p>The warnings for <code>tbl_key_figures</code>, <code>tbl_performance</code> and <code>tbl_annual_returns</code> are intended: the template has fewer data rows than the query returns (for fund F002 they match and the run ends without a warning). The table is extended, and the layout should be checked briefly. Several report lines for one binding belong to continuation slides and to slides that are repeated per share class.</p>
+
+<h3 id="before-after">Before and after</h3>
+<p>Left: the template with placeholders and sample data. Right: the result of the run. The result has more slides than the template (continuation slides, one slide per share class, appendix), so slide numbers differ from slide 14 on. The small grey text at the bottom of many slides names the features shown. Click an image to open it at full size.</p>
+
+<div class="shots">
+  <figure><p class="label">Template · slide 1</p><a href="../images/template-1.png"><img src="../images/template-1.png" alt="Template slide 1: title with placeholders {fund_name}, {currency} and {asOfDate}" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 1</p><a href="../images/result-1.png"><img src="../images/result-1.png" alt="Result slide 1: Global Equity Fund (EUR), Monthly report as of October 31, 2026" loading="lazy"></a></figure>
+  <p class="shot-caption">Text bindings: placeholders in the title and in the footer are replaced by values from the query and the run parameters.</p>
+  <figure><p class="label">Template · slide 2</p><a href="../images/template-2.png"><img src="../images/template-2.png" alt="Template slide 2: KPI table with two data rows" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 2</p><a href="../images/result-2.png"><img src="../images/result-2.png" alt="Result slide 2: table with four KPIs as percentages, negative values red" loading="lazy"></a></figure>
+  <p class="shot-caption">Table binding: two rows added, formatting kept, negative values red (<code>rules</code>). The comment is maintained manually and stays unchanged.</p>
+  <figure><p class="label">Template · slide 3</p><a href="../images/template-3.png"><img src="../images/template-3.png" alt="Template slide 3: line chart with date axis and table with two rows" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 3</p><a href="../images/result-3.png"><img src="../images/result-3.png" alt="Result slide 3: daily performance over twelve months with benchmark, below period, performance and volatility" loading="lazy"></a></figure>
+  <p class="shot-caption">Daily prices of one year on a date axis, the first and last date are always labelled; the query indexes to 100 (<code>FIRST_VALUE</code>). Below: period, performance and volatility from the same price series.</p>
+  <figure><p class="label">Template · slide 4</p><a href="../images/template-4.png"><img src="../images/template-4.png" alt="Template slide 4: performance table and line chart with yearly axis" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 4</p><a href="../images/result-4.png"><img src="../images/result-4.png" alt="Result slide 4: performance per share class and benchmark, performance since launch in 2021" loading="lazy"></a></figure>
+  <p class="shot-caption">Performance overview: one month to since launch per share class, benchmark in italics (rule with <code>row</code>), negative values red; below, about 1,500 daily values since launch.</p>
+  <figure><p class="label">Template · slide 5</p><a href="../images/template-5.png"><img src="../images/template-5.png" alt="Template slide 5: two tables with sample rows and bar chart" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 5</p><a href="../images/result-5.png"><img src="../images/result-5.png" alt="Result slide 5: five largest positive and negative contributions, bars per asset class" loading="lazy"></a></figure>
+  <p class="shot-caption">Performance contribution: two tables from the same database table (sorted, <code>FETCH FIRST 5 ROWS ONLY</code>) and bars with the sum per asset class (<code>GROUP BY</code>).</p>
+  <figure><p class="label">Template · slide 6</p><a href="../images/template-6.png"><img src="../images/template-6.png" alt="Template slide 6: line chart with one series and combo chart of columns and line" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 6</p><a href="../images/result-6.png"><img src="../images/result-6.png" alt="Result slide 6: three lines fund, benchmark and peer group; fund flow columns with volume on the right axis" loading="lazy"></a></figure>
+  <p class="shot-caption">Long form (<code>seriesColumn</code>, <code>valueColumn</code>): benchmark and peer group come from the data, colours from <code>colors.json</code> and the presentation’s colours (<code>colors</code>). Combo chart with a secondary axis; the speaker notes receive current figures (<code>target: notes</code>).</p>
+  <figure><p class="label">Template · slide 7</p><a href="../images/template-7.png"><img src="../images/template-7.png" alt="Template slide 7: columns with year and month as categories and stacked area with two share classes" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 7</p><a href="../images/result-7.png"><img src="../images/result-7.png" alt="Result slide 7: twelve monthly returns below the years 2025 and 2026, stacked area with three share classes" loading="lazy"></a></figure>
+  <p class="shot-caption">Two-level categories (<code>categoryGroup</code>) with an axis from the data. The third share class is added by the run and gets the next palette colour.</p>
+  <figure><p class="label">Template · slide 8</p><a href="../images/template-8.png"><img src="../images/template-8.png" alt="Template slide 8: stock chart with five days and scatter chart" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 8</p><a href="../images/result-8.png"><img src="../images/result-8.png" alt="Result slide 8: high, low and close of ten trading days; twelve points fund against benchmark" loading="lazy"></a></figure>
+  <p class="shot-caption">Stock chart (high, low, close) with an axis from the data and padding relative to the value (<code>paddingOf: value</code>); scatter chart with numbers as X values.</p>
+  <figure><p class="label">Template · slide 9</p><a href="../images/template-9.png"><img src="../images/template-9.png" alt="Template slide 9: doughnut chart with three asset classes and bar chart with three sectors" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 9</p><a href="../images/result-9.png"><img src="../images/result-9.png" alt="Result slide 9: doughnut with four asset classes in CI colours, bars with nine sectors against benchmark" loading="lazy"></a></figure>
+  <p class="shot-caption">Doughnut and bars: colours per asset class from <code>colors.json</code> (<code>categories</code>) and per binding (<code>categoryColors</code>, <code>seriesColors</code>), data labels (<code>dataLabels</code>, <code>numberFormat</code>), value axis from the data starting at 0.</p>
+  <figure><p class="label">Template · slide 10</p><a href="../images/template-10.png"><img src="../images/template-10.png" alt="Template slide 10: 100 % stacked columns with two series" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 10</p><a href="../images/result-10.png"><img src="../images/result-10.png" alt="Result slide 10: twelve months with six asset classes, stacked to 100 %" loading="lazy"></a></figure>
+  <p class="shot-caption">Asset classes over time: 100 % stacked columns in long form, one series per asset class from the data.</p>
+  <figure><p class="label">Template · slide 11</p><a href="../images/template-11.png"><img src="../images/template-11.png" alt="Template slide 11: figures table, doughnut and two bar charts" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 11</p><a href="../images/result-11.png"><img src="../images/result-11.png" alt="Result slide 11: bond figures, rating doughnut, maturities and currencies" loading="lazy"></a></figure>
+  <p class="shot-caption">Bond positioning: figures as text, rating with its own colour per grade (<code>categoryColors</code>), maturity and currencies from the same table with a filter each. Chart titles stay from the template.</p>
+  <figure><p class="label">Template · slide 12</p><a href="../images/template-12.png"><img src="../images/template-12.png" alt="Template slide 12: list with placeholders, grey traffic light and full bar" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 12</p><a href="../images/result-12.png"><img src="../images/result-12.png" alt="Result slide 12: ten largest positions with links, green traffic light, bar at 94.3 %" loading="lazy"></a></figure>
+  <p class="shot-caption">The ten largest positions as a list with links (<code>rows</code>, <code>links</code>), traffic light and progress bar as shape bindings (<code>shape</code>).</p>
+  <figure><p class="label">Template · slide 13</p><a href="../images/template-13.png"><img src="../images/template-13.png" alt="Template slide 13: holdings table with header, two data rows and a totals row with placeholders" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 13</p><a href="../images/result-13.png"><img src="../images/result-13.png" alt="Result slide 13: twelve equity positions, asset class merged, totals row, title page 1 of 3" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 14 (continuation)</p><a href="../images/result-14.png"><img src="../images/result-14.png" alt="Result slide 14: twelve more positions" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 15 (continuation)</p><a href="../images/result-15.png"><img src="../images/result-15.png" alt="Result slide 15: bonds, commodities and cash" loading="lazy"></a></figure>
+  <p class="shot-caption">Holdings with merged cells (<code>mergeColumns</code>), totals row (<code>footerRows</code>), rules for a cell and a whole row (<code>row</code> using the hidden column <code>esg</code>) and at most twelve rows per slide (<code>rowsPerSlide</code>, title with <code>{page}</code>/<code>{pages}</code>).</p>
+  <figure><p class="label">Template · slide 14</p><a href="../images/template-14.png"><img src="../images/template-14.png" alt="Template slide 14: pie with three risk classes and stress table" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 16</p><a href="../images/result-16.png"><img src="../images/result-16.png" alt="Result slide 16: six risk classes and eight stress scenarios" loading="lazy"></a></figure>
+  <p class="shot-caption">Risk classes and stress scenarios come from two Excel tables of the same workbook (data source <code>risk</code>); colours per risk class from <code>colors.json</code>.</p>
+  <figure><p class="label">Template · slide 15</p><a href="../images/template-15.png"><img src="../images/template-15.png" alt="Template slide 15: bubble chart with three bubbles and radar chart with two series" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 17</p><a href="../images/result-17.png"><img src="../images/result-17.png" alt="Result slide 17: seven peer group bubbles, radar with profile of fund and benchmark" loading="lazy"></a></figure>
+  <p class="shot-caption">Bubble chart: X from <code>category</code>, Y from <code>series</code>, size from <code>mapping.size</code>. Radar chart with its own colour for the series “Fonds” (<code>seriesColors</code>).</p>
+  <figure><p class="label">Template · slide 16</p><a href="../images/template-16.png"><img src="../images/template-16.png" alt="Template slide 16: warning with placeholder for the drawdown" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 18</p><a href="../images/result-18.png"><img src="../images/result-18.png" alt="Result slide 18: warning with drawdown -7.6 %" loading="lazy"></a></figure>
+  <p class="shot-caption">Slide only when needed (<code>slide</code>, default <code>remove</code>): it stays because the drawdown exceeds 5 %; for fund F002 it is removed.</p>
+  <figure><p class="label">Template · slide 17</p><a href="../images/template-17.png"><img src="../images/template-17.png" alt="Template slide 17: table with three columns share class, year, year" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 19</p><a href="../images/result-19.png"><img src="../images/result-19.png" alt="Result slide 19: table with five columns for the years 2022 to 2025, negative values red" loading="lazy"></a></figure>
+  <p class="shot-caption">Columns from the result (<code>dynamicColumns</code>) from a CSV file (data source <code>returns</code>); the header row shows the column names of the query.</p>
+  <figure><p class="label">Template · slide 18</p><a href="../images/template-18.png"><img src="../images/template-18.png" alt="Template slide 18: placeholders for share class, logo, return, target, factsheet button and hedging badge" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 20</p><a href="../images/result-20.png"><img src="../images/result-20.png" alt="Result slide 20: share class A with fund logo, return green, target 6.0 %" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 21 (copy)</p><a href="../images/result-21.png"><img src="../images/result-21.png" alt="Result slide 21: share class I" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 22 (copy)</p><a href="../images/result-22.png"><img src="../images/result-22.png" alt="Result slide 22: share class USD hedged with badge Currency hedged" loading="lazy"></a></figure>
+  <p class="shot-caption">One slide per share class (<code>slide</code> with <code>mode: repeat</code>); the columns of the row are parameters of the other bindings. Logo as SVG (<code>image</code>), target from fixed values (data source <code>targets</code> of type <code>inline</code>), text green or red by rule, link on the button (<code>link</code>) and “Currency hedged” only for hedged classes (rule <code>hidden</code>).</p>
+  <figure><p class="label">Template · slide 19</p><a href="../images/template-19.png"><img src="../images/template-19.png" alt="Template slide 19: transactions table with one data row" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 23</p><a href="../images/result-23.png"><img src="../images/result-23.png" alt="Result slide 23: twelve transactions, sales red, title page 1 of 3" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 24 (continuation)</p><a href="../images/result-24.png"><img src="../images/result-24.png" alt="Result slide 24: twelve more transactions" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 25 (continuation)</p><a href="../images/result-25.png"><img src="../images/result-25.png" alt="Result slide 25: last transactions" loading="lazy"></a></figure>
+  <p class="shot-caption">Appendix: transactions of the last three months across several slides (<code>rowsPerSlide</code>), sales with a negative amount in red.</p>
+  <figure><p class="label">Result · slide 26 (appendix)</p><a href="../images/result-26.png"><img src="../images/result-26.png" alt="Result slide 26: appended slide Important information" loading="lazy"></a></figure>
+  <p class="shot-caption">Appended from <code>Disclaimer.pptx</code> (<code>append</code>).</p>
+</div>
+
+<nav class="pager"><a class="next" href="user-interface.html"><small>Next</small>User interface</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

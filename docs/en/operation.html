@@ -1,0 +1,158 @@
+<!-- Generated from ppt-updater-docs/src/site/en.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation and security – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="de" href="../de/operation.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="operation">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Language"><a href="operation.html" hreflang="en" aria-current="page">English</a><a href="../de/operation.html" hreflang="de">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Light/Dark">Light/Dark</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Contents">
+  <p class="sidebar-title">Manual</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="user-interface.html">User interface</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Number and date formats</a></li>
+      <li><a href="run-report.html">Run and report</a></li>
+      <li><a href="cli.html">Command line</a></li>
+      <li><a href="messages-faq.html">Messages and FAQ</a></li>
+      <li class="current"><a href="operation.html" aria-current="page">Operation and security</a>
+        <ol>
+          <li><a href="#operation">Operation</a><ol><li><a href="#log">Log file and info</a></li><li><a href="#scheduler">Scheduled runs</a></li></ol></li>
+          <li><a href="#administration">Administration</a><ol><li><a href="#licenses">Third-party licenses and SBOM</a></li></ol></li>
+          <li><a href="#security">Security</a></li>
+          <li><a href="#limits">Prototype limitations</a></li>
+        </ol>
+      </li>
+      <li><a href="changes.html">Changes</a></li>
+    </ol>
+    <p class="group">For IT departments</p>
+    <ol>
+      <li><a href="it-handbook.html">IT handbook</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1>Operation and security</h1>
+
+<h2 id="operation">Operation</h2>
+
+<h3>Updates</h3>
+<p>A new version is simply installed over the old one (same installer, higher version). Workspaces, presentations, data sources and stored passwords are not affected because they are not in the program folder.</p>
+
+<h3 id="log">Log file and info</h3>
+<p>The user interface writes a log to <code>%LOCALAPPDATA%\PPT Updater\logs\ppt-updater.log</code> (on Linux <code>~/.local/state/ppt-updater/logs/</code>); it is appended to and rotated at 5 MB – also while the app is running – keeping one previous file (<code>.log.1</code>). <em>File → Info</em> shows version, Java, workspace and log file and opens the log folder (as does <em>Help → Log Folder</em>) – useful for support.</p>
+
+<h3 id="scheduler">Scheduled runs</h3>
+<p>With the <a href="cli.html#cli">command line</a>, presentations can be created on a schedule, e.g. with the Windows Task Scheduler on the first of every month at 6 am:</p>
+<pre class="code"><code>schtasks /Create /TN "PPT Updater Monatsreport" /SC MONTHLY /D 1 /ST 06:00 ^
+  /TR "\"%LOCALAPPDATA%\PPT Updater\ppt-updater.exe\" run -c \"S:\Berichte\presentations\monthly-report.json\" -d \"S:\Berichte\datasources.json\" -p asOfDate=endOfMonth(-1) -p fundId=F001 --excel --log-file \"S:\Berichte\ppt-updater.log\""</code></pre>
+<p>With <code>asOfDate=endOfMonth(-1)</code> every run computes the last day of the previous month itself (see <a href="configuration.html#parameters">relative dates</a>); the report shows the resolved value, e.g. <code>endOfMonth(-1) = 31.10.2026</code>. <code>--log-file</code> appends the log of each run with date and time to the file. Before setting up the task, <a href="cli.html#cmd-test-connection"><code>test-connection</code></a> checks the connections and <a href="cli.html#cmd-validate"><code>validate --queries</code></a> the whole run, without writing anything.</p>
+<p>The <a href="cli.html#exit-codes">exit code</a> shows the result (0 OK, 1 warnings, 2 binding errors, 3 no run); the Task Scheduler shows it as “Last Run Result”. Store passwords for scheduled runs under the account the task runs as.</p>
+<p id="on-failure"><strong>Notification on failure:</strong> the app does not send messages itself. A small script that the Task Scheduler starts instead of <code>ppt-updater.exe</code> evaluates the exit code and, for example, leaves a note in the team folder that everyone sees. Instead of the file, any other command can be used there, such as an entry in the event log (<code>eventcreate</code>, needs administrator rights the first time) or a script for the notification channel common in your organisation:</p>
+<pre class="code"><code>@echo off
+rem monthly-report.bat – started by the Task Scheduler
+set LOG=S:\Berichte\ppt-updater.log
+"%LOCALAPPDATA%\PPT Updater\ppt-updater.exe" run -c "S:\Berichte\presentations\monthly-report.json" ^
+  -d "S:\Berichte\datasources.json" -p asOfDate=endOfMonth(-1) -p fundId=F001 --log-file "%LOG%"
+set RC=%ERRORLEVEL%
+rem 0 = OK, 1 = warnings: nothing to do (write "LSS 1" to report warnings too)
+if %RC% LSS 2 exit /b %RC%
+echo %DATE% %TIME% Monthly report failed, exit code %RC%, details in %LOG%&gt;&gt; "S:\Berichte\FAILED.txt"
+exit /b %RC%</code></pre>
+<p>The script passes the exit code on, so the Task Scheduler still shows it as “Last Run Result”. In the task, enter <code>/TR "S:\Berichte\monthly-report.bat"</code>. Avoid parentheses in messages inside <code>if (…)</code> blocks; that is why the script above exits early with <code>exit /b</code> on success and the message sits outside a block.</p>
+
+
+<h2 id="administration">Administration</h2>
+<p>Notes for IT and operations teams who distribute the app and set up database access. Data flows, security concept, operations guide and test evidence are in the <a href="it-handbook.html">IT handbook</a> (in the app under <em>Help → IT handbook</em>).</p>
+<h3>Distribution</h3>
+<ul>
+  <li><strong>Installer</strong> (<code>.msi</code>): per-user installation without administrator rights, with bundled Java; a newer installer updates the existing installation. For software distribution, a silent install is sufficient, e.g. <code>msiexec /i PPT-Updater-1.0.0.msi /qn</code>.</li>
+  <li><strong>Portable ZIP file</strong>: unpack and start <code>PPT Updater.exe</code>; suitable for servers and the Task Scheduler (<code>ppt-updater.exe</code> is the command line).</li>
+  <li>If the installer is signed (certificate configured in the build), SmartScreen warnings disappear; otherwise confirm once via “More info → Run anyway”.</li>
+  <li><strong>PDF</strong>: install LibreOffice (e.g. <code>msiexec /i LibreOffice.msi /qn</code>) or set the path in <code>PPT_UPDATER_SOFFICE</code>.</li>
+</ul>
+<h3>Database access</h3>
+<p>Create a separate account with <strong>read-only privileges</strong> on the required tables or views for each data source, e.g. on PostgreSQL:</p>
+<pre class="code"><code>CREATE ROLE ppt_leser LOGIN PASSWORD '…';
+GRANT CONNECT ON DATABASE fund TO ppt_leser;
+GRANT USAGE ON SCHEMA reporting TO ppt_leser;
+GRANT SELECT ON ALL TABLES IN SCHEMA reporting TO ppt_leser;
+ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
+<p>On Oracle accordingly <code>CREATE USER …; GRANT CREATE SESSION …; GRANT SELECT ON … TO …</code>, on SQL Server the role <code>db_datareader</code>. Views for the reports decouple the presentations from changes to the data model.</p>
+<h3>Workspace and permissions</h3>
+<ul>
+  <li>The workspace (<code>datasources.json</code>, <code>presentations/</code>, <code>templates/</code>, <code>output/</code>) can be on a network drive; whoever sets up presentations needs write access, whoever only creates them needs write access to <code>output/</code>.</li>
+  <li>Passwords are stored per Windows user in the Credential Manager; for scheduled runs under a service account, run <code>ppt-updater password set &lt;id&gt;</code> once under that account.</li>
+  <li>Additional JDBC drivers (e.g. DB2 or <a href="configuration.html#duckdb">DuckDB</a>) go as JAR files into the folder <code>drivers</code> next to <code>datasources.json</code>.</li>
+  <li>Maintain CI colors centrally in <code>colors.json</code> next to <code>datasources.json</code> (see <a href="bindings.html#ci-colors">CI colors</a>); the demo creates an example.</li>
+  <li><strong>Shared query library:</strong> register a central <a href="configuration.html#query-library">query library</a> on a network drive in <code>libraries.json</code> (<a href="user-interface.html#ui-library">Library</a> page, <em>Manage Libraries</em>), with <code>"readOnly": true</code> for everyone who only uses it. Only those who maintain queries get write access to the folder. Before releasing a change, <a href="cli.html#cmd-library"><code>library check</code></a> checks all files and <code>library usages</code> shows the affected presentations. Every run records the reference and checksum of the query used.</li>
+  <li>Configuration and SQL files are text: they can be kept in version control (e.g. Git), compared and approved under the four-eyes principle.</li>
+</ul>
+<h3 id="licenses">Third-party licenses and SBOM</h3>
+<ul>
+  <li>PPT Updater itself is open source under the Apache License 2.0. The license text and notices are in the folder <code>licenses</code> as <code>PPT-Updater-LICENSE.txt</code> and <code>PPT-Updater-NOTICE.txt</code>, and in the JAR files as <code>META-INF/LICENSE</code> and <code>META-INF/NOTICE</code>. Bundled libraries keep their own licenses; the Oracle JDBC driver is under the <em>Oracle Free Use Terms and Conditions</em> (free to use and redistribute, but not open source).</li>
+  <li>The folder <code>licenses</code> in the program directory contains <code>THIRD-PARTY-LICENSES.html</code> (all bundled libraries with version and license) and <code>ppt-updater-sbom.cdx.json</code>, a software bill of materials (SBOM) in CycloneDX format for vulnerability and license management tools. The user interface shows the same list under <em>File → Info</em>. <code>NOTICE.txt</code> combines the NOTICE files of all libraries (required by the Apache License 2.0); the subfolder <code>bibliotheken</code> contains the original license and NOTICE files of each library. The same files are in the JAR files under <code>META-INF/third-party</code>. The license texts of the built-in Java runtime are in the folder <code>legal</code> under <code>runtime</code>.</li>
+  <li>Before release, every version is checked with OWASP Dependency-Check against the National Vulnerability Database (NVD). Known vulnerabilities with CVSS 7 or higher block the release; findings accepted on purpose are listed with a reason in <code>config/dependency-check/suppressions.xml</code> in the source code. The build also fails as soon as a library has a license that has not been approved.</li>
+</ul>
+
+
+<h2 id="security">Security</h2>
+<ul>
+  <li><strong>No passwords in files:</strong> passwords come from the Windows Credential Manager (encrypted per Windows user) or from environment variables (<code>passwordEnv</code>). A <code>password</code> field in the configuration is rejected.</li>
+  <li><strong>Read only:</strong> connections are read-only (if the driver supports it; otherwise there is a note in the log, e.g. with <a href="configuration.html#duckdb">DuckDB</a>), auto-commit is off and everything is rolled back at the end; only single <code>SELECT</code>/<code>WITH</code> queries are executed, and keywords such as <code>DELETE</code>, <code>UPDATE</code>, <code>FOR UPDATE</code> or <code>INTO</code> are rejected (outside of strings and comments). The most effective protection remains a database account with read-only privileges.</li>
+  <li><strong>Checked JDBC URLs:</strong> passwords in the URL are rejected and replaced by <code>***</code> in driver error messages. For H2 (demo only), <code>INIT</code> is only allowed as <code>RUNSCRIPT FROM</code> with a local file.</li>
+  <li><strong>REST interfaces:</strong> authentication only via <code>https</code>, no credentials in addresses, redirects are not followed, only <code>GET</code>.</li>
+  <li><strong>No SQL injection:</strong> parameters are bound as values and never inserted into the SQL text.</li>
+  <li><strong>Limits:</strong> time limit per query and for establishing the connection (<code>queryTimeoutSeconds</code>), maximum number of rows per query (<code>maxRows</code>).</li>
+  <li><strong>Libraries:</strong> software bill of materials (SBOM), vulnerability scan before every release and license check in the build, see <a href="#licenses">Third-party licenses and SBOM</a>.</li>
+</ul>
+
+
+<h2 id="limits">Prototype limitations</h2>
+<ul>
+  <li>REST interfaces: proxies requiring authentication are not supported (see <code>proxy</code> under <a href="configuration.html#rest">REST interfaces</a>). Paged responses are not fetched automatically.</li>
+  <li>Not supported: think-cell charts and newer chart types (waterfall, treemap, sunburst). A waterfall as stacked columns is shown under <a href="bindings.html#waterfall">Waterfall</a>.</li>
+  <li>Charts: colors per data point (<code>categories</code>) only for charts with one series; gradients and patterns of the template are replaced by a solid color for colored series.</li>
+  <li>Images: the PNG preview of SVG images only shows what Batik can render (e.g. no web fonts).</li>
+  <li>PDF via LibreOffice: details of the rendering (fonts, effects) may differ from PowerPoint.</li>
+  <li>Log messages are German, regardless of the user interface language.</li>
+  <li>Tables: when rows are added, the last data row is copied. A totals row at the end of the table would be copied as well.</li>
+  <li>Tested with templates generated by the app itself and with templates created in PowerPoint (2010, Mac) containing text, images, master and layouts. Charts and tables from current PowerPoint versions have not yet been checked with real files.</li>
+  <li>Excel and Word templates: the preview in the user interface is simplified (page breaks estimated). Excel: charts write their data into the cells below the references of the template (these are overwritten); pivot tables and formulas in other workbooks are not adjusted.</li>
+</ul>
+
+<nav class="pager"><a class="previous" href="messages-faq.html"><small>Previous</small>Messages and FAQ</a><a class="next" href="changes.html"><small>Next</small>Changes</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!-- Generated from ppt-updater-docs/src/site/de.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vorlagen – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="en" href="../en/templates.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="templates">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menü">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Handbuch · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Suchen" aria-label="Suchen" autocomplete="off" data-none="Keine Treffer">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Sprache"><a href="../en/templates.html" hreflang="en">English</a><a href="templates.html" hreflang="de" aria-current="page">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Hell/Dunkel">Hell/Dunkel</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Inhalt">
+  <p class="sidebar-title">Handbuch</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Einführung</a></li>
+      <li><a href="user-interface.html">Oberfläche</a></li>
+      <li class="current"><a href="templates.html" aria-current="page">Vorlagen</a>
+        <ol>
+          <li><a href="#vorlage">Vorlage vorbereiten</a></li>
+          <li><a href="#excel">Excel-Vorlagen</a><ol><li><a href="#excel-ziele">Ziele benennen</a></li><li><a href="#excel-text">Text in Zellen</a></li><li><a href="#excel-tabelle">Tabellen</a></li><li><a href="#excel-chart">Charts und Bilder</a></li></ol></li>
+          <li><a href="#word">Word-Vorlagen</a><ol><li><a href="#word-ziele">Ziele benennen</a></li><li><a href="#word-text">Text</a></li><li><a href="#word-tabelle">Tabellen, Charts und Bilder</a></li></ol></li>
+        </ol>
+      </li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Konfiguration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Zahlen- und Datumsformate</a></li>
+      <li><a href="run-report.html">Lauf und Protokoll</a></li>
+      <li><a href="cli.html">Kommandozeile</a></li>
+      <li><a href="messages-faq.html">Meldungen und FAQ</a></li>
+      <li><a href="operation.html">Betrieb und Sicherheit</a></li>
+      <li><a href="changes.html">Änderungen</a></li>
+    </ol>
+    <p class="group">Für die IT</p>
+    <ol>
+      <li><a href="it-handbook.html">IT-Handbuch</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1>Vorlagen</h1>
+
+<h2 id="vorlage">Vorlage vorbereiten</h2>
+
+<p>Die App bindet <strong>Shape-Namen</strong> an Abfragen, nicht Foliennummern. Folien dürfen also umsortiert werden; die Namen bleiben stabil.</p>
+
+<h3>Shapes benennen</h3>
+<ol>
+  <li>Präsentation in PowerPoint öffnen.</li>
+  <li>Auswahlbereich öffnen: <em>Start → Anordnen → Auswahlbereich</em> oder <kbd>Alt</kbd>+<kbd>F10</kbd>.</li>
+  <li>Shape auswählen, im Auswahlbereich doppelt auf den Namen klicken und einen eindeutigen Namen vergeben.</li>
+  <li>Als Vorlage speichern (normale <code>.pptx</code>-Datei).</li>
+</ol>
+
+<p>Alternativ in der App: In der <a href="user-interface.html#folienvorschau">Folienvorschau</a> das Shape anklicken und <a href="user-interface.html#shape-umbenennen">Umbenennen</a> wählen.</p>
+
+<p>Bewährt hat sich ein Präfix je Art:</p>
+<div class="table-wrap"><table>
+  <tr><th>Präfix</th><th>Art</th><th>Beispiel</th></tr>
+  <tr><td><code>txt_</code></td><td>Textfeld oder Form mit Text</td><td><code>txt_as_of_date</code>, <code>txt_fund_name</code></td></tr>
+  <tr><td><code>tbl_</code></td><td>Tabelle</td><td><code>tbl_key_figures</code></td></tr>
+  <tr><td><code>chart_</code></td><td>Diagramm</td><td><code>chart_performance</code></td></tr>
+</table></div>
+
+<ul>
+  <li><strong>Gleicher Name auf mehreren Folien:</strong> erlaubt und nützlich, z. B. eine Fußzeile <code>txt_footer</code> auf jeder Folie. Das Binding befüllt alle Vorkommen.</li>
+  <li><strong>Gruppen:</strong> Shapes innerhalb von Gruppen werden gefunden.</li>
+  <li><strong>Texte:</strong> Platzhalter wie <code>{asOfDate}</code> direkt in den Text schreiben. Die Formatierung des Platzhalters (Schrift, Farbe, fett) übernimmt der eingesetzte Wert.</li>
+  <li><strong>Tabellen:</strong> Kopfzeile(n) und mindestens eine Datenzeile anlegen und so formatieren, wie alle Datenzeilen aussehen sollen.</li>
+  <li><strong>Charts:</strong> Einen normalen PowerPoint-Chart mit beliebigen Beispieldaten einfügen und gestalten. Anzahl und Reihenfolge der Datenreihen sollten zum Binding passen. Können Werte negativ sein, die Beschriftung der Kategorienachse auf <em>Achse formatieren → Beschriftungen → Position: Niedrig</em> stellen, damit sie unten am Rand steht und nicht in den negativen Säulen.</li>
+</ul>
+
+<div class="callout"><strong>Tipp</strong><p>Welche benannten Shapes die App in einer Vorlage findet, zeigt der Reiter <a href="user-interface.html#ui-presentations">Shapes der Vorlage</a> oder der Befehl <a href="cli.html#cmd-shapes"><code>shapes</code></a>.</p></div>
+
+
+<h2 id="excel">Excel-Vorlagen</h2>
+<p>Statt einer PowerPoint-Vorlage lässt sich auch eine Excel-Arbeitsmappe (<code>.xlsx</code>, als Vorlage <code>.xltx</code>) befüllen, ebenso ein <a href="#word">Word-Dokument</a>. Das Format folgt aus der Endung von <code>template</code>; <code>output</code> muss dann auf <code>.xlsx</code> enden. Parameter, Prüfregeln, Serienlauf, Abfrage-Bibliothek, Dokumenteigenschaften, Verschlüsselung, PDF und Protokoll funktionieren wie bei PowerPoint. Beispiel: <code>examples/risk-report.json</code> mit <code>RiskReport_Template.xlsx</code>; die Demo der Oberfläche enthält es als „Fund Risk Report (Excel)“.</p>
+
+<h3 id="excel-ziele">Ziele benennen</h3>
+<p><code>shape</code> nennt bei Excel ein <strong>Ziel</strong>. Gesucht wird in dieser Reihenfolge:</p>
+<div class="table-wrap"><table>
+  <tr><th>Ziel</th><th>In Excel anlegen</th><th>Binding-Typen</th></tr>
+  <tr><td>Excel-Tabelle</td><td><em>Einfügen → Tabelle</em>, Name unter <em>Tabellenentwurf → Tabellenname</em></td><td><code>table</code>, <code>text</code></td></tr>
+  <tr><td>Benannter Bereich</td><td><em>Formeln → Namens-Manager</em> (Gültigkeit: Arbeitsmappe, zusammenhängender Bereich)</td><td><code>table</code>, <code>text</code></td></tr>
+  <tr><td>Chart, Bild, Form</td><td>Name im Auswahlbereich (<em>Start → Suchen und Auswählen → Auswahlbereich</em>)</td><td><code>chart</code>, <code>image</code>, <code>text</code></td></tr>
+  <tr><td>Blatt</td><td>Name des Arbeitsblatts</td><td><code>text</code></td></tr>
+</table></div>
+<p>Die Binding-Typen <code>slide</code> und <code>shape</code>, <code>rowsPerSlide</code>, <code>append</code>, <code>target: notes</code> und <code>rows: paragraphs</code> gibt es nur für PowerPoint; die <a href="cli.html#cmd-validate">Prüfung</a> meldet sie vor dem Lauf.</p>
+<pre class="command"><code>ppt-updater shapes -c risk-report.json</code></pre>
+<pre class="terminal"><code>Ziele in RiskReport_Template.xlsx:
+  Art          Name                       Ort                          Binding
+  Tabelle      tbl_key_figures            Report!A6:C8                 table
+  Bereich      kf_volatility              Report!B4                    text
+  Bereich      positions                  Positions!A1:E3              table
+  Chart        chart_performance          Report!E3                    chart
+  Chart        chart_risk                 Report!E20                   chart
+  Bild         img_logo                   Report!N1                    image
+  Blatt        Report                     Report                       text
+  Blatt        Positions                  Positions                    -
+  Blatt        Data                       Data                         -</code></pre>
+
+<h3 id="excel-text">Text in Zellen</h3>
+<ul>
+  <li><strong>Blatt oder Bereich:</strong> Platzhalter wie <code>{fund_name}</code> werden in allen Zellen des Ziels ersetzt, bei einem Blatt auch in Kopf- und Fußzeilen. Besteht eine Zelle nur aus einem Platzhalter ohne Format, bekommt sie den Wert mit seinem Typ (Zahl, Datum, Wahrheitswert), damit Formeln weiterrechnen.</li>
+  <li><strong>Benannte Einzelzelle ohne Platzhalter:</strong> erhält den ersten Wert der Abfrage, ebenfalls mit Typ. Ein Datum bekommt ein Datumsformat, wenn die Zelle keines hat.</li>
+  <li><code>rules</code> färben die geänderten Zellen; <code>links</code> setzen einen Zell-Link (eine Zelle hat höchstens einen).</li>
+</ul>
+
+<h3 id="excel-tabelle">Tabellen</h3>
+<ul>
+  <li>Ziel ist eine Excel-Tabelle oder ein benannter Bereich. Kopf- und Ergebniszeile einer Excel-Tabelle zählen automatisch; bei einem Bereich gelten <code>headerRows</code> und <code>footerRows</code>.</li>
+  <li>Die letzte Datenzeile der Vorlage ist die <strong>Formatvorlage</strong>. Fehlende Zeilen werden dahinter eingefügt; Formeln, benannte Bereiche, bedingte Formatierung, Tabellenbereich und Chart-Bezüge, die bei ihr enden, wachsen mit (z. B. <code>SUMME(D2:D2)</code> in der Summenzeile wird zu <code>SUMME(D2:D21)</code>). Überzählige Zeilen werden entfernt.</li>
+  <li>Werte werden mit Typ geschrieben, damit Zahlenformate der Vorlage greifen. Ein Format in <code>columns</code> (z. B. <code>weight:0.0 %</code>) schreibt stattdessen den formatierten Text.</li>
+  <li>Liefert die Abfrage keine Zeilen, bleibt eine leere Datenzeile stehen. Weitere Optionen wie bei PowerPoint: <code>columns</code>, <code>rules</code>, <code>mergeColumns</code>, <code>dynamicColumns</code>.</li>
+  <li>Excel berechnet Formeln beim Öffnen neu.</li>
+</ul>
+
+<h3 id="excel-chart">Charts und Bilder</h3>
+<ul>
+  <li>Ein Chart in Excel liest seine Werte aus Zellen. Die App schreibt die Daten in die Zellen, auf die die Reihen der Vorlage verweisen (Kategorien und Werte je Reihe, ab der ersten Zelle nach unten), und passt die Bezüge an die neue Zeilenzahl an. <strong>Zellen unterhalb dieser Bereiche werden überschrieben</strong> – die Chartdaten am besten auf ein eigenes Blatt legen, wie in der Demo das Blatt „Daten“.</li>
+  <li>Optionen wie bei PowerPoint: <code>mapping</code>, <code>axis</code>, <code>dataLabels</code>, <code>numberFormat</code>, Farben, <code>altText</code>.</li>
+  <li>Bilder werden im Rahmen der Vorlage mit Seitenverhältnis eingepasst; SVG-Bilder als PNG-Vorschau.</li>
+</ul>
+
+
+<h2 id="word">Word-Vorlagen</h2>
+<p>Word-Dokumente (<code>.docx</code>, als Vorlage <code>.dotx</code>) werden genauso befüllt; <code>output</code> endet dann auf <code>.docx</code>. Beispiel: <code>examples/factsheet.json</code> mit <code>Factsheet_Template.docx</code>, in der Demo der Oberfläche „Fund Summary (Word)“.</p>
+
+<h3 id="word-ziele">Ziele benennen</h3>
+<div class="table-wrap"><table>
+  <tr><th>Ziel</th><th>In Word anlegen</th><th>Binding-Typen</th></tr>
+  <tr><td>Inhaltssteuerelement</td><td><em>Entwicklertools → Steuerelemente</em>, dann <em>Eigenschaften → Tag</em> (oder Titel)</td><td><code>text</code>; mit genau einer Tabelle <code>table</code>, mit nur einem Bild oder Chart <code>image</code>/<code>chart</code></td></tr>
+  <tr><td>Textmarke</td><td>Text markieren, <em>Einfügen → Link → Textmarke</em></td><td><code>text</code></td></tr>
+  <tr><td>Tabelle</td><td><em>Tabelleneigenschaften → Alternativtext → Titel</em></td><td><code>table</code>, <code>text</code></td></tr>
+  <tr><td>Bild, Chart</td><td>Name im Auswahlbereich (<em>Start → Markieren → Auswahlbereich</em>) oder Titel im Alternativtext</td><td><code>image</code>, <code>chart</code> (Chart auch <code>text</code> für den Titel)</td></tr>
+  <tr><td>ganzes Dokument</td><td>fester Name <code>document</code></td><td><code>text</code></td></tr>
+</table></div>
+<p>Gilt ein Name mehrfach, gewinnt die Art weiter oben. Zusätzlich zu den Einschränkungen bei <a href="#excel">Excel</a> gibt es <code>links</code> und <code>dynamicColumns</code> nur für PowerPoint und Excel.</p>
+<pre class="command"><code>ppt-updater shapes -c factsheet.json</code></pre>
+<pre class="terminal"><code>Ziele in Factsheet_Template.docx:
+  Art          Name                       Ort                          Binding
+  Text         ctl_comment                Haupttext                    text
+  Textmarke    bm_currency                Haupttext                    text
+  Tabelle      tbl_key_figures            Haupttext                    table
+  Tabelle      tbl_positions              Haupttext                    table
+  Bild         img_logo                   Haupttext                    image
+  Chart        chart_performance          Haupttext                    chart
+  Chart        chart_risk                 Haupttext                    chart
+  Text         Comment                    Haupttext                    -
+  Dokument     document                   ganzes Dokument              text</code></pre>
+
+<h3 id="word-text">Text</h3>
+<ul>
+  <li><strong><code>document</code>:</strong> ersetzt Platzhalter wie <code>{fund_name}</code> im Haupttext, in Kopf- und Fußzeilen und in Textfeldern. Inhaltssteuerelemente mit Tag und Tabellen mit Titel lässt es aus – die befüllen ihre eigenen Bindings.</li>
+  <li><strong>Inhaltssteuerelement und Textmarke:</strong> Platzhalter darin werden ersetzt; ohne Platzhalter ersetzt der erste Wert der Abfrage den ganzen Text. Eine leere Textmarke erhält den Wert im Format des Texts davor. Ein Steuerelement verliert dabei seinen grauen Platzhaltertext.</li>
+  <li>Word teilt Text oft unsichtbar in mehrere Abschnitte (Rechtschreibprüfung, Überarbeitungen). Platzhalter werden trotzdem gefunden; der Wert übernimmt das Format des Platzhalteranfangs. Zeilenumbrüche im Wert werden zu Zeilenumbrüchen in Word.</li>
+  <li><code>rules</code> färben die eingesetzten Werte (Schrift, Schattierung, fett, kursiv).</li>
+</ul>
+
+<h3 id="word-tabelle">Tabellen, Charts und Bilder</h3>
+<ul>
+  <li><strong>Tabellen</strong> wie bei PowerPoint: <code>headerRows</code> (Standard 1) und <code>footerRows</code> bleiben stehen, die letzte Datenzeile ist die Formatvorlage, fehlende Zeilen werden als Kopie eingefügt, überzählige entfernt. <code>columns</code> mit Formaten, <code>rules</code> (Zellschattierung bei <code>fill</code>), <code>mergeColumns</code> (senkrecht verbundene Zellen) und Summen in der Fußzeile (<code>{count}</code>, <code>{spalte:Format}</code>) funktionieren gleich. Eine Kopfzeile mit „Überschrift wiederholen“ erscheint auf jeder Seite.</li>
+  <li><strong>Charts</strong> wie bei PowerPoint; die Daten stehen in der eingebetteten Arbeitsmappe des Charts.</li>
+  <li><strong>Bilder</strong> behalten ihr Seitenverhältnis und werden in den Rahmen der Vorlage eingepasst; SVG als PNG-Vorschau.</li>
+</ul>
+
+<nav class="pager"><a class="previous" href="user-interface.html"><small>Zurück</small>Oberfläche</a><a class="next" href="tutorial.html"><small>Weiter</small>Tutorial</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

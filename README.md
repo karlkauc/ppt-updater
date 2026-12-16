@@ -3,7 +3,7 @@
 > **English:** PPT Updater fills recurring PowerPoint, Excel and Word reports with current figures from databases
 > (JDBC), Excel/CSV files and REST services – texts, tables, native charts and images, in the layout of your own
 > template. Windows desktop app (JavaFX) plus command line, user interface and manual in German and English
-> ([manual](docs/en.html)). Open source under the [Apache License 2.0](LICENSE).
+> ([manual](https://karlkauc.github.io/ppt-updater/)). Open source under the [Apache License 2.0](LICENSE).
 
 **Wiederkehrende PowerPoint-Berichte automatisch mit aktuellen Zahlen befüllen – ohne Copy & Paste.**
 
@@ -107,10 +107,10 @@ Beispieldatenbank und Excel-Mappe lässt sich direkt in der App starten (*Demo a
 
 ## Dokumentation
 
-- **Anwenderhandbuch:** [Deutsch](docs/de.html) · [English](docs/en.html) – Bedienung, Konfiguration, alle
+- **Anwenderhandbuch:** [Deutsch](https://karlkauc.github.io/ppt-updater/de/) · [English](https://karlkauc.github.io/ppt-updater/en/) – Bedienung, Konfiguration, alle
   Verknüpfungsarten, Formate, Meldungen und häufige Fragen. Die Seiten liegen im Ordner `docs/` und werden im Browser
   geöffnet (z. B. nach dem Herunterladen oder Klonen des Repositorys).
-- **Technische Dokumentation:** [docs/technik.md](docs/technik.md) – Aufbau, Bauen und Testen, Pakete, Freigabe
+- **Technische Dokumentation:** [DEVELOPMENT.md](DEVELOPMENT.md) – Aufbau, Bauen und Testen, Pakete, Freigabe
   und Konventionen.
 
 ## Mitmachen

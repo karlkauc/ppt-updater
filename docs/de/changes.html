@@ -1,0 +1,110 @@
+<!-- Generated from ppt-updater-docs/src/site/de.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Änderungen – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="en" href="../en/changes.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="changes">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menü">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Handbuch · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Suchen" aria-label="Suchen" autocomplete="off" data-none="Keine Treffer">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Sprache"><a href="../en/changes.html" hreflang="en">English</a><a href="changes.html" hreflang="de" aria-current="page">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Hell/Dunkel">Hell/Dunkel</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Inhalt">
+  <p class="sidebar-title">Handbuch</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Einführung</a></li>
+      <li><a href="user-interface.html">Oberfläche</a></li>
+      <li><a href="templates.html">Vorlagen</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Konfiguration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Zahlen- und Datumsformate</a></li>
+      <li><a href="run-report.html">Lauf und Protokoll</a></li>
+      <li><a href="cli.html">Kommandozeile</a></li>
+      <li><a href="messages-faq.html">Meldungen und FAQ</a></li>
+      <li><a href="operation.html">Betrieb und Sicherheit</a></li>
+      <li class="current"><a href="changes.html" aria-current="page">Änderungen</a></li>
+    </ol>
+    <p class="group">Für die IT</p>
+    <ol>
+      <li><a href="it-handbook.html">IT-Handbuch</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1 id="aenderungen">Änderungen</h1>
+<p>Die wichtigsten Erweiterungen seit dem ersten Prototyp; die vollständige Liste steht in der Versionsgeschichte des Repositorys.</p>
+<ul>
+  <li><strong>Vorschau für Excel und Word:</strong> Die <a href="user-interface.html#folienvorschau">Folienvorschau</a> zeigt auch Excel-Blätter und Word-Seiten mit anklickbaren Zielen.</li>
+  <li><strong>Word-Vorlagen:</strong> Dokumente (<code>.docx</code>/<code>.dotx</code>) mit Platzhaltern im ganzen Dokument, Inhaltssteuerelementen, Textmarken, Tabellen, Charts und Bildern (<a href="templates.html#word">Word-Vorlagen</a>).</li>
+  <li><strong>Excel-Vorlagen:</strong> Arbeitsmappen (<code>.xlsx</code>/<code>.xltx</code>) werden wie Präsentationen befüllt – Text in Zellen und Kopf-/Fußzeilen, Excel-Tabellen und benannte Bereiche mit mitwachsenden Formeln, Charts und Bilder. Ziele sind Tabellennamen, benannte Bereiche, Objektnamen und Blätter (<a href="templates.html#excel">Excel-Vorlagen</a>).</li>
+  <li><strong>Shapes in der App benennen:</strong> In der Folienvorschau ein Shape anklicken und <a href="user-interface.html#shape-umbenennen">umbenennen</a>, ohne den Auswahlbereich von PowerPoint; Bindings werden angepasst.</li>
+  <li><strong>REST hinter einem Proxy:</strong> Der Proxy aus den Windows-Einstellungen wird übernommen, je Datenquelle lässt sich mit <code>proxy</code> ein fester Proxy oder <code>none</code> eintragen.</li>
+  <li><strong>Benannte Bereiche aus Excel</strong> lassen sich wie Excel-Tabellen abfragen, einzelne Zellen als Spalte <code>VALUE</code>.</li>
+  <li><strong>Abfrage-Bibliothek:</strong> wiederverwendbare SQL-Abfragen als <code>.sql</code>-Dateien mit Titel und Beschreibung auf Deutsch und Englisch, typisierten Parametern und Ergebnisspalten; auch mehrere Bibliotheken, z. B. eine zentrale auf einem Netzlaufwerk. Bindings, Prüfregeln und Serienlauf verweisen mit <code>libraryQuery</code> darauf, <code>arguments</code> ordnet die Parameter zu. In der Oberfläche wählt der Modus <a href="user-interface.html#ui-presentations">„Aus Bibliothek“</a> eine Abfrage mit Suche und Parameter-Zuordnung; <em>In Bibliothek übernehmen …</em> macht aus einer vorhandenen Abfrage eine Bibliotheks-Abfrage. Die Seite <a href="user-interface.html#ui-bibliothek">Bibliothek</a> (<kbd>Strg</kbd>+<kbd>5</kbd>) bearbeitet, testet, dupliziert, benennt um (mit allen Verweisen) und löscht Abfragen, zeigt ihre Verwendungen und verwaltet die Bibliotheken.</li>
+  <li><strong>Chart-Beschriftungen:</strong> Datumsachsen zeigen immer das erste und letzte Datum, Datenbeschriftungen gruppierter Balken stehen außen am Balkenende; in der Demo stehen Monate und Achsenwerte bei negativen Werten unten am Rand, Randbalken werden in PowerPoint nicht mehr abgeschnitten.</li>
+  <li><strong>Demo wie ein echter Monatsreport:</strong> tägliche Kurse eines Jahres (Datumsachse) und seit Auflage, Performanceübersicht je Anteilsklasse, Performance-Contribution, Anlageklassen im Zeitablauf, Positionierung Anleihen, Top 10 aus vollständigem Bestand, sechs Risikoklassen mit Stress-Szenarien, Transaktionen im Anhang und ausführliche Dokumenteigenschaften; alle Zahlen aus einer erzeugten Kursreihe (<code>./gradlew :ppt-updater-core:exampleDatabase</code>).</li>
+  <li><strong>Demo zeigt alle Funktionen:</strong> 14 Folien mit allen Chart-Typen (Ring, Balken, Kombi mit zweiter Achse, mehrstufige Kategorien, Fläche, Blase, Netz, Kurs, Punkt), Tabellen mit verbundenen Zellen, Summenzeile, Folgefolien und Spalten aus den Daten, Folien je Anteilsklasse mit Logo und Link, CSV- und feste Werte als Datenquellen, Anhang.</li>
+  <li><strong>Fehlende Abfrage-Datei</strong> wird auch in Präsentationen mit vervielfältigten Folien (<code>repeat</code>) schon bei der Prüfung gemeldet, nicht erst beim Lauf.</li>
+  <li><strong>Robustheit und Sicherheit:</strong> strengere Nur-Lese-Prüfung, geprüfte JDBC-URLs, Zeilengrenze <code>maxRows</code>, Zeitlimit beim Verbindungsaufbau, Läufe abbrechbar.</li>
+  <li><strong>Betrieb:</strong> relative Stichtage (<code>endOfMonth(-1)</code>), Parametertyp Zahl, <code>validate --queries</code>, <code>test-connection</code>, <code>--log-file</code>, <code>--lang</code>.</li>
+  <li><strong>Abfrage testen</strong> mit ungespeicherten Änderungen an den Datenquellen.</li>
+  <li><strong>Charts mit externer Arbeitsmappe</strong> (z. B. auf SharePoint) erhalten eine eingebettete Arbeitsmappe mit den neuen Werten; vorher brach der Lauf bei mehreren solchen Charts ab.</li>
+  <li><strong>Folienkopien</strong> (Folgefolien, Folie je Zeile) behalten Zeilenumbrüche und Felder; Foliennummern stimmen auch im PDF.</li>
+  <li><strong>Ausgabename</strong> mit Format, z. B. <code>{asOfDate:yyyyMM}</code>, wird bei der Prüfung nicht mehr abgelehnt.</li>
+  <li><strong>Abfragen gleichzeitig</strong> über mehrere Verbindungen je Datenquelle (<code>maxConnections</code>, Standard 4); gleiche Abfragen nur einmal.</li>
+  <li><strong>Spalten im Binding-Editor als Liste</strong> mit Formatvorlagen, Beispielwert und Reihenfolge statt Freitext.</li>
+  <li><strong>Relative H2-Pfade</strong> (<code>jdbc:h2:file:./datenbank/fund</code>) gelten relativ zur <code>datasources.json</code>; Arbeitsverzeichnisse mit Datenbank lassen sich so kopieren.</li>
+  <li><strong>Präsentation öffnen</strong> und Ordner öffnen nutzen unter Windows PowerPoint bzw. den Explorer statt des Browsers.</li>
+  <li><strong>Windows-Programm selbst bauen</strong> mit <code>bauen-windows.bat</code> bzw. <code>packageWindows</code>; Portable-ZIP auch lokal (<code>packagePortable</code>).</li>
+  <li><strong>Vorschlagswerte für Laufparameter</strong> (<code>defaults</code>, im Editor neben dem Parameter), auch relativ wie <code>endOfMonth(-1)</code>.</li>
+  <li><strong>Text für leere Werte</strong> in Formaten: <code>{wert:0.00%|-}</code>.</li>
+  <li><strong>Folgefolien für lange Tabellen</strong> (<code>rowsPerSlide</code>, <em>Zeilen je Folie</em>) mit <code>{page}</code>/<code>{pages}</code>.</li>
+  <li><strong>CI-Farben je Präsentation</strong> (<code>colors</code>, Reiter <em>Farben</em>), ergänzen bzw. übersteuern <code>colors.json</code>.</li>
+  <li><strong>Folien:</strong> je Datenzeile vervielfältigen (<code>repeat</code>), ausblenden (<code>hide</code>), verschieben (<code>move</code>), Folien aus anderen Dateien anhängen (<code>append</code>), Platzhalter in Sprechernotizen (<code>target: notes</code>).</li>
+  <li><strong>Texte, Formen, Tabellen:</strong> Aufzählung je Zeile, Links und Zeilenumbrüche aus Daten, Regeln für Texte, neuer Typ <code>shape</code> (Ampel, ausblenden, Fortschrittsbalken, Link), Alternativtext, Tabellen mit Fußzeilen, Spalten nach dem Ergebnis und verbundenen Zellen.</li>
+  <li><strong>Dokument und Ausgabe:</strong> Dokumenteigenschaften mit Platzhaltern, als abgeschlossen kennzeichnen, Kennwortschutz (<code>protection</code>, <code>--password-env</code>), Entwurfsvorlagen (<code>.potx</code>), Platzhalter in SmartArt.</li>
+  <li><strong>Charts und Bilder:</strong> Werteachse, Datenbeschriftungen und Zahlenformat, Blasen-, Kurs- und Oberflächendiagramme, mehrstufige Kategorien; Bilder als TIFF, SVG, EMF und WMF, Bild als Füllung einer Form, alte Bilder werden aus der Datei entfernt.</li>
+  <li><strong>CI-Farben</strong> (<code>colors.json</code>): Palette für neue Chart-Reihen, feste Farben je Reihe und Kategorie, Farbnamen in Formatregeln; eigene Seite <em>Farben</em> zum Bearbeiten.</li>
+  <li><strong>Erscheinungsbild:</strong> App-Icon und Dokumentation im PowerPoint-Look der Oberfläche (Titelleiste, Seitenleiste wie die Datei-Ansicht, Farben der App, hell und dunkel).</li>
+  <li><strong>Funktionen:</strong> PDF-Export, Formatregeln für Tabellen, Folien entfernen (<code>slide</code>), Bilder (<code>image</code>), Charts mit ergänzten Reihen und langer Form, Ländereinstellung, Platzhalter in Tabellenzellen, Chart-Titeln, Master und Notizen, Treiber für SQL Server und MariaDB/MySQL.</li>
+  <li><strong>Nachvollziehbarkeit:</strong> Prüfregeln, Herkunft je Wert und Prüfsumme der Daten im Protokoll, Abfragen in <code>.sql</code>-Dateien.</li>
+  <li><strong>Oberfläche:</strong> Spaltenauswahl, Tabellen und Spalten der Datenquelle, Rückgängig/Wiederholen, Drag &amp; Drop, Vorschau mit Daten, F1 zum passenden Abschnitt, Schutz vor dem Überschreiben fremder Änderungen.</li>
+  <li><strong>Qualität:</strong> PostgreSQL-Integrationstest, statische Analyse (SpotBugs), Testabdeckung (JaCoCo), Log-Datei wird fortgeschrieben, Umstieg auf Java 25 und JavaFX 25 (LTS).</li>
+  <li><strong>Englisch:</strong> Oberfläche (Datei → Optionen → Sprache), Meldungen, Protokoll und Kommandozeile (<code>--lang en</code>); SQL-Hervorhebung in den Abfragefeldern.</li>
+  <li><strong>Schlankere Windows-Pakete:</strong> eigene Java-Laufzeit mit jlink (nur benötigte Module, Deutsch und Englisch), Programmverzeichnis etwa 130 statt 210 MB; deutsche Monatsnamen auch im Paket.</li>
+  <li><strong>DuckDB</strong> als nachrüstbarer Treiber für SQL direkt auf CSV- und Parquet-Dateien; Treiber ohne schreibgeschützte Verbindung werden unterstützt.</li>
+  <li><strong>REST-Schnittstellen als Datenquelle</strong> (<code>"type": "rest"</code>): JSON-Endpunkte mit Laufparametern im Pfad als Tabellen mit SQL abfragen; Anmeldung mit Benutzer und Passwort, Bearer-Token oder eigener Kopfzeile.</li>
+  <li><strong>Excel- und CSV-Dateien als Datenquelle</strong> (<code>"type": "excel"</code> bzw. <code>"csv"</code>, <code>file</code>): Blätter, Excel-Tabellen und benannte Bereiche bzw. CSV-Exporte mit SQL abfragen, Trennzeichen, Zeichensatz und Dezimalzeichen werden erkannt.</li>
+  <li><strong>Feste Werte als Datenquelle</strong> (<code>"type": "inline"</code>, <code>tables</code>): Zielwerte, Schwellen oder Kommentare direkt in der <code>datasources.json</code> pflegen und mit SQL abfragen; in der Oberfläche als Text bearbeitbar.</li>
+  <li><strong>Bindings filtern</strong> nach Shape, Typ, Datenquelle, Abfrage oder Folie (<kbd>Strg</kbd>+<kbd>F</kbd>), Spalte <em>Folie</em> und verschiebbarer Teiler zwischen Tabelle und Editor.</li>
+</ul>
+
+<nav class="pager"><a class="previous" href="operation.html"><small>Zurück</small>Betrieb und Sicherheit</a><a class="next" href="it-handbook.html"><small>Weiter</small>IT-Handbuch</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

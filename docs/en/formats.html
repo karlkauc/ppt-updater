@@ -1,0 +1,91 @@
+<!-- Generated from ppt-updater-docs/src/site/en.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number and date formats – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="de" href="../de/formats.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="formats">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Language"><a href="formats.html" hreflang="en" aria-current="page">English</a><a href="../de/formats.html" hreflang="de">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Light/Dark">Light/Dark</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Contents">
+  <p class="sidebar-title">Manual</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="user-interface.html">User interface</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li class="current"><a href="formats.html" aria-current="page">Number and date formats</a></li>
+      <li><a href="run-report.html">Run and report</a></li>
+      <li><a href="cli.html">Command line</a></li>
+      <li><a href="messages-faq.html">Messages and FAQ</a></li>
+      <li><a href="operation.html">Operation and security</a></li>
+      <li><a href="changes.html">Changes</a></li>
+    </ol>
+    <p class="group">For IT departments</p>
+    <ol>
+      <li><a href="it-handbook.html">IT handbook</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1 id="formats">Number and date formats</h1>
+
+<p>Without a format, the app writes values consistently in German style (for other locales see below):</p>
+<div class="table-wrap"><table>
+  <tr><th>Value</th><th>Result</th></tr>
+  <tr><td>Integer</td><td><code>1.234</code></td></tr>
+  <tr><td>Decimal</td><td><code>1.234,50</code> (two decimal places, rounded half up)</td></tr>
+  <tr><td>Date</td><td><code>31.10.2026</code></td></tr>
+  <tr><td>Timestamp</td><td><code>31.10.2026 14:05</code></td></tr>
+  <tr><td>Boolean</td><td><code>Ja</code> / <code>Nein</code></td></tr>
+  <tr><td>empty (<code>NULL</code>)</td><td>empty text</td></tr>
+</table></div>
+
+<p>A custom format follows a colon: in placeholders (<code>{value:format}</code>), in table columns (<code>"column:format"</code>) and for chart categories.</p>
+<div class="table-wrap"><table>
+  <tr><th>Format</th><th>Example value</th><th>Result</th></tr>
+  <tr><td><code>#,##0.00</code></td><td>1234.5</td><td>1.234,50</td></tr>
+  <tr><td><code>#,##0</code></td><td>1234.5</td><td>1.235</td></tr>
+  <tr><td><code>#,##0.0 %</code></td><td>0.0523</td><td>5,2 %</td></tr>
+  <tr><td><code>+#,##0.00;-#,##0.00</code></td><td>0.5</td><td>+0,50</td></tr>
+  <tr><td><code>dd.MM.yyyy</code></td><td>2026-10-31</td><td>31.10.2026</td></tr>
+  <tr><td><code>d. MMMM yyyy</code></td><td>2026-10-31</td><td>31. Oktober 2026</td></tr>
+  <tr><td><code>MMMM yyyy</code></td><td>2026-10-31</td><td>Oktober 2026</td></tr>
+  <tr><td><code>MMM yy</code></td><td>2026-10-31</td><td>Okt. 26</td></tr>
+  <tr><td><code>yyyyMM</code></td><td>2026-10-31</td><td>202610</td></tr>
+</table></div>
+<p>Number formats follow Java’s <code>DecimalFormat</code> (<code>#</code> optional digit, <code>0</code> required digit, <code>,</code> grouping, <code>.</code> decimal separator, <code>%</code> multiplies by 100); the output uses German separators. Date formats follow <code>DateTimeFormatter</code> with German month names.</p>
+<p id="locale"><strong>Locale:</strong> the presentation field <code>locale</code> (e.g. <code>"locale": "en-GB"</code>, <code>de-AT</code>, <code>de-CH</code>) changes decimal and grouping separators, month names and yes/no for all bindings and the document properties of that presentation. German-speaking countries write dates as <code>31.10.2026</code>, others in the country's usual format (en-GB: <code>31 Oct 2026</code>, <code>1,234.50</code>, <code>Yes</code>/<code>No</code>). Without it, <code>de-DE</code> applies. File names and run parameters are not affected.</p>
+
+<nav class="pager"><a class="previous" href="bindings.html"><small>Previous</small>Bindings</a><a class="next" href="run-report.html"><small>Next</small>Run and report</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

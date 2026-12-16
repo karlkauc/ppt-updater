@@ -1,68 +1,61 @@
-<!-- Generiert aus docs/src/it-de.html mit ./gradlew docs – nicht direkt bearbeiten -->
+<!-- Generated from ppt-updater-docs/src/site/it-de.html by ./gradlew docs – do not edit -->
 <!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PPT Updater – IT-Handbuch</title>
-<link rel="stylesheet" href="assets/docs.css">
-<link rel="icon" type="image/png" href="assets/favicon.png">
+<title>IT-Handbuch – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="en" href="../en/it-handbook.html">
 <script>
   try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 </head>
-<body>
+<body data-page="it-handbook">
 <header class="titlebar">
-  <a class="app" href="#top"><img src="assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">IT-Handbuch · Version 0.1.0-SNAPSHOT</span></a>
-  <nav class="tabs" aria-label="Sprache"><a href="it-de.html" aria-current="page">Deutsch</a><a href="it-en.html">English</a></nav>
-  <button class="theme-toggle" type="button" onclick="toggleTheme()">Hell/Dunkel</button>
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menü">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Handbuch · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Suchen" aria-label="Suchen" autocomplete="off" data-none="Keine Treffer">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Sprache"><a href="../en/it-handbook.html" hreflang="en">English</a><a href="it-handbook.html" hreflang="de" aria-current="page">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Hell/Dunkel">Hell/Dunkel</button>
 </header>
 <div class="layout">
-<nav class="sidebar" aria-label="Inhalt">
-  <p class="sidebar-title">Inhalt</p>
+<nav id="sidebar" class="sidebar" aria-label="Inhalt">
+  <p class="sidebar-title">Handbuch</p>
   <div class="toc">
     <ol>
-      <li><a href="#system">Systemüberblick</a>
+      <li><a href="index.html">Einführung</a></li>
+      <li><a href="user-interface.html">Oberfläche</a></li>
+      <li><a href="templates.html">Vorlagen</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Konfiguration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Zahlen- und Datumsformate</a></li>
+      <li><a href="run-report.html">Lauf und Protokoll</a></li>
+      <li><a href="cli.html">Kommandozeile</a></li>
+      <li><a href="messages-faq.html">Meldungen und FAQ</a></li>
+      <li><a href="operation.html">Betrieb und Sicherheit</a></li>
+      <li><a href="changes.html">Änderungen</a></li>
+    </ol>
+    <p class="group">Für die IT</p>
+    <ol>
+      <li class="current"><a href="it-handbook.html" aria-current="page">IT-Handbuch</a>
         <ol>
-          <li><a href="#komponenten">Komponenten</a></li>
-          <li><a href="#ablage">Wo was liegt</a></li>
+          <li><a href="#system">Systemüberblick</a><ol><li><a href="#komponenten">Komponenten</a></li><li><a href="#ablage">Wo was liegt</a></li></ol></li>
+          <li><a href="#datenfluesse">Datenflüsse</a><ol><li><a href="#daten">Daten im Überblick</a></li><li><a href="#netz">Netzverbindungen</a></li><li><a href="#personenbezug">Personenbezogene Daten</a></li></ol></li>
+          <li><a href="#sicherheitskonzept">Sicherheitskonzept</a><ol><li><a href="#schutzziele">Schutzziele</a></li><li><a href="#massnahmen">Bedrohungen und Maßnahmen</a></li><li><a href="#lieferkette">Lieferkette</a></li><li><a href="#restrisiken">Restrisiken</a></li></ol></li>
+          <li><a href="#betrieb">Betriebsanleitung</a><ol><li><a href="#installation">Installation</a></li><li><a href="#datensicherung">Arbeitsverzeichnis und Datensicherung</a></li><li><a href="#geplante-laeufe">Geplante Läufe und Exit-Codes</a></li><li><a href="#ueberwachung">Logs und Überwachung</a></li><li><a href="#aktualisierung">Update und Formatversion</a></li><li><a href="#deinstallation">Deinstallation</a></li><li><a href="#fehlerbilder">Typische Fehlerbilder</a></li></ol></li>
+          <li><a href="#testnachweis">Testnachweis</a><ol><li><a href="#teststrategie">Teststrategie</a></li><li><a href="#nachweis-je-version">Nachweis je Version</a></li></ol></li>
+          <li><a href="#anhang">Anhang</a></li>
         </ol>
       </li>
-      <li><a href="#datenfluesse">Datenflüsse</a>
-        <ol>
-          <li><a href="#daten">Daten im Überblick</a></li>
-          <li><a href="#netz">Netzverbindungen</a></li>
-          <li><a href="#personenbezug">Personenbezogene Daten</a></li>
-        </ol>
-      </li>
-      <li><a href="#sicherheitskonzept">Sicherheitskonzept</a>
-        <ol>
-          <li><a href="#schutzziele">Schutzziele</a></li>
-          <li><a href="#massnahmen">Bedrohungen und Maßnahmen</a></li>
-          <li><a href="#lieferkette">Lieferkette</a></li>
-          <li><a href="#restrisiken">Restrisiken</a></li>
-        </ol>
-      </li>
-      <li><a href="#betrieb">Betriebsanleitung</a>
-        <ol>
-          <li><a href="#installation">Installation</a></li>
-          <li><a href="#datensicherung">Arbeitsverzeichnis und Datensicherung</a></li>
-          <li><a href="#geplante-laeufe">Geplante Läufe und Exit-Codes</a></li>
-          <li><a href="#ueberwachung">Logs und Überwachung</a></li>
-          <li><a href="#aktualisierung">Update und Formatversion</a></li>
-          <li><a href="#deinstallation">Deinstallation</a></li>
-          <li><a href="#fehlerbilder">Typische Fehlerbilder</a></li>
-        </ol>
-      </li>
-      <li><a href="#testnachweis">Testnachweis</a>
-        <ol>
-          <li><a href="#teststrategie">Teststrategie</a></li>
-          <li><a href="#nachweis-je-version">Nachweis je Version</a></li>
-        </ol>
-      </li>
-      <li><a href="#anhang">Anhang</a></li>
     </ol>
   </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
 </nav>
 
 <main>
@@ -70,7 +63,7 @@
 
 <h1 id="top">IT-Handbuch</h1>
 <p class="lead">Unterlagen für IT, Informationssicherheit und Betrieb: was PPT Updater tut, welche Daten wohin fließen, wie die App geschützt ist, wie sie betrieben wird und wie sie getestet wurde.</p>
-<div class="callout"><strong>Zum Handbuch</strong><p>Bedienung, Konfiguration und alle Befehle beschreibt das <a href="de.html">Handbuch</a>. Dieses Dokument verweist an den passenden Stellen darauf.</p></div>
+<div class="callout"><strong>Zum Handbuch</strong><p>Bedienung, Konfiguration und alle Befehle beschreibt das <a href="index.html">Handbuch</a>. Dieses Dokument verweist an den passenden Stellen darauf.</p></div>
 
 <!-- ================================================================== -->
 <h2 id="system">Systemüberblick</h2>
@@ -90,7 +83,7 @@
 <div class="table-wrap"><table>
   <tr><th>Was</th><th>Ort (Windows)</th><th>Inhalt</th></tr>
   <tr><td>Programm</td><td><code>%LOCALAPPDATA%\PPT Updater</code> (Installer, je Benutzer) oder entpackter Ordner (portabel)</td><td>Programme, Java-Laufzeit, Handbuch (<code>docs</code>), Drittlizenzen und SBOM (<code>licenses</code>). Nur lesend genutzt.</td></tr>
-  <tr><td>Arbeitsverzeichnis</td><td>frei wählbar, lokal oder Netzlaufwerk</td><td>Konfiguration (<code>datasources.json</code>, <code>colors.json</code>, <code>libraries.json</code>, <code>presentations/</code>), Vorlagen, Abfrage-Bibliothek, erzeugte Präsentationen und Protokolle (<code>output/</code>). Siehe <a href="de.html#arbeitsverzeichnis">Arbeitsverzeichnis</a>.</td></tr>
+  <tr><td>Arbeitsverzeichnis</td><td>frei wählbar, lokal oder Netzlaufwerk</td><td>Konfiguration (<code>datasources.json</code>, <code>colors.json</code>, <code>libraries.json</code>, <code>presentations/</code>), Vorlagen, Abfrage-Bibliothek, erzeugte Präsentationen und Protokolle (<code>output/</code>). Siehe <a href="user-interface.html#arbeitsverzeichnis">Arbeitsverzeichnis</a>.</td></tr>
   <tr><td>Passwörter</td><td>Windows-Anmeldeinformationsverwaltung des Benutzers, Einträge „PPT Updater/&lt;ID&gt;“</td><td>Kennwörter der Datenquellen, verschlüsselt durch Windows (DPAPI). Alternativ Umgebungsvariablen (<code>passwordEnv</code>).</td></tr>
   <tr><td>Einstellungen</td><td>Registry <code>HKCU\Software\JavaSoft\Prefs\com\pptupdater\ui</code></td><td>Zuletzt verwendete Arbeitsverzeichnisse, Fenstergröße, Design, Sprache. Keine Kennwörter.</td></tr>
   <tr><td>Log</td><td><code>%LOCALAPPDATA%\PPT Updater\logs\ppt-updater.log</code></td><td>Ablauf der Oberfläche, Fehlermeldungen. Ab 5 MB gewechselt, eine Vorgängerdatei. Kommandozeile: nur mit <code>--log-file</code>.</td></tr>
@@ -159,13 +152,13 @@
   <tr><td>Protokoll je Lauf</td><td>App → <code>&lt;Ausgabe&gt;.report.json</code></td><td>neben der Präsentation</td><td>wie die Präsentation</td><td>wie <code>output/</code></td></tr>
   <tr><td>Log der Oberfläche</td><td>App → Benutzerprofil</td><td>zwei Dateien zu höchstens 5 MB</td><td>rollierend</td><td>Benutzer, Support auf Anfrage</td></tr>
 </table></div>
-<p>Das Protokoll enthält je Shape Status, Datenquelle, den SQL-Text bzw. die Referenz in der Abfrage-Bibliothek, Zeilenzahl, Prüfsummen von Vorlage, Abfrage und Ergebnis sowie die eingesetzten Texte (Herkunft je Wert). Inhalte von Tabellen und Charts stehen nicht im Protokoll, nur deren Prüfsumme. Einzelheiten: <a href="de.html#protokoll">Protokoll</a>.</p>
+<p>Das Protokoll enthält je Shape Status, Datenquelle, den SQL-Text bzw. die Referenz in der Abfrage-Bibliothek, Zeilenzahl, Prüfsummen von Vorlage, Abfrage und Ergebnis sowie die eingesetzten Texte (Herkunft je Wert). Inhalte von Tabellen und Charts stehen nicht im Protokoll, nur deren Prüfsumme. Einzelheiten: <a href="run-report.html#protokoll">Protokoll</a>.</p>
 
 <h3 id="netz">Netzverbindungen</h3>
 <ul>
   <li><strong>Ausgehend</strong> nur zu den Datenquellen in <code>datasources.json</code>: Datenbanken über JDBC (Host und Port des jeweiligen Servers) und REST-Schnittstellen über <code>https</code>. Excel-, CSV- und feste Werte sind Dateien bzw. Konfiguration ohne Netzverkehr.</li>
   <li><strong>Eingehend</strong> keine: Die App öffnet keinen Port.</li>
-  <li>REST-Schnittstellen gehen über den Proxy aus den Windows-Einstellungen (Internetoptionen des angemeldeten bzw. des Dienstkontos). Je Datenquelle lässt sich mit <code>proxy</code> ein fester Proxy oder <code>none</code> eintragen (siehe <a href="de.html#rest">REST-Schnittstellen</a>). Startoptionen wie <code>-Dhttps.proxyHost=…</code> oder <code>-Djava.net.useSystemProxies=false</code> haben Vorrang. Proxys mit Anmeldung (HTTP 407) werden nicht unterstützt; JDBC-Verbindungen gehen nie über den Proxy.</li>
+  <li>REST-Schnittstellen gehen über den Proxy aus den Windows-Einstellungen (Internetoptionen des angemeldeten bzw. des Dienstkontos). Je Datenquelle lässt sich mit <code>proxy</code> ein fester Proxy oder <code>none</code> eintragen (siehe <a href="configuration.html#rest">REST-Schnittstellen</a>). Startoptionen wie <code>-Dhttps.proxyHost=…</code> oder <code>-Djava.net.useSystemProxies=false</code> haben Vorrang. Proxys mit Anmeldung (HTTP 407) werden nicht unterstützt; JDBC-Verbindungen gehen nie über den Proxy.</li>
   <li>Das Arbeitsverzeichnis kann auf einem Netzlaufwerk liegen; dann gelten dessen Freigaberechte.</li>
 </ul>
 
@@ -192,13 +185,13 @@
 <div class="table-wrap"><table>
   <tr><th>Bedrohung</th><th>Maßnahme</th></tr>
   <tr><td>Kennwörter in Konfigurationsdateien oder im Netzlaufwerk</td><td>Ein Feld <code>password</code> und Kennwörter in JDBC-URLs werden abgelehnt. Kennwörter kommen aus der Windows-Anmeldeinformationsverwaltung (je Benutzer) oder aus Umgebungsvariablen (<code>passwordEnv</code>). Fehlermeldungen von Treibern werden von Kennwörtern bereinigt (<code>***</code>).</td></tr>
-  <tr><td>Veränderung von Daten in der Datenbank</td><td>Verbindungen schreibgeschützt, Autocommit aus, Rücksetzen am Ende. Nur einzelne <code>SELECT</code>/<code>WITH</code>-Anweisungen; schreibende oder sperrende Schlüsselwörter werden vor dem Senden abgelehnt. Empfehlung: Datenbankbenutzer mit reinen Leserechten (<a href="de.html#administration">Administration</a>).</td></tr>
+  <tr><td>Veränderung von Daten in der Datenbank</td><td>Verbindungen schreibgeschützt, Autocommit aus, Rücksetzen am Ende. Nur einzelne <code>SELECT</code>/<code>WITH</code>-Anweisungen; schreibende oder sperrende Schlüsselwörter werden vor dem Senden abgelehnt. Empfehlung: Datenbankbenutzer mit reinen Leserechten (<a href="operation.html#administration">Administration</a>).</td></tr>
   <tr><td>SQL-Injection über Laufparameter</td><td>Parameter werden immer als gebundene Werte übergeben, nie in den SQL-Text eingesetzt.</td></tr>
   <tr><td>Codeausführung über JDBC-URLs</td><td>JDBC-URLs werden geprüft; bei H2 (nur Demo) ist <code>INIT</code> nur als <code>RUNSCRIPT FROM</code> einer lokalen Datei erlaubt. Eigene Treiber nur aus dem Ordner <code>drivers</code> neben <code>datasources.json</code>.</td></tr>
   <tr><td>Abfluss über REST-Schnittstellen</td><td>Anmeldung nur über <code>https</code>, keine Zugangsdaten in Adressen, keine Weiterleitungen, nur <code>GET</code>.</td></tr>
   <tr><td>Überlastung von Datenbanken</td><td>Zeitlimit je Abfrage und Verbindungsaufbau (<code>queryTimeoutSeconds</code>), Höchstzahl Zeilen (<code>maxRows</code>), höchstens <code>maxConnections</code> gleichzeitige Verbindungen je Quelle.</td></tr>
   <tr><td>Halbfertige oder beschädigte Präsentationen</td><td>Atomares Schreiben über eine temporäre Datei im Zielordner. Fehler eines Bindings werden erkannt, bevor etwas verändert wird; das Shape bleibt wie in der Vorlage, das Protokoll nennt den Fehler.</td></tr>
-  <tr><td>Weitergabe vertraulicher Präsentationen</td><td>Optional verschlüsselte Ausgabe (AES-256, Kennwort aus Umgebungsvariable, <a href="de.html#praesentation"><code>protection</code></a>) und Kennzeichnung als abgeschlossen (<code>markFinal</code>).</td></tr>
+  <tr><td>Weitergabe vertraulicher Präsentationen</td><td>Optional verschlüsselte Ausgabe (AES-256, Kennwort aus Umgebungsvariable, <a href="configuration.html#praesentation"><code>protection</code></a>) und Kennzeichnung als abgeschlossen (<code>markFinal</code>).</td></tr>
   <tr><td>Unbemerkte Änderung gemeinsam genutzter Abfragen</td><td>Zentrale Abfrage-Bibliothek schreibgeschützt (<code>"readOnly": true</code>); das Protokoll hält Referenz und Prüfsumme der verwendeten Fassung fest.</td></tr>
   <tr><td>Konfigurationsdateien einer neueren Version</td><td>Jede Datei trägt eine Formatversion (<code>formatVersion</code>); neuere Formate werden mit klarer Meldung abgelehnt statt falsch gelesen.</td></tr>
   <tr><td>Manipuliertes Installationspaket</td><td>Pakete entstehen nur im Freigabe-Workflow; mit hinterlegtem Zertifikat sind Installer und Programme signiert (mit Zeitstempel).</td></tr>
@@ -208,7 +201,7 @@
 <ul>
   <li><strong>Stückliste (SBOM):</strong> Jedes Paket enthält <code>licenses/ppt-updater-sbom.cdx.json</code> (CycloneDX) mit allen ausgelieferten Bibliotheken samt Version, Prüfsumme und Lizenz. Sie lässt sich in Werkzeuge wie Dependency-Track einlesen.</li>
   <li><strong>Schwachstellen-Scan:</strong> Vor jeder Freigabe prüft OWASP Dependency-Check alle Bibliotheken gegen die National Vulnerability Database. Ab CVSS 7 wird nicht freigegeben; bewusst hingenommene Funde stehen mit Begründung und Ablaufdatum in <code>config/dependency-check/suppressions.xml</code>.</li>
-  <li><strong>Lizenzen:</strong> Der Build bricht ab, wenn eine Bibliothek keine oder eine nicht freigegebene Lizenz hat. Die Liste liegt als <code>licenses/THIRD-PARTY-LICENSES.html</code> im Paket und unter <em>Datei → Info</em> in der App (<a href="de.html#lizenzen">Drittlizenzen und Stückliste</a>).</li>
+  <li><strong>Lizenzen:</strong> Der Build bricht ab, wenn eine Bibliothek keine oder eine nicht freigegebene Lizenz hat. Die Liste liegt als <code>licenses/THIRD-PARTY-LICENSES.html</code> im Paket und unter <em>Datei → Info</em> in der App (<a href="operation.html#lizenzen">Drittlizenzen und Stückliste</a>).</li>
   <li><strong>Statische Analyse:</strong> SpotBugs läuft in jedem Build und bricht bei neuen Funden ab.</li>
   <li><strong>Quellcode und Lizenz:</strong> PPT Updater ist Open Source unter der Apache License 2.0; der Quellcode lässt sich vollständig prüfen und selbst bauen (<code>./gradlew build</code>). Sicherheitslücken werden vertraulich über die Funktion „Private vulnerability reporting“ des GitHub-Repositorys gemeldet (<code>SECURITY.md</code>), nicht über öffentliche Issues.</li>
   <li><strong>Updates der Bibliotheken:</strong> regelmäßig über <code>./gradlew dependencyUpdates</code>; Java und JavaFX in der LTS-Version 25.</li>
@@ -231,8 +224,8 @@
   <li><strong>Installer</strong> (<code>.msi</code>): Installation je Benutzer ohne Administratorrechte, still z. B. mit <code>msiexec /i "PPT Updater-1.0.0.msi" /qn</code>. Ein neuerer Installer ersetzt die vorhandene Version.</li>
   <li><strong>Portable ZIP-Datei:</strong> entpacken, fertig. Geeignet für Server und Aufgabenplanung; kein Eintrag in der Registry außer den Einstellungen der Oberfläche.</li>
   <li><strong>Voraussetzungen:</strong> Windows 10/11 64 Bit, Netzzugang zu den Datenquellen. Kein Java nötig. Für PDF-Ausgaben LibreOffice (oder Pfad in <code>PPT_UPDATER_SOFFICE</code>).</li>
-  <li><strong>Datenbankzugang:</strong> je Datenquelle ein Benutzer mit reinen Leserechten (Beispiele unter <a href="de.html#administration">Administration</a>). Kennwörter einmal je Windows-Benutzer mit <code>ppt-updater password set &lt;id&gt;</code> hinterlegen oder <code>passwordEnv</code> nutzen.</li>
-  <li>Prüfen nach der Einrichtung: <code>ppt-updater test-connection -d datasources.json</code> und <code>ppt-updater validate --queries …</code> (<a href="de.html#cmd-test-connection">test-connection</a>, <a href="de.html#cmd-validate">validate</a>).</li>
+  <li><strong>Datenbankzugang:</strong> je Datenquelle ein Benutzer mit reinen Leserechten (Beispiele unter <a href="operation.html#administration">Administration</a>). Kennwörter einmal je Windows-Benutzer mit <code>ppt-updater password set &lt;id&gt;</code> hinterlegen oder <code>passwordEnv</code> nutzen.</li>
+  <li>Prüfen nach der Einrichtung: <code>ppt-updater test-connection -d datasources.json</code> und <code>ppt-updater validate --queries …</code> (<a href="cli.html#cmd-test-connection">test-connection</a>, <a href="cli.html#cmd-validate">validate</a>).</li>
 </ul>
 
 <h3 id="datensicherung">Arbeitsverzeichnis und Datensicherung</h3>
@@ -244,7 +237,7 @@
 </ul>
 
 <h3 id="geplante-laeufe">Geplante Läufe und Exit-Codes</h3>
-<p>Geplante Läufe nutzen die Kommandozeile, z. B. über die Windows-Aufgabenplanung (Beispiel unter <a href="de.html#planer">Geplante Läufe</a>). Die Aufgabe läuft unter einem Dienstkonto; dessen Kennwörter unter genau diesem Konto hinterlegen. Der Exit-Code zeigt das Ergebnis und erscheint in der Aufgabenplanung als „Letztes Ergebnis“:</p>
+<p>Geplante Läufe nutzen die Kommandozeile, z. B. über die Windows-Aufgabenplanung (Beispiel unter <a href="operation.html#planer">Geplante Läufe</a>). Die Aufgabe läuft unter einem Dienstkonto; dessen Kennwörter unter genau diesem Konto hinterlegen. Der Exit-Code zeigt das Ergebnis und erscheint in der Aufgabenplanung als „Letztes Ergebnis“:</p>
 <div class="table-wrap"><table>
   <tr><th>Code</th><th>Bedeutung</th><th>Reaktion im Betrieb</th></tr>
   <tr><td><code>0</code></td><td>Alle Bindings OK.</td><td>keine</td></tr>
@@ -264,8 +257,8 @@
 <h3 id="aktualisierung">Update und Formatversion</h3>
 <ul>
   <li>Ein neuer Installer wird über die alte Version installiert; Arbeitsverzeichnisse, Einstellungen und Kennwörter bleiben erhalten.</li>
-  <li>Jede Konfigurationsdatei trägt <code>formatVersion</code>. Eine neuere App liest ältere Dateien und hebt sie beim nächsten Speichern auf ihr Format. Eine ältere App lehnt Dateien eines neueren Formats mit klarer Meldung ab. Deshalb bei gemeinsam genutzten Arbeitsverzeichnissen <strong>alle Arbeitsplätze gleichzeitig</strong> aktualisieren (<a href="de.html#formatversion">Formatversion und Aktualisierung</a>).</li>
-  <li>Vor einem Update den Testnachweis und die Änderungen der neuen Version lesen (<a href="de.html#aenderungen">Änderungen</a>).</li>
+  <li>Jede Konfigurationsdatei trägt <code>formatVersion</code>. Eine neuere App liest ältere Dateien und hebt sie beim nächsten Speichern auf ihr Format. Eine ältere App lehnt Dateien eines neueren Formats mit klarer Meldung ab. Deshalb bei gemeinsam genutzten Arbeitsverzeichnissen <strong>alle Arbeitsplätze gleichzeitig</strong> aktualisieren (<a href="configuration.html#formatversion">Formatversion und Aktualisierung</a>).</li>
+  <li>Vor einem Update den Testnachweis und die Änderungen der neuen Version lesen (<a href="changes.html#aenderungen">Änderungen</a>).</li>
 </ul>
 
 <h3 id="deinstallation">Deinstallation</h3>
@@ -286,7 +279,7 @@
   <tr><td>Ausgabe lässt sich nicht schreiben</td><td>Datei ist in PowerPoint geöffnet oder Schreibrechte auf <code>output/</code> fehlen.</td></tr>
   <tr><td>SmartScreen-Warnung beim Start</td><td>Paket ist nicht signiert; „Weitere Informationen → Trotzdem ausführen“ oder signierte Version verteilen.</td></tr>
 </table></div>
-<p>Alle Meldungen der App mit Ursache und Lösung: <a href="de.html#meldungen">Meldungen und Fehlerbehebung</a>.</p>
+<p>Alle Meldungen der App mit Ursache und Lösung: <a href="messages-faq.html#meldungen">Meldungen und Fehlerbehebung</a>.</p>
 
 <!-- ================================================================== -->
 <h2 id="testnachweis">Testnachweis</h2>
@@ -318,36 +311,15 @@
   <tr><td>NOTICE-Dateien und Lizenztexte der Bibliotheken</td><td><code>licenses/NOTICE.txt</code>, <code>licenses/libraries/&lt;Bibliothek&gt;/</code></td></tr>
   <tr><td>Lizenzen der Java-Laufzeit</td><td><code>runtime/legal</code> im Programmverzeichnis</td></tr>
   <tr><td>Testnachweis</td><td><code>docs/testnachweis-de.html</code> im Programmverzeichnis (siehe <a href="#nachweis-je-version">Nachweis je Version</a>)</td></tr>
-  <tr><td>Handbuch</td><td><a href="de.html">de.html</a>, in der App über <em>Hilfe</em> (<kbd>F1</kbd>)</td></tr>
-  <tr><td>Sicherheit im Handbuch</td><td><a href="de.html#sicherheit">Sicherheit</a>, <a href="de.html#passwoerter">Passwörter</a>, <a href="de.html#administration">Administration</a></td></tr>
+  <tr><td>Handbuch</td><td><a href="index.html">Handbuch</a> (<code>docs/de/</code>), in der App über <em>Hilfe</em> (<kbd>F1</kbd>)</td></tr>
+  <tr><td>Sicherheit im Handbuch</td><td><a href="operation.html#sicherheit">Sicherheit</a>, <a href="configuration.html#passwoerter">Passwörter</a>, <a href="operation.html#administration">Administration</a></td></tr>
 </table></div>
 
+<nav class="pager"><a class="previous" href="changes.html"><small>Zurück</small>Änderungen</a></nav>
 <p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
 </div>
 </main>
 </div>
-<script>
-  function toggleTheme() {
-    var root = document.documentElement;
-    var dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = dark ? "light" : "dark";
-    try { localStorage.setItem("docs-theme", root.dataset.theme); } catch (e) {}
-  }
-  (function () {
-    if (!("IntersectionObserver" in window)) return;
-    var links = {};
-    document.querySelectorAll(".toc a[href^='#']").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
-    var current = null;
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting || !links[e.target.id]) return;
-        if (current) current.removeAttribute("aria-current");
-        current = links[e.target.id];
-        current.setAttribute("aria-current", "location");
-      });
-    }, { rootMargin: "-56px 0px -70% 0px" });
-    document.querySelectorAll("h2[id], h3[id]").forEach(function (h) { observer.observe(h); });
-  })();
-</script>
+<script src="../assets/docs.js"></script>
 </body>
 </html>

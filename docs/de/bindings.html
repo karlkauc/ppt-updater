@@ -1,0 +1,338 @@
+<!-- Generated from ppt-updater-docs/src/site/de.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bindings – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="en" href="../en/bindings.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="bindings">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menü">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Handbuch · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Suchen" aria-label="Suchen" autocomplete="off" data-none="Keine Treffer">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Sprache"><a href="../en/bindings.html" hreflang="en">English</a><a href="bindings.html" hreflang="de" aria-current="page">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Hell/Dunkel">Hell/Dunkel</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Inhalt">
+  <p class="sidebar-title">Handbuch</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Einführung</a></li>
+      <li><a href="user-interface.html">Oberfläche</a></li>
+      <li><a href="templates.html">Vorlagen</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Konfiguration</a></li>
+      <li class="current"><a href="bindings.html" aria-current="page">Bindings</a>
+        <ol>
+          <li><a href="#text">Text</a></li>
+          <li><a href="#tabelle">Tabelle</a></li>
+          <li><a href="#chart">Chart</a></li>
+          <li><a href="#folie">Folie (entfernen, ausblenden, vervielfältigen, verschieben)</a></li>
+          <li><a href="#form">Form</a></li>
+          <li><a href="#bild">Bild</a></li>
+          <li><a href="#manuell">Manuell gepflegt</a></li>
+        </ol>
+      </li>
+      <li><a href="formats.html">Zahlen- und Datumsformate</a></li>
+      <li><a href="run-report.html">Lauf und Protokoll</a></li>
+      <li><a href="cli.html">Kommandozeile</a></li>
+      <li><a href="messages-faq.html">Meldungen und FAQ</a></li>
+      <li><a href="operation.html">Betrieb und Sicherheit</a></li>
+      <li><a href="changes.html">Änderungen</a></li>
+    </ol>
+    <p class="group">Für die IT</p>
+    <ol>
+      <li><a href="it-handbook.html">IT-Handbuch</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1 id="bindings">Bindings</h1>
+
+<p>Ein Binding verknüpft ein Shape mit Daten. Es gibt sechs Typen: <code>text</code>, <code>table</code>, <code>chart</code> und <code>image</code> befüllen das Shape, <code>shape</code> färbt, versteckt oder skaliert eine Form, <code>slide</code> steuert seine Folie.</p>
+
+<div class="table-wrap"><table>
+  <tr><th>Feld</th><th>Gilt für</th><th>Bedeutung</th></tr>
+  <tr><td><code>shape</code></td><td>alle</td><td>Name des Shapes aus dem Auswahlbereich. Jedes Shape darf nur einmal befüllt werden; ein zusätzliches <code>slide</code>-Binding auf demselben Shape ist erlaubt.</td></tr>
+  <tr><td><code>type</code></td><td>alle</td><td><code>text</code>, <code>table</code>, <code>chart</code>, <code>image</code>, <code>shape</code> oder <code>slide</code>.</td></tr>
+  <tr><td><code>source</code></td><td>alle</td><td>ID der Datenquelle. Bei Text-Bindings ohne Abfrage weglassen.</td></tr>
+  <tr><td><code>query</code></td><td>alle</td><td>SQL-Abfrage. Nur <code>SELECT</code> oder <code>WITH</code>. Parameter als <code>:name</code>; sie werden sicher gebunden, nie in den SQL-Text eingefügt.</td></tr>
+  <tr><td><code>queryFile</code></td><td>alle</td><td>Statt <code>query</code>: Datei mit der Abfrage, relativ zur Präsentationskonfiguration, z. B. <code>"sql/kennzahlen.sql"</code> (UTF-8). Lange Abfragen lassen sich so mit einem SQL-Editor pflegen und in der Versionsverwaltung vergleichen. Das Protokoll enthält den Text der Abfrage.</td></tr>
+  <tr><td><code>libraryQuery</code></td><td>alle</td><td>Statt <code>query</code>/<code>queryFile</code>: Abfrage aus der <a href="configuration.html#abfrage-bibliothek">Abfrage-Bibliothek</a>, z. B. <code>"funds/master-data"</code> oder voll qualifiziert <code>"firma:funds/master-data"</code>. <code>source</code> darf dann fehlen, wenn die Bibliotheks-Abfrage eine Datenquelle nennt.</td></tr>
+  <tr><td><code>arguments</code></td><td>alle</td><td>Nur mit <code>libraryQuery</code>: Werte für die Parameter der Bibliotheks-Abfrage, z. B. <code>{ "fund": ":fundId", "dimension": "rating" }</code>; siehe <a href="configuration.html#bibliothek-verwenden">Bibliotheks-Abfragen verwenden</a>.</td></tr>
+  <tr><td><code>mapping</code></td><td>chart</td><td><code>category</code>: Spalte der Kategorien; <code>series</code>: Spalten der Datenreihen. Alternativ lange Form mit <code>seriesColumn</code> (Spalte mit dem Reihennamen) und <code>valueColumn</code> (Spalte mit dem Wert), siehe <a href="#chart">Chart</a>. Dazu <code>size</code> (Blasengröße bei Blasendiagrammen) und <code>categoryGroup</code> (äußere Kategorienebene).</td></tr>
+  <tr><td><code>columns</code></td><td>table</td><td>Spalten in Reihenfolge, optional mit Format (<code>"value_ytd:#,##0.00 %"</code>). Leer: alle Spalten des Ergebnisses.</td></tr>
+  <tr><td><code>headerRows</code></td><td>table</td><td>Anzahl der Kopfzeilen der Vorlage, die erhalten bleiben. Standard: 1.</td></tr>
+  <tr><td><code>rules</code></td><td>table</td><td>Bedingte Formatierung einzelner Zellen, z. B. <code>"value_month &lt; 0: color=C00000"</code>, siehe <a href="#regeln">Formatregeln</a>.</td></tr>
+  <tr><td><code>seriesColors</code></td><td>chart</td><td>Farbe je Reihenname (Farbname oder <code>RRGGBB</code>), z. B. <code>{ "Benchmark": "ci-gray" }</code>; siehe <a href="#ci-farben">CI-Farben</a>.</td></tr>
+  <tr><td><code>categoryColors</code></td><td>chart</td><td>Farbe je Kategorie bei Charts mit einer Reihe, z. B. <code>{ "Equities": "ci-blue" }</code>; siehe <a href="#ci-farben">CI-Farben</a>.</td></tr>
+  <tr><td><code>mode</code></td><td>slide</td><td><code>remove</code> (Standard), <code>hide</code>, <code>repeat</code> oder <code>move</code>; siehe <a href="#folie">Folie</a>.</td></tr>
+  <tr><td><code>target</code></td><td>text</td><td><code>shape</code> (Standard) oder <code>notes</code>: Platzhalter in den Sprechernotizen der Folie ersetzen.</td></tr>
+  <tr><td><code>rows</code></td><td>text</td><td><code>first</code> (Standard: erste Zeile) oder <code>paragraphs</code>: jeder Absatz mit einem Spalten-Platzhalter wird je Ergebniszeile wiederholt (Aufzählung).</td></tr>
+  <tr><td><code>links</code></td><td>text</td><td>Platzhalter → Spalte mit einer Adresse, z. B. <code>{ "fund_name": "factsheet_url" }</code>: der eingesetzte Wert wird verlinkt.</td></tr>
+  <tr><td><code>link</code></td><td>shape</td><td>Spalte mit einer Adresse, die ein Klick auf die Form öffnet.</td></tr>
+  <tr><td><code>size</code></td><td>shape</td><td>Größe nach einem Wert, z. B. <code>{ "column": "quote", "max": 1, "direction": "width" }</code>; siehe <a href="#form">Form</a>.</td></tr>
+  <tr><td><code>altText</code></td><td>alle</td><td>Alternativtext für Screenreader mit Platzhaltern, z. B. <code>"Wertentwicklung {fund_name}"</code>.</td></tr>
+  <tr><td><code>dynamicColumns</code></td><td>table</td><td><code>true</code>: Spalten nach dem Ergebnis ergänzen oder entfernen, Kopfzeile aus den Spaltennamen.</td></tr>
+  <tr><td><code>mergeColumns</code></td><td>table</td><td>Spalten, in denen gleiche Werte untereinander zu einer Zelle verbunden werden, z. B. <code>["asset_class"]</code>.</td></tr>
+  <tr><td><code>footerRows</code></td><td>table</td><td>Letzte Zeilen der Vorlage, die als Fußzeilen (z. B. Summe) unten bleiben; <code>{spalte}</code> darin ist die Summe der Spalte.</td></tr>
+  <tr><td><code>rowsPerSlide</code></td><td>table</td><td>Höchstens so viele Zeilen je Folie; weitere Zeilen auf Kopien der Folie (Folgefolien) mit <code>{page}</code>/<code>{pages}</code>. In der Oberfläche: <em>Zeilen je Folie</em>.</td></tr>
+  <tr><td><code>axis</code></td><td>chart</td><td>Werteachse: <code>scale</code> (<code>template</code>, <code>fixed</code>, <code>auto</code>, <code>data</code>), <code>min</code>, <code>max</code>, <code>majorUnit</code>, <code>format</code>, bei <code>data</code> zusätzlich <code>padding</code>, <code>paddingOf</code>, <code>includeZero</code> (siehe <a href="#skalierung">Skalierung der Werteachse</a>); fehlende Angaben bleiben wie in der Vorlage.</td></tr>
+  <tr><td><code>dataLabels</code></td><td>chart</td><td>Datenbeschriftungen: <code>value</code>, <code>percent</code>, <code>category</code> (Kategorie und Wert) oder <code>none</code>; ohne Angabe wie in der Vorlage.</td></tr>
+  <tr><td><code>numberFormat</code></td><td>chart</td><td>Zahlenformat der Werte und Beschriftungen im Excel-Format, z. B. <code>#,##0.0</code> oder <code>0.0 %</code>.</td></tr>
+  <tr><td><code>manual</code></td><td>alle</td><td><code>true</code>: Shape ist manuell gepflegt und wird nie überschrieben.</td></tr>
+</table></div>
+
+<h3 id="text">Text</h3>
+<p>Ersetzt Platzhalter in einem Textfeld, in allen Zellen einer Tabelle oder im Titel und den Achsentiteln eines Charts. Ein Platzhalter ist <code>{name}</code> oder mit Format <code>{name:format}</code>, z. B. <code>{asOfDate:d. MMMM yyyy}</code> → „31. Oktober 2026“. Nach <code>|</code> steht der Text für leere Werte: <code>{rendite_pa:0.00%|-}</code> schreibt „-“, wenn der Wert fehlt. Das gilt auch für Spaltenformate von Tabellen (<code>"duration:0.00|-"</code>).</p>
+<ul>
+  <li><strong>Herkunft der Werte:</strong> zuerst eine Spalte der <em>ersten Ergebniszeile</em> (Groß-/Kleinschreibung egal), sonst ein Laufparameter. Gibt es beides, gewinnt die Spalte.</li>
+  <li><strong>Ohne Abfrage:</strong> <code>source</code> und <code>query</code> weglassen, dann stehen nur die Laufparameter zur Verfügung.</li>
+  <li><strong>Mehrere Zeilen als Aufzählung:</strong> Mit <code>"rows": "paragraphs"</code> wird jeder Absatz, der einen Platzhalter mit einer Spalte der Abfrage enthält, je Ergebniszeile wiederholt – mit Aufzählungszeichen und Einzug der Vorlage. Andere Absätze (z. B. eine Überschrift mit <code>{asOfDate}</code>) bleiben einmal. Ohne Zeilen fallen die Absätze weg.</li>
+  <li><strong>Zeilenumbrüche:</strong> Enthält ein Wert Zeilenumbrüche, werden daraus Zeilenumbrüche im Text.</li>
+  <li><strong>Links:</strong> <code>"links": { "fund_name": "factsheet_url" }</code> verlinkt den eingesetzten Wert mit der Adresse aus der Spalte derselben Zeile.</li>
+  <li><strong>Regeln:</strong> <code>rules</code> wie bei Tabellen färben das ganze Textfeld nach der ersten Zeile, z. B. <code>"perf &lt; 0: color=ci-red"</code>; <code>fill</code> färbt die Form.</li>
+  <li><strong>Sprechernotizen:</strong> Mit <code>"target": "notes"</code> ersetzt das Binding die Platzhalter in den Notizen der Folie(n), auf denen das Shape liegt, statt im Shape selbst – z. B. Hinweise für den Vortrag mit aktuellen Zahlen.</li>
+  <li><strong>SmartArt:</strong> Platzhalter in SmartArt-Grafiken werden ebenfalls ersetzt – im Datenmodell und in der gespeicherten Zeichnung, damit die Änderung sichtbar bleibt, auch wenn PowerPoint die Grafik neu anordnet.</li>
+  <li><strong>Formatierung:</strong> Der Wert übernimmt die Formatierung des Textstücks, in dem der Platzhalter beginnt. Auch Platzhalter, die PowerPoint intern in mehrere Stücke zerlegt hat, werden erkannt.</li>
+  <li>Nur Namen aus Buchstaben, Ziffern und <code>_</code> gelten als Platzhalter; andere geschweifte Klammern bleiben unberührt.</li>
+  <li>Ein Platzhalter ohne Wert bleibt sichtbar stehen und erzeugt eine Warnung.</li>
+</ul>
+<pre class="code"><code>{
+  "shape": "txt_fund_name",
+  "type": "text",
+  "source": "funddata",
+  "query": "SELECT fund_name, currency FROM fund WHERE fund_id = :fundId"
+}</code></pre>
+<p>Text in der Vorlage: <code>{fund_name} ({currency})</code> → Ergebnis: „Global Equity Fund (EUR)“.</p>
+
+<h3 id="tabelle">Tabelle</h3>
+<p>Schreibt das Abfrageergebnis zeilenweise in eine Tabelle.</p>
+<ul>
+  <li>Die ersten <code>headerRows</code> Zeilen der Vorlage bleiben unverändert.</li>
+  <li>Jede Zelle behält das Format der Vorlagenzelle (Schrift, Farbe, Füllung, Ausrichtung).</li>
+  <li><strong>Mehr Ergebniszeilen</strong> als Datenzeilen in der Vorlage: Die letzte Datenzeile wird mit Format kopiert. <strong>Weniger:</strong> Überzählige Zeilen werden entfernt. Beides erzeugt eine Warnung, weil das Layout geprüft werden sollte. Die Höhe des Tabellenrahmens wird angepasst.</li>
+  <li>Abweichende Spaltenzahl erzeugt eine Warnung; überzählige Spalten werden nicht geschrieben, fehlende Zellen bleiben leer.</li>
+  <li>Unter den Kopfzeilen muss mindestens eine Datenzeile als Formatvorlage stehen.</li>
+  <li><strong>Fußzeilen:</strong> <code>"footerRows": 1</code> hält die letzte Zeile der Vorlage (z. B. „Summe“) unter den Daten. Platzhalter darin: <code>{spalte}</code> ist die Summe der Spalte über alle Zeilen, <code>{count}</code> die Zeilenzahl (früher <code>{anzahl}</code>, gilt weiterhin), dazu die Laufparameter; Formate wie <code>{value_month:#,##0.00 %}</code> gelten.</li>
+  <li><strong>Spalten nach dem Ergebnis:</strong> <code>"dynamicColumns": true</code> legt so viele Spalten an, wie das Ergebnis hat (Kopie der letzten Spalte, Gesamtbreite bleibt), und schreibt die Spaltennamen in die (letzte) Kopfzeile – praktisch bei wechselnden Fonds oder Monaten als Spalten.</li>
+  <li><strong>Zellen verbinden:</strong> <code>"mergeColumns": ["asset_class"]</code> verbindet gleiche Werte untereinander zu einer Zelle (Gruppen wie in Excel).</li>
+  <li><strong>Ganze Zeilen nach einer nicht angezeigten Spalte:</strong> Eine Regel mit <code>row</code> darf jede Spalte des Abfrageergebnisses prüfen, auch eine, die nicht in der Tabelle steht, z. B. <code>"ebene = 0: bold, row"</code> für Haupt- und Unterzeilen.</li>
+  <li><strong>Folgefolien:</strong> <code>"rowsPerSlide": 28</code> schreibt höchstens 28 Zeilen auf die Folie; weitere Zeilen kommen auf Kopien der Folie direkt dahinter (Kopf- und Fußzeilen der Tabelle sowie alle anderen Shapes werden mitkopiert). Die Abfrage läuft einmal. Auf jeder dieser Folien gibt es die Parameter <code>{page}</code> und <code>{pages}</code> (die früheren Namen <code>{seite}</code>/<code>{seiten}</code> gelten weiterhin), z. B. für den Titel „Transaktionen ({page}/{pages})“ (Titel als Text-Binding ohne Abfrage). Die Vorlagentabelle hat am besten so viele Datenzeilen wie <code>rowsPerSlide</code>; Abweichungen der Zeilenzahl ergeben hier keine Warnung.</li>
+</ul>
+<pre class="code"><code>{
+  "shape": "tbl_key_figures",
+  "type": "table",
+  "source": "funddata",
+  "query": "SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY sort_order",
+  "columns": ["label", "value_month:#,##0.00 %", "value_ytd:#,##0.00 %"],
+  "headerRows": 1,
+  "rules": ["value_month &lt; 0: color=C00000", "value_ytd &lt; 0: color=C00000"]
+}</code></pre>
+
+<h4 id="regeln">Formatregeln</h4>
+<p>Mit <code>rules</code> werden einzelne Zellen abhängig vom Wert eingefärbt, z. B. negative Werte rot oder eine Ampel für Risikoklassen. Jede Regel ist eine Zeile der Form <code>spalte vergleich wert: format, format</code>:</p>
+<ul>
+  <li><strong>Spalte:</strong> eine Spalte des Abfrageergebnisses, die in der Tabelle angezeigt wird. Formatiert wird ihre Zelle.</li>
+  <li><strong>Vergleich:</strong> <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>=</code>, <code>!=</code> (auch <code>&lt;&gt;</code>). Zahlen werden als Zahl verglichen (<code>0,05</code> oder <code>0.05</code>), alles andere als Text ohne Beachtung der Groß-/Kleinschreibung; Text darf in <code>'…'</code> stehen. Verglichen wird der Wert aus der Datenbank, nicht der formatierte Text (bei Prozentformaten also <code>0.05</code> für 5 %). Leere Werte erfüllen keinen Vergleich.</li>
+  <li><strong>Formate:</strong> <code>color=RRGGBB</code> (Schriftfarbe), <code>fill=RRGGBB</code> (Hintergrund der Zelle), <code>bold</code> (fett), <code>italic</code> (kursiv), <code>row</code> (ganze Zeile statt nur der Zelle). Statt <code>RRGGBB</code> geht auch ein Farbname aus der <a href="#ci-farben"><code>colors.json</code></a>, z. B. <code>color=ci-red</code>. Treffen mehrere Regeln zu, gewinnt bei Farben die spätere.</li>
+</ul>
+<pre class="code"><code>"rules": [
+  "value_month &lt; 0: color=C00000",
+  "risk_class = 'High': fill=FFC7CE, color=9C0006, bold",
+  "risk_class = 'Medium': fill=FFEB9C"
+]</code></pre>
+
+<h3 id="chart">Chart</h3>
+<p>Schreibt Kategorien und Datenreihen in einen nativen PowerPoint-Chart.</p>
+<ul>
+  <li><strong>Unterstützte Typen:</strong> Säulen/Balken, Linie, Torte, Ring, Fläche, Netz, Punkt (XY), Blase, Kurs und Oberfläche, jeweils auch in 3D sowie kombiniert.</li>
+  <li><strong>Zuordnung:</strong> Die Spalten in <code>mapping.series</code> werden den Datenreihen des Charts in ihrer Reihenfolge zugeordnet. Name, Farbe und Formatierung jeder Reihe bleiben wie in der Vorlage.</li>
+  <li><strong>„Daten bearbeiten“:</strong> Die Werte stehen im Chart und in der eingebetteten Excel-Arbeitsmappe. Welche Zellen beschrieben werden, ergibt sich aus den Bezügen der Vorlage (z. B. <code>Tabelle1!$B$2:$B$7</code>).</li>
+  <li><strong>Externe Arbeitsmappe:</strong> Sind die Chartdaten mit einer Excel-Datei außerhalb der Präsentation verknüpft (z. B. auf SharePoint), ersetzt die App die Verknüpfung durch eine eingebettete Arbeitsmappe mit den neuen Werten (Hinweis im Protokoll). Sonst holte PowerPoint beim Bearbeiten oder Aktualisieren wieder die alten Werte aus der externen Datei.</li>
+  <li><strong>Kategorien</strong> dürfen ein Format haben: <code>"category": "nav_date:MMM yy"</code> → „Okt. 26“. Jahreszahlen erscheinen ohne Tausenderpunkt. Hat die Vorlage eine Datumsachse, bleiben Datumswerte echte Datumswerte. Die Achse reicht dann vom ersten bis zum letzten Datum, und die Hauptstriche teilen diese Spanne in gleiche Abschnitte (möglichst sechs, höchstens zehn; lässt sich die Spanne so nur in ein oder zwei Abschnitte teilen, auch bis zu zwanzig), sodass erstes und letztes Datum immer beschriftet sind. Das Format der Beschriftung kommt aus der Vorlage (z. B. <code>TT.MM.JJ</code>).</li>
+  <li><strong>Punktdiagramme</strong> brauchen Zahlen oder Datumswerte als X-Werte.</li>
+  <li>Leere Werte (<code>NULL</code>) erscheinen als Lücke.</li>
+  <li>Hat die Vorlage mehr Reihen als das Mapping, werden die überzähligen entfernt (Warnung). Nennt das Mapping mehr Reihen als die Vorlage, werden Kopien der letzten Reihe angehängt; sie heißen wie ihre Spalte und erhalten die Farben der <a href="#ci-farben">Palette</a> (ohne Palette die Akzentfarben des Designs).</li>
+  <li>Liefert die Abfrage keine Zeilen, bleibt der Chart wie in der Vorlage (Warnung).</li>
+  <li><strong>Achse, Beschriftungen, Format:</strong> <code>axis</code> skaliert die Werteachse fest, automatisch oder aus den Daten und setzt ihr Format (bei mehreren Achsen die senkrechte, siehe unten), <code>dataLabels</code> blendet Datenbeschriftungen ein oder aus (bei gruppierten Balken und Säulen außen am Balkenende), <code>numberFormat</code> legt das Zahlenformat der Werte fest (Excel-Format, auch für „Daten bearbeiten“ und die Beschriftungen).</li>
+  <li><strong>Blasendiagramme:</strong> X-Werte aus <code>category</code>, Y-Werte aus <code>series</code>, Blasengröße aus <code>mapping.size</code>.</li>
+  <li><strong>Mehrstufige Kategorien:</strong> <code>mapping.categoryGroup</code> nennt die äußere Ebene, z. B. das Jahr über den Monaten. Die Vorlage braucht dafür einen Chart mit zwei Kategorienspalten (in PowerPoint unter „Daten bearbeiten“ anlegen).</li>
+</ul>
+<pre class="code"><code>{
+  "shape": "chart_performance",
+  "type": "chart",
+  "source": "funddata",
+  "query": "SELECT nav_date, nav, benchmark FROM fund_performance WHERE fund_id = :fundId AND nav_date &lt;= :asOfDate ORDER BY nav_date",
+  "mapping": { "category": "nav_date", "series": ["nav", "benchmark"] },
+  "axis": { "scale": "data", "format": "0" }
+}</code></pre>
+<p id="skalierung"><strong>Skalierung der Werteachse:</strong> Ohne <code>axis</code> bleibt die Achse wie in der Vorlage – oft fest von 0 bis 100. <code>axis.scale</code> wählt, wie sie stattdessen skaliert wird; in der Oberfläche heißt das Feld „Werteachse“.</p>
+<div class="table-wrap"><table>
+  <tr><th><code>scale</code></th><th>Oberfläche</th><th>Wirkung</th></tr>
+  <tr><td><code>template</code></td><td>Wie in der Vorlage</td><td>Skalierung bleibt unverändert; nur <code>format</code> wird gesetzt. Standard, wenn weder <code>min</code>, <code>max</code> noch <code>majorUnit</code> angegeben sind.</td></tr>
+  <tr><td><code>fixed</code></td><td>Fest</td><td>Feste Werte aus <code>min</code>, <code>max</code> und <code>majorUnit</code> (Abstand der Hauptstriche); fehlende Werte bleiben wie in der Vorlage. Standard, wenn einer davon angegeben ist.</td></tr>
+  <tr><td><code>auto</code></td><td>PowerPoint automatisch</td><td>Feste Grenzen und Intervall der Vorlage werden entfernt; PowerPoint skaliert selbst.</td></tr>
+  <tr><td><code>data</code></td><td>Aus den Daten</td><td>Kleinster und größter Wert mit Rand, auf runde Werte gerundet (Intervall 1, 2 oder 5 · 10ⁿ für etwa fünf Abschnitte, oder <code>majorUnit</code>).</td></tr>
+</table></div>
+<p>Bei <code>data</code> gelten zusätzlich:</p>
+<ul>
+  <li><code>padding</code>: Rand als Anteil, Standard <code>0.1</code> (10 %). In der Oberfläche in Prozent.</li>
+  <li><code>paddingOf</code>: <code>range</code> (Standard) bezieht den Rand auf die Spannweite: Werte von 95 bis 110 → Rand 1,5 → gerundet 90 bis 115. <code>value</code> bezieht ihn auf den Wert selbst („Minimum − 10 % bis Maximum + 10 %“): 85,5 bis 121 → gerundet 80 bis 130. Bei eng beieinander liegenden Werten (1000 bis 1010) wirkt <code>value</code> flach; <code>range</code> zeigt die Bewegung deutlicher.</li>
+  <li>Der Rand reicht nicht über 0 hinaus: Sind alle Werte positiv, beginnt die Achse höchstens bei 0.</li>
+  <li><code>includeZero</code>: <code>true</code> nimmt die 0 immer auf. Für Säulen und Balken empfohlen, weil deren Länge sonst täuscht.</li>
+  <li><code>min</code> oder <code>max</code> ersetzt die berechnete Grenze, z. B. <code>{ "scale": "data", "min": 0 }</code> für eine Achse ab 0 mit Maximum aus den Daten.</li>
+  <li>Gezählt werden die Reihen an der Werteachse; bei gestapelten Charts die Summen je Kategorie. Bei 100-%-gestapelten Charts bleibt die Achse wie in der Vorlage (mit Warnung). Das Protokoll nennt die berechnete Achse, z. B. „Werteachse aus den Daten: 98 bis 110, Intervall 2“.</li>
+</ul>
+<pre class="code"><code>"axis": { "scale": "data", "padding": 0.05, "paddingOf": "value", "includeZero": false, "format": "0.0" }</code></pre>
+<p><strong>Lange Form:</strong> Liefert die Abfrage eine Zeile je Kategorie und Reihe (z. B. Monat, Fonds, Wert), stehen statt <code>series</code> die Felder <code>seriesColumn</code> und <code>valueColumn</code>. Die Reihen entstehen dann aus den Daten, in der Reihenfolge ihres ersten Auftretens, und heißen wie die Werte in <code>seriesColumn</code>. Die Vorlage braucht nur eine Reihe als Formatvorlage; fehlende Reihen werden ergänzt, überzählige ohne Warnung entfernt. Fehlt eine Kombination aus Kategorie und Reihe, bleibt eine Lücke; kommt sie doppelt vor, schlägt das Binding fehl.</p>
+<pre class="code"><code>{
+  "shape": "chart_comparison",
+  "type": "chart",
+  "source": "funddata",
+  "query": "SELECT nav_date, fund_id, nav FROM fund_performance WHERE nav_date &lt;= :asOfDate ORDER BY nav_date, fund_id",
+  "mapping": { "category": "nav_date", "seriesColumn": "fund_id", "valueColumn": "nav" }
+}</code></pre>
+
+<h4 id="wasserfall">Wasserfall</h4>
+<p>Die neueren Wasserfall-Charts von PowerPoint bindet die App nicht (siehe <a href="operation.html#grenzen">Grenzen</a>). Ein Wasserfall lässt sich aber mit einem gewöhnlichen <strong>gestapelten Säulendiagramm</strong> bauen: In der Vorlage drei Reihen anlegen – <em>Basis</em> ohne Füllung und ohne Rahmen, <em>Zuwachs</em> z. B. grün, <em>Rückgang</em> z. B. rot. Die Abfrage berechnet je Schritt, wo die Säule beginnt (laufende Summe) und wie hoch sie ist. Beispiel mit der Demo-Datenbank: Beitrag der Anlageklassen zur Wertentwicklung, zum Schluss die Gesamtsäule:</p>
+<pre class="code"><code>WITH beitrag AS (
+  SELECT asset_class AS kategorie, SUM(contribution) AS betrag
+  FROM fund_contribution
+  WHERE fund_id = :fundId AND as_of = :asOfDate
+  GROUP BY asset_class
+), schritte AS (
+  SELECT kategorie, betrag,
+         ROW_NUMBER() OVER (ORDER BY betrag DESC, kategorie) AS reihenfolge,
+         SUM(betrag) OVER (ORDER BY betrag DESC, kategorie) AS bis_hier
+  FROM beitrag
+)
+SELECT kategorie,
+       LEAST(bis_hier, bis_hier - betrag) AS basis,
+       GREATEST(betrag, 0)  AS zuwachs,
+       GREATEST(-betrag, 0) AS rueckgang,
+       reihenfolge
+FROM schritte
+UNION ALL
+SELECT 'Gesamt', 0, GREATEST(SUM(betrag), 0), GREATEST(-SUM(betrag), 0), 999
+FROM beitrag
+ORDER BY reihenfolge</code></pre>
+<pre class="code"><code>"mapping": { "category": "kategorie", "series": ["basis", "zuwachs", "rueckgang"] }</code></pre>
+<p>Die Formel für <code>basis</code> setzt voraus, dass die laufende Summe nicht unter null fällt; kreuzt der Wasserfall die Nulllinie, die Basis-Reihe weglassen oder die Darstellung anders wählen. <code>LEAST</code>, <code>GREATEST</code> und Fensterfunktionen (<code>OVER</code>) gibt es in PostgreSQL, Oracle, H2 und MariaDB/MySQL; unter SQL Server stattdessen <code>CASE WHEN … THEN … ELSE … END</code> schreiben.</p>
+<h4 id="ci-farben">CI-Farben</h4>
+<p>Damit Charts die Farben des Corporate Designs zeigen, auch wenn Reihen aus den Daten entstehen, gibt es die Datei <code>colors.json</code> neben der <code>datasources.json</code> (im Arbeitsverzeichnis der Oberfläche bzw. neben der mit <code>-d</code> angegebenen Datei). Sie gilt für alle Präsentationen und lässt sich auf der Seite <a href="user-interface.html#ui-farben">Farben</a> bearbeiten:</p>
+<pre class="code"><code>{
+  "formatVersion": 1,
+  "colors": {
+    "ci-blue": "2E86AB",
+    "ci-darkblue": "1F4E79",
+    "ci-gray": "6B7280",
+    "ci-yellow": "E0A800",
+    "ci-green": "4D9078",
+    "ci-orange": "E07A2E",
+    "ci-red": "C00000"
+  },
+  "palette": ["ci-blue", "ci-gray", "ci-orange", "ci-green", "ci-darkblue"],
+  "series": {
+    "Benchmark": "ci-gray"
+  },
+  "categories": {
+    "Very low": "ci-darkblue",
+    "Low": "ci-green",
+    "Medium": "ci-blue",
+    "Elevated": "ci-yellow",
+    "High": "ci-orange",
+    "Very high": "ci-red",
+    "Equities": "ci-blue",
+    "Bonds": "ci-darkblue",
+    "Cash": "ci-gray"
+  }
+}</code></pre>
+<ul>
+  <li><code>colors</code>: benannte Farben als <code>RRGGBB</code>. Die Namen (Buchstaben, Ziffern, <code>-</code>, <code>_</code>) können überall statt eines Farbwerts stehen, auch in <a href="#regeln">Formatregeln</a> (<code>color=ci-red</code>).</li>
+  <li><code>palette</code>: Farben für Reihen, die beim Lauf neu hinzukommen, nach ihrer Position im Chart (die dritte Reihe bekommt die dritte Farbe). Fehlt die Palette, gelten alle <code>colors</code> in ihrer Reihenfolge; ohne <code>colors.json</code> nimmt PowerPoint die Akzentfarben des Designs der Vorlage.</li>
+  <li><code>series</code>: feste Farbe je Reihenname, in jedem Chart und jeder Präsentation; z. B. bleibt die Benchmark immer grau, und in der <a href="#chart">langen Form</a> hat derselbe Fonds überall dieselbe Farbe. Gilt auch für Reihen, die in der Vorlage schon eingefärbt sind.</li>
+  <li><code>categories</code>: feste Farbe je Kategorie für Charts mit einer Reihe (Torte, Ring, Balken), z. B. je Anlage- oder Risikoklasse, unabhängig von Reihenfolge und Anzahl.</li>
+</ul>
+<p><strong>Je Präsentation</strong> ergänzen bzw. übersteuern die Angaben unter <code>colors</code> der Präsentation (Reiter <a href="user-interface.html#praesentation-farben">Farben</a>) die <code>colors.json</code>: benannte Farben und feste Farben je Reihe oder Kategorie werden zusammengeführt (bei gleichem Namen gilt die Präsentation), eine eigene Palette ersetzt die zentrale. Vorrang hat damit: Binding, dann Präsentation, dann <code>colors.json</code>.</p>
+<p>Pro Chart-Binding ergänzen bzw. übersteuern <code>seriesColors</code> und <code>categoryColors</code> die Angaben aus <code>colors.json</code>, z. B. <code>"seriesColors": { "F001": "ci-blue", "Benchmark": "8C8C8C" }</code>. Namen von Reihen und Kategorien werden ohne Beachtung der Groß-/Kleinschreibung verglichen. Reihen ohne Eintrag behalten die Formatierung der Vorlage. Bei Linien-, Punkt- und Netzdiagrammen wird die Linie (und die Markierung) eingefärbt, sonst die Füllung; Linienstärke und Strichart bleiben. Das Protokoll nennt, wie viele Reihen und Datenpunkte eingefärbt wurden. Ein unbekannter Farbname lässt das Binding fehlschlagen; <code>validate</code> und <em>Prüfen</em> melden ihn vorher.</p>
+
+<h3 id="folie">Folie (entfernen, ausblenden, vervielfältigen, verschieben)</h3>
+<p>Ein <code>slide</code>-Binding entscheidet über die Folie, auf der das Shape liegt (bei mehreren Shapes gleichen Namens über alle diese Folien). Was passiert, legt <code>mode</code> fest:</p>
+<ul>
+  <li><code>remove</code> (Standard): Die Folie bleibt, wenn die Abfrage mindestens eine Zeile liefert und deren erster Wert nicht leer, <code>0</code>, falsch oder „nein“ ist. Sonst wird sie aus der erzeugten Präsentation entfernt – erst am Ende des Laufs, die übrigen Bindings laufen also normal. Das Protokoll nennt die Foliennummer der Vorlage.</li>
+  <li><code>hide</code>: wie <code>remove</code>, aber die Folie bleibt ausgeblendet in der Datei (in der Bildschirmpräsentation übersprungen, im Foliensorter sichtbar).</li>
+  <li><code>repeat</code>: eine Folie je Ergebniszeile, direkt hintereinander – z. B. eine Folie je Fonds oder je Region. Die erste Zeile gilt für die Folie selbst, für jede weitere entsteht eine Kopie (mit Charts, Tabellen, Bildern und Notizen); ohne Zeilen wird die Folie entfernt. Auf jeder Kopie stehen die Spalten ihrer Zeile den übrigen Bindings dieser Folie als Platzhalter <code>{spalte}</code> und Abfrage-Parameter <code>:spalte</code> zur Verfügung (Name wie in der Abfrage oder klein geschrieben); Laufparameter gleichen Namens haben Vorrang. Das Protokoll enthält solche Bindings einmal je Kopie.</li>
+  <li><code>move</code>: Der erste Wert ist die neue Position der Folie (1 = erste Folie), z. B. um eine Folie je nach Fonds nach vorn zu holen. Verschoben wird nach dem Entfernen.</li>
+</ul>
+<pre class="code"><code>{ "shape": "chart_risk", "type": "slide", "mode": "repeat", "source": "risk",
+  "query": "SELECT DISTINCT fund_id FROM risk_allocation WHERE as_of = :asOfDate ORDER BY fund_id" },
+{ "shape": "chart_risk", "type": "chart", "source": "risk",
+  "query": "SELECT risk_class, share FROM risk_allocation WHERE fund_id = :fund_id AND as_of = :asOfDate",
+  "mapping": { "category": "risk_class", "series": ["share"] } }</code></pre>
+<p>Mit <code>repeat</code> prüft <code>validate</code> unbekannte <code>:parameter</code> in Abfragen erst beim Lauf, weil die Spalten der Zeilen dann erst bekannt sind.</p>
+<p><strong>Folien anhängen:</strong> <code>append</code> in der Präsentation hängt Folien aus anderen Dateien am Ende an, z. B. einen Disclaimer, der zentral gepflegt wird. Das Layout wird nach seinem Namen im Folienmaster der Vorlage gesucht, sonst gilt das erste Layout. In der Oberfläche: Seite <em>Präsentationen</em>, Reiter <em>Allgemein</em>, <em>Folien anhängen</em>.</p>
+<p>Beispiel für <code>remove</code>:</p>
+<pre class="code"><code>{
+  "shape": "chart_risk",
+  "type": "slide",
+  "source": "risk",
+  "query": "SELECT COUNT(*) FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate"
+}</code></pre>
+<p>Typisch ist ein Shape, das ohnehin auf der Folie liegt (hier der Chart, der zusätzlich ein eigenes <code>chart</code>-Binding hat), oder ein eigenes, unsichtbares Markierungs-Shape.</p>
+
+<p><strong>Folienmaster, Layouts und Notizen:</strong> Gibt es den Shape-Namen auf keiner Folie, sucht die App auch im Folienmaster, in den Layouts und auf den Notizenseiten. So lässt sich z. B. ein Textfeld „Stand {asOfDate}“ im Master einmal für alle Folien befüllen, oder eine Quellenangabe in den Notizen. Ein Shape auf einer Folie hat immer Vorrang.</p>
+
+<h3 id="form">Form</h3>
+<p>Ein <code>shape</code>-Binding verändert eine Form (Rechteck, Kreis, Pfeil, Textfeld, Gruppe) nach der ersten Ergebniszeile oder den Laufparametern – ohne ihren Text anzufassen:</p>
+<ul>
+  <li><strong>Regeln</strong> (<code>rules</code>) wie bei Tabellen, dazu <code>line=RRGGBB</code> (Rahmen) und <code>hidden</code> (ausblenden), z. B. eine Ampel: <code>"status = 'red': fill=ci-red"</code>, <code>"status = 'green': fill=ci-green"</code>.</li>
+  <li><strong>Größe</strong> (<code>size</code>): Breite (links bleibt) oder Höhe (unten bleibt) anteilig zum Wert; die Vorlage zeigt die volle Größe bei <code>max</code> (Standard 1). So entstehen Fortschrittsbalken oder einfache Balkengrafiken.</li>
+  <li><strong>Link</strong> (<code>link</code>): Spalte mit einer Adresse, die ein Klick auf die Form öffnet.</li>
+</ul>
+<pre class="code"><code>{ "shape": "bar_ratio", "type": "shape", "source": "funddata",
+  "query": "SELECT quote, status, factsheet_url FROM fund_status WHERE fund_id = :fundId",
+  "size": { "column": "quote", "max": 1 }, "link": "factsheet_url",
+  "rules": ["status = 'red': fill=ci-red", "status = 'green': fill=ci-green"] }</code></pre>
+<p>Für alle Typen setzt <code>altText</code> den Alternativtext des Shapes (Screenreader, Barrierefreiheit), z. B. <code>"Risikoklassen {fund_name} per {asOfDate}"</code>.</p>
+
+<h3 id="bild">Bild</h3>
+<p>Ersetzt ein Bild der Vorlage, z. B. das Logo des Fonds oder eine extern erzeugte Grafik. Der erste Wert der ersten Ergebniszeile ist entweder</p>
+<ul>
+  <li><strong>Binärdaten</strong> (BLOB, <code>bytea</code>, <code>VARBINARY</code>) oder</li>
+  <li>ein <strong>Dateipfad</strong>, absolut oder relativ zur Präsentationskonfiguration.</li>
+</ul>
+<p>Unterstützt werden PNG, JPEG, GIF, BMP, TIFF, SVG, EMF und WMF. SVG bleibt als Vektorgrafik erhalten; für ältere Programme wird zusätzlich eine PNG-Vorschau abgelegt. Das neue Bild wird in den Rahmen der Vorlage eingepasst: Das Seitenverhältnis bleibt, das Bild wird zentriert, ein Zuschnitt der Vorlage entfällt. Ist das Ziel eine Form statt eines Bilds, wird die Form mit dem Bild gefüllt (gestreckt). Das alte Bild wird aus der Datei entfernt, wenn es nirgends mehr verwendet wird. Liefert die Abfrage keine Zeile oder einen leeren Wert, bleibt das Bild der Vorlage (Warnung).</p>
+<pre class="code"><code>{
+  "shape": "img_logo",
+  "type": "image",
+  "source": "funddata",
+  "query": "SELECT 'logos/' || fund_id || '.png' FROM fund WHERE fund_id = :fundId"
+}</code></pre>
+
+<h3 id="manuell">Manuell gepflegt</h3>
+<p>Mit <code>"manual": true</code> wird ein Shape nie überschrieben, z. B. ein Kommentar des Fondsmanagements. Im Protokoll erscheint es als <span class="status skip">Übersprungen</span>.</p>
+
+<nav class="pager"><a class="previous" href="configuration.html"><small>Zurück</small>Konfiguration</a><a class="next" href="formats.html"><small>Weiter</small>Zahlen- und Datumsformate</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

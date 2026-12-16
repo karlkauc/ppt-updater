@@ -1,0 +1,414 @@
+<!-- Generated from ppt-updater-docs/src/site/de.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einführung – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="en" href="../en/index.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="index">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menü">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Handbuch · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Suchen" aria-label="Suchen" autocomplete="off" data-none="Keine Treffer">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Sprache"><a href="../en/index.html" hreflang="en">English</a><a href="index.html" hreflang="de" aria-current="page">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Hell/Dunkel">Hell/Dunkel</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Inhalt">
+  <p class="sidebar-title">Handbuch</p>
+  <div class="toc">
+    <ol>
+      <li class="current"><a href="index.html" aria-current="page">Einführung</a>
+        <ol>
+          <li><a href="#ueberblick">Überblick</a></li>
+          <li><a href="#schnellstart">Schnellstart</a><ol><li><a href="#vorher-nachher">Vorher und nachher</a></li></ol></li>
+        </ol>
+      </li>
+      <li><a href="user-interface.html">Oberfläche</a></li>
+      <li><a href="templates.html">Vorlagen</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li><a href="configuration.html">Konfiguration</a></li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Zahlen- und Datumsformate</a></li>
+      <li><a href="run-report.html">Lauf und Protokoll</a></li>
+      <li><a href="cli.html">Kommandozeile</a></li>
+      <li><a href="messages-faq.html">Meldungen und FAQ</a></li>
+      <li><a href="operation.html">Betrieb und Sicherheit</a></li>
+      <li><a href="changes.html">Änderungen</a></li>
+    </ol>
+    <p class="group">Für die IT</p>
+    <ol>
+      <li><a href="it-handbook.html">IT-Handbuch</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1 id="top">PPT Updater</h1>
+<p class="lead">Wiederkehrende PowerPoint-Präsentationen per Knopfdruck aus Datenbanken aktualisieren – mit nativen, weiter editierbaren Charts und einem Protokoll für jedes Shape.</p>
+
+
+<h2 id="ueberblick">Überblick</h2>
+
+<p>Viele Präsentationen müssen regelmäßig mit aktuellen Zahlen befüllt werden: Monatsreports, Fondsberichte, Kennzahlen-Übersichten. PPT Updater übernimmt diese Handarbeit. Ein Power-User verknüpft einmalig die benannten Shapes einer Vorlage mit Datenbankabfragen. Danach erzeugt der Fachbereich für jeden Stichtag eine neue, befüllte Präsentation, ohne SQL-Kenntnisse.</p>
+
+<div class="flow" role="img" aria-label="Ablauf: Vorlage, Konfiguration und Datenbank fließen in PPT Updater, heraus kommen Präsentation und Protokoll">
+  <div class="box"><strong>Eingaben</strong>PowerPoint-Vorlage mit benannten Shapes<br>Konfiguration (JSON)<br>Datenbanken (JDBC), Excel, CSV, REST, feste Werte</div>
+  <div class="arrow" aria-hidden="true">→</div>
+  <div class="box engine"><strong>PPT Updater</strong>Abfragen ausführen,<br>Shapes befüllen</div>
+  <div class="arrow" aria-hidden="true">→</div>
+  <div class="box"><strong>Ergebnis</strong>Neue Präsentation je Stichtag<br>Protokoll pro Shape (JSON)</div>
+</div>
+
+<ul>
+  <li><strong>Layout bleibt in PowerPoint.</strong> Die App ersetzt nur Inhalte: Texte, Tabellenzellen und Chartdaten. Schriften, Farben und Positionen kommen aus der Vorlage.</li>
+  <li><strong>Native Charts.</strong> Charts bleiben echte PowerPoint-Charts; „Daten bearbeiten“ zeigt die neuen Werte.</li>
+  <li><strong>Die Vorlage wird nie verändert.</strong> Jeder Lauf schreibt eine neue Datei.</li>
+  <li><strong>Nachvollziehbar.</strong> Das Protokoll nennt für jedes Shape Status, Datenquelle, Abfrage und Zeilenzahl.</li>
+  <li><strong>Robust.</strong> Ein Fehler in einem Shape bricht den Lauf nicht ab; das Shape bleibt dann wie in der Vorlage.</li>
+</ul>
+
+<h3>Rollen</h3>
+<div class="table-wrap"><table>
+  <tr><th>Rolle</th><th>Aufgabe</th><th>Voraussetzung</th></tr>
+  <tr><td>Fachbereich</td><td>Präsentation wählen, Stichtag setzen, Lauf starten, Protokoll prüfen</td><td>Keine SQL-Kenntnisse</td></tr>
+  <tr><td>Power-User</td><td>Vorlagen benennen, Datenquellen und Bindings konfigurieren, Abfragen testen</td><td>SQL, Kenntnis der Datenmodelle</td></tr>
+  <tr><td>IT und Betrieb</td><td>Verteilung, Datenbankzugänge mit Leserechten, Passwörter als Umgebungsvariablen</td><td>–</td></tr>
+</table></div>
+
+<div class="callout"><strong>Bedienung</strong><p>Eingerichtet und ausgeführt wird über die <a href="user-interface.html#oberflaeche">Oberfläche</a>. Für Batch-Läufe und Planer gibt es dieselben Läufe über die <a href="cli.html#kommandozeile">Kommandozeile</a>.</p></div>
+
+
+<h2 id="schnellstart">Schnellstart</h2>
+
+<p>Das Projekt enthält eine vollständige Demo, die alle Funktionen zeigt: Monatsreport mit 19 Folien wie in der Praxis (Kennzahlen, tägliche Wertentwicklung, Performanceübersicht und -Contribution, Positionierung, Bestand, Risiko mit Stress-Szenarien, Anteilsklassen, Transaktionen) mit allen Chart-Typen, mehreren Tabellenarten, Bildern, Formen und Folien je Datenzeile; dazu Konfiguration, eine Beispieldatenbank im Speicher, eine Excel-Mappe mit Risikodaten, eine CSV-Datei, feste Zielwerte und eine angehängte Hinweisfolie. Die Beispieldaten beruhen auf täglichen Kursen seit Auflage; Kennzahlen, Monats- und Jahresrenditen sind daraus berechnet und passen zueinander. Voraussetzung ist Java 25.</p>
+
+<ol>
+  <li>Programm bauen (im Projektverzeichnis):
+<pre class="command"><code>./gradlew :ppt-updater-cli:shadowJar</code></pre>
+<pre class="terminal"><code>BUILD SUCCESSFUL</code></pre>
+  Das Ergebnis ist <code>ppt-updater-cli/build/libs/ppt-updater-0.1.0-SNAPSHOT-all.jar</code>. Unter Windows <code>gradlew.bat</code> verwenden.</li>
+  <li>Demo ausführen (ebenfalls im Projektverzeichnis, weil die Demo-Datenbank ihr Skript relativ dazu lädt):
+<pre class="command"><code>java -jar ppt-updater-cli/build/libs/ppt-updater-0.1.0-SNAPSHOT-all.jar run \
+     -c examples/monthly-report.json -d examples/datasources-demo.json \
+     -p asOfDate=31.10.2026 -p fundId=F001</code></pre>
+<pre class="terminal"><code>Fund Monthly Report – Warnung
+Ausgabe:   MonthlyReport_F001_2026-10-31.pptx
+Vorlage:   MonthlyReport_Template.pptx
+Parameter: {asOfDate=31.10.2026, fundId=F001}
+Gestartet: MUSTER\mmuster @ PC-4711
+Bindings:  73 OK, 3 Warnung, 0 Fehler, 1 übersprungen (850 ms)
+  [OK]            txt_as_of_date           Folie 1
+                  - 1 Platzhalter ersetzt
+  [OK]            txt_fund_name            Folie 1
+                  - 2 Platzhalter ersetzt
+  [OK]            txt_footer               Folie 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18, 19
+                  - 30 Platzhalter ersetzt in 15 Shapes
+  [OK]            txt_footer               Folie 13
+                  - 2 Platzhalter ersetzt
+  [OK]            txt_footer               Folie 14
+                  - 2 Platzhalter ersetzt
+  [OK]            txt_footer               Folie 15
+                  - 2 Platzhalter ersetzt
+  [OK]            txt_footer               Folie 20
+                  - 2 Platzhalter ersetzt
+  [OK]            txt_footer               Folie 21
+                  - 2 Platzhalter ersetzt
+  [OK]            txt_footer               Folie 22
+                  - 2 Platzhalter ersetzt
+  [OK]            txt_footer               Folie 23
+                  - 2 Platzhalter ersetzt
+  [OK]            txt_footer               Folie 24
+                  - 2 Platzhalter ersetzt
+  [OK]            txt_footer               Folie 25
+                  - 2 Platzhalter ersetzt
+  [Warnung]       tbl_key_figures          Folie 2
+                  - Vorlage hat 2 Datenzeile(n), Abfrage lieferte 4; 2 Zeile(n) ergänzt
+                  - 4 Zeilen, 3 Spalten geschrieben
+                  - 3 Zellen bedingt formatiert
+  [OK]            chart_performance        Folie 3
+                  - Werteachse aus den Daten: 90 bis 120, Intervall 5
+                  - CI-Farben: 2 Reihe(n), 0 Datenpunkt(e)
+                  - Datumsachse von 31.10.2025 bis 30.10.2026, 7 Abschnitt(e)
+                  - 258 Kategorien, 2 Reihe(n) geschrieben
+  [OK]            chart_risk               Folie 16
+                  - CI-Farben: 0 Reihe(n), 6 Datenpunkt(e)
+                  - 6 Kategorien, 1 Reihe(n) geschrieben
+                  - Alternativtext gesetzt: Risk classes as of Oct 31, 2026
+  [OK]            txt_positions            Folie 12
+                  - 10 Zeile(n) als Absätze geschrieben
+                  - 21 Platzhalter ersetzt
+                  - 10 Link(s) gesetzt
+  [OK]            light_status             Folie 12
+                  - 1 Regel(n) angewendet
+  [OK]            bar_ratio                Folie 12
+                  - Größe 94.30 % der Vorlage
+  [OK]            txt_ratio                Folie 12
+                  - 1 Platzhalter ersetzt
+  [Übersprungen]  txt_comment              Folie 2
+                  - Manuell gepflegt, nicht überschrieben
+  [OK]            chart_asset_classes      Folie 9
+                  - CI-Farben: 0 Reihe(n), 4 Datenpunkt(e)
+                  - 4 Kategorien, 1 Reihe(n) geschrieben
+  [OK]            chart_sectors            Folie 9
+                  - Werteachse aus den Daten: 0 bis 0.5, Intervall 0.1
+                  - CI-Farben: 2 Reihe(n), 0 Datenpunkt(e)
+                  - 9 Kategorien, 2 Reihe(n) geschrieben
+  [OK]            chart_comparison         Folie 6
+                  - Werteachse aus den Daten: 95 bis 120, Intervall 5
+                  - CI-Farben: 3 Reihe(n), 0 Datenpunkt(e)
+                  - Vorlage hat 1 Reihe(n); ergänzt: [Benchmark, Peergroup] mit Farben der Palette
+                  - 13 Kategorien, 3 Reihe(n) geschrieben
+  [OK]            chart_flows              Folie 6
+                  - Werteachse aus den Daten: -15 bis 25, Intervall 5
+                  - 12 Kategorien, 2 Reihe(n) geschrieben
+  [OK]            txt_source               Folie 6
+                  - 2 Platzhalter ersetzt
+  [OK]            chart_monthly_returns    Folie 7
+                  - Werteachse aus den Daten: -0.06 bis 0.1, Intervall 0.02
+                  - CI-Farben: 2 Reihe(n), 0 Datenpunkt(e)
+                  - 12 Kategorien, 2 Reihe(n) geschrieben
+  [OK]            chart_volume             Folie 7
+                  - CI-Farben: 1 Reihe(n), 0 Datenpunkt(e)
+                  - Vorlage hat 2 Reihe(n); ergänzt: [Class USD hedged] mit Farben der Palette
+                  - 12 Kategorien, 3 Reihe(n) geschrieben
+  [OK]            chart_risk_return        Folie 17
+                  - Werteachse aus den Daten: 0 bis 0.2, Intervall 0.05
+                  - 7 Kategorien, 1 Reihe(n) geschrieben
+  [OK]            chart_profile            Folie 17
+                  - CI-Farben: 2 Reihe(n), 0 Datenpunkt(e)
+                  - 6 Kategorien, 2 Reihe(n) geschrieben
+  [OK]            chart_price              Folie 8
+                  - Werteachse aus den Daten: 114 bis 126, Intervall 2
+                  - 10 Kategorien, 3 Reihe(n) geschrieben
+  [OK]            chart_dispersion         Folie 8
+                  - Werteachse aus den Daten: -0.06 bis 0.1, Intervall 0.02
+                  - 12 Kategorien, 1 Reihe(n) geschrieben
+  [OK]            title_positions          Folie 13
+                  - 2 Platzhalter ersetzt
+  [OK]            title_positions          Folie 14
+                  - 2 Platzhalter ersetzt
+  [OK]            title_positions          Folie 15
+                  - 2 Platzhalter ersetzt
+  [OK]            tbl_positions            Folie 13
+                  - 1 Zellgruppe(n) verbunden
+                  - 12 Zeilen, 5 Spalten geschrieben
+                  - 3 Zellen bedingt formatiert
+  [OK]            tbl_positions            Folie 14
+                  - 1 Zellgruppe(n) verbunden
+                  - 12 Zeilen, 5 Spalten geschrieben
+                  - 10 Zellen bedingt formatiert
+  [OK]            tbl_positions            Folie 15
+                  - 2 Zellgruppe(n) verbunden
+                  - 8 Zeilen, 5 Spalten geschrieben
+                  - 10 Zellen bedingt formatiert
+  [Warnung]       tbl_annual_returns       Folie 19
+                  - Vorlage hat 1 Datenzeile(n), Abfrage lieferte 3; 2 Zeile(n) ergänzt
+                  - 3 Zeilen, 5 Spalten geschrieben
+                  - 2 Zellen bedingt formatiert
+  [OK]            txt_class                Folie 18
+                  - Folie 18: 3 Folien, eine je Zeile
+  [OK]            txt_class                Folie 20
+                  - 6 Platzhalter ersetzt
+  [OK]            txt_class                Folie 21
+                  - 6 Platzhalter ersetzt
+  [OK]            txt_class                Folie 22
+                  - 6 Platzhalter ersetzt
+  [OK]            txt_class_return         Folie 20
+                  - 1 Platzhalter ersetzt
+  [OK]            txt_class_return         Folie 21
+                  - 1 Platzhalter ersetzt
+  [OK]            txt_class_return         Folie 22
+                  - 1 Platzhalter ersetzt
+  [OK]            txt_target               Folie 20
+                  - 2 Platzhalter ersetzt
+  [OK]            txt_target               Folie 21
+                  - 2 Platzhalter ersetzt
+  [OK]            txt_target               Folie 22
+                  - 2 Platzhalter ersetzt
+  [OK]            img_logo                 Folie 20
+                  - Bild ersetzt (SVG, 240×80 Pixel)
+                  - Alternativtext gesetzt: Logo F001
+  [OK]            img_logo                 Folie 21
+                  - Bild ersetzt (SVG, 240×80 Pixel)
+                  - Alternativtext gesetzt: Logo F001
+  [OK]            img_logo                 Folie 22
+                  - Bild ersetzt (SVG, 240×80 Pixel)
+                  - Alternativtext gesetzt: Logo F001
+  [OK]            btn_factsheet            Folie 20
+                  - Link gesetzt: https://example.com/factsheets/F001-A
+  [OK]            btn_factsheet            Folie 21
+                  - Link gesetzt: https://example.com/factsheets/F001-I
+  [OK]            btn_factsheet            Folie 22
+                  - Link gesetzt: https://example.com/factsheets/F001-USD
+  [OK]            badge_hedging            Folie 20
+                  - 1 Regel(n) angewendet
+  [OK]            badge_hedging            Folie 21
+                  - 1 Regel(n) angewendet
+  [OK]            badge_hedging            Folie 22
+                  - Keine Regel trifft zu
+  [OK]            txt_warning              Folie 18
+                  - Folie 18 bleibt
+  [OK]            txt_warning              Folie 18
+                  - 1 Platzhalter ersetzt
+  [OK]            tbl_period_returns       Folie 3
+                  - 2 Zeilen, 5 Spalten geschrieben
+                  - 0 Zellen bedingt formatiert
+  [Warnung]       tbl_performance          Folie 4
+                  - Vorlage hat 2 Datenzeile(n), Abfrage lieferte 4; 2 Zeile(n) ergänzt
+                  - 4 Zeilen, 8 Spalten geschrieben
+                  - 14 Zellen bedingt formatiert
+  [OK]            chart_since_inception    Folie 4
+                  - Werteachse aus den Daten: 70 bis 130, Intervall 10
+                  - CI-Farben: 2 Reihe(n), 0 Datenpunkt(e)
+                  - Datumsachse von 04.01.2021 bis 30.10.2026, 5 Abschnitt(e)
+                  - 1510 Kategorien, 2 Reihe(n) geschrieben
+  [OK]            tbl_contribution_top     Folie 5
+                  - 5 Zeilen, 4 Spalten geschrieben
+                  - 0 Zellen bedingt formatiert
+  [OK]            tbl_contribution_flop    Folie 5
+                  - 5 Zeilen, 4 Spalten geschrieben
+                  - 10 Zellen bedingt formatiert
+  [OK]            chart_contribution       Folie 5
+                  - Werteachse aus den Daten: 0 bis 0.08, Intervall 0.02
+                  - CI-Farben: 0 Reihe(n), 2 Datenpunkt(e)
+                  - 3 Kategorien, 1 Reihe(n) geschrieben
+  [OK]            chart_asset_classes_history Folie 10
+                  - CI-Farben: 4 Reihe(n), 0 Datenpunkt(e)
+                  - Vorlage hat 2 Reihe(n); ergänzt: [Equities Asia/Emerging markets, Bonds, Commodities, Cash] mit Farben der Palette
+                  - 12 Kategorien, 6 Reihe(n) geschrieben
+  [OK]            tbl_bond_key_figures     Folie 11
+                  - 5 Zeilen, 2 Spalten geschrieben
+  [OK]            chart_bond_rating        Folie 11
+                  - CI-Farben: 0 Reihe(n), 3 Datenpunkt(e)
+                  - 3 Kategorien, 1 Reihe(n) geschrieben
+  [OK]            chart_bond_maturity      Folie 11
+                  - Werteachse aus den Daten: 0 bis 0.5, Intervall 0.1
+                  - 6 Kategorien, 1 Reihe(n) geschrieben
+  [OK]            chart_currencies         Folie 11
+                  - Werteachse aus den Daten: 0 bis 0.6, Intervall 0.1
+                  - 6 Kategorien, 1 Reihe(n) geschrieben
+  [OK]            tbl_stress               Folie 16
+                  - 8 Zeilen, 3 Spalten geschrieben
+                  - 7 Zellen bedingt formatiert
+  [OK]            title_transactions       Folie 23
+                  - 2 Platzhalter ersetzt
+  [OK]            title_transactions       Folie 24
+                  - 2 Platzhalter ersetzt
+  [OK]            title_transactions       Folie 25
+                  - 2 Platzhalter ersetzt
+  [OK]            tbl_transactions         Folie 23
+                  - 12 Zeilen, 7 Spalten geschrieben
+                  - 6 Zellen bedingt formatiert
+  [OK]            tbl_transactions         Folie 24
+                  - 12 Zeilen, 7 Spalten geschrieben
+                  - 6 Zellen bedingt formatiert
+  [OK]            tbl_transactions         Folie 25
+                  - 2 Zeilen, 7 Spalten geschrieben
+                  - 1 Zelle bedingt formatiert
+Prüfungen:
+  [OK]            Risk allocation adds up to 100 %
+                  - Bestanden
+  [OK]            Key figures available for the reporting date
+                  - Bestanden
+Protokoll: MonthlyReport_F001_2026-10-31.report.json
+
+Exit-Code: 1</code></pre>
+  </li>
+  <li>Ergebnis öffnen: <code>examples/MonthlyReport_F001_2026-10-31.pptx</code>. Daneben liegt das Protokoll <code>MonthlyReport_F001_2026-10-31.report.json</code>.</li>
+</ol>
+
+<p>Die Warnungen bei <code>tbl_key_figures</code>, <code>tbl_performance</code> und <code>tbl_annual_returns</code> sind gewollt: Die Vorlage hat weniger Datenzeilen, als die Abfrage liefert (beim Fonds F002 passt es, der Lauf endet ohne Warnung). Die Tabelle wird erweitert, das Layout sollte kurz geprüft werden. Mehrere Zeilen je Binding im Protokoll gehören zu Folgefolien und zu Folien, die je Anteilsklasse vervielfältigt werden.</p>
+
+<h3 id="vorher-nachher">Vorher und nachher</h3>
+<p>Links die Vorlage mit Platzhaltern und Beispieldaten, rechts das Ergebnis des Laufs. Das Ergebnis hat mehr Folien als die Vorlage (Folgefolien, eine Folie je Anteilsklasse, Anhang); ab Folie 14 weichen die Nummern daher ab. Der kleine graue Text am Fuß vieler Folien nennt jeweils die gezeigten Funktionen. Klick auf ein Bild öffnet es in voller Größe.</p>
+
+<div class="shots">
+  <figure><p class="label">Vorlage · Folie 1</p><a href="../images/template-1.png"><img src="../images/template-1.png" alt="Vorlage Folie 1: Titel mit Platzhaltern {fund_name}, {currency} und {asOfDate}" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 1</p><a href="../images/result-1.png"><img src="../images/result-1.png" alt="Ergebnis Folie 1: Global Equity Fund (EUR), Monthly report as of October 31, 2026" loading="lazy"></a></figure>
+  <p class="shot-caption">Text-Bindings: Platzhalter im Titel und in der Fußzeile werden durch Werte aus Abfrage und Laufparametern ersetzt.</p>
+  <figure><p class="label">Vorlage · Folie 2</p><a href="../images/template-2.png"><img src="../images/template-2.png" alt="Vorlage Folie 2: Kennzahlen-Tabelle mit zwei Datenzeilen" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 2</p><a href="../images/result-2.png"><img src="../images/result-2.png" alt="Ergebnis Folie 2: Tabelle mit vier Kennzahlen in Prozent, negative Werte rot" loading="lazy"></a></figure>
+  <p class="shot-caption">Tabellen-Binding: zwei Zeilen ergänzt, Format übernommen, negative Werte rot (<code>rules</code>). Der Kommentar ist manuell gepflegt und bleibt unverändert.</p>
+  <figure><p class="label">Vorlage · Folie 3</p><a href="../images/template-3.png"><img src="../images/template-3.png" alt="Vorlage Folie 3: Liniendiagramm mit Datumsachse und Tabelle mit zwei Zeilen" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 3</p><a href="../images/result-3.png"><img src="../images/result-3.png" alt="Ergebnis Folie 3: tägliche Wertentwicklung über zwölf Monate mit Benchmark, darunter Zeitraum, Performance und Volatilität" loading="lazy"></a></figure>
+  <p class="shot-caption">Tägliche Kurse eines Jahres auf einer Datumsachse, erstes und letztes Datum sind immer beschriftet; die Abfrage indexiert auf 100 (<code>FIRST_VALUE</code>). Darunter Zeitraum, Performance und Volatilität aus derselben Kursreihe.</p>
+  <figure><p class="label">Vorlage · Folie 4</p><a href="../images/template-4.png"><img src="../images/template-4.png" alt="Vorlage Folie 4: Performancetabelle und Liniendiagramm mit Jahresachse" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 4</p><a href="../images/result-4.png"><img src="../images/result-4.png" alt="Ergebnis Folie 4: Performance je Anteilsklasse und Benchmark, Wertentwicklung seit Auflage 2021" loading="lazy"></a></figure>
+  <p class="shot-caption">Performanceübersicht: 1 Monat bis seit Auflage je Anteilsklasse, Benchmark kursiv (Regel mit <code>row</code>), negative Werte rot; darunter rund 1.500 Tageswerte seit Auflage.</p>
+  <figure><p class="label">Vorlage · Folie 5</p><a href="../images/template-5.png"><img src="../images/template-5.png" alt="Vorlage Folie 5: zwei Tabellen mit Platzhalterzeilen und Balkendiagramm" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 5</p><a href="../images/result-5.png"><img src="../images/result-5.png" alt="Ergebnis Folie 5: fünf größte positive und negative Beiträge, Balken je Anlageklasse" loading="lazy"></a></figure>
+  <p class="shot-caption">Performance-Contribution: zwei Tabellen aus derselben Datenbanktabelle (sortiert, <code>FETCH FIRST 5 ROWS ONLY</code>) und Balken mit der Summe je Anlageklasse (<code>GROUP BY</code>).</p>
+  <figure><p class="label">Vorlage · Folie 6</p><a href="../images/template-6.png"><img src="../images/template-6.png" alt="Vorlage Folie 6: Liniendiagramm mit einer Reihe und Kombi-Diagramm aus Säulen und Linie" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 6</p><a href="../images/result-6.png"><img src="../images/result-6.png" alt="Ergebnis Folie 6: drei Linien Fonds, Benchmark und Peergroup; Säulen der Mittelflüsse mit Volumen auf der rechten Achse" loading="lazy"></a></figure>
+  <p class="shot-caption">Lange Form (<code>seriesColumn</code>, <code>valueColumn</code>): Benchmark und Peergroup entstehen aus den Daten, Farben aus <code>colors.json</code> und den Farben der Präsentation (<code>colors</code>). Kombi-Diagramm mit zweiter Achse; die Sprechernotizen erhalten aktuelle Zahlen (<code>target: notes</code>).</p>
+  <figure><p class="label">Vorlage · Folie 7</p><a href="../images/template-7.png"><img src="../images/template-7.png" alt="Vorlage Folie 7: Säulen mit Jahr und Monat als Kategorien und gestapelte Fläche mit zwei Anteilsklassen" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 7</p><a href="../images/result-7.png"><img src="../images/result-7.png" alt="Ergebnis Folie 7: zwölf Monatsrenditen unter den Jahren 2025 und 2026, gestapelte Fläche mit drei Anteilsklassen" loading="lazy"></a></figure>
+  <p class="shot-caption">Zweistufige Kategorien (<code>categoryGroup</code>) mit Achse aus den Daten. Die dritte Anteilsklasse kommt mit dem Lauf hinzu und bekommt die nächste Farbe der Palette.</p>
+  <figure><p class="label">Vorlage · Folie 8</p><a href="../images/template-8.png"><img src="../images/template-8.png" alt="Vorlage Folie 8: Kursdiagramm mit fünf Tagen und Punktdiagramm" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 8</p><a href="../images/result-8.png"><img src="../images/result-8.png" alt="Ergebnis Folie 8: Hoch, Tief und Schluss von zehn Handelstagen; zwölf Punkte Fonds gegen Benchmark" loading="lazy"></a></figure>
+  <p class="shot-caption">Kursdiagramm (Hoch, Tief, Schluss) mit Achse aus den Daten und Rand bezogen auf den Wert (<code>paddingOf: value</code>); Punktdiagramm mit Zahlen als X-Werten.</p>
+  <figure><p class="label">Vorlage · Folie 9</p><a href="../images/template-9.png"><img src="../images/template-9.png" alt="Vorlage Folie 9: Ringdiagramm mit drei Anlageklassen und Balkendiagramm mit drei Sektoren" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 9</p><a href="../images/result-9.png"><img src="../images/result-9.png" alt="Ergebnis Folie 9: Ring mit vier Anlageklassen in CI-Farben, Balken mit neun Sektoren gegen Benchmark" loading="lazy"></a></figure>
+  <p class="shot-caption">Ring und Balken: Farben je Anlageklasse aus <code>colors.json</code> (<code>categories</code>) und je Binding (<code>categoryColors</code>, <code>seriesColors</code>), Datenbeschriftungen (<code>dataLabels</code>, <code>numberFormat</code>), Werteachse aus den Daten ab 0.</p>
+  <figure><p class="label">Vorlage · Folie 10</p><a href="../images/template-10.png"><img src="../images/template-10.png" alt="Vorlage Folie 10: zu 100 % gestapelte Säulen mit zwei Reihen" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 10</p><a href="../images/result-10.png"><img src="../images/result-10.png" alt="Ergebnis Folie 10: zwölf Monate mit sechs Anlageklassen, gestapelt auf 100 %" loading="lazy"></a></figure>
+  <p class="shot-caption">Anlageklassen im Zeitablauf: zu 100 % gestapelte Säulen in langer Form, eine Reihe je Anlageklasse aus den Daten.</p>
+  <figure><p class="label">Vorlage · Folie 11</p><a href="../images/template-11.png"><img src="../images/template-11.png" alt="Vorlage Folie 11: Kennzahlentabelle, Ring und zwei Balkendiagramme" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 11</p><a href="../images/result-11.png"><img src="../images/result-11.png" alt="Ergebnis Folie 11: Anleihenkennzahlen, Rating-Ring, Restlaufzeiten und Währungen" loading="lazy"></a></figure>
+  <p class="shot-caption">Positionierung Anleihen: Kennzahlen als Text, Rating mit eigener Farbe je Stufe (<code>categoryColors</code>), Restlaufzeit und Währungen aus derselben Tabelle mit je eigenem Filter. Chart-Titel bleiben aus der Vorlage.</p>
+  <figure><p class="label">Vorlage · Folie 12</p><a href="../images/template-12.png"><img src="../images/template-12.png" alt="Vorlage Folie 12: Aufzählung mit Platzhaltern, graue Ampel und voller Balken" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 12</p><a href="../images/result-12.png"><img src="../images/result-12.png" alt="Ergebnis Folie 12: zehn größte Positionen mit Links, grüne Ampel, Balken bei 94,3 %" loading="lazy"></a></figure>
+  <p class="shot-caption">Die zehn größten Positionen als Aufzählung mit Links (<code>rows</code>, <code>links</code>), Ampel und Fortschrittsbalken als Form-Bindings (<code>shape</code>).</p>
+  <figure><p class="label">Vorlage · Folie 13</p><a href="../images/template-13.png"><img src="../images/template-13.png" alt="Vorlage Folie 13: Bestandstabelle mit Kopfzeile, zwei Datenzeilen und Summenzeile mit Platzhaltern" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 13</p><a href="../images/result-13.png"><img src="../images/result-13.png" alt="Ergebnis Folie 13: zwölf Aktienpositionen, Anlageklasse verbunden, Summenzeile, Titel Seite 1 von 3" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 14 (Folgefolie)</p><a href="../images/result-14.png"><img src="../images/result-14.png" alt="Ergebnis Folie 14: zwölf weitere Positionen" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 15 (Folgefolie)</p><a href="../images/result-15.png"><img src="../images/result-15.png" alt="Ergebnis Folie 15: Anleihen, Rohstoffe und Liquidität" loading="lazy"></a></figure>
+  <p class="shot-caption">Bestand mit verbundenen Zellen (<code>mergeColumns</code>), Summenzeile (<code>footerRows</code>), Regeln für Zelle und ganze Zeile (<code>row</code> über die nicht angezeigte Spalte <code>esg</code>) und höchstens zwölf Zeilen je Folie (<code>rowsPerSlide</code>, Titel mit <code>{page}</code>/<code>{pages}</code>).</p>
+  <figure><p class="label">Vorlage · Folie 14</p><a href="../images/template-14.png"><img src="../images/template-14.png" alt="Vorlage Folie 14: Torte mit drei Risikoklassen und Stress-Tabelle" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 16</p><a href="../images/result-16.png"><img src="../images/result-16.png" alt="Ergebnis Folie 16: sechs Risikoklassen und acht Stress-Szenarien" loading="lazy"></a></figure>
+  <p class="shot-caption">Risikoklassen und Stress-Szenarien kommen aus zwei Excel-Tabellen derselben Arbeitsmappe (Datenquelle <code>risk</code>); Farben je Risikoklasse aus <code>colors.json</code>.</p>
+  <figure><p class="label">Vorlage · Folie 15</p><a href="../images/template-15.png"><img src="../images/template-15.png" alt="Vorlage Folie 15: Blasendiagramm mit drei Blasen und Netzdiagramm mit zwei Reihen" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 17</p><a href="../images/result-17.png"><img src="../images/result-17.png" alt="Ergebnis Folie 17: sieben Blasen der Peergroup, Netz mit Profil von Fonds und Benchmark" loading="lazy"></a></figure>
+  <p class="shot-caption">Blasendiagramm: X aus <code>category</code>, Y aus <code>series</code>, Größe aus <code>mapping.size</code>. Netzdiagramm mit eigener Farbe für die Reihe „Fonds“ (<code>seriesColors</code>).</p>
+  <figure><p class="label">Vorlage · Folie 16</p><a href="../images/template-16.png"><img src="../images/template-16.png" alt="Vorlage Folie 16: Warnhinweis mit Platzhalter für den Drawdown" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 18</p><a href="../images/result-18.png"><img src="../images/result-18.png" alt="Ergebnis Folie 18: Warnhinweis mit Drawdown -7,6 %" loading="lazy"></a></figure>
+  <p class="shot-caption">Folie nur bei Bedarf (<code>slide</code>, Standard <code>remove</code>): Sie bleibt, weil der Drawdown über 5 % liegt; beim Fonds F002 entfällt sie.</p>
+  <figure><p class="label">Vorlage · Folie 17</p><a href="../images/template-17.png"><img src="../images/template-17.png" alt="Vorlage Folie 17: Tabelle mit drei Spalten Anteilsklasse, Jahr, Jahr" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 19</p><a href="../images/result-19.png"><img src="../images/result-19.png" alt="Ergebnis Folie 19: Tabelle mit fünf Spalten für die Jahre 2022 bis 2025, negative Werte rot" loading="lazy"></a></figure>
+  <p class="shot-caption">Spalten nach dem Ergebnis (<code>dynamicColumns</code>) aus einer CSV-Datei (Datenquelle <code>returns</code>); die Kopfzeile trägt die Spaltennamen der Abfrage.</p>
+  <figure><p class="label">Vorlage · Folie 18</p><a href="../images/template-18.png"><img src="../images/template-18.png" alt="Vorlage Folie 18: Platzhalter für Anteilsklasse, Logo, Rendite, Ziel, Schaltfläche Factsheet und Hinweis Currency hedged" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 20</p><a href="../images/result-20.png"><img src="../images/result-20.png" alt="Ergebnis Folie 20: Anteilsklasse A mit Fondslogo, Rendite grün, Ziel 6,0 %" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 21 (Kopie)</p><a href="../images/result-21.png"><img src="../images/result-21.png" alt="Ergebnis Folie 21: Anteilsklasse I" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 22 (Kopie)</p><a href="../images/result-22.png"><img src="../images/result-22.png" alt="Ergebnis Folie 22: Anteilsklasse USD hedged mit Hinweis Currency hedged" loading="lazy"></a></figure>
+  <p class="shot-caption">Eine Folie je Anteilsklasse (<code>slide</code> mit <code>mode: repeat</code>); die Spalten der Zeile sind Parameter der übrigen Bindings. Logo als SVG (<code>image</code>), Ziel aus festen Werten (Datenquelle <code>targets</code> vom Typ <code>inline</code>), Text grün oder rot nach Regel, Link auf der Schaltfläche (<code>link</code>) und „Currency hedged“ nur bei abgesicherten Klassen (Regel <code>hidden</code>).</p>
+  <figure><p class="label">Vorlage · Folie 19</p><a href="../images/template-19.png"><img src="../images/template-19.png" alt="Vorlage Folie 19: Transaktionstabelle mit einer Datenzeile" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 23</p><a href="../images/result-23.png"><img src="../images/result-23.png" alt="Ergebnis Folie 23: zwölf Transaktionen, Verkäufe rot, Titel Seite 1 von 3" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 24 (Folgefolie)</p><a href="../images/result-24.png"><img src="../images/result-24.png" alt="Ergebnis Folie 24: zwölf weitere Transaktionen" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 25 (Folgefolie)</p><a href="../images/result-25.png"><img src="../images/result-25.png" alt="Ergebnis Folie 25: letzte Transaktionen" loading="lazy"></a></figure>
+  <p class="shot-caption">Anhang: Transaktionen der letzten drei Monate über mehrere Folien (<code>rowsPerSlide</code>), Verkäufe mit negativem Gegenwert rot.</p>
+  <figure><p class="label">Ergebnis · Folie 26 (Anhang)</p><a href="../images/result-26.png"><img src="../images/result-26.png" alt="Ergebnis Folie 26: angehängte Folie Important information" loading="lazy"></a></figure>
+  <p class="shot-caption">Angehängt aus <code>Disclaimer.pptx</code> (<code>append</code>).</p>
+</div>
+
+<nav class="pager"><a class="next" href="user-interface.html"><small>Weiter</small>Oberfläche</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

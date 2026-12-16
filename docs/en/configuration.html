@@ -1,0 +1,891 @@
+<!-- Generated from ppt-updater-docs/src/site/en.html by ./gradlew docs – do not edit -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration – PPT Updater</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="alternate" hreflang="de" href="../de/configuration.html">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body data-page="configuration">
+<header class="titlebar">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0-SNAPSHOT</span></a>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Language"><a href="configuration.html" hreflang="en" aria-current="page">English</a><a href="../de/configuration.html" hreflang="de">Deutsch</a></nav>
+  <button class="theme-toggle" type="button" title="Light/Dark">Light/Dark</button>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="Contents">
+  <p class="sidebar-title">Manual</p>
+  <div class="toc">
+    <ol>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="user-interface.html">User interface</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="tutorial.html">Tutorial</a></li>
+      <li class="current"><a href="configuration.html" aria-current="page">Configuration</a>
+        <ol>
+          <li><a href="#datasources">Data sources</a></li>
+          <li><a href="#presentation">Presentation</a></li>
+          <li><a href="#parameters">Run parameters</a></li>
+          <li><a href="#checks">Checks</a></li>
+          <li><a href="#series">Series run</a></li>
+          <li><a href="#query-library">Query library</a></li>
+          <li><a href="#format-version">Format version and updates</a></li>
+        </ol>
+      </li>
+      <li><a href="bindings.html">Bindings</a></li>
+      <li><a href="formats.html">Number and date formats</a></li>
+      <li><a href="run-report.html">Run and report</a></li>
+      <li><a href="cli.html">Command line</a></li>
+      <li><a href="messages-faq.html">Messages and FAQ</a></li>
+      <li><a href="operation.html">Operation and security</a></li>
+      <li><a href="changes.html">Changes</a></li>
+    </ol>
+    <p class="group">For IT departments</p>
+    <ol>
+      <li><a href="it-handbook.html">IT handbook</a></li>
+    </ol>
+  </div>
+  <p class="sidebar-links"><a href="https://github.com/karlkauc/ppt-updater">GitHub</a> · <a href="https://github.com/karlkauc/ppt-updater/releases">Download</a></p>
+</nav>
+
+<main>
+<div class="content">
+
+<h1 id="configuration">Configuration</h1>
+
+<p>The configuration consists of JSON files that can be versioned and shared without credentials:</p>
+<ul>
+  <li>one central file with all <a href="#datasources">data sources</a> (default name <code>datasources.json</code>),</li>
+  <li>one file per <a href="#presentation">presentation</a>,</li>
+  <li>optionally one or more <a href="#query-library">query libraries</a> with reusable SQL queries.</li>
+</ul>
+<p>Unknown fields are an error, so typos such as <code>querry</code> are caught immediately. The message names line, column and the allowed fields.</p>
+
+<h3 id="datasources">Data sources</h3>
+<p>All presentations share the same data sources. Relational databases are supported via JDBC (type <code>jdbc</code>, the default); drivers for <strong>PostgreSQL</strong> and <strong>Oracle</strong> are included, plus <strong>H2</strong> for the demo. In addition, <a href="#files">Excel and CSV files</a> (type <code>excel</code> or <code>csv</code>), <a href="#rest">REST interfaces</a> with JSON responses (type <code>rest</code>) and <a href="#fixed-values">fixed values</a> directly in the configuration (type <code>inline</code>) can be used. All kinds are queried the same way: with SQL and parameters such as <code>:asOfDate</code>.</p>
+<pre class="code"><code>{
+  "formatVersion": 1,
+  "datasources": [
+    {
+      "id": "funddata",
+      "description": "Fund database (PostgreSQL)",
+      "jdbcUrl": "jdbc:postgresql://db-host:5432/fund",
+      "user": "report_reader",
+      "passwordEnv": "PPT_FUNDDATA_PASSWORD"
+    },
+    {
+      "id": "risk",
+      "description": "Risk system (Oracle)",
+      "jdbcUrl": "jdbc:oracle:thin:@//ora-host:1521/RISK",
+      "user": "REPORT_RO",
+      "passwordEnv": "PPT_RISK_PASSWORD",
+      "queryTimeoutSeconds": 120
+    },
+    {
+      "id": "returns",
+      "description": "Annual returns (CSV export of performance measurement)",
+      "type": "csv",
+      "file": {
+        "path": "exports/annual-returns.csv",
+        "table": "annual_returns"
+      }
+    },
+    {
+      "id": "targets",
+      "description": "Target values per share class (maintained by hand)",
+      "type": "inline",
+      "tables": {
+        "targets": {
+          "columns": ["fund", "share_class", "target", "sri"],
+          "rows": [
+            ["F001", "A", 0.06, 4],
+            ["F001", "I", 0.065, 4],
+            ["F001", "USD hedged", 0.055, 4],
+            ["F002", "A", 0.02, 2]
+          ]
+        }
+      }
+    }
+  ]
+}</code></pre>
+
+<div class="table-wrap"><table>
+  <tr><th>Field</th><th>Required</th><th>Meaning</th></tr>
+  <tr><td><code>id</code></td><td>yes</td><td>Unique ID that bindings refer to via <code>source</code>.</td></tr>
+  <tr><td><code>description</code></td><td>no</td><td>Description for humans.</td></tr>
+  <tr><td><code>type</code></td><td>no</td><td>Kind of data source: <code>jdbc</code> (default) for a database, <code>excel</code> or <code>csv</code> for a <a href="#files">file</a>, <code>rest</code> for a <a href="#rest">REST interface</a>, or <code>inline</code> for <a href="#fixed-values">fixed values</a>. In the UI: <em>Type</em>.</td></tr>
+  <tr><td><code>jdbcUrl</code></td><td>for <code>jdbc</code></td><td>JDBC URL, e.g. <code>jdbc:postgresql://host:5432/db</code>, <code>jdbc:oracle:thin:@//host:1521/SERVICE</code>, <code>jdbc:sqlserver://host:1433;databaseName=db;encrypt=true</code> or <code>jdbc:mariadb://host:3306/db</code> (also for MySQL). Drivers for other databases (e.g. DB2) go as JAR files into the folder <code>drivers</code> next to <code>datasources.json</code>; they are loaded at start. A password in the URL (<code>password=</code>, <code>user/password@</code>) is rejected. H2 files may be given relative to <code>datasources.json</code>, starting with <code>./</code> or <code>../</code>, e.g. <code>jdbc:h2:file:./datenbank/fund</code>; likewise <code>RUNSCRIPT FROM './daten.sql'</code>. This way, the workspace including its database can be copied to another computer.</td></tr>
+  <tr><td><code>user</code></td><td>no</td><td>User name (database or REST authentication <code>basic</code>).</td></tr>
+  <tr><td><code>passwordEnv</code></td><td>no</td><td>Name of the <strong>environment variable</strong> that holds the password. The password itself is never stored in the file; a <code>password</code> field is rejected.</td></tr>
+  <tr><td><code>queryTimeoutSeconds</code></td><td>no</td><td>Maximum duration of a query and of establishing the connection, in seconds. Default: 60.</td></tr>
+  <tr><td><code>maxRows</code></td><td>no</td><td>Maximum number of rows per query. If a query returns more, the binding fails with a message instead of filling the memory. Default: 100,000.</td></tr>
+  <tr><td><code>maxConnections</code></td><td>no</td><td>Maximum number of concurrent connections (and thus queries) per run, 1–64; default 4, <code>1</code> = queries one after another. H2 in memory and addresses with <code>INIT</code> always use one connection. In the UI: <em>Concurrent connections</em>.</td></tr>
+  <tr><td><code>tables</code></td><td>for <code>inline</code></td><td>Tables with fixed values: per name an object with <code>columns</code> (column names) and <code>rows</code> (rows with one value per column). See <a href="#fixed-values">Fixed values</a>.</td></tr>
+  <tr><td><code>file</code></td><td>for <code>excel</code>, <code>csv</code></td><td>The file: <code>path</code> (required, absolute or relative to <code>datasources.json</code>), for CSV also <code>delimiter</code>, <code>charset</code>, <code>decimalComma</code> and <code>table</code>. See <a href="#files">Excel and CSV files</a>.</td></tr>
+  <tr><td><code>rest</code></td><td>for <code>rest</code></td><td>The interface: <code>baseUrl</code> (required), <code>auth</code>, <code>authHeader</code>, <code>proxy</code> and <code>endpoints</code> (required, one endpoint per table name with <code>path</code> and <code>rowsPath</code>). See <a href="#rest">REST interfaces</a>.</td></tr>
+</table></div>
+
+<h4 id="files">Excel and CSV files</h4>
+<p>Data that exists as an Excel workbook or CSV export can be used directly as a data source. Like <a href="#fixed-values">fixed values</a>, it is loaded into an in-memory database on the first query of a run and queried with SQL. Every run reads the file again, so changes take effect immediately.</p>
+<pre class="code"><code>{ "id": "planning", "type": "excel", "file": { "path": "data/planning.xlsx" } }
+{ "id": "export",   "type": "csv",   "file": { "path": "data/export.csv", "table": "volume" } }</code></pre>
+<pre class="code"><code>SELECT target FROM targets WHERE fund = :fundId
+SELECT SUM(volume) AS total FROM volume</code></pre>
+<p><strong>Excel</strong> (<code>.xlsx</code>, <code>.xlsm</code>, <code>.xls</code>):</p>
+<ul>
+  <li>Every sheet is a table named after the sheet. The first non-empty row holds the column names, the data starts below; empty rows are skipped. The table may start anywhere on the sheet, e.g. at B2.</li>
+  <li>Every <strong>Excel table</strong> (“Format as Table”) is an additional table with its own name, without the totals row. If it has the same name as a sheet, the Excel table wins. Excel tables are the safest choice when a sheet contains headings or notes besides the data.</li>
+  <li>Every <strong>named range</strong> of the workbook (<em>Formulas → Name Manager</em>, scope “Workbook”) is also a table with its name: first row = column names, the data below. Whole columns such as <code>$A:$C</code> are read up to the last used row. A name for a <strong>single cell</strong> (e.g. <code>Stichtag</code>) yields one row with the column <code>VALUE</code>: <code>SELECT value FROM asOfDate</code>. For equal names: Excel table before named range before sheet. Skipped (noted in the log) are names scoped to one sheet, constants, multiple ranges, references to <code>#REF!</code> and dynamic names from formulas such as <code>OFFSET</code>; use an Excel table for growing ranges.</li>
+  <li>Numbers, dates, texts and booleans keep their type. For formulas, the value Excel last saved applies; the app does not recalculate.</li>
+</ul>
+<p><strong>CSV</strong>: one table, first line = column names, fields optionally in quotation marks. Numbers such as <code>1.234,5</code>, whole numbers and dates such as <code>31.12.2026</code> or <code>2026-12-31</code> are recognized, everything else is text. Settings in <code>file</code>:</p>
+<div class="table-wrap"><table>
+  <tr><th>Field</th><th>Meaning</th></tr>
+  <tr><td><code>delimiter</code></td><td>Delimiter, e.g. <code>;</code>, <code>,</code>, <code>|</code> or <code>\t</code> for tab. If omitted, the most frequent of these characters in the first line. In the UI: <em>Delimiter</em>.</td></tr>
+  <tr><td><code>charset</code></td><td>Character set, e.g. <code>UTF-8</code> or <code>windows-1252</code>. If omitted, UTF-8 and, if the file is not valid UTF-8, windows-1252 (CSV from Excel on Windows). In the UI: <em>Character set</em>.</td></tr>
+  <tr><td><code>decimalComma</code></td><td><code>true</code>: decimal comma (<code>1.234,5</code>), <code>false</code>: decimal point (<code>1,234.5</code>). If omitted, decimal comma with delimiter <code>;</code>, otherwise decimal point. In the UI: <em>Decimal separator</em>.</td></tr>
+  <tr><td><code>table</code></td><td>Table name in queries; if omitted, the file name without extension (<code>Export Funds.csv</code> becomes <code>EXPORT_FUNDS</code>). In the UI: <em>Table name</em>.</td></tr>
+</table></div>
+<p>Names, column types and limits as for <a href="#fixed-values">fixed values</a>. The file is only read; if it is currently open in Excel, the last saved state applies.</p>
+
+<h4 id="rest">REST interfaces</h4>
+<p>Internal interfaces that return JSON can be queried with SQL, too. Every endpoint becomes a table with its name. Run parameters such as <code>:fundId</code> in the path are filled in during a run (URL-encoded, dates as <code>YYYY-MM-DD</code>):</p>
+<pre class="code"><code>{
+  "id": "kpi-api",
+  "type": "rest",
+  "rest": {
+    "baseUrl": "https://intranet.example/api/v1",
+    "auth": "bearer",
+    "endpoints": {
+      "kpis":  { "path": "/funds/:fundId/kpis?asOf=:asOfDate", "rowsPath": "data.items" },
+      "funds": { "path": "/funds" }
+    }
+  },
+  "passwordEnv": "PPT_KPI_TOKEN"
+}</code></pre>
+<pre class="code"><code>SELECT name, value FROM kpis WHERE value IS NOT NULL ORDER BY name</code></pre>
+<div class="table-wrap"><table>
+  <tr><th>Field</th><th>Meaning</th></tr>
+  <tr><td><code>baseUrl</code></td><td>Base address with <code>http://</code> or <code>https://</code>. In the UI: <em>Address</em>.</td></tr>
+  <tr><td><code>endpoints</code></td><td>One endpoint per table name: <code>path</code> relative to <code>baseUrl</code>, optionally with <code>:parameter</code>; <code>rowsPath</code> is the way to the rows in the response, separated by dots (e.g. <code>data.items</code>); if omitted, the whole response. In the UI: <em>Endpoints</em>, one line <code>name = path | rows</code> each.</td></tr>
+  <tr><td><code>auth</code></td><td>Authentication: <code>none</code> (default), <code>basic</code> (user from <code>user</code> and password), <code>bearer</code> (token as <code>Authorization: Bearer …</code>) or <code>header</code> (token in the header <code>authHeader</code>). Password or token come from the password store or <code>passwordEnv</code> as for databases (see <a href="#passwords">Passwords</a>). In the UI: <em>Authentication</em>.</td></tr>
+  <tr><td><code>authHeader</code></td><td>For <code>header</code>: name of the header, e.g. <code>X-API-Key</code>. In the UI: <em>Header</em>.</td></tr>
+  <tr><td><code>proxy</code></td><td>Proxy for the requests: without a value or <code>system</code> the proxy setting of Windows (Internet Options) or the system, <code>none</code> directly without a proxy, otherwise <code>host:port</code>, e.g. <code>proxy.firma.local:8080</code>. Proxies requiring authentication (HTTP 407) are not supported; Java evaluates automatic configuration scripts (PAC) only partly, so enter the proxy explicitly in that case. In the UI: <em>Proxy</em>.</td></tr>
+</table></div>
+<ul>
+  <li><strong>Response:</strong> a list of objects yields one row per object, a list of simple values one column <code>VALUE</code>, a single object one row. Nested objects become columns such as <code>DETAIL_YTD</code> (from <code>detail.ytd</code>), lists inside an object stay JSON text. Names such as <code>asOf</code> become <code>AS_OF</code>.</li>
+  <li><strong>Calls:</strong> only endpoints whose name appears in the query are called, and the same address only once per run. <code>queryTimeoutSeconds</code> applies to every call.</li>
+  <li><strong>Security:</strong> with authentication, only <code>https</code> is allowed (except <code>localhost</code>). Credentials in the address (e.g. <code>?apikey=…</code>) are rejected. Redirects are not followed so that credentials do not go to another server. Only <code>GET</code> requests are sent.</li>
+  <li><strong>Errors</strong> name endpoint, address, HTTP status and the beginning of the response, e.g. “HTTP 401 … Check the credentials”.</li>
+</ul>
+
+<h4 id="duckdb">DuckDB: SQL directly on CSV and Parquet files</h4>
+<p>If you prefer to address files directly in SQL, e.g. many CSV files at once or Parquet files from a data lake, <a href="https://duckdb.org/">DuckDB</a> can be used as an ordinary JDBC data source. The driver is not shipped (about 80 MB) but added when needed:</p>
+<ol>
+  <li>Download the JAR file <code>duckdb_jdbc-&lt;version&gt;.jar</code> from <a href="https://central.sonatype.com/artifact/org.duckdb/duckdb_jdbc">Maven Central</a>. It contains the native parts for Windows, Linux and macOS.</li>
+  <li>Put the file into the folder <code>drivers</code> next to <code>datasources.json</code> and restart the app.</li>
+  <li>Create a data source of type <code>jdbc</code>:</li>
+</ol>
+<pre class="code"><code>{ "id": "duckdb", "jdbcUrl": "jdbc:duckdb:;autoinstall_known_extensions=false;autoload_known_extensions=false" }</code></pre>
+<pre class="code"><code>SELECT fund, SUM(volume) AS volume
+FROM read_csv('C:/Data/Exports/*.csv')
+WHERE as_of = :asOfDate
+GROUP BY fund
+
+SELECT * FROM read_parquet('C:/Data/kpis.parquet') WHERE fund_id = :fundId</code></pre>
+<ul>
+  <li><code>jdbc:duckdb:</code> is an in-memory database; every query reads the files itself. Paths in the query are relative to the app’s start directory, so absolute paths are the better choice.</li>
+  <li>The options <code>autoinstall_known_extensions=false</code> and <code>autoload_known_extensions=false</code> prevent DuckDB from downloading extensions from the internet. CSV and Parquet are built in; DuckDB only reads Excel files with an extension – use the type <a href="#files"><code>excel</code></a> for that instead.</li>
+  <li>DuckDB cannot switch a connection to read-only afterwards. The app notes this in the log and then relies on the read-only check of the queries: only single <code>SELECT</code>/<code>WITH</code> queries; <code>COPY</code> or <code>INSTALL</code> are rejected.</li>
+</ul>
+
+<h4 id="fixed-values">Fixed values</h4>
+<p>Values that are not stored in any database, e.g. targets, thresholds or comments, can be kept directly in <code>datasources.json</code>. They are loaded into an in-memory database (H2) on the first query and queried with SQL like a database, including filters, joins and parameters:</p>
+<pre class="code"><code>{
+  "id": "targets",
+  "type": "inline",
+  "tables": {
+    "targets": {
+      "columns": ["fund", "target", "as_of"],
+      "rows": [["F001", 5.0, "2026-12-31"], ["F002", 4.2, "2026-12-31"]]
+    }
+  }
+}</code></pre>
+<pre class="code"><code>SELECT target FROM targets WHERE fund = :fundId</code></pre>
+<ul>
+  <li><strong>Values:</strong> number, text, <code>true</code>/<code>false</code> or <code>null</code>. Texts in the format <code>YYYY-MM-DD</code> become dates if the whole column looks like that. Columns with only whole numbers become integers, mixed columns become text.</li>
+  <li><strong>Names:</strong> table and column names become simple SQL names: upper case, umlauts transcribed, camel-case word boundaries and other characters replaced by <code>_</code>; e.g. <code>Targets 2025</code> becomes the table <code>TARGETS_2025</code> and <code>asOf</code> the column <code>AS_OF</code>. Case does not matter in queries. Columns such as <code>value</code> or <code>year</code> need no quotation marks.</li>
+  <li><strong>Limits:</strong> <code>queryTimeoutSeconds</code> and <code>maxRows</code> apply as for databases. <code>jdbcUrl</code> is not allowed; <code>user</code>, <code>passwordEnv</code> and <code>maxConnections</code> have no effect (there is always a single connection so that the values are loaded only once).</li>
+</ul>
+
+<h4 id="passwords">Passwords</h4>
+<p>Passwords are never stored in the configuration. For each connection the app looks for the password in this order:</p>
+<ol>
+  <li><strong>Environment variable</strong>, if <code>passwordEnv</code> is given. If the variable is missing, the connection fails with a clear message.</li>
+  <li><strong>Windows Credential Manager</strong>: entry “PPT Updater/&lt;data source ID&gt;” of the current Windows user. Create it via <a href="user-interface.html#ui-datasources">Data Sources → Store Password</a> or <a href="cli.html#cmd-password"><code>ppt-updater password set</code></a>. The entries appear in the Control Panel under “Credential Manager → Windows Credentials”.</li>
+  <li><strong>No password</strong>, e.g. with Windows authentication at the database or in the demo.</li>
+</ol>
+<p>Setting an environment variable, e.g. on Windows (PowerShell) or Linux:</p>
+<pre class="code"><code>$env:PPT_FUNDDATA_PASSWORD = "…"      # PowerShell
+export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
+
+<details>
+  <summary>Demo data sources (<code>examples/datasources-demo.json</code>)</summary>
+<pre class="code"><code>{
+  "formatVersion": 1,
+  "datasources": [
+    {
+      "id": "funddata",
+      "description": "Demo: in-memory H2 with sample data (run from the project folder)",
+      "jdbcUrl": "jdbc:h2:mem:funddata;INIT=RUNSCRIPT FROM 'examples/sample-database.sql'"
+    },
+    {
+      "id": "risk",
+      "description": "Demo: Excel export of the risk system",
+      "type": "excel",
+      "file": {
+        "path": "sample-risk.xlsx"
+      }
+    },
+    {
+      "id": "returns",
+      "description": "Demo: CSV export of the annual returns",
+      "type": "csv",
+      "file": {
+        "path": "sample-annual-returns.csv",
+        "table": "annual_returns"
+      }
+    },
+    {
+      "id": "targets",
+      "description": "Demo: fixed target values per share class",
+      "type": "inline",
+      "tables": {
+        "targets": {
+          "columns": ["fund", "share_class", "target", "sri"],
+          "rows": [
+            ["F001", "A", 0.06, 4],
+            ["F001", "I", 0.065, 4],
+            ["F001", "USD hedged", 0.055, 4],
+            ["F002", "A", 0.02, 2]
+          ]
+        }
+      }
+    }
+  ]
+}</code></pre>
+  <p>The demo uses two kinds of data sources: <code>funddata</code> is an in-memory H2 database into which H2 loads the script <code>examples/sample-database.sql</code> when connecting. <code>risk</code> is the Excel workbook <code>examples/sample-risk.xlsx</code>, an export of a risk system: there is a heading above the data, so the pie chart and the check query the Excel table <code>risk_allocation</code>, not the sheet (see <a href="#files">Excel and CSV files</a>).</p>
+</details>
+
+<h3 id="presentation">Presentation</h3>
+<p>One file per presentation describes the template, output file, run parameters and bindings. The complete example from <code>examples/monthly-report.json</code>:</p>
+<pre class="code"><code>{
+  "formatVersion": 1,
+  "name": "Fund Monthly Report",
+  "template": "MonthlyReport_Template.pptx",
+  "output": "MonthlyReport_{fundId}_{asOfDate}.pptx",
+  "locale": "en-US",
+  "parameters": {
+    "asOfDate": "date",
+    "fundId": "string"
+  },
+  "bindings": [
+    {
+      "shape": "txt_as_of_date",
+      "type": "text"
+    },
+    {
+      "shape": "txt_fund_name",
+      "type": "text",
+      "libraryQuery": "funds/master-data"
+    },
+    {
+      "shape": "txt_footer",
+      "type": "text",
+      "libraryQuery": "funds/master-data"
+    },
+    {
+      "shape": "tbl_key_figures",
+      "type": "table",
+      "source": "funddata",
+      "query": "SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY sort_order",
+      "columns": ["label", "value_month:#,##0.00 %", "value_ytd:#,##0.00 %"],
+      "headerRows": 1,
+      "rules": ["value_month &lt; 0: color=C00000", "value_ytd &lt; 0: color=C00000"]
+    },
+    {
+      "shape": "chart_performance",
+      "type": "chart",
+      "source": "funddata",
+      "query": "SELECT p.nav_date, p.nav / FIRST_VALUE(p.nav) OVER (ORDER BY p.nav_date) * 100 AS nav, p.benchmark / FIRST_VALUE(p.benchmark) OVER (ORDER BY p.nav_date) * 100 AS benchmark FROM fund_performance p JOIN fund_period_return r ON r.fund_id = p.fund_id AND r.as_of = :asOfDate AND r.share_class = 'A' WHERE p.fund_id = :fundId AND p.nav_date &gt;= r.from_1y AND p.nav_date &lt;= :asOfDate ORDER BY p.nav_date",
+      "mapping": { "category": "nav_date", "series": ["nav", "benchmark"] },
+      "axis": { "scale": "data", "format": "0" }
+    },
+    {
+      "shape": "chart_risk",
+      "type": "chart",
+      "source": "risk",
+      "libraryQuery": "risk/risk-classes",
+      "mapping": { "category": "risk_class", "series": ["share"] },
+      "dataLabels": "percent",
+      "numberFormat": "0 %",
+      "altText": "Risk classes as of {asOfDate}"
+    },
+    {
+      "shape": "txt_positions",
+      "type": "text",
+      "libraryQuery": "holdings/top-positions",
+      "rows": "paragraphs",
+      "links": { "position": "info_url" }
+    },
+    {
+      "shape": "light_status",
+      "type": "shape",
+      "libraryQuery": "funds/status",
+      "rules": ["status = 'green': fill=4D9078", "status = 'yellow': fill=E0A800", "status = 'red': fill=C00000"]
+    },
+    {
+      "shape": "bar_ratio",
+      "type": "shape",
+      "libraryQuery": "funds/status",
+      "size": { "column": "invested", "max": 1 }
+    },
+    {
+      "shape": "txt_ratio",
+      "type": "text",
+      "libraryQuery": "funds/status"
+    },
+    {
+      "shape": "txt_comment",
+      "type": "text",
+      "manual": true
+    },
+    {
+      "shape": "chart_asset_classes",
+      "type": "chart",
+      "libraryQuery": "holdings/asset-classes",
+      "mapping": { "category": "asset_class", "series": ["share"] },
+      "categoryColors": { "Commodities": "E07A2E" },
+      "dataLabels": "percent",
+      "numberFormat": "0 %"
+    },
+    {
+      "shape": "chart_sectors",
+      "type": "chart",
+      "source": "funddata",
+      "query": "SELECT sector, fund_weight, benchmark_weight FROM fund_sector WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY sort_order DESC",
+      "mapping": { "category": "sector", "series": ["fund_weight", "benchmark_weight"] },
+      "seriesColors": { "Fund": "1F4E79" },
+      "dataLabels": "value",
+      "numberFormat": "0 %",
+      "axis": { "scale": "data", "includeZero": true, "format": "0 %" }
+    },
+    {
+      "shape": "chart_comparison",
+      "type": "chart",
+      "libraryQuery": "performance/comparison",
+      "mapping": { "category": "value_date:MMM yy", "seriesColumn": "series_name", "valueColumn": "index_value" },
+      "axis": { "scale": "data", "padding": 0.05, "format": "0.0" }
+    },
+    {
+      "shape": "chart_flows",
+      "type": "chart",
+      "libraryQuery": "funds/flows",
+      "mapping": { "category": "month_end:MMM yy", "series": ["net_flow", "volume"] },
+      "axis": { "scale": "data", "includeZero": true, "format": "#,##0" }
+    },
+    {
+      "shape": "txt_source",
+      "type": "text",
+      "target": "notes",
+      "source": "funddata",
+      "query": "SELECT MAX(CASE WHEN series_name = 'Fund' THEN index_value END) - 100 AS fund, MAX(CASE WHEN series_name = 'Benchmark' THEN index_value END) - 100 AS benchmark FROM fund_comparison WHERE fund_id = :fundId AND value_date = :asOfDate"
+    },
+    {
+      "shape": "chart_monthly_returns",
+      "type": "chart",
+      "libraryQuery": "performance/monthly-returns",
+      "mapping": { "category": "month_name", "categoryGroup": "year_no", "series": ["fund_return", "benchmark_return"] },
+      "axis": { "scale": "data", "includeZero": true, "format": "0 %" }
+    },
+    {
+      "shape": "chart_volume",
+      "type": "chart",
+      "source": "funddata",
+      "query": "SELECT month_end, class_a AS \"Class A\", class_i AS \"Class I\", class_usd AS \"Class USD hedged\" FROM fund_class_volume WHERE fund_id = :fundId AND month_end &lt;= :asOfDate ORDER BY month_end",
+      "mapping": { "category": "month_end:MMM yy", "series": ["Class A", "Class I", "Class USD hedged"] },
+      "axis": { "scale": "auto", "format": "#,##0" }
+    },
+    {
+      "shape": "chart_risk_return",
+      "type": "chart",
+      "libraryQuery": "funds/peer-group",
+      "mapping": { "category": "volatility", "series": ["return_1y"], "size": "volume" },
+      "axis": { "scale": "data", "includeZero": true, "format": "0.0 %" }
+    },
+    {
+      "shape": "chart_profile",
+      "type": "chart",
+      "libraryQuery": "funds/profile",
+      "mapping": { "category": "dimension", "series": ["fund_score", "benchmark_score"] },
+      "seriesColors": { "Fund": "E07A2E" },
+      "axis": { "min": 0, "max": 5, "majorUnit": 1, "format": "0" }
+    },
+    {
+      "shape": "chart_price",
+      "type": "chart",
+      "libraryQuery": "performance/price-range",
+      "mapping": { "category": "price_date:dd.MM.", "series": ["high", "low", "close"] },
+      "axis": { "scale": "data", "padding": 0.002, "paddingOf": "value", "format": "0.0" }
+    },
+    {
+      "shape": "chart_dispersion",
+      "type": "chart",
+      "libraryQuery": "performance/monthly-returns",
+      "mapping": { "category": "benchmark_return", "series": ["fund_return"] },
+      "dataLabels": "none",
+      "axis": { "scale": "data", "format": "0.0 %" }
+    },
+    {
+      "shape": "title_positions",
+      "type": "text"
+    },
+    {
+      "shape": "tbl_positions",
+      "type": "table",
+      "libraryQuery": "funds/positions",
+      "columns": ["asset_class", "position", "isin", "weight:0.0 %", "market_value:#,##0.0"],
+      "headerRows": 1,
+      "footerRows": 1,
+      "mergeColumns": ["asset_class"],
+      "rowsPerSlide": 12,
+      "rules": ["esg = 'no': color=6B7280, italic, row", "weight &gt;= 0.05: bold, fill=DCEBF3"]
+    },
+    {
+      "shape": "tbl_annual_returns",
+      "type": "table",
+      "source": "returns",
+      "query": "SELECT share_class AS \"Share class\", year_2022 AS \"2022\", year_2023 AS \"2023\", year_2024 AS \"2024\", year_2025 AS \"2025\" FROM annual_returns WHERE fund = :fundId ORDER BY share_class",
+      "dynamicColumns": true,
+      "rules": [
+        "2022 &lt; 0: color=C00000",
+        "2023 &lt; 0: color=C00000",
+        "2024 &lt; 0: color=C00000",
+        "2025 &lt; 0: color=C00000"
+      ],
+      "columns": ["Share class", "2022:0.0", "2023:0.0", "2024:0.0", "2025:0.0"]
+    },
+    {
+      "shape": "txt_class",
+      "type": "slide",
+      "mode": "repeat",
+      "libraryQuery": "funds/share-classes"
+    },
+    {
+      "shape": "txt_class",
+      "type": "text",
+      "libraryQuery": "funds/share-class"
+    },
+    {
+      "shape": "txt_class_return",
+      "type": "text",
+      "source": "funddata",
+      "query": "SELECT r_ytd AS return_ytd FROM fund_period_return WHERE fund_id = :fundId AND as_of = :asOfDate AND share_class = :share_class",
+      "rules": ["return_ytd &lt; 0: color=C00000", "return_ytd &gt;= 0: color=4D9078"]
+    },
+    {
+      "shape": "txt_target",
+      "type": "text",
+      "source": "targets",
+      "query": "SELECT target, sri FROM targets WHERE fund = :fundId AND share_class = :share_class"
+    },
+    {
+      "shape": "img_logo",
+      "type": "image",
+      "source": "funddata",
+      "query": "SELECT logo FROM fund_share_class WHERE fund_id = :fundId AND share_class = :share_class",
+      "altText": "Logo {fundId}"
+    },
+    {
+      "shape": "btn_factsheet",
+      "type": "shape",
+      "libraryQuery": "funds/share-class",
+      "link": "factsheet_url"
+    },
+    {
+      "shape": "badge_hedging",
+      "type": "shape",
+      "libraryQuery": "funds/share-class",
+      "rules": ["hedged = 'no': hidden"]
+    },
+    {
+      "shape": "txt_warning",
+      "type": "slide",
+      "source": "funddata",
+      "query": "SELECT COUNT(*) FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate AND label = 'Max. Drawdown' AND value_ytd &lt; -0.05"
+    },
+    {
+      "shape": "txt_warning",
+      "type": "text",
+      "source": "funddata",
+      "query": "SELECT MIN(value_ytd) AS drawdown FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate AND label = 'Max. Drawdown'"
+    },
+    {
+      "shape": "tbl_period_returns",
+      "type": "table",
+      "source": "funddata",
+      "query": "SELECT label, from_1y, as_of, r_1y, vol_1y FROM fund_period_return WHERE fund_id = :fundId AND as_of = :asOfDate AND (share_class = 'A' OR share_class IS NULL) ORDER BY sort_order",
+      "columns": ["label", "from_1y:dd.MM.yyyy", "as_of:dd.MM.yyyy", "r_1y:0.00 %", "vol_1y:0.00 %"],
+      "rules": ["r_1y &lt; 0: color=C00000"]
+    },
+    {
+      "shape": "tbl_performance",
+      "type": "table",
+      "libraryQuery": "performance/periods",
+      "columns": [
+        "label",
+        "start_date:dd.MM.yyyy",
+        "r_1m:0.00 %",
+        "r_3m:0.00 %",
+        "r_ytd:0.00 %",
+        "r_1y:0.00 %",
+        "r_since:0.00 %",
+        "r_since_pa:0.00 %"
+      ],
+      "rules": [
+        "r_1m &lt; 0: color=C00000",
+        "r_3m &lt; 0: color=C00000",
+        "r_ytd &lt; 0: color=C00000",
+        "r_1y &lt; 0: color=C00000",
+        "r_since &lt; 0: color=C00000",
+        "r_since_pa &lt; 0: color=C00000",
+        "label = 'Benchmark': italic, color=6B7280, row"
+      ]
+    },
+    {
+      "shape": "chart_since_inception",
+      "type": "chart",
+      "libraryQuery": "performance/since-inception",
+      "arguments": { "fund": ":fundId", "until": ":asOfDate" },
+      "mapping": { "category": "nav_date", "series": ["nav", "benchmark"] },
+      "axis": { "scale": "data", "format": "0" }
+    },
+    {
+      "shape": "tbl_contribution_top",
+      "type": "table",
+      "source": "funddata",
+      "query": "SELECT position, avg_weight, position_ytd, contribution FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY contribution DESC FETCH FIRST 5 ROWS ONLY",
+      "columns": ["position", "avg_weight:0.0 %", "position_ytd:0.0 %", "contribution:0.00 %"],
+      "rules": ["position_ytd &lt; 0: color=C00000", "contribution &lt; 0: color=C00000"]
+    },
+    {
+      "shape": "tbl_contribution_flop",
+      "type": "table",
+      "source": "funddata",
+      "query": "SELECT position, avg_weight, position_ytd, contribution FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY contribution FETCH FIRST 5 ROWS ONLY",
+      "columns": ["position", "avg_weight:0.0 %", "position_ytd:0.0 %", "contribution:0.00 %"],
+      "rules": ["position_ytd &lt; 0: color=C00000", "contribution &lt; 0: color=C00000"]
+    },
+    {
+      "shape": "chart_contribution",
+      "type": "chart",
+      "source": "funddata",
+      "query": "SELECT asset_class, SUM(contribution) AS beitrag FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate GROUP BY asset_class ORDER BY SUM(contribution)",
+      "mapping": { "category": "asset_class", "series": ["beitrag"] },
+      "dataLabels": "value",
+      "numberFormat": "0.00 %",
+      "axis": { "scale": "data", "includeZero": true, "format": "0.0 %" }
+    },
+    {
+      "shape": "chart_asset_classes_history",
+      "type": "chart",
+      "libraryQuery": "holdings/asset-classes-history",
+      "mapping": { "category": "month_end:MMM yy", "seriesColumn": "asset_class", "valueColumn": "share" }
+    },
+    {
+      "shape": "tbl_bond_key_figures",
+      "type": "table",
+      "libraryQuery": "bonds/key-figures"
+    },
+    {
+      "shape": "chart_bond_rating",
+      "type": "chart",
+      "libraryQuery": "bonds/breakdown",
+      "mapping": { "category": "bucket", "series": ["share"] },
+      "categoryColors": { "AAA": "1F4E79", "AA": "2E86AB", "A": "7FB8D4", "BBB": "E0A800", "BB and below": "C00000" },
+      "dataLabels": "percent",
+      "numberFormat": "0 %"
+    },
+    {
+      "shape": "chart_bond_maturity",
+      "type": "chart",
+      "libraryQuery": "bonds/breakdown",
+      "arguments": { "dimension": "maturity" },
+      "mapping": { "category": "bucket", "series": ["share"] },
+      "dataLabels": "value",
+      "numberFormat": "0 %",
+      "axis": { "scale": "data", "includeZero": true, "format": "0 %" }
+    },
+    {
+      "shape": "chart_currencies",
+      "type": "chart",
+      "source": "funddata",
+      "query": "SELECT bucket, share FROM fund_bond_breakdown WHERE fund_id = :fundId AND as_of = :asOfDate AND dimension = 'currency' ORDER BY sort_order DESC",
+      "mapping": { "category": "bucket", "series": ["share"] },
+      "dataLabels": "value",
+      "numberFormat": "0.0 %",
+      "axis": { "scale": "data", "includeZero": true, "format": "0 %" }
+    },
+    {
+      "shape": "tbl_stress",
+      "type": "table",
+      "source": "risk",
+      "libraryQuery": "risk/stress-tests",
+      "columns": ["scenario", "period", "pnl:0.0 %"],
+      "rules": ["pnl &lt; 0: color=C00000"]
+    },
+    {
+      "shape": "title_transactions",
+      "type": "text"
+    },
+    {
+      "shape": "tbl_transactions",
+      "type": "table",
+      "libraryQuery": "holdings/transactions",
+      "columns": [
+        "trade_date:dd.MM.yyyy",
+        "side",
+        "position",
+        "isin",
+        "nominal:#,##0",
+        "price:#,##0.00",
+        "amount:#,##0.00"
+      ],
+      "rowsPerSlide": 12,
+      "rules": ["amount &lt; 0: color=C00000"]
+    }
+  ],
+  "checks": [
+    {
+      "name": "Risk allocation adds up to 100 %",
+      "source": "risk",
+      "query": "SELECT SUM(share) AS summe FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001"
+    },
+    {
+      "name": "Key figures available for the reporting date",
+      "source": "funddata",
+      "query": "SELECT :fundId AS fund WHERE NOT EXISTS (SELECT 1 FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate)",
+      "blocking": true
+    }
+  ],
+  "append": [
+    { "file": "Disclaimer.pptx" }
+  ],
+  "colors": {
+    "colors": { "accent": "2E86AB", "note": "E07A2E" },
+    "series": { "Fund": "accent", "Peergroup": "note" }
+  },
+  "properties": {
+    "title": "Monthly Report {fundId} as of {asOfDate}",
+    "subject": "Performance, positioning and risk of fund {fundId} as of {asOfDate}",
+    "author": "Fund Reporting",
+    "keywords": "Monthly report; Fund {fundId}; Performance; Positioning; Risk; {asOfDate:MMMM yyyy}",
+    "category": "Monthly report",
+    "status": "For approval",
+    "custom": {
+      "Reporting date": "{asOfDate}",
+      "Fund": "{fundId}",
+      "Report type": "Monthly report",
+      "Report month": "{asOfDate:yyyy-MM}",
+      "Confidentiality": "Internal",
+      "Department": "Fund Reporting"
+    }
+  },
+  "series": { "parameter": "fundId", "source": "funddata", "query": "SELECT fund_id FROM fund ORDER BY fund_id" }
+}</code></pre>
+
+<div class="table-wrap"><table>
+  <tr><th>Field</th><th>Required</th><th>Meaning</th></tr>
+  <tr><td><code>name</code></td><td>yes</td><td>Display name, shown in the report.</td></tr>
+  <tr><td><code>template</code></td><td>yes</td><td>Path to the template (<code>.pptx</code> or design template <code>.potx</code>), relative to the configuration file or absolute. A <code>.potx</code> results in a normal presentation.</td></tr>
+  <tr><td><code>output</code></td><td>yes</td><td>Pattern for the output file name with placeholders, e.g. <code>MonthlyReport_{fundId}_{asOfDate}.pptx</code>. Dates appear as <code>2026-10-31</code> so that files sort correctly; a format is possible (<code>{asOfDate:yyyyMM}</code>). Characters not allowed in Windows file names are replaced by <code>_</code>. Must end in <code>.pptx</code>.</td></tr>
+  <tr><td><code>parameters</code></td><td>no</td><td>Run parameters with type, see <a href="#parameters">run parameters</a>.</td></tr>
+  <tr><td><code>defaults</code></td><td>no</td><td>Default values of the run parameters (name → value, also relative like <code>endOfMonth(-1)</code>), see <a href="#defaults">default values</a>.</td></tr>
+  <tr><td><code>bindings</code></td><td>no</td><td>List of <a href="bindings.html#bindings">bindings</a>.</td></tr>
+  <tr><td><code>series</code></td><td>no</td><td><a href="#series">Series run</a>: one presentation per value of a parameter.</td></tr>
+  <tr><td><code>locale</code></td><td>no</td><td>Language and country for number and date formats, e.g. <code>de-AT</code> or <code>en-GB</code> (see <a href="formats.html#locale">locale</a>). Default: <code>de-DE</code>.</td></tr>
+  <tr><td><code>checks</code></td><td>no</td><td><a href="#checks">Checks</a> that run before the bindings.</td></tr>
+  <tr><td><code>properties</code></td><td>no</td><td>Document properties of the output with placeholders: <code>{ "title": "Monatsreport {fundId}", "author": "Reporting", "subject", "keywords", "category", "status", "custom": { "Stichtag": "{asOfDate}" } }</code>. They appear in PowerPoint under File → Info and can be evaluated e.g. in SharePoint or a DMS.</td></tr>
+  <tr><td><code>markFinal</code></td><td>no</td><td><code>true</code>: mark the output as final; PowerPoint opens it read-only with the note “Marked as Final” (status “Final”).</td></tr>
+  <tr><td><code>colors</code></td><td>no</td><td>Own <a href="bindings.html#ci-colors">CI colors</a> of the presentation, same structure as <code>colors.json</code> (<code>colors</code>, <code>palette</code>, <code>series</code>, <code>categories</code>). They add to or override the central colors.</td></tr>
+  <tr><td><code>protection</code></td><td>no</td><td>Password protection of the output: <code>{ "passwordEnv": "PPT_REPORT_PASSWORD" }</code>. The password comes from the environment variable, never from the configuration; if it is missing, the run stops. Encryption works like “Encrypt with Password” in PowerPoint (AES-256). A PDF is created beforehand from the unencrypted version and is not protected.</td></tr>
+  <tr><td><code>append</code></td><td>no</td><td>Slides from other files appended at the end: <code>[{ "file": "anhang/disclaimer.pptx", "slides": "1-2" }]</code> (path relative to the configuration; <code>slides</code> like <code>1-3,5</code>, empty = all). See <a href="bindings.html#slide">Slide</a>.</td></tr>
+</table></div>
+
+<h3 id="parameters">Run parameters</h3>
+<p>Parameters are supplied for every run (e.g. reporting date and fund). They are available in all queries as <code>:name</code> and in all texts as <code>{name}</code>.</p>
+<div class="table-wrap"><table>
+  <tr><th>Type</th><th>Input</th><th>Note</th></tr>
+  <tr><td><code>date</code></td><td><code>2026-10-31</code>, <code>31.10.2026</code> or relative, e.g. <code>endOfMonth(-1)</code></td><td>Invalid dates such as <code>31.02.2026</code> are rejected. Bound as an SQL date in queries.</td></tr>
+  <tr><td><code>string</code></td><td>any text</td><td>Leading and trailing spaces are removed.</td></tr>
+  <tr><td><code>number</code></td><td><code>1234,5</code>, <code>1.234,5</code> or <code>1234.5</code></td><td>A dot followed by three digits is a thousands separator (<code>1.234</code> = 1234). Bound as a decimal number in queries.</td></tr>
+</table></div>
+<p id="relative-dates"><strong>Relative dates</strong> are computed from today's date when the run starts, so <a href="operation.html#scheduler">scheduled runs</a> need no fixed date. The keywords are German. The number in brackets shifts by days (<code>heute</code>, today) or by months, quarters or years; without brackets it is 0. Examples for a run on 18.11.2026:</p>
+<div class="table-wrap"><table>
+  <tr><th>Input</th><th>Meaning</th><th>Result</th></tr>
+  <tr><td><code>today</code>, <code>today(-1)</code></td><td>today, yesterday</td><td>18.11.2026, 17.11.2026</td></tr>
+  <tr><td><code>startOfMonth</code>, <code>startOfMonth(-1)</code></td><td>first day of the month or of the previous month</td><td>01.11.2026, 01.10.2026</td></tr>
+  <tr><td><code>endOfMonth(-1)</code></td><td>last day of the previous month (usual reporting date)</td><td>31.10.2026</td></tr>
+  <tr><td><code>endOfQuarter(-1)</code></td><td>last day of the previous quarter</td><td>30.09.2026</td></tr>
+  <tr><td><code>endOfYear(-1)</code></td><td>last day of the previous year</td><td>31.12.2025</td></tr>
+</table></div>
+<p>Case does not matter. The former German names <code>heute</code>, <code>monatsanfang</code>, <code>monatsende</code>, <code>quartalsende</code> and <code>jahresende</code> are still accepted.</p>
+<p>The report shows input and result, e.g. <code>endOfMonth(-1) = 31.10.2026</code>. In the user interface, relative dates can also be typed into the date field; they are converted to the date right away.</p>
+<p id="defaults"><strong>Default values:</strong> under <code>defaults</code>, each parameter can have a default value, written like the input. It applies to the run when no value is given (command line, scheduler, series run) and pre-fills the run form of the UI. There the last used value wins otherwise, but a relative date such as <code>endOfMonth(-1)</code> always wins so that it moves with time. In the editor, the default value is next to the parameter’s name and type.</p>
+<pre class="code"><code>"parameters": { "asOfDate": "date", "periode_von": "date", "fund": "string" },
+"defaults":   { "asOfDate": "endOfMonth(-1)", "periode_von": "endOfYear(-1)", "fund": "E77" }</code></pre>
+
+<h3 id="checks">Checks</h3>
+<p>Checks validate the data before a presentation is created, e.g. “risk allocation adds up to 100 %” or “key figures for the reporting date are loaded”. Each check is a query that returns <strong>findings</strong>: every result row is a finding; without rows the check passes. Checks run before the bindings, with the same run parameters.</p>
+<div class="table-wrap"><table>
+  <tr><th>Field</th><th>Required</th><th>Meaning</th></tr>
+  <tr><td><code>name</code></td><td>yes</td><td>Label in the report and messages; unique.</td></tr>
+  <tr><td><code>source</code></td><td>yes</td><td>ID of the data source.</td></tr>
+  <tr><td><code>query</code> / <code>queryFile</code> / <code>libraryQuery</code></td><td>one of them</td><td>Query that returns the findings, file containing it, or query from the <a href="#query-library">query library</a>. With <code>libraryQuery</code>, <code>source</code> may be omitted if the library query names a data source.</td></tr>
+  <tr><td><code>arguments</code></td><td>no</td><td>Only with <code>libraryQuery</code>: parameter mapping, as for <a href="#library-usage">bindings</a>.</td></tr>
+  <tr><td><code>blocking</code></td><td>no</td><td><code>true</code>: findings prevent the run; nothing is written, the exit code is 3. Default <code>false</code>: findings appear as a warning in the report.</td></tr>
+</table></div>
+<pre class="code"><code>"checks": [
+  {
+    "name": "Risikoallokation ergibt 100 %",
+    "source": "risk",
+    "query": "SELECT SUM(share) AS summe FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001"
+  },
+  {
+    "name": "Kennzahlen zum Stichtag vorhanden",
+    "source": "funddata",
+    "query": "SELECT :fundId AS fund WHERE NOT EXISTS (SELECT 1 FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate)",
+    "blocking": true
+  }
+]</code></pre>
+<p>The report lists for each check its status, the number of findings and the first five findings with their columns, e.g. <code>SUMME = 0,95</code>. On Oracle, a query without a table needs <code>FROM dual</code>. <a href="cli.html#cmd-validate"><code>validate --queries</code></a> runs the checks as well.</p>
+
+<h3 id="series">Series run</h3>
+<p>A series run creates one presentation per value of a run parameter from one template in a single pass, e.g. one deck per fund. Each value is a separate run with its own presentation and report; if one value fails, the others continue.</p>
+<pre class="code"><code>"series": {
+  "parameter": "fundId",
+  "source": "funddata",
+  "query": "SELECT fund_id FROM fund ORDER BY fund_id"
+}</code></pre>
+<div class="table-wrap"><table>
+  <tr><th>Field</th><th>Meaning</th></tr>
+  <tr><td><code>parameter</code></td><td>Run parameter to iterate over. It must appear in the output file pattern (e.g. <code>{fundId}</code>), otherwise the presentations would overwrite each other.</td></tr>
+  <tr><td><code>source</code></td><td>Data source of the value query.</td></tr>
+  <tr><td><code>query</code></td><td>Query whose first column provides the values (duplicates and empty values are dropped, the order is kept). It may use other run parameters such as <code>:asOfDate</code>, but not the series parameter itself.</td></tr>
+  <tr><td><code>queryFile</code></td><td>Instead of <code>query</code>: file containing the value query, relative to the presentation configuration, e.g. <code>"sql/fund.sql"</code> (UTF-8). If it is missing, <em>Check</em> and <code>validate</code> report it before the run.</td></tr>
+  <tr><td><code>libraryQuery</code></td><td>Instead of <code>query</code>: value query from the <a href="#query-library">query library</a>. Its parameters come from the other run parameters.</td></tr>
+  <tr><td><code>arguments</code></td><td>Only with <code>libraryQuery</code>: parameter mapping, as for <a href="#library-usage">bindings</a>.</td></tr>
+  <tr><td><code>values</code></td><td>Alternative to the query: a fixed list of values, e.g. <code>["F001", "F002"]</code>.</td></tr>
+</table></div>
+<p>All runs of a series share one connection per data source; it is established only once.</p>
+<p>Regular runs for a single value remain possible. The series is started under <a href="user-interface.html#ui-run">running</a> with the <em>Series run</em> switch or with <a href="cli.html#cmd-run"><code>run --series</code></a>.</p>
+
+<h3 id="query-library">Query library</h3>
+<p>Many presentations show the same data: fund name, performance, key figures. Instead of copying the same query into every presentation, you store it once in a <strong>query library</strong> and refer to it. A library is an ordinary folder with <code>.sql</code> files (also in subfolders); it can live on a network drive and be shared by everyone. When a query is corrected there, the correction applies to all presentations on their next run.</p>
+<p>Every file describes itself in a header of comment lines. The file therefore remains executable in any SQL tool (DBeaver, SQL Developer, …):</p>
+<pre class="code"><code>-- @title.de  Kennzahlen eines Fonds
+-- @title.en  Key figures of a fund
+-- @desc.de   Monats- und Jahreswerte der Kennzahlen (Volatilität, Sharpe Ratio, Max. Drawdown …)
+--            zum Stichtag, in der Reihenfolge des Factsheets.
+-- @desc.en   Monthly and year-to-date key figures (volatility, Sharpe ratio, max. drawdown …)
+--            as of the reporting date, in factsheet order.
+-- @source    funddata
+-- @tags      kennzahlen, factsheet
+-- @param  fundId    string  Fonds-ID | Fund ID
+-- @param  asOfDate  date    Stichtag | Reporting date
+-- @column label     string  Kennzahl | Key figure
+-- @column value_ytd number  Wert seit Jahresbeginn | Year-to-date value
+
+SELECT label, value_month, value_ytd
+  FROM fund_kpi
+ WHERE fund_id = :fundId AND as_of = :asOfDate
+ ORDER BY sort_order</code></pre>
+<div class="table-wrap"><table>
+  <tr><th>Key</th><th>Required</th><th>Meaning</th></tr>
+  <tr><td><code>@title.de</code>, <code>@title.en</code></td><td>yes</td><td>Short title in German and English; the user interface shows it in the selected language.</td></tr>
+  <tr><td><code>@desc.de</code>, <code>@desc.en</code></td><td>no</td><td>What the query returns, what it is meant for, special cases. Further comment lines without <code>@</code> directly below continue the description. <code>library check</code> warns if a language is missing.</td></tr>
+  <tr><td><code>@source</code></td><td>no</td><td>Default data source (ID from <code>datasources.json</code>). A binding with its own <code>source</code> overrides it.</td></tr>
+  <tr><td><code>@tags</code></td><td>no</td><td>Keywords separated by commas; for searching.</td></tr>
+  <tr><td><code>@param</code></td><td>per parameter</td><td><code>name type [= default] Beschreibung | Description</code>. Type as for <a href="#parameters">run parameters</a>: <code>date</code>, <code>string</code> or <code>number</code>. The default value is optional and read like an input, e.g. <code>= 5</code> or <code>= endOfMonth(-1)</code>; values with spaces in quotes. Every <code>:name</code> in the SQL needs a <code>@param</code> and vice versa.</td></tr>
+  <tr><td><code>@column</code></td><td>no</td><td><code>name type Beschreibung | Description</code>: columns of the result, as information for everyone using the query. The user interface offers them in the column choices of tables and charts without running the query; if a binding names a column missing here, the check (<code>validate</code>, <em>Check</em>) reports a note.</td></tr>
+</table></div>
+<p>The header ends at the first line that does not start with <code>--</code>; a blank line separates it from the query. Unknown keys are an error. The query follows the same rules as everywhere: only <code>SELECT</code> or <code>WITH</code>, parameters as <code>:name</code>.</p>
+<p><strong>The ID of a query</strong> is its path in the library without <code>.sql</code>, separated by <code>/</code>: <code>library/funds/key-figures.sql</code> has the ID <code>funds/key-figures</code>. Renaming or moving the file therefore changes the ID.</p>
+<p><strong>Example library:</strong> <code>examples/bibliothek</code> contains 27 queries on the example database (data source <code>funddata</code>, H2 in the demo), organised in <code>fund/</code> (master data, share classes, one share class, status light, net flows, volume, profile, peer group), <code>bestand/</code> (holdings, asset classes, sectors, transactions), <code>wertentwicklung/</code> (since inception, one year, periods, monthly returns, comparison, price range, contributions), <code>anleihen/</code> and <code>risiko/</code> (risk classes, stress tests). Almost all take <code>fundId</code> and <code>asOfDate</code>; <code>holdings/top-positions</code> also has the optional parameter <code>anzahl</code> (default 10). The demo of the user interface copies them into its working folder; they are a good starting point for your own queries.</p>
+
+<p id="libraries"><strong>Several libraries:</strong> by default there is one library, the folder <code>library</code> next to <code>datasources.json</code>. Further ones – e.g. a central company library on a network drive and a personal one – are listed in <code>libraries.json</code> next to <code>datasources.json</code>:</p>
+<pre class="code"><code>{
+  "libraries": [
+    { "id": "lokal", "path": "bibliothek" },
+    { "id": "firma", "path": "\\\\server\\ppt\\bibliothek", "readOnly": true, "description": "Zentral gepflegte Abfragen" },
+    { "id": "privat", "path": "%USERPROFILE%\\PPT-Abfragen" }
+  ]
+}</code></pre>
+<div class="table-wrap"><table>
+  <tr><th>Field</th><th>Required</th><th>Meaning</th></tr>
+  <tr><td><code>id</code></td><td>yes</td><td>Short name of the library (letters, digits, <code>-</code>, <code>_</code>), part of fully qualified references such as <code>firma:funds/key-figures</code>.</td></tr>
+  <tr><td><code>path</code></td><td>yes</td><td>Folder; relative to <code>libraries.json</code> or absolute, also as a UNC path. <code>%NAME%</code> and <code>${NAME}</code> are replaced by environment variables.</td></tr>
+  <tr><td><code>readOnly</code></td><td>no</td><td><code>true</code>: cannot be edited in the user interface, e.g. for a centrally maintained library. File permissions on the network drive apply in addition.</td></tr>
+  <tr><td><code>description</code></td><td>no</td><td>Description for humans.</td></tr>
+</table></div>
+<p>A short reference (<code>funds/key-figures</code>) takes the first library in the list that contains the query. A personal library listed before the central one can therefore deliberately replace individual queries; <code>library check</code> lists such shadowed queries. A fully qualified reference (<code>firma:funds/key-figures</code>) always takes exactly that library.</p>
+
+<p id="library-usage"><strong>Using library queries:</strong> a binding (likewise a <a href="#checks">check</a> or the <a href="#series">series run</a>) refers to the query with <code>libraryQuery</code> instead of <code>query</code>. Parameters are mapped as follows, in this order:</p>
+<ol>
+  <li>entry in <code>arguments</code>: <code>":name"</code> takes the run parameter <code>name</code> of the presentation, any other text is a fixed value in the parameter’s type (e.g. <code>"rating"</code>, <code>"5"</code>, <code>"endOfMonth(-1)"</code>);</li>
+  <li>otherwise a run parameter of the presentation with the same name;</li>
+  <li>otherwise the default value from <code>@param</code>.</li>
+</ol>
+<pre class="code"><code>{ "shape": "txt_fund_name", "type": "text", "libraryQuery": "funds/master-data" },
+{ "shape": "chart_since_inception", "type": "chart", "libraryQuery": "performance/since-inception",
+  "arguments": { "fund": ":fundId", "bis": ":asOfDate" },
+  "mapping": { "category": "nav_date", "series": ["nav", "benchmark"] } },
+{ "shape": "chart_bond_rating", "type": "chart", "libraryQuery": "bonds/breakdown",
+  "arguments": { "dimension": "rating" },
+  "mapping": { "category": "bucket", "series": ["share"] } }</code></pre>
+<p><em>Check</em> and <code>validate</code> report missing or faulty library queries, parameters without a value and types that do not match (e.g. a <code>string</code> parameter for a <code>date</code> parameter of the library) before the run. With multiplied slides (<code>repeat</code>), the run checks the mapping, because the columns of the row become additional parameters.</p>
+<p>At run time a library query receives only its own parameters. If several bindings use the same query with the same values, it runs only once – also on multiplied slides.</p>
+<p><strong>In the example</strong> (<code>monthly-report.json</code>) most bindings take their data from the example library. <code>light_status</code>, <code>bar_ratio</code> and <code>txt_ratio</code>, for instance, all use <code>funds/status</code>, which therefore runs only once. On the slides per share class, <code>funds/share-classes</code> supplies the rows to multiply, and <code>funds/share-class</code> receives <code>share_class</code> from the respective row. Queries specific to one binding stay in the binding, such as the top/flop holdings of the performance contributions, the slide rule <code>txt_warning</code>, the checks and the values of the series run; <code>tbl_key_figures</code> and <code>chart_performance</code> deliberately show direct queries. <code>chart_risk</code> and <code>tbl_stress</code> read the library query from the risk system with their own <code>source</code>.</p>
+
+<h3 id="format-version">Format version and updates</h3>
+<p>Every configuration file (<code>datasources.json</code>, <code>colors.json</code>, <code>libraries.json</code>, the presentations in <code>presentations/</code>) starts with <code>formatVersion</code>. The user interface writes the field itself when saving; there is no need to maintain it by hand. The <a href="run-report.html#report">report</a> carries a <code>formatVersion</code> as well.</p>
+<ul>
+  <li><strong>Without the field:</strong> files from versions before its introduction count as format 1 and are read unchanged. The field is added the next time the file is saved.</li>
+  <li><strong>Older format:</strong> if a later version changes the file format, it converts older files itself when reading them; saving writes the new format. Back up the working directory before an update.</li>
+  <li><strong>Newer format:</strong> a file saved by a newer version of PPT Updater is rejected with the message <em>“File was created with a newer version of PPT Updater”</em> instead of silently losing unknown settings. Remedy: bring PPT Updater to the same version on all computers that share the working directory.</li>
+</ul>
+<pre><code>{
+  "formatVersion": 1,
+  "name": "Fund Monthly Report",
+  ...
+}</code></pre>
+
+<nav class="pager"><a class="previous" href="tutorial.html"><small>Previous</small>Tutorial</a><a class="next" href="bindings.html"><small>Next</small>Bindings</a></nav>
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>
