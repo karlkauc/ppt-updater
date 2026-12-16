@@ -11,7 +11,7 @@ import org.fxmisc.richtext.model.StyleSpansBuilder;
 
 /**
  * Zerlegt SQL in farbig darzustellende Abschnitte: Schlüsselwörter, Zeichenketten, Kommentare, Zahlen und
- * benannte Parameter ({@code :stichtag}). Liefert CSS-Klassen ({@code sql-keyword} …) für {@link SqlEditor}.
+ * benannte Parameter ({@code :asOfDate}). Liefert CSS-Klassen ({@code sql-keyword} …) für {@link SqlEditor}.
  */
 final class SqlHighlighter {
 

@@ -19,18 +19,18 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Erzeugt die Beispieldaten der Demo: den markierten Teil von {@code examples/beispiel-datenbank.sql} und
- * {@code examples/beispiel-jahresrenditen.csv}. Aufruf: {@code ./gradlew :ppt-updater-core:exampleDatabase}.
+ * Creates the sample data of the demo: the marked part of {@code examples/sample-database.sql} and
+ * {@code examples/sample-annual-returns.csv}. Run: {@code ./gradlew :ppt-updater-core:exampleDatabase}.
  *
- * <p>Grundlage ist je Fonds eine tägliche Kursreihe seit Auflage (Zufallspfad mit festem Startwert, realistischer
- * Rendite und Schwankung, Abschwüngen 2022 und Frühjahr 2026). Alles andere wird daraus abgeleitet, damit die
- * Folien zusammenpassen: Kennzahlen, Monatsrenditen, Performanceübersicht je Anteilsklasse, Jahresrenditen, Vergleich,
- * Kursspanne. Bestand (Allokation, Sektoren, Anleihen nach Rating, Laufzeit und Währung, Top 10, Contribution,
- * Transaktionen) kommt aus einer festen Positionsliste. Risikoklassen und Stress-Szenarien stehen in
- * {@link ExampleWorkbook} (auch Excel-Quelle der Demo).
+ * <p>The basis is a daily price series per fund since launch (random walk with a fixed seed, realistic return and
+ * volatility, downturns in 2022 and spring 2026). Everything else is derived from it so that the slides are
+ * consistent: key figures, monthly returns, performance overview per share class, annual returns, comparison, price
+ * range. Holdings (allocation, sectors, bonds by rating, maturity and currency, top 10, contribution, transactions)
+ * come from a fixed list of positions. Risk classes and stress scenarios are in {@link ExampleWorkbook} (also the
+ * Excel source of the demo).
  *
- * <p>Alle Namen sind bekannte Emittenten; ISINs der Positionen sind erfunden ({@code …DEMO…}).
- * {@code ExampleDatabaseTest} prüft, dass die eingecheckten Dateien zum Generator passen.
+ * <p>All names are well-known issuers; the ISINs of the positions are made up ({@code …DEMO…}).
+ * {@code ExampleDatabaseTest} checks that the checked-in files match the generator.
  */
 public final class ExampleDatabase {
 
@@ -39,55 +39,55 @@ public final class ExampleDatabase {
     static final String END = "-- @generiert: Ende";
     static final LocalDate AS_OF = LocalDate.of(2026, 10, 31);
     private static final LocalDate YEAR_END = LocalDate.of(2025, 12, 31);
-    private static final String[] MONTHS = {"Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt",
-            "Nov", "Dez"};
+    private static final String[] MONTHS = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct",
+            "Nov", "Dec"};
 
     private ExampleDatabase() {
     }
 
     public static void main(String[] args) throws IOException {
-        Path sql = Path.of(args.length > 0 ? args[0] : "examples/beispiel-datenbank.sql");
-        Path csv = sql.resolveSibling("beispiel-jahresrenditen.csv");
+        Path sql = Path.of(args.length > 0 ? args[0] : "examples/sample-database.sql");
+        Path csv = sql.resolveSibling("sample-annual-returns.csv");
         Files.writeString(sql, withSection(Files.readString(sql, StandardCharsets.UTF_8), sql()),
                 StandardCharsets.UTF_8);
         Files.writeString(csv, csv(), StandardCharsets.UTF_8);
-        System.out.println("Beispieldaten geschrieben: " + sql.toAbsolutePath() + ", " + csv.toAbsolutePath());
+        System.out.println("Sample data written: " + sql.toAbsolutePath() + ", " + csv.toAbsolutePath());
     }
 
-    /** Ersetzt den markierten Teil (bis Dateiende) durch {@code section}. */
+    /** Replaces the marked part (up to the end of the file) with {@code section}. */
     static String withSection(String file, String section) {
         int start = file.indexOf(BEGIN);
         String head = start < 0 ? file.stripTrailing() + "\n\n" : file.substring(0, start);
         return head + section;
     }
 
-    /** Markierter Teil der Datei, wie er eingecheckt sein muss. */
+    /** Marked part of the file as it must be checked in. */
     static String section(String file) {
         int start = file.indexOf(BEGIN);
         return start < 0 ? "" : file.substring(start);
     }
 
-    // --- Fonds und Anteilsklassen -------------------------------------------------------------------
+    // --- Funds and share classes ---------------------------------------------------------------------
 
-    /** Ein Fonds der Demo mit Parametern der Kursreihe. */
+    /** A fund of the demo with the parameters of its price series. */
     record Fund(String id, String name, LocalDate start, double volume, long seed, double drift, double vol,
                 double benchDrift, double benchVol, double correlation, List<ShareClass> classes) {
     }
 
-    /** Anteilsklasse: Aufschlag auf die Rendite der Klasse A (Kostenunterschied, Absicherung). */
+    /** Share class: premium on the return of class A (cost difference, hedging). */
     record ShareClass(String code, LocalDate start, double extraReturn, double noise) {
     }
 
     static final List<Fund> FUNDS = List.of(
-            new Fund("F001", "Global Equity Fonds", LocalDate.of(2021, 1, 4), 480, 20292101L, 0.085, 0.145,
+            new Fund("F001", "Global Equity Fund", LocalDate.of(2021, 1, 4), 480, 20292101L, 0.085, 0.145,
                     0.075, 0.13, 0.96, List.of(
                     new ShareClass("A", LocalDate.of(2021, 1, 4), 0, 0),
                     new ShareClass("I", LocalDate.of(2021, 1, 4), 0.008, 0),
                     new ShareClass("USD hedged", LocalDate.of(2023, 9, 1), 0.015, 0.0012))),
-            new Fund("F002", "Euro Renten Fonds", LocalDate.of(2023, 6, 1), 210, 20264202L, 0.03, 0.045, 0.028,
+            new Fund("F002", "Euro Bond Fund", LocalDate.of(2023, 6, 1), 210, 20264202L, 0.03, 0.045, 0.028,
                     0.04, 0.95, List.of(new ShareClass("A", LocalDate.of(2023, 6, 1), 0, 0))));
 
-    /** Tägliche Reihe: Datum, Kurs Klasse A, Benchmark. */
+    /** Daily series: date, price of class A, benchmark. */
     record Series(List<LocalDate> dates, double[] nav, double[] bench) {
 
         int indexOnOrBefore(LocalDate date) {
@@ -136,7 +136,7 @@ public final class ExampleDatabase {
         return new Series(dates, nav, bench);
     }
 
-    /** Zusätzliche Rendite p. a. in Marktphasen: Abschwung 2022, Korrektur Frühjahr 2026, Erholung danach. */
+    /** Additional return p.a. in market phases: downturn 2022, correction spring 2026, recovery afterwards. */
     private static double regime(Fund f, LocalDate d) {
         boolean equity = f.id().equals("F001");
         if (d.getYear() == 2022) {
@@ -151,7 +151,7 @@ public final class ExampleDatabase {
         return 0;
     }
 
-    /** Tägliche Kurse einer Anteilsklasse ab ihrem Start (Basis 100), abgeleitet aus Klasse A. */
+    /** Daily prices of a share class from its launch (base 100), derived from class A. */
     static double[] classNav(Fund f, ShareClass c) {
         Series s = series(f);
         Random r = new Random(f.seed() + c.code().hashCode());
@@ -166,9 +166,9 @@ public final class ExampleDatabase {
         return result;
     }
 
-    // --- Kennzahlen aus der Reihe -------------------------------------------------------------------
+    // --- Key figures from the series -----------------------------------------------------------------
 
-    /** Rendite zwischen zwei Stichtagen (Kurs am letzten Handelstag davor). */
+    /** Return between two reference dates (price on the last trading day before each). */
     static double periodReturn(List<LocalDate> dates, double[] values, LocalDate from, LocalDate to) {
         double start = valueAt(dates, values, from);
         double end = valueAt(dates, values, to);
@@ -183,7 +183,7 @@ public final class ExampleDatabase {
         return v;
     }
 
-    /** Tägliche Renditen im Zeitraum ({@code from} exklusiv). */
+    /** Daily returns in the period ({@code from} exclusive). */
     private static List<Double> dailyReturns(List<LocalDate> dates, double[] values, LocalDate from, LocalDate to) {
         List<Double> result = new ArrayList<>();
         for (int i = 1; i < dates.size(); i++) {
@@ -224,24 +224,24 @@ public final class ExampleDatabase {
         return volatility(diff);
     }
 
-    // --- Positionen ---------------------------------------------------------------------------------
+    // --- Positions ----------------------------------------------------------------------------------
 
-    /** Eine Position des Bestands; bei Anleihen mit Rating, Fälligkeit, Kupon und Rendite. */
+    /** A position of the holdings; for bonds with rating, maturity, coupon and yield. */
     record Position(String assetClass, String name, String sector, String region, String currency, double weight,
                     String esg, String rating, LocalDate maturity, double coupon, double yield) {
 
         static Position equity(String name, String sector, String region, String currency, double weight) {
-            return new Position("Aktien", name, sector, region, currency, weight, "ja", null, null, 0, 0);
+            return new Position("Equities", name, sector, region, currency, weight, "yes", null, null, 0, 0);
         }
 
         static Position bond(String name, String sector, String rating, int maturityYear, String currency,
                              double coupon, double yield, double weight) {
-            return new Position("Anleihen", name, sector, "Europa", currency, weight, "ja", rating,
+            return new Position("Bonds", name, sector, "Europe", currency, weight, "yes", rating,
                     LocalDate.of(maturityYear, 6, 15), coupon, yield);
         }
 
         static Position other(String assetClass, String name, String currency, double weight) {
-            return new Position(assetClass, name, assetClass, "Global", currency, weight, "ja", null, null, 0, 0);
+            return new Position(assetClass, name, assetClass, "Global", currency, weight, "yes", null, null, 0, 0);
         }
 
         Position withEsg(String value) {
@@ -249,7 +249,7 @@ public final class ExampleDatabase {
                     yield);
         }
 
-        /** Modifizierte Duration einer endfälligen Anleihe mit jährlichem Kupon. */
+        /** Modified duration of a bullet bond with an annual coupon. */
         double duration() {
             if (maturity == null) {
                 return 0;
@@ -274,87 +274,87 @@ public final class ExampleDatabase {
     static List<Position> positions(String fund) {
         List<Position> p = new ArrayList<>();
         if (fund.equals("F001")) {
-            p.add(Position.equity("Microsoft", "IT", "Nordamerika", "USD", 0.060));
-            p.add(Position.equity("Apple", "IT", "Nordamerika", "USD", 0.052));
-            p.add(Position.equity("NVIDIA", "IT", "Nordamerika", "USD", 0.048));
-            p.add(Position.equity("ASML", "IT", "Europa", "EUR", 0.041));
-            p.add(Position.equity("Alphabet", "Kommunikation", "Nordamerika", "USD", 0.038));
-            p.add(Position.equity("Amazon", "Konsum", "Nordamerika", "USD", 0.036));
-            p.add(Position.equity("Taiwan Semiconductor", "IT", "Asien/Schwellenländer", "USD", 0.034));
-            p.add(Position.equity("SAP", "IT", "Europa", "EUR", 0.033));
-            p.add(Position.equity("JPMorgan Chase", "Finanzen", "Nordamerika", "USD", 0.031));
-            p.add(Position.equity("Nestlé", "Basiskonsum", "Europa", "CHF", 0.030));
-            p.add(Position.equity("Allianz", "Finanzen", "Europa", "EUR", 0.029));
-            p.add(Position.equity("Siemens", "Industrie", "Europa", "EUR", 0.029));
-            p.add(Position.equity("Novo Nordisk", "Gesundheit", "Europa", "DKK", 0.028));
-            p.add(Position.equity("Roche", "Gesundheit", "Europa", "CHF", 0.027));
-            p.add(Position.equity("Schneider Electric", "Industrie", "Europa", "EUR", 0.024));
-            p.add(Position.equity("LVMH", "Konsum", "Europa", "EUR", 0.022));
-            p.add(Position.equity("UnitedHealth", "Gesundheit", "Nordamerika", "USD", 0.022));
-            p.add(Position.equity("Shell", "Energie", "Europa", "GBP", 0.021).withEsg("nein"));
-            p.add(Position.equity("HSBC", "Finanzen", "Europa", "GBP", 0.020));
-            p.add(Position.equity("Toyota", "Konsum", "Asien/Schwellenländer", "JPY", 0.020));
-            p.add(Position.equity("Samsung Electronics", "IT", "Asien/Schwellenländer", "USD", 0.019));
-            p.add(Position.equity("Caterpillar", "Industrie", "Nordamerika", "USD", 0.018));
-            p.add(Position.equity("TotalEnergies", "Energie", "Europa", "EUR", 0.017).withEsg("nein"));
-            p.add(Position.equity("Iberdrola", "Versorger", "Europa", "EUR", 0.015));
-            p.add(Position.bond("Bund 2034", "Staatsanleihen", "AAA", 2034, "EUR", 0.022, 0.026, 0.030));
-            p.add(Position.bond("US Treasury 2033", "Staatsanleihen", "AAA", 2033, "USD", 0.04, 0.041, 0.025));
-            p.add(Position.bond("OAT 2033", "Staatsanleihen", "AA", 2033, "EUR", 0.03, 0.031, 0.015));
-            p.add(Position.bond("BTP 2031", "Staatsanleihen", "BBB", 2031, "EUR", 0.035, 0.034, 0.012)
-                    .withEsg("nein"));
-            p.add(Position.bond("KfW 2030", "Supranationale", "AAA", 2030, "EUR", 0.025, 0.024, 0.010));
-            p.add(Position.other("Rohstoffe", "Gold ETC", "USD", 0.030).withEsg("nein"));
-            p.add(Position.other("Liquidität", "Tagesgeld USD", "USD", 0.015));
-            p.add(Position.other("Liquidität", "Tagesgeld EUR", "EUR", 0.0));
+            p.add(Position.equity("Microsoft", "IT", "North America", "USD", 0.060));
+            p.add(Position.equity("Apple", "IT", "North America", "USD", 0.052));
+            p.add(Position.equity("NVIDIA", "IT", "North America", "USD", 0.048));
+            p.add(Position.equity("ASML", "IT", "Europe", "EUR", 0.041));
+            p.add(Position.equity("Alphabet", "Communication services", "North America", "USD", 0.038));
+            p.add(Position.equity("Amazon", "Consumer discretionary", "North America", "USD", 0.036));
+            p.add(Position.equity("Taiwan Semiconductor", "IT", "Asia/Emerging markets", "USD", 0.034));
+            p.add(Position.equity("SAP", "IT", "Europe", "EUR", 0.033));
+            p.add(Position.equity("JPMorgan Chase", "Financials", "North America", "USD", 0.031));
+            p.add(Position.equity("Nestlé", "Consumer staples", "Europe", "CHF", 0.030));
+            p.add(Position.equity("Allianz", "Financials", "Europe", "EUR", 0.029));
+            p.add(Position.equity("Siemens", "Industrials", "Europe", "EUR", 0.029));
+            p.add(Position.equity("Novo Nordisk", "Health care", "Europe", "DKK", 0.028));
+            p.add(Position.equity("Roche", "Health care", "Europe", "CHF", 0.027));
+            p.add(Position.equity("Schneider Electric", "Industrials", "Europe", "EUR", 0.024));
+            p.add(Position.equity("LVMH", "Consumer discretionary", "Europe", "EUR", 0.022));
+            p.add(Position.equity("UnitedHealth", "Health care", "North America", "USD", 0.022));
+            p.add(Position.equity("Shell", "Energy", "Europe", "GBP", 0.021).withEsg("no"));
+            p.add(Position.equity("HSBC", "Financials", "Europe", "GBP", 0.020));
+            p.add(Position.equity("Toyota", "Consumer discretionary", "Asia/Emerging markets", "JPY", 0.020));
+            p.add(Position.equity("Samsung Electronics", "IT", "Asia/Emerging markets", "USD", 0.019));
+            p.add(Position.equity("Caterpillar", "Industrials", "North America", "USD", 0.018));
+            p.add(Position.equity("TotalEnergies", "Energy", "Europe", "EUR", 0.017).withEsg("no"));
+            p.add(Position.equity("Iberdrola", "Utilities", "Europe", "EUR", 0.015));
+            p.add(Position.bond("Bund 2034", "Government bonds", "AAA", 2034, "EUR", 0.022, 0.026, 0.030));
+            p.add(Position.bond("US Treasury 2033", "Government bonds", "AAA", 2033, "USD", 0.04, 0.041, 0.025));
+            p.add(Position.bond("OAT 2033", "Government bonds", "AA", 2033, "EUR", 0.03, 0.031, 0.015));
+            p.add(Position.bond("BTP 2031", "Government bonds", "BBB", 2031, "EUR", 0.035, 0.034, 0.012)
+                    .withEsg("no"));
+            p.add(Position.bond("KfW 2030", "Supranationals", "AAA", 2030, "EUR", 0.025, 0.024, 0.010));
+            p.add(Position.other("Commodities", "Gold ETC", "USD", 0.030).withEsg("no"));
+            p.add(Position.other("Cash", "Overnight deposit USD", "USD", 0.015));
+            p.add(Position.other("Cash", "Overnight deposit EUR", "EUR", 0.0));
         } else {
-            p.add(Position.bond("Bund 2027", "Staatsanleihen", "AAA", 2027, "EUR", 0.005, 0.021, 0.055));
-            p.add(Position.bond("Bund 2031", "Staatsanleihen", "AAA", 2031, "EUR", 0.0, 0.023, 0.060));
-            p.add(Position.bond("Bund 2034", "Staatsanleihen", "AAA", 2034, "EUR", 0.022, 0.026, 0.070));
-            p.add(Position.bond("Bund 2045", "Staatsanleihen", "AAA", 2045, "EUR", 0.025, 0.029, 0.030));
-            p.add(Position.bond("OAT 2028", "Staatsanleihen", "AA", 2028, "EUR", 0.0075, 0.024, 0.050));
-            p.add(Position.bond("OAT 2033", "Staatsanleihen", "AA", 2033, "EUR", 0.03, 0.031, 0.060));
-            p.add(Position.bond("OAT 2040", "Staatsanleihen", "AA", 2040, "EUR", 0.005, 0.035, 0.025));
-            p.add(Position.bond("BTP 2029", "Staatsanleihen", "BBB", 2029, "EUR", 0.028, 0.029, 0.045)
-                    .withEsg("nein"));
-            p.add(Position.bond("BTP 2031", "Staatsanleihen", "BBB", 2031, "EUR", 0.035, 0.034, 0.045)
-                    .withEsg("nein"));
-            p.add(Position.bond("Spanien 2030", "Staatsanleihen", "A", 2030, "EUR", 0.0125, 0.027, 0.045));
-            p.add(Position.bond("Spanien 2035", "Staatsanleihen", "A", 2035, "EUR", 0.0315, 0.032, 0.035));
-            p.add(Position.bond("Österreich 2029", "Staatsanleihen", "AA", 2029, "EUR", 0.005, 0.024, 0.040));
-            p.add(Position.bond("Österreich 2034", "Staatsanleihen", "AA", 2034, "EUR", 0.029, 0.029, 0.035));
-            p.add(Position.bond("Niederlande 2032", "Staatsanleihen", "AAA", 2032, "EUR", 0.025, 0.025, 0.030));
-            p.add(Position.bond("KfW 2028", "Supranationale", "AAA", 2028, "EUR", 0.0125, 0.022, 0.035));
-            p.add(Position.bond("EIB 2031", "Supranationale", "AAA", 2031, "EUR", 0.02, 0.024, 0.030));
-            p.add(Position.bond("Erste Group Pfandbrief 2029", "Pfandbriefe", "AAA", 2029, "EUR", 0.0275, 0.026,
+            p.add(Position.bond("Bund 2027", "Government bonds", "AAA", 2027, "EUR", 0.005, 0.021, 0.055));
+            p.add(Position.bond("Bund 2031", "Government bonds", "AAA", 2031, "EUR", 0.0, 0.023, 0.060));
+            p.add(Position.bond("Bund 2034", "Government bonds", "AAA", 2034, "EUR", 0.022, 0.026, 0.070));
+            p.add(Position.bond("Bund 2045", "Government bonds", "AAA", 2045, "EUR", 0.025, 0.029, 0.030));
+            p.add(Position.bond("OAT 2028", "Government bonds", "AA", 2028, "EUR", 0.0075, 0.024, 0.050));
+            p.add(Position.bond("OAT 2033", "Government bonds", "AA", 2033, "EUR", 0.03, 0.031, 0.060));
+            p.add(Position.bond("OAT 2040", "Government bonds", "AA", 2040, "EUR", 0.005, 0.035, 0.025));
+            p.add(Position.bond("BTP 2029", "Government bonds", "BBB", 2029, "EUR", 0.028, 0.029, 0.045)
+                    .withEsg("no"));
+            p.add(Position.bond("BTP 2031", "Government bonds", "BBB", 2031, "EUR", 0.035, 0.034, 0.045)
+                    .withEsg("no"));
+            p.add(Position.bond("Spain 2030", "Government bonds", "A", 2030, "EUR", 0.0125, 0.027, 0.045));
+            p.add(Position.bond("Spain 2035", "Government bonds", "A", 2035, "EUR", 0.0315, 0.032, 0.035));
+            p.add(Position.bond("Austria 2029", "Government bonds", "AA", 2029, "EUR", 0.005, 0.024, 0.040));
+            p.add(Position.bond("Austria 2034", "Government bonds", "AA", 2034, "EUR", 0.029, 0.029, 0.035));
+            p.add(Position.bond("Netherlands 2032", "Government bonds", "AAA", 2032, "EUR", 0.025, 0.025, 0.030));
+            p.add(Position.bond("KfW 2028", "Supranationals", "AAA", 2028, "EUR", 0.0125, 0.022, 0.035));
+            p.add(Position.bond("EIB 2031", "Supranationals", "AAA", 2031, "EUR", 0.02, 0.024, 0.030));
+            p.add(Position.bond("Erste Group Covered Bond 2029", "Covered bonds", "AAA", 2029, "EUR", 0.0275, 0.026,
                     0.040));
-            p.add(Position.bond("Deutsche Pfandbriefbank 2031", "Pfandbriefe", "AA", 2031, "EUR", 0.03, 0.029,
+            p.add(Position.bond("Deutsche Pfandbriefbank 2031", "Covered bonds", "AA", 2031, "EUR", 0.03, 0.029,
                     0.035));
-            p.add(Position.bond("Siemens 2030", "Unternehmensanleihen", "A", 2030, "EUR", 0.03, 0.031, 0.030));
-            p.add(Position.bond("Allianz 2032", "Unternehmensanleihen", "A", 2032, "EUR", 0.035, 0.034, 0.025));
-            p.add(Position.bond("Iberdrola 2031", "Unternehmensanleihen", "BBB", 2031, "EUR", 0.032, 0.033,
+            p.add(Position.bond("Siemens 2030", "Corporate bonds", "A", 2030, "EUR", 0.03, 0.031, 0.030));
+            p.add(Position.bond("Allianz 2032", "Corporate bonds", "A", 2032, "EUR", 0.035, 0.034, 0.025));
+            p.add(Position.bond("Iberdrola 2031", "Corporate bonds", "BBB", 2031, "EUR", 0.032, 0.033,
                     0.025));
-            p.add(Position.bond("Volkswagen 2029", "Unternehmensanleihen", "BBB", 2029, "EUR", 0.0375, 0.037,
+            p.add(Position.bond("Volkswagen 2029", "Corporate bonds", "BBB", 2029, "EUR", 0.0375, 0.037,
                     0.025));
-            p.add(Position.bond("Telefónica 2030", "Unternehmensanleihen", "BBB", 2030, "EUR", 0.035, 0.036,
+            p.add(Position.bond("Telefónica 2030", "Corporate bonds", "BBB", 2030, "EUR", 0.035, 0.036,
                     0.020));
-            p.add(Position.bond("Ford Credit 2028", "Unternehmensanleihen", "BB", 2028, "EUR", 0.045, 0.048,
-                    0.015).withEsg("nein"));
-            p.add(Position.bond("US Treasury 2030", "Staatsanleihen", "AAA", 2030, "USD", 0.04, 0.039, 0.020));
-            p.add(Position.other("Liquidität", "Tagesgeld EUR", "EUR", 0.0));
+            p.add(Position.bond("Ford Credit 2028", "Corporate bonds", "BB", 2028, "EUR", 0.045, 0.048,
+                    0.015).withEsg("no"));
+            p.add(Position.bond("US Treasury 2030", "Government bonds", "AAA", 2030, "USD", 0.04, 0.039, 0.020));
+            p.add(Position.other("Cash", "Overnight deposit EUR", "EUR", 0.0));
         }
         if (fund.equals("F001")) {
-            // Aktienquote rund 82 %
-            p.replaceAll(x -> x.assetClass().equals("Aktien") ? new Position(x.assetClass(), x.name(), x.sector(),
+            // equity ratio about 82 %
+            p.replaceAll(x -> x.assetClass().equals("Equities") ? new Position(x.assetClass(), x.name(), x.sector(),
                     x.region(), x.currency(), round(x.weight() * 1.15, 4), x.esg(), null, null, 0, 0) : x);
         }
-        // Liquidität EUR gleicht auf 100 % aus
+        // cash in EUR makes up the rest to 100 %
         double rest = 1 - p.stream().mapToDouble(Position::weight).sum();
         Position last = p.removeLast();
         p.add(new Position(last.assetClass(), last.name(), last.sector(), last.region(), last.currency(),
                 round(rest, 4), last.esg(), null, null, 0, 0));
         if (rest < 0.01) {
-            throw new IllegalStateException("Positionen von " + fund + " ergeben mehr als 99 %: " + (1 - rest));
+            throw new IllegalStateException("Positions of " + fund + " add up to more than 99 %: " + (1 - rest));
         }
         return p;
     }
@@ -363,25 +363,25 @@ public final class ExampleDatabase {
 
     static {
         EQUITY_BENCHMARK.put("IT", 0.25);
-        EQUITY_BENCHMARK.put("Finanzen", 0.16);
-        EQUITY_BENCHMARK.put("Gesundheit", 0.11);
-        EQUITY_BENCHMARK.put("Industrie", 0.11);
-        EQUITY_BENCHMARK.put("Konsum", 0.10);
-        EQUITY_BENCHMARK.put("Kommunikation", 0.08);
-        EQUITY_BENCHMARK.put("Basiskonsum", 0.06);
-        EQUITY_BENCHMARK.put("Energie", 0.04);
-        EQUITY_BENCHMARK.put("Versorger", 0.03);
+        EQUITY_BENCHMARK.put("Financials", 0.16);
+        EQUITY_BENCHMARK.put("Health care", 0.11);
+        EQUITY_BENCHMARK.put("Industrials", 0.11);
+        EQUITY_BENCHMARK.put("Consumer discretionary", 0.10);
+        EQUITY_BENCHMARK.put("Communication services", 0.08);
+        EQUITY_BENCHMARK.put("Consumer staples", 0.06);
+        EQUITY_BENCHMARK.put("Energy", 0.04);
+        EQUITY_BENCHMARK.put("Utilities", 0.03);
     }
 
-    private static final Map<String, Double> BOND_BENCHMARK = Map.of("Staatsanleihen", 0.62, "Supranationale",
-            0.10, "Pfandbriefe", 0.12, "Unternehmensanleihen", 0.16);
+    private static final Map<String, Double> BOND_BENCHMARK = Map.of("Government bonds", 0.62, "Supranationals",
+            0.10, "Covered bonds", 0.12, "Corporate bonds", 0.16);
 
     // --- SQL ----------------------------------------------------------------------------------------
 
     static String sql() {
         StringBuilder b = new StringBuilder(BEGIN).append("\n");
         b.append("""
-                -- Tägliche Kurse seit Auflage (Klasse A) und Benchmark; alle Kennzahlen unten sind daraus berechnet.
+                -- Daily prices since launch (class A) and benchmark; all key figures below are calculated from them.
                 """);
         performance(b);
         kpis(b);
@@ -424,7 +424,7 @@ public final class ExampleDatabase {
 
     private static void kpis(StringBuilder b) {
         b.append("""
-                -- Kennzahlen (Folie 2): Monat Oktober und seit Jahresbeginn
+                -- Key figures (slide 2): month of October and year to date
                 CREATE TABLE fund_kpi (
                     fund_id     VARCHAR(10),
                     as_of       DATE,
@@ -439,19 +439,19 @@ public final class ExampleDatabase {
         for (Fund f : FUNDS) {
             Series s = series(f);
             List<String[]> values = new ArrayList<>();
-            values.add(new String[] {"Wertentwicklung",
+            values.add(new String[] {"Performance",
                     dec(periodReturn(s.dates(), s.nav(), monthStart, AS_OF), 6),
                     dec(periodReturn(s.dates(), s.nav(), YEAR_END, AS_OF), 6)});
-            values.add(new String[] {"Volatilität",
+            values.add(new String[] {"Volatility",
                     dec(volatility(dailyReturns(s.dates(), s.nav(), monthStart, AS_OF)), 6),
                     dec(volatility(dailyReturns(s.dates(), s.nav(), YEAR_END, AS_OF)), 6)});
-            // F002 hat genau so viele Kennzahlen wie die Vorlage Datenzeilen (Lauf ohne Warnung)
+            // F002 has exactly as many key figures as the template has data rows (run without warning)
             if (f.id().equals("F001")) {
                 values.add(new String[] {"Tracking Error", dec(trackingError(s, monthStart, AS_OF), 6),
                         dec(trackingError(s, YEAR_END, AS_OF), 6)});
                 double ddYtd = maxDrawdown(s.dates(), s.nav(), YEAR_END, AS_OF);
                 if (ddYtd > -0.05 || ddYtd < -0.15) {
-                    throw new IllegalStateException("Max. Drawdown seit Jahresbeginn unplausibel: " + ddYtd);
+                    throw new IllegalStateException("Max. drawdown year to date implausible: " + ddYtd);
                 }
                 values.add(new String[] {"Max. Drawdown", dec(maxDrawdown(s.dates(), s.nav(), monthStart, AS_OF), 6),
                         dec(ddYtd, 6)});
@@ -466,7 +466,7 @@ public final class ExampleDatabase {
 
     private static void periodReturns(StringBuilder b) {
         b.append("""
-                -- Performanceübersicht (Folien 3 und 4) je Anteilsklasse und Benchmark; p. a. ab Auflage der Klasse
+                -- Performance overview (slides 3 and 4) per share class and benchmark; p.a. from the launch of the class
                 CREATE TABLE fund_period_return (
                     fund_id      VARCHAR(10),
                     as_of        DATE,
@@ -491,7 +491,7 @@ public final class ExampleDatabase {
             int order = 1;
             for (ShareClass c : f.classes()) {
                 double[] v = classNav(f, c);
-                rows.add(periodRow(f, s.dates(), v, c.code(), "Anteilsklasse " + c.code(), c.start(), from1y,
+                rows.add(periodRow(f, s.dates(), v, c.code(), "Share class " + c.code(), c.start(), from1y,
                         order++));
             }
             rows.add(periodRow(f, s.dates(), s.bench(), null, "Benchmark", f.start(), from1y, order));
@@ -527,7 +527,7 @@ public final class ExampleDatabase {
 
     private static void monthlyReturns(StringBuilder b) {
         b.append("""
-                -- Monatsrenditen der letzten zwölf Monate (Folie 7, zweistufige Kategorien; Folie 8, Punktdiagramm)
+                -- Monthly returns of the last twelve months (slide 7, two-level categories; slide 8, scatter chart)
                 CREATE TABLE fund_monthly_return (
                     fund_id          VARCHAR(10),
                     month_end        DATE,
@@ -553,7 +553,7 @@ public final class ExampleDatabase {
 
     private static void comparison(StringBuilder b) {
         b.append("""
-                -- Vergleich in langer Form (Folie 6): eine Zeile je Monat und Reihe, Basis 100 vor zwölf Monaten
+                -- Comparison in long form (slide 6): one row per month and series, base 100 twelve months ago
                 CREATE TABLE fund_comparison (
                     fund_id     VARCHAR(10),
                     value_date  DATE,
@@ -573,7 +573,7 @@ public final class ExampleDatabase {
                     double bm = periodReturn(s.dates(), s.bench(), ends.get(i - 1), d);
                     peer *= 1 + 0.5 * fm + 0.5 * bm - 0.0012;
                 }
-                rows.add(row(str(f.id()), d, str("Fonds"),
+                rows.add(row(str(f.id()), d, str("Fund"),
                         dec(s.navAt(d) / s.navAt(ends.getFirst()) * 100, 2)));
                 rows.add(row(str(f.id()), d, str("Benchmark"),
                         dec(s.benchAt(d) / s.benchAt(ends.getFirst()) * 100, 2)));
@@ -585,7 +585,7 @@ public final class ExampleDatabase {
 
     private static void prices(StringBuilder b) {
         b.append("""
-                -- Kursspanne der letzten zehn Handelstage (Folie 8): Schluss = Rechenwert, Hoch/Tief im Tagesverlauf
+                -- Price range of the last ten trading days (slide 8): close = NAV, intraday high/low
                 CREATE TABLE fund_price (
                     fund_id    VARCHAR(10),
                     price_date DATE,
@@ -612,7 +612,7 @@ public final class ExampleDatabase {
 
     private static void peers(StringBuilder b) {
         b.append("""
-                -- Peergroup (Folie 15, Blasen): Volatilität und Rendite 1 Jahr, Volumen in Mio. EUR
+                -- Peer group (slide 15, bubbles): volatility and 1-year return, volume in EUR m
                 CREATE TABLE fund_peer (
                     fund_id    VARCHAR(10),
                     as_of      DATE,
@@ -632,9 +632,9 @@ public final class ExampleDatabase {
             rows.add(row(str(f.id()), AS_OF, str(f.name()), dec(vol, 4), dec(ret, 4), dec(f.volume(), 2), "1"));
             Random r = new Random(f.seed() + 11);
             String[] names = f.id().equals("F001")
-                    ? new String[] {"Wettbewerber A", "Wettbewerber B", "Wettbewerber C", "Wettbewerber D",
-                            "Wettbewerber E", "Wettbewerber F"}
-                    : new String[] {"Wettbewerber G", "Wettbewerber H", "Wettbewerber I", "Wettbewerber J"};
+                    ? new String[] {"Competitor A", "Competitor B", "Competitor C", "Competitor D",
+                            "Competitor E", "Competitor F"}
+                    : new String[] {"Competitor G", "Competitor H", "Competitor I", "Competitor J"};
             for (int i = 0; i < names.length; i++) {
                 double v = vol * (0.75 + 0.5 * r.nextDouble());
                 double x = ret + (v - vol) * 0.4 + (r.nextDouble() - 0.5) * vol * 0.4;
@@ -646,7 +646,7 @@ public final class ExampleDatabase {
         insert(b, "fund_peer", rows);
     }
 
-    /** Kalenderjahresrenditen je Anteilsklasse; leer, wenn die Klasse im Jahr noch nicht bestand. */
+    /** Calendar-year returns per share class; empty if the class did not exist yet in that year. */
     static Map<String, List<String>> yearlyTable() {
         Map<String, List<String>> result = new LinkedHashMap<>();
         for (Fund f : FUNDS) {
@@ -668,15 +668,15 @@ public final class ExampleDatabase {
 
     private static void yearlyReturns(StringBuilder b) {
         b.append("""
-                -- Gleiche Werte wie beispiel-jahresrenditen.csv (Datenquelle „renditen“) in Prozent; für Tests und
-                -- PostgreSQL, die alle Quellen aus diesem Skript bedienen
-                CREATE TABLE jahresrenditen (
-                    fonds         VARCHAR(10),
-                    anteilsklasse VARCHAR(20),
-                    jahr_2022     DECIMAL(5, 1),
-                    jahr_2023     DECIMAL(5, 1),
-                    jahr_2024     DECIMAL(5, 1),
-                    jahr_2025     DECIMAL(5, 1)
+                -- Same values as sample-annual-returns.csv (data source "returns") in percent; for tests and
+                -- PostgreSQL, which serve all sources from this script
+                CREATE TABLE annual_returns (
+                    fund         VARCHAR(10),
+                    share_class VARCHAR(20),
+                    year_2022     DECIMAL(5, 1),
+                    year_2023     DECIMAL(5, 1),
+                    year_2024     DECIMAL(5, 1),
+                    year_2025     DECIMAL(5, 1)
                 );
                 """);
         List<String> rows = new ArrayList<>();
@@ -686,12 +686,12 @@ public final class ExampleDatabase {
             years.forEach(y -> values.add(y == null ? "NULL" : y));
             rows.add(row(values.toArray()));
         });
-        insert(b, "jahresrenditen", rows);
+        insert(b, "annual_returns", rows);
     }
 
-    /** Inhalt von {@code beispiel-jahresrenditen.csv} (Semikolon, Dezimalkomma). */
+    /** Content of {@code sample-annual-returns.csv} (semicolon, decimal comma). */
     static String csv() {
-        StringBuilder b = new StringBuilder("Fonds;Anteilsklasse;Jahr 2022;Jahr 2023;Jahr 2024;Jahr 2025\n");
+        StringBuilder b = new StringBuilder("Fund;Share class;Year 2022;Year 2023;Year 2024;Year 2025\n");
         yearlyTable().forEach((key, years) -> {
             b.append(key);
             years.forEach(y -> b.append(';').append(y == null ? "" : y.replace('.', ',')));
@@ -702,7 +702,7 @@ public final class ExampleDatabase {
 
     private static void holdings(StringBuilder b) {
         b.append("""
-                -- Vollständiger Bestand (Folie 13, Folgefolien) und die zehn größten Positionen daraus (Folie 12)
+                -- Complete holdings (slide 13, continuation slides) and the ten largest positions of them (slide 12)
                 CREATE TABLE fund_position (
                     fund_id      VARCHAR(10),
                     as_of        DATE,
@@ -721,7 +721,7 @@ public final class ExampleDatabase {
         for (Fund f : FUNDS) {
             List<Position> all = positions(f.id());
             int order = 1;
-            for (String assetClass : List.of("Aktien", "Anleihen", "Rohstoffe", "Liquidität")) {
+            for (String assetClass : List.of("Equities", "Bonds", "Commodities", "Cash")) {
                 for (Position p : all.stream().filter(p -> p.assetClass().equals(assetClass))
                         .sorted(Comparator.comparingDouble(Position::weight).reversed()).toList()) {
                     rows.add(row(str(f.id()), AS_OF, str(p.assetClass()), str(p.name()), str(isin(p)), str(p.currency()),
@@ -729,12 +729,12 @@ public final class ExampleDatabase {
                             String.valueOf(order++)));
                 }
             }
-            List<Position> largest = all.stream().filter(p -> !p.assetClass().equals("Liquidität"))
+            List<Position> largest = all.stream().filter(p -> !p.assetClass().equals("Cash"))
                     .sorted(Comparator.comparingDouble(Position::weight).reversed()).limit(10).toList();
             for (int i = 0; i < largest.size(); i++) {
                 Position p = largest.get(i);
                 top.add(row(str(f.id()), AS_OF, str(p.name()), dec(p.weight(), 4),
-                        str("https://example.com/positionen/" + slug(p.name())), String.valueOf(i + 1)));
+                        str("https://example.com/positions/" + slug(p.name())), String.valueOf(i + 1)));
             }
         }
         insert(b, "fund_position", rows);
@@ -753,7 +753,7 @@ public final class ExampleDatabase {
 
     private static void allocation(StringBuilder b) {
         b.append("""
-                -- Anlageklassen (Folie 9, Ring) als Summe des Bestands
+                -- Asset classes (slide 9, doughnut) as the sum of the holdings
                 CREATE TABLE fund_allocation (
                     fund_id     VARCHAR(10),
                     as_of       DATE,
@@ -775,8 +775,8 @@ public final class ExampleDatabase {
 
     private static void sectors(StringBuilder b) {
         b.append("""
-                -- Sektoren gegen Benchmark (Folie 9, Balken): Aktien nach Branche bzw. Anleihen nach Art, Anteil am
-                -- Aktien- bzw. Anleihenvermögen
+                -- Sectors against benchmark (slide 9, bars): equities by industry or bonds by type, share of the
+                -- equity or bond assets
                 CREATE TABLE fund_sector (
                     fund_id          VARCHAR(10),
                     as_of            DATE,
@@ -788,11 +788,11 @@ public final class ExampleDatabase {
                 """);
         List<String> rows = new ArrayList<>();
         for (Fund f : FUNDS) {
-            String main = f.id().equals("F001") ? "Aktien" : "Anleihen";
+            String main = f.id().equals("F001") ? "Equities" : "Bonds";
             List<Position> part = positions(f.id()).stream().filter(p -> p.assetClass().equals(main)).toList();
             double total = part.stream().mapToDouble(Position::weight).sum();
             Map<String, Double> sums = sum(part, Position::sector);
-            Map<String, Double> bench = main.equals("Aktien") ? EQUITY_BENCHMARK : BOND_BENCHMARK;
+            Map<String, Double> bench = main.equals("Equities") ? EQUITY_BENCHMARK : BOND_BENCHMARK;
             List<Map.Entry<String, Double>> sorted = sums.entrySet().stream()
                     .sorted(Map.Entry.<String, Double>comparingByValue().reversed()).toList();
             int order = 1;
@@ -806,8 +806,8 @@ public final class ExampleDatabase {
 
     private static void bondBreakdown(StringBuilder b) {
         b.append("""
-                -- Positionierung Anleihen (Folie 11): Rating und Laufzeit als Anteil am Anleihenvermögen, Währungen
-                -- als Anteil am gesamten Fondsvermögen
+                -- Bond positioning (slide 11): rating and maturity as share of the bond assets, currencies as share
+                -- of the total fund assets
                 CREATE TABLE fund_bond_breakdown (
                     fund_id    VARCHAR(10),
                     as_of      DATE,
@@ -829,11 +829,11 @@ public final class ExampleDatabase {
                 double share = bonds.stream().filter(p -> p.rating().equals(rating)).mapToDouble(Position::weight)
                         .sum() / total;
                 if (share > 0) {
-                    rows.add(row(str(f.id()), AS_OF, str("rating"), str(rating.equals("BB") ? "BB und darunter" : rating),
+                    rows.add(row(str(f.id()), AS_OF, str("rating"), str(rating.equals("BB") ? "BB and below" : rating),
                             dec(share, 4), String.valueOf(order++)));
                 }
             }
-            String[] buckets = {"bis 1 Jahr", "1–3 Jahre", "3–5 Jahre", "5–7 Jahre", "7–10 Jahre", "über 10 Jahre"};
+            String[] buckets = {"up to 1 year", "1–3 years", "3–5 years", "5–7 years", "7–10 years", "over 10 years"};
             double[] limits = {1, 3, 5, 7, 10, Double.MAX_VALUE};
             order = 1;
             for (int i = 0; i < buckets.length; i++) {
@@ -843,7 +843,7 @@ public final class ExampleDatabase {
                     double years = ChronoUnit.DAYS.between(AS_OF, p.maturity()) / 365.25;
                     return years > low && years <= high;
                 }).mapToDouble(Position::weight).sum() / total;
-                rows.add(row(str(f.id()), AS_OF, str("laufzeit"), str(buckets[i]), dec(share, 4),
+                rows.add(row(str(f.id()), AS_OF, str("maturity"), str(buckets[i]), dec(share, 4),
                         String.valueOf(order++)));
             }
             Map<String, Double> currencies = sum(all, Position::currency);
@@ -853,25 +853,25 @@ public final class ExampleDatabase {
             double others = 0;
             for (int i = 0; i < sorted.size(); i++) {
                 if (i < 5) {
-                    rows.add(row(str(f.id()), AS_OF, str("waehrung"), str(sorted.get(i).getKey()),
+                    rows.add(row(str(f.id()), AS_OF, str("currency"), str(sorted.get(i).getKey()),
                             dec(sorted.get(i).getValue(), 4), String.valueOf(order++)));
                 } else {
                     others += sorted.get(i).getValue();
                 }
             }
             if (others > 0) {
-                rows.add(row(str(f.id()), AS_OF, str("waehrung"), str("Sonstige"), dec(others, 4),
+                rows.add(row(str(f.id()), AS_OF, str("currency"), str("Other"), dec(others, 4),
                         String.valueOf(order)));
             }
             double duration = bonds.stream().mapToDouble(p -> p.weight() * p.duration()).sum() / total;
             double yield = bonds.stream().mapToDouble(p -> p.weight() * p.yield()).sum() / total;
             double coupon = bonds.stream().mapToDouble(p -> p.weight() * p.coupon()).sum() / total;
             String rating = averageRating(bonds, total);
-            kpis.add(row(str(f.id()), AS_OF, str("Anleihenanteil"), str(percent(total)), "1"));
-            kpis.add(row(str(f.id()), AS_OF, str("Modified Duration"), str(german(duration, 1) + " Jahre"), "2"));
-            kpis.add(row(str(f.id()), AS_OF, str("Rendite bis Fälligkeit"), str(percent(yield)), "3"));
-            kpis.add(row(str(f.id()), AS_OF, str("Durchschnittlicher Kupon"), str(percent(coupon)), "4"));
-            kpis.add(row(str(f.id()), AS_OF, str("Durchschnittsrating"), str(rating), "5"));
+            kpis.add(row(str(f.id()), AS_OF, str("Bond share"), str(percent(total)), "1"));
+            kpis.add(row(str(f.id()), AS_OF, str("Modified Duration"), str(english(duration, 1) + " years"), "2"));
+            kpis.add(row(str(f.id()), AS_OF, str("Yield to maturity"), str(percent(yield)), "3"));
+            kpis.add(row(str(f.id()), AS_OF, str("Average coupon"), str(percent(coupon)), "4"));
+            kpis.add(row(str(f.id()), AS_OF, str("Average rating"), str(rating), "5"));
         }
         insert(b, "fund_bond_breakdown", rows);
         b.append("""
@@ -895,7 +895,7 @@ public final class ExampleDatabase {
 
     private static void assetHistory(StringBuilder b) {
         b.append("""
-                -- Anlageklassen im Zeitablauf (Folie 10, gestapelt auf 100 %): Monatsende, lange Form
+                -- Asset classes over time (slide 10, stacked to 100 %): month end, long form
                 CREATE TABLE fund_asset_history (
                     fund_id     VARCHAR(10),
                     month_end   DATE,
@@ -909,7 +909,7 @@ public final class ExampleDatabase {
         for (Fund f : FUNDS) {
             List<Position> all = positions(f.id());
             Map<String, Double> now = f.id().equals("F001")
-                    ? sum(all, p -> p.assetClass().equals("Aktien") ? "Aktien " + p.region() : p.assetClass())
+                    ? sum(all, p -> p.assetClass().equals("Equities") ? "Equities " + p.region() : p.assetClass())
                     : sum(all, p -> p.bond() ? p.sector() : p.assetClass());
             List<String> classes = new ArrayList<>(now.keySet());
             Random r = new Random(f.seed() + 13);
@@ -934,7 +934,7 @@ public final class ExampleDatabase {
 
     private static void contribution(StringBuilder b) {
         b.append("""
-                -- Performance-Contribution seit Jahresbeginn (Folie 5): Beitrag = Ø Gewicht × Rendite der Position
+                -- Performance contribution year to date (slide 5): contribution = avg. weight × return of the position
                 CREATE TABLE fund_contribution (
                     fund_id       VARCHAR(10),
                     as_of         DATE,
@@ -951,12 +951,12 @@ public final class ExampleDatabase {
             double fundYtd = periodReturn(s.dates(), s.nav(), YEAR_END, AS_OF);
             Random r = new Random(f.seed() + 17);
             for (Position p : positions(f.id())) {
-                if (p.assetClass().equals("Liquidität")) {
+                if (p.assetClass().equals("Cash")) {
                     continue;
                 }
                 double ret = switch (p.assetClass()) {
-                    case "Aktien" -> fundYtd + r.nextGaussian() * 0.16;
-                    case "Rohstoffe" -> 0.18 + r.nextGaussian() * 0.05;
+                    case "Equities" -> fundYtd + r.nextGaussian() * 0.16;
+                    case "Commodities" -> 0.18 + r.nextGaussian() * 0.05;
                     default -> p.coupon() * 0.83 + (p.yield() - 0.03) * -p.duration() * 0.3
                             + r.nextGaussian() * 0.012;
                 };
@@ -970,7 +970,7 @@ public final class ExampleDatabase {
 
     private static void transactions(StringBuilder b) {
         b.append("""
-                -- Transaktionen der letzten drei Monate (Folie 19, Anhang über mehrere Folien)
+                -- Transactions of the last three months (slide 19, appendix across several slides)
                 CREATE TABLE fund_transaction (
                     fund_id    VARCHAR(10),
                     trade_date DATE,
@@ -985,7 +985,7 @@ public final class ExampleDatabase {
         List<String> rows = new ArrayList<>();
         for (Fund f : FUNDS) {
             Random r = new Random(f.seed() + 19);
-            List<Position> tradable = positions(f.id()).stream().filter(p -> !p.assetClass().equals("Liquidität"))
+            List<Position> tradable = positions(f.id()).stream().filter(p -> !p.assetClass().equals("Cash"))
                     .toList();
             List<LocalDate> days = businessDays(AS_OF.minusMonths(3).plusDays(1), AS_OF);
             int count = f.id().equals("F001") ? 26 : 14;
@@ -999,7 +999,7 @@ public final class ExampleDatabase {
                 double nominal = p.bond() ? Math.round(amount / price * 100 / 1000) * 1000
                         : Math.round(amount / price / 10) * 10;
                 double value = p.bond() ? nominal * price / 100 : nominal * price;
-                trades.add(new String[] {day.toString(), buy ? "Kauf" : "Verkauf", p.name(), isin(p),
+                trades.add(new String[] {day.toString(), buy ? "Buy" : "Sell", p.name(), isin(p),
                         dec(nominal, 0), dec(price, 2), dec(buy ? value : -value, 2)});
             }
             trades.sort(Comparator.comparing((String[] t) -> t[0]).thenComparing(t -> t[2]));
@@ -1013,7 +1013,7 @@ public final class ExampleDatabase {
 
     private static void status(StringBuilder b) {
         b.append("""
-                -- Ampel und Investitionsgrad (Folie 12): investiert = alles außer Liquidität
+                -- Traffic light and investment ratio (slide 12): invested = everything except cash
                 CREATE TABLE fund_status (
                     fund_id    VARCHAR(10),
                     as_of      DATE,
@@ -1023,17 +1023,17 @@ public final class ExampleDatabase {
                 """);
         List<String> rows = new ArrayList<>();
         for (Fund f : FUNDS) {
-            double cash = positions(f.id()).stream().filter(p -> p.assetClass().equals("Liquidität"))
+            double cash = positions(f.id()).stream().filter(p -> p.assetClass().equals("Cash"))
                     .mapToDouble(Position::weight).sum();
-            rows.add(row(str(f.id()), AS_OF, str(f.id().equals("F001") ? "grün" : "gelb"), dec(1 - cash, 4)));
+            rows.add(row(str(f.id()), AS_OF, str(f.id().equals("F001") ? "green" : "yellow"), dec(1 - cash, 4)));
         }
         insert(b, "fund_status", rows);
     }
 
     private static void risk(StringBuilder b) {
         b.append("""
-                -- Dieselben Werte stehen in beispiel-risiko.xlsx (Datenquelle „risiko“ der Demo; ExampleWorkbookTest
-                -- prüft das)
+                -- The same values are in sample-risk.xlsx (data source "risk" of the demo; ExampleWorkbookTest
+                -- checks this)
                 CREATE TABLE risk_allocation (
                     fund_id    VARCHAR(10),
                     as_of      DATE,
@@ -1061,7 +1061,7 @@ public final class ExampleDatabase {
                 .toList());
     }
 
-    // --- Hilfen -------------------------------------------------------------------------------------
+    // --- Helpers ------------------------------------------------------------------------------------
 
     static List<LocalDate> businessDays(LocalDate from, LocalDate to) {
         List<LocalDate> result = new ArrayList<>();
@@ -1084,7 +1084,7 @@ public final class ExampleDatabase {
                 Collectors.summingDouble(Position::weight)));
     }
 
-    /** Erfundene, als Demo erkennbare ISIN: Länderkürzel nach Währung, „DEMO“, laufende Nummer. */
+    /** Made-up ISIN recognizable as demo: country code by currency, "DEMO", sequence number. */
     private static String isin(Position p) {
         String country = switch (p.currency()) {
             case "USD" -> "US";
@@ -1129,10 +1129,10 @@ public final class ExampleDatabase {
     }
 
     private static String percent(double v) {
-        return german(v * 100, 1) + " %";
+        return english(v * 100, 1) + "%";
     }
 
-    private static String german(double v, int scale) {
-        return dec(v, scale).replace('.', ',');
+    private static String english(double v, int scale) {
+        return dec(v, scale);
     }
 }

@@ -9,10 +9,10 @@ class NamedParameterSqlTest {
     @Test
     void replacesNamedParametersInOrder() {
         var sql = NamedParameterSql.parse(
-                "SELECT * FROM t WHERE a = :fundId AND d <= :stichtag AND b = :fundId");
+                "SELECT * FROM t WHERE a = :fundId AND d <= :asOfDate AND b = :fundId");
         assertThat(sql.jdbcSql()).isEqualTo("SELECT * FROM t WHERE a = ? AND d <= ? AND b = ?");
-        assertThat(sql.parameterOrder()).containsExactly("fundId", "stichtag", "fundId");
-        assertThat(sql.parameterNames()).containsExactly("fundId", "stichtag");
+        assertThat(sql.parameterOrder()).containsExactly("fundId", "asOfDate", "fundId");
+        assertThat(sql.parameterNames()).containsExactly("fundId", "asOfDate");
     }
 
     @Test

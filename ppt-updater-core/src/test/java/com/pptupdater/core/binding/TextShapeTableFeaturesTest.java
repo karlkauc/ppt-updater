@@ -55,8 +55,8 @@ class TextShapeTableFeaturesTest {
     }
 
     private void apply(Binder<NamedShape> binder, String shape, BindingConfig binding, QueryResult result) throws Exception {
-        binder.apply(ShapeIndex.of(show).find(shape), binding, new BindingData(Map.of("stichtag", "31.10.2026"),
-                result, null, new ColorConfig(Map.of("ci-rot", "C00000"), null, null, null)), new ValueFormatter(),
+        binder.apply(ShapeIndex.of(show).find(shape), binding, new BindingData(Map.of("asOfDate", "31.10.2026"),
+                result, null, new ColorConfig(Map.of("ci-red", "C00000"), null, null, null)), new ValueFormatter(),
                 report);
     }
 
@@ -74,15 +74,15 @@ class TextShapeTableFeaturesTest {
 
     @Test
     void repeatsParagraphPerRowAndKeepsOtherParagraphs() throws Exception {
-        var box = TestDecks.textBox(show.createSlide(), "txt_liste", "Stand {stichtag}");
+        var box = TestDecks.textBox(show.createSlide(), "txt_liste", "Stand {asOfDate}");
         box.addNewTextParagraph().addNewTextRun().setText("{fund_name}: {nav}");
         reload();
         apply(new TextBinder(), "txt_liste", binding("txt_liste", BindingType.TEXT, null, TextRows.PARAGRAPHS, null,
                 null, null, null, false, null, null), result(List.of("FUND_NAME", "NAV"),
-                new Object[] {"Aktien", new BigDecimal("101.5")}, new Object[] {"Renten", new BigDecimal("99")}));
+                new Object[] {"Equities", new BigDecimal("101.5")}, new Object[] {"Renten", new BigDecimal("99")}));
 
         reload();
-        assertThat(text("txt_liste")).isEqualTo("Stand 31.10.2026\nAktien: 101,50\nRenten: 99");
+        assertThat(text("txt_liste")).isEqualTo("Stand 31.10.2026\nEquities: 101,50\nRenten: 99");
         assertThat(report.warnings()).isEmpty();
     }
 
@@ -115,7 +115,7 @@ class TextShapeTableFeaturesTest {
     void textRulesColorTheShape() throws Exception {
         TestDecks.textBox(show.createSlide(), "txt", "{wert}");
         reload();
-        apply(new TextBinder(), "txt", binding("txt", BindingType.TEXT, List.of("wert < 0: color=ci-rot, bold"),
+        apply(new TextBinder(), "txt", binding("txt", BindingType.TEXT, List.of("wert < 0: color=ci-red, bold"),
                 null, null, null, null, null, false, null, null), result(List.of("WERT"), new Object[] {-1}));
 
         var run = ((XSLFTextShape) ShapeIndex.of(show).find("txt").getFirst().shape()).getTextParagraphs()
@@ -132,12 +132,12 @@ class TextShapeTableFeaturesTest {
         XSLFAutoShape light = TestDecks.name(slide.createAutoShape(), "ampel");
         light.setAnchor(new java.awt.Rectangle(10, 50, 20, 20));
         reload();
-        QueryResult data = result(List.of("QUOTE", "STATUS", "URL"), new Object[] {new BigDecimal("0.25"), "rot",
+        QueryResult data = result(List.of("QUOTE", "STATUS", "URL"), new Object[] {new BigDecimal("0.25"), "red",
                 "https://example.com"});
         apply(new ShapeBinder(), "bar", binding("bar", BindingType.SHAPE, null, null, null, "url",
                 new SizeConfig("quote", null, null), null, false, null, null), data);
         apply(new ShapeBinder(), "ampel", binding("ampel", BindingType.SHAPE,
-                List.of("status = 'rot': fill=ci-rot, line=000000", "status = 'grün': hidden"), null, null, null,
+                List.of("status = 'red': fill=ci-red, line=000000", "status = 'green': hidden"), null, null, null,
                 null, null, false, null, null), data);
 
         var index = ShapeIndex.of(reload());
@@ -158,8 +158,8 @@ class TextShapeTableFeaturesTest {
                 new String[] {"x", "1"}, new String[] {"Summe", "{wert}"});
         reload();
         QueryResult data = result(List.of("KLASSE", "FONDS", "WERT"),
-                new Object[] {"Aktien", "A", new BigDecimal("1.5")},
-                new Object[] {"Aktien", "B", new BigDecimal("2")},
+                new Object[] {"Equities", "A", new BigDecimal("1.5")},
+                new Object[] {"Equities", "B", new BigDecimal("2")},
                 new Object[] {"Renten", "C", new BigDecimal("-1")});
         apply(new TableBinder(), "tbl", binding("tbl", BindingType.TABLE, List.of("wert < 0: italic, row"), null,
                 null, null, null, null, true, List.of("klasse"), 1), data);

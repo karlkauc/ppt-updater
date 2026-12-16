@@ -2,36 +2,36 @@
   "formatVersion": 1,
   "datasources": [
     {
-      "id": "fondsdaten",
-      "description": "Fondsdatenbank (PostgreSQL)",
-      "jdbcUrl": "jdbc:postgresql://db-host:5432/fonds",
+      "id": "funddata",
+      "description": "Fund database (PostgreSQL)",
+      "jdbcUrl": "jdbc:postgresql://db-host:5432/fund",
       "user": "report_reader",
-      "passwordEnv": "PPT_FONDSDATEN_PASSWORD"
+      "passwordEnv": "PPT_FUNDDATA_PASSWORD"
     },
     {
-      "id": "risiko",
-      "description": "Risikosystem (Oracle)",
+      "id": "risk",
+      "description": "Risk system (Oracle)",
       "jdbcUrl": "jdbc:oracle:thin:@//ora-host:1521/RISK",
       "user": "REPORT_RO",
-      "passwordEnv": "PPT_RISIKO_PASSWORD",
+      "passwordEnv": "PPT_RISK_PASSWORD",
       "queryTimeoutSeconds": 120
     },
     {
-      "id": "renditen",
-      "description": "Jahresrenditen (CSV-Export der Performancemessung)",
+      "id": "returns",
+      "description": "Annual returns (CSV export of performance measurement)",
       "type": "csv",
       "file": {
-        "path": "exporte/jahresrenditen.csv",
-        "table": "jahresrenditen"
+        "path": "exports/annual-returns.csv",
+        "table": "annual_returns"
       }
     },
     {
-      "id": "ziele",
-      "description": "Zielwerte je Anteilsklasse (fest gepflegt)",
+      "id": "targets",
+      "description": "Target values per share class (maintained by hand)",
       "type": "inline",
       "tables": {
-        "ziele": {
-          "columns": ["fonds", "klasse", "ziel", "sri"],
+        "targets": {
+          "columns": ["fund", "share_class", "target", "sri"],
           "rows": [
             ["F001", "A", 0.06, 4],
             ["F001", "I", 0.065, 4],

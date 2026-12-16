@@ -1,0 +1,27 @@
+{
+  "formatVersion": 1,
+  "colors": {
+    "ci-blue": "2E86AB",
+    "ci-darkblue": "1F4E79",
+    "ci-gray": "6B7280",
+    "ci-yellow": "E0A800",
+    "ci-green": "4D9078",
+    "ci-orange": "E07A2E",
+    "ci-red": "C00000"
+  },
+  "palette": ["ci-blue", "ci-gray", "ci-orange", "ci-green", "ci-darkblue"],
+  "series": {
+    "Benchmark": "ci-gray"
+  },
+  "categories": {
+    "Very low": "ci-darkblue",
+    "Low": "ci-green",
+    "Medium": "ci-blue",
+    "Elevated": "ci-yellow",
+    "High": "ci-orange",
+    "Very high": "ci-red",
+    "Equities": "ci-blue",
+    "Bonds": "ci-darkblue",
+    "Cash": "ci-gray"
+  }
+}

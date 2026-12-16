@@ -10,16 +10,16 @@ import org.junit.jupiter.api.Test;
 class OutputNamesTest {
 
     private final ValueFormatter f = new ValueFormatter();
-    private final Map<String, Object> params = Map.of("stichtag", LocalDate.of(2026, 10, 31), "fundId", "F/001:A");
+    private final Map<String, Object> params = Map.of("asOfDate", LocalDate.of(2026, 10, 31), "fundId", "F/001:A");
 
     @Test
     void usesIsoDatesAndSanitizesFileNames() {
-        assertThat(OutputNames.resolve("Report_{fundId}_{stichtag}.pptx", params, f))
+        assertThat(OutputNames.resolve("Report_{fundId}_{asOfDate}.pptx", params, f))
                 .isEqualTo("Report_F_001_A_2026-10-31.pptx");
     }
 
     @Test
     void appliesFormat() {
-        assertThat(OutputNames.resolve("Report_{stichtag:yyyyMM}.pptx", params, f)).isEqualTo("Report_202610.pptx");
+        assertThat(OutputNames.resolve("Report_{asOfDate:yyyyMM}.pptx", params, f)).isEqualTo("Report_202610.pptx");
     }
 }

@@ -49,8 +49,8 @@ en: Verbose log output
 de: Log in diese Datei schreiben statt auf die Konsole (z. B. für geplante Läufe)
 en: Write the log to this file instead of the console (e.g. for scheduled runs)
 
-de: Laufparameter, z. B. stichtag=31.10.2026 (mehrfach angeben)
-en: Run parameter, e.g. stichtag=31.10.2026 (repeatable)
+de: Laufparameter, z. B. asOfDate=31.10.2026 (mehrfach angeben)
+en: Run parameter, e.g. asOfDate=31.10.2026 (repeatable)
 
 de: <name=wert>
 en: <name=value>
@@ -88,8 +88,8 @@ en: With --queries also a dry run: all queries and bindings, without writing fil
 de: Probelauf: Abfragen und Bindings ausführen, nichts schreiben
 en: Dry run: execute queries and bindings, write nothing
 
-de: Laufparameter für --queries, z. B. stichtag=31.10.2026 (mehrfach angeben)
-en: Run parameter for --queries, e.g. stichtag=31.10.2026 (repeatable)
+de: Laufparameter für --queries, z. B. asOfDate=31.10.2026 (mehrfach angeben)
+en: Run parameter for --queries, e.g. asOfDate=31.10.2026 (repeatable)
 
 de: Listet die benannten Shapes bzw. Ziele einer Vorlage; mit --config auch, welche gebunden sind.
 en: Lists the named shapes or targets of a template; with --config also which ones are bound.
@@ -133,8 +133,8 @@ en: <user>
 de: Passwort von der Standardeingabe lesen (für Skripte)
 en: Read the password from standard input (for scripts)
 
-de: ID der Datenquelle, z. B. fondsdaten
-en: ID of the data source, e.g. fondsdaten
+de: ID der Datenquelle, z. B. funddata
+en: ID of the data source, e.g. funddata
 
 de: <datenquelle>
 en: <data-source>
@@ -318,8 +318,8 @@ en: Show and check the query library.
 de: Alle Abfragen der Bibliotheken mit Titel und Parametern auflisten.
 en: List all queries of the libraries with title and parameters.
 
-de: Datenquellen (JSON); die Bibliotheken stehen daneben (bibliotheken.json bzw. bibliothek/)
-en: Data sources (JSON); the libraries are next to it (bibliotheken.json or bibliothek/)
+de: Datenquellen (JSON); die Bibliotheken stehen daneben (libraries.json bzw. library/)
+en: Data sources (JSON); the libraries are next to it (libraries.json or library/)
 
 de: Nur Abfragen mit diesem Schlagwort
 en: Only queries with this tag
@@ -336,8 +336,8 @@ en: <text>
 de: Eine Abfrage mit Beschreibung, Parametern, Spalten und SQL anzeigen.
 en: Show a query with description, parameters, columns and SQL.
 
-de: ID der Abfrage, z. B. fonds/kennzahlen oder firma:fonds/kennzahlen
-en: ID of the query, e.g. fonds/kennzahlen or firma:fonds/kennzahlen
+de: ID der Abfrage, z. B. funds/key-figures oder firma:funds/key-figures
+en: ID of the query, e.g. funds/key-figures or firma:funds/key-figures
 
 de: <abfrage>
 en: <query>
@@ -351,8 +351,8 @@ en: Exit code 0 without findings, 1 with notes, 3 with errors.
 de: Zeigt, welche Präsentationen eine Abfrage verwenden.
 en: Shows which presentations use a query.
 
-de: Ordner mit den Präsentationskonfigurationen; Standard: praesentationen neben der Datenquellen-Datei
-en: Folder with the presentation configurations; default: praesentationen next to the data source file
+de: Ordner mit den Präsentationskonfigurationen; Standard: presentations neben der Datenquellen-Datei
+en: Folder with the presentation configurations; default: presentations next to the data source file
 
 de: <ordner>
 en: <folder>

@@ -22,18 +22,18 @@ class ConfigLoaderTest {
     @Test
     void loadsAndValidatesExampleConfiguration() throws Exception {
         DataSourcesConfig ds = loader.loadDataSources(EXAMPLES.resolve("datasources.json"));
-        LoadedPresentation p = loader.loadPresentation(EXAMPLES.resolve("monatsreport.json"));
+        LoadedPresentation p = loader.loadPresentation(EXAMPLES.resolve("monthly-report.json"));
 
         validator.requireValid(p, ds);
 
         assertThat(ds.datasources()).extracting(DataSourceConfig::id)
-                .containsExactly("fondsdaten", "risiko", "renditen", "ziele");
-        assertThat(ds.find("fondsdaten").orElseThrow().effectiveQueryTimeoutSeconds()).isEqualTo(60);
-        assertThat(ds.find("risiko").orElseThrow().effectiveQueryTimeoutSeconds()).isEqualTo(120);
+                .containsExactly("funddata", "risk", "returns", "targets");
+        assertThat(ds.find("funddata").orElseThrow().effectiveQueryTimeoutSeconds()).isEqualTo(60);
+        assertThat(ds.find("risk").orElseThrow().effectiveQueryTimeoutSeconds()).isEqualTo(120);
 
         PresentationConfig c = p.config();
-        assertThat(c.parameters().keySet()).containsExactly("stichtag", "fundId");
-        assertThat(c.parameters()).containsEntry("stichtag", ParameterType.DATE);
+        assertThat(c.parameters().keySet()).containsExactly("asOfDate", "fundId");
+        assertThat(c.parameters()).containsEntry("asOfDate", ParameterType.DATE);
         // Folien 1 bis 5, danach die Funktionsschau (Folien 6 bis 14)
         assertThat(c.bindings()).extracting(BindingConfig::type).startsWith(
                 BindingType.TEXT, BindingType.TEXT, BindingType.TEXT, BindingType.TABLE,
@@ -50,7 +50,7 @@ class ConfigLoaderTest {
         assertThat(c.bindings().get(0).hasQuery()).isFalse();
 
         assertThat(p.templatePath()).isEqualTo(
-                EXAMPLES.resolve("Monatsreport_Template.pptx").toAbsolutePath().normalize());
+                EXAMPLES.resolve("MonthlyReport_Template.pptx").toAbsolutePath().normalize());
     }
 
     @Test
@@ -105,20 +105,20 @@ class ConfigLoaderTest {
     @Test
     void relativeH2PathIsResolvedAgainstDataSourcesFile(@TempDir Path dir) throws Exception {
         Path workspace = Files.createDirectories(dir.resolve("arbeitsverzeichnis"));
-        Path db = workspace.resolve("datenbank/fonds");
+        Path db = workspace.resolve("datenbank/fund");
         try (var con = java.sql.DriverManager.getConnection("jdbc:h2:file:" + db.toAbsolutePath(), "sa", "");
              var st = con.createStatement()) {
-            st.execute("CREATE TABLE fonds (name VARCHAR(20)); INSERT INTO fonds VALUES ('E 77')");
+            st.execute("CREATE TABLE fund (name VARCHAR(20)); INSERT INTO fund VALUES ('E 77')");
         }
         Path file = Files.writeString(workspace.resolve("datasources.json"), """
-                { "datasources": [ { "id": "fonds", "user": "sa",
-                    "jdbcUrl": "jdbc:h2:file:./datenbank/fonds;ACCESS_MODE_DATA=r;IFEXISTS=TRUE" } ] }
+                { "datasources": [ { "id": "fund", "user": "sa",
+                    "jdbcUrl": "jdbc:h2:file:./datenbank/fund;ACCESS_MODE_DATA=r;IFEXISTS=TRUE" } ] }
                 """);
         DataSourcesConfig ds = loader.loadDataSources(file);
-        assertThat(ds.find("fonds").orElseThrow().jdbcUrl()).as("gespeicherte URL bleibt relativ")
-                .startsWith("jdbc:h2:file:./datenbank/fonds");
+        assertThat(ds.find("fund").orElseThrow().jdbcUrl()).as("gespeicherte URL bleibt relativ")
+                .startsWith("jdbc:h2:file:./datenbank/fund");
         try (var sources = new com.pptupdater.core.data.DataSources(ds)) {
-            assertThat(sources.query("fonds", "SELECT name FROM fonds", Map.of()).rows())
+            assertThat(sources.query("fund", "SELECT name FROM fund", Map.of()).rows())
                     .containsExactly(List.of("E 77"));
         }
     }

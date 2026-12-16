@@ -19,7 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** Seite „Farben“ (farben.json) gegen das Demo-Arbeitsverzeichnis. */
+/** Seite „Farben“ (colors.json) gegen das Demo-Arbeitsverzeichnis. */
 class ColorsViewTest {
 
     @TempDir
@@ -68,7 +68,7 @@ class ColorsViewTest {
     @Test
     void showsDemoColorsAndSavesChanges() throws Exception {
         assertThat(robot.lookup("#nav-colors").queryAs(javafx.scene.control.ToggleButton.class).isSelected()).isTrue();
-        assertThat(field("color-name-0").getText()).isEqualTo("ci-blau");
+        assertThat(field("color-name-0").getText()).isEqualTo("ci-blue");
         assertThat(field("color-hex-0").getText()).isEqualTo("2E86AB");
         assertThat(robot.lookup("#paletteStrip").queryAs(javafx.scene.layout.HBox.class).getChildren()).hasSize(5);
         UiTestSupport.screenshot("colors");
@@ -78,17 +78,17 @@ class ColorsViewTest {
         assertThat(robot.lookup("#palette-color-1").queryAs(ComboBox.class).getEditor().getText())
                 .isEqualTo("ci-silber");
         click("addColor");
-        set("color-name-6", "ci-lila");
+        set("color-name-6", "ci-purple");
         set("color-hex-6", "#7030a0");
         click("addSeriesColor");
         set("series-key-1", "F002");
-        set("series-color-1", "ci-lila");
+        set("series-color-1", "ci-purple");
         click("saveColors");
 
         ColorConfig colors = saved();
-        assertThat(colors.colors()).containsEntry("ci-lila", "7030A0").containsKey("ci-silber")
-                .doesNotContainKey("ci-grau");
-        assertThat(colors.series()).containsEntry("Benchmark", "ci-silber").containsEntry("F002", "ci-lila");
+        assertThat(colors.colors()).containsEntry("ci-purple", "7030A0").containsKey("ci-silber")
+                .doesNotContainKey("ci-gray");
+        assertThat(colors.series()).containsEntry("Benchmark", "ci-silber").containsEntry("F002", "ci-purple");
         assertThat(colors.palette()).contains("ci-silber");
         assertThat(UiTestSupport.toasts(robot)).contains("Gespeichert.");
     }
@@ -97,7 +97,7 @@ class ColorsViewTest {
     void unknownColorIsNotSaved() throws Exception {
         String before = Files.readString(workspace.colorsFile());
         click("addCategoryColor");
-        set("category-key-9", "Rohstoffe");
+        set("category-key-9", "Commodities");
         set("category-color-9", "ci-unbekannt");
         click("saveColors");
 

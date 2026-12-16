@@ -15,7 +15,7 @@ import java.util.Map;
  * <p>Je Bibliotheks-Parameter gilt der erste Treffer:
  * <ol>
  *   <li>Eintrag in {@code arguments}: {@code ":name"} = Wert des Präsentationsparameters {@code name}, sonst ein fester
- *       Wert im Typ des Bibliotheks-Parameters (z. B. {@code "5"}, {@code "monatsende(-1)"})</li>
+ *       Wert im Typ des Bibliotheks-Parameters (z. B. {@code "5"}, {@code "endOfMonth(-1)"})</li>
  *   <li>gleichnamiger Präsentationsparameter</li>
  *   <li>Standardwert aus {@code @param … = wert}</li>
  * </ol>

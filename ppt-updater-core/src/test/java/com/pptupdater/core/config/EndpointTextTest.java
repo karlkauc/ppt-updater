@@ -21,7 +21,7 @@ class EndpointTextTest {
                 fonds = /y
                 """);
         assertThat(p.problems()).containsExactly(
-                "Zeile 5: erwartet name = pfad, z. B. fonds = /funds",
+                "Zeile 5: erwartet name = pfad, z. B. fund = /funds",
                 "Zeile 6: Name des Endpunkts fehlt",
                 "Zeile 7: Endpunkt 'fonds' ist doppelt vorhanden");
         assertThat(p.endpoints().get("kpis"))

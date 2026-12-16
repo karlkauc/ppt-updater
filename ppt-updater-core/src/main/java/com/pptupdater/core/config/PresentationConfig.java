@@ -9,7 +9,7 @@ import java.util.Map;
  *
  * @param name       Anzeigename
  * @param template   Pfad zur Vorlage, relativ zur Konfigurationsdatei oder absolut
- * @param output     Muster für die Ausgabedatei, z. B. {@code Monatsreport_{stichtag}.pptx}
+ * @param output     Muster für die Ausgabedatei, z. B. {@code MonthlyReport_{asOfDate}.pptx}
  * @param parameters Laufparameter in definierter Reihenfolge
  * @param bindings   Shape-Bindings
  * @param series     optionaler Serienlauf (F20), sonst {@code null}
@@ -20,9 +20,9 @@ import java.util.Map;
  * @param properties Dokumenteigenschaften der Ausgabe (Titel, Autor, benutzerdefinierte Eigenschaften)
  * @param markFinal  {@code true}: Ausgabe als abgeschlossen kennzeichnen (PowerPoint öffnet sie schreibgeschützt)
  * @param protection Kennwortschutz der Ausgabe
- * @param colors     eigene CI-Farben der Präsentation; ergänzen bzw. übersteuern die zentrale {@code farben.json}
+ * @param colors     eigene CI-Farben der Präsentation; ergänzen bzw. übersteuern die zentrale {@code colors.json}
  * @param defaults   Vorschlagswerte der Laufparameter (Name → Wert wie auf der Kommandozeile, auch relativ wie
- *                   {@code monatsende(-1)}); gelten, wenn beim Lauf kein Wert angegeben ist
+ *                   {@code endOfMonth(-1)}); gelten, wenn beim Lauf kein Wert angegeben ist
  */
 public record PresentationConfig(
         String name,
@@ -67,7 +67,7 @@ public record PresentationConfig(
                 protection, null);
     }
 
-    /** Wirksame Farben: zentrale {@code farben.json}, ergänzt bzw. übersteuert durch die der Präsentation. */
+    /** Wirksame Farben: zentrale {@code colors.json}, ergänzt bzw. übersteuert durch die der Präsentation. */
     public ColorConfig effectiveColors(DataSourcesConfig dataSources) {
         return dataSources.colors().merge(colors);
     }

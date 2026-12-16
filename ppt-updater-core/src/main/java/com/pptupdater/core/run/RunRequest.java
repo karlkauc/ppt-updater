@@ -10,7 +10,7 @@ import java.util.Map;
  *
  * @param presentation geladene Präsentationskonfiguration
  * @param dataSources  zentrale Datenquellen
- * @param parameters   Parameterwerte wie eingegeben (z. B. {@code stichtag=31.10.2026}); fehlende oder leere
+ * @param parameters   Parameterwerte wie eingegeben (z. B. {@code asOfDate=31.10.2026}); fehlende oder leere
  *                     Werte werden durch die Vorschlagswerte der Präsentation ({@code defaults}) ergänzt
  * @param outputDir    Zielverzeichnis; {@code null} = Verzeichnis der Konfiguration
  * @param preview      {@code true}: Vorschau in der Oberfläche – die Ausgabe wird nicht verschlüsselt

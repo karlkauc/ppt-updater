@@ -3,5 +3,5 @@
   <circle cx="40" cy="40" r="22" fill="none" stroke="#FFFFFF" stroke-width="4"/>
   <path d="M18 40 H62 M40 18 C28 30 28 50 40 62 M40 18 C52 30 52 50 40 62" fill="none" stroke="#FFFFFF" stroke-width="3"/>
   <text x="76" y="36" font-family="Calibri, Arial, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">Global</text>
-  <text x="76" y="60" font-family="Calibri, Arial, sans-serif" font-size="20" fill="#CFE3EE">Equity Fonds</text>
+  <text x="76" y="60" font-family="Calibri, Arial, sans-serif" font-size="20" fill="#CFE3EE">Equity Fund</text>
 </svg>

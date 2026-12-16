@@ -41,7 +41,7 @@ aktuellen Werten, Farben und Legende aus der Vorlage.</em></p>
 ## So funktioniert es
 
 1. **Vorlage vorbereiten.** In PowerPoint erhalten die Elemente, die befüllt werden sollen, einen Namen
-   (Auswahlbereich, z. B. `chart_nav` oder `tbl_kennzahlen`). Texte können Platzhalter wie `{stichtag}` enthalten.
+   (Auswahlbereich, z. B. `chart_nav` oder `tbl_key_figures`). Texte können Platzhalter wie `{asOfDate}` enthalten.
 2. **Verknüpfen.** Ein Power-User legt in der App fest, welches Element mit welcher Abfrage befüllt wird. Mit
    *Abfrage testen* und der Folienvorschau lässt sich das sofort prüfen.
 3. **Erzeugen.** Der Fachbereich wählt Präsentation und Stichtag und startet den Lauf. Heraus kommen die fertige
@@ -52,7 +52,7 @@ aktuellen Werten, Farben und Legende aus der Vorlage.</em></p>
 ## Was befüllt werden kann
 
 - **Texte** mit Platzhaltern in Folien, Tabellenzellen, Diagrammtiteln, Master und Sprechernotizen, mit Zahlen- und
-  Datumsformaten (z. B. `{rendite:0.00%}`, `{stichtag:MMMM yyyy}`) und Aufzählungen je Datenzeile.
+  Datumsformaten (z. B. `{rendite:0.00%}`, `{asOfDate:MMMM yyyy}`) und Aufzählungen je Datenzeile.
 - **Tabellen**, die mit den Daten wachsen oder schrumpfen, auf Wunsch über mehrere Folien verteilt, mit
   Formatregeln (z. B. negative Werte rot).
 - **Diagramme** – Linien, Balken, Torten, Flächen, Blasen und mehr – mit beliebig vielen Kategorien und Reihen, festen
@@ -65,13 +65,13 @@ aktuellen Werten, Farben und Legende aus der Vorlage.</em></p>
 
 ## Weitere fachliche Funktionen
 
-- **Laufparameter** wie Stichtag oder Fonds, auch relativ: `monatsende(-1)` ist immer der letzte Tag des Vormonats.
+- **Laufparameter** wie Stichtag oder Fonds, auch relativ: `endOfMonth(-1)` ist immer der letzte Tag des Vormonats.
   Damit brauchen geplante Läufe kein festes Datum.
 - **Serienlauf:** eine Präsentation je Fonds, Region oder Kunde in einem Durchgang.
 - **Prüfregeln** sichern die Daten vor dem Lauf ab, z. B. „Allokation ergibt 100 %“ oder „Kennzahlen zum Stichtag
   sind geladen“. Auf Wunsch verhindert ein Befund den Lauf.
 - **CI-Farben** zentral pflegen und in Diagrammen und Formatregeln über ihren Namen verwenden.
-- **Ausgabe:** Dateiname mit Platzhaltern (z. B. `Monatsreport_{fundId}_{stichtag}.pptx`), PDF-Export,
+- **Ausgabe:** Dateiname mit Platzhaltern (z. B. `MonthlyReport_{fundId}_{asOfDate}.pptx`), PDF-Export,
   Dokumenteigenschaften, Kennwortschutz, Kennzeichnung als abgeschlossen.
 - **Deutsch und Englisch** in Oberfläche, Meldungen und Protokoll.
 
@@ -122,5 +122,5 @@ Fehlermeldungen, Ideen und Pull Requests sind willkommen. Bauen, Testen und Konv
 
 PPT Updater steht unter der [Apache License 2.0](LICENSE), siehe auch [NOTICE](NOTICE). Mitgelieferte Bibliotheken
 behalten ihre eigenen Lizenzen; die vollständige Liste mit Stückliste (SBOM) zeigt die App unter *Datei → Info* und
-liegt im Ordner `lizenzen` des Programmverzeichnisses. Der enthaltene Oracle-JDBC-Treiber steht unter den
+liegt im Ordner `licenses` des Programmverzeichnisses. Der enthaltene Oracle-JDBC-Treiber steht unter den
 *Oracle Free Use Terms and Conditions*: Er darf frei genutzt und weitergegeben werden, ist aber selbst nicht Open Source.

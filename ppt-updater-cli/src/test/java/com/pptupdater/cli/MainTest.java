@@ -25,21 +25,21 @@ class MainTest {
 
     @BeforeEach
     void copyExamples() throws Exception {
-        config = Files.copy(EXAMPLES.resolve("monatsreport.json"), dir.resolve("monatsreport.json"));
-        Files.copy(EXAMPLES.resolve("Monatsreport_Template.pptx"), dir.resolve("Monatsreport_Template.pptx"));
+        config = Files.copy(EXAMPLES.resolve("monthly-report.json"), dir.resolve("monthly-report.json"));
+        Files.copy(EXAMPLES.resolve("MonthlyReport_Template.pptx"), dir.resolve("MonthlyReport_Template.pptx"));
         Files.copy(EXAMPLES.resolve("Disclaimer.pptx"), dir.resolve("Disclaimer.pptx"));
-        copyTree(EXAMPLES.resolve("bibliothek"), dir.resolve("bibliothek"));
+        copyTree(EXAMPLES.resolve("library"), dir.resolve("library"));
         Path logos = Files.createDirectories(dir.resolve("logos"));
         for (String logo : java.util.List.of("F001.svg", "F002.svg")) {
             Files.copy(EXAMPLES.resolve("logos").resolve(logo), logos.resolve(logo));
         }
-        String script = EXAMPLES.resolve("beispiel-datenbank.sql").toAbsolutePath().toString().replace('\\', '/');
+        String script = EXAMPLES.resolve("sample-database.sql").toAbsolutePath().toString().replace('\\', '/');
         Files.writeString(dir.resolve("datasources.json"), """
                 { "datasources": [
-                  { "id": "fondsdaten", "jdbcUrl": "jdbc:h2:mem:f;INIT=RUNSCRIPT FROM '%1$s'" },
-                  { "id": "risiko", "jdbcUrl": "jdbc:h2:mem:r;INIT=RUNSCRIPT FROM '%1$s'" },
-                  { "id": "renditen", "jdbcUrl": "jdbc:h2:mem:c;INIT=RUNSCRIPT FROM '%1$s'" },
-                  { "id": "ziele", "jdbcUrl": "jdbc:h2:mem:z;INIT=RUNSCRIPT FROM '%1$s'" }
+                  { "id": "funddata", "jdbcUrl": "jdbc:h2:mem:f;INIT=RUNSCRIPT FROM '%1$s'" },
+                  { "id": "risk", "jdbcUrl": "jdbc:h2:mem:r;INIT=RUNSCRIPT FROM '%1$s'" },
+                  { "id": "returns", "jdbcUrl": "jdbc:h2:mem:c;INIT=RUNSCRIPT FROM '%1$s'" },
+                  { "id": "targets", "jdbcUrl": "jdbc:h2:mem:z;INIT=RUNSCRIPT FROM '%1$s'" }
                 ] }""".formatted(script));
     }
 
@@ -49,14 +49,14 @@ class MainTest {
 
     @Test
     void runCreatesPresentationAndReportsWarnings() {
-        int exit = execute("run", "-c", config.toString(), "-p", "stichtag=31.10.2026", "-p", "fundId=F001");
+        int exit = execute("run", "-c", config.toString(), "-p", "asOfDate=31.10.2026", "-p", "fundId=F001");
 
         assertThat(err.toString()).isEmpty();
         assertThat(exit).isEqualTo(ExitCodes.WARNINGS);
-        assertThat(dir.resolve("Monatsreport_F001_2026-10-31.pptx")).isNotEmptyFile();
-        assertThat(dir.resolve("Monatsreport_F001_2026-10-31.protokoll.json")).isNotEmptyFile();
+        assertThat(dir.resolve("MonthlyReport_F001_2026-10-31.pptx")).isNotEmptyFile();
+        assertThat(dir.resolve("MonthlyReport_F001_2026-10-31.report.json")).isNotEmptyFile();
         assertThat(out.toString())
-                .contains("Monatsreport Fonds – Warnung")
+                .contains("Fund Monthly Report – Warnung")
                 .contains("73 OK, 3 Warnung, 0 Fehler, 1 übersprungen")
                 .contains("Vorlage hat 2 Datenzeile(n), Abfrage lieferte 4; 2 Zeile(n) ergänzt")
                 .contains("Protokoll: ");
@@ -65,12 +65,12 @@ class MainTest {
     @Test
     void runWritesToOutputDirAndPrintsJson() throws Exception {
         // F002 hat genau so viele Kennzahlen wie die Vorlage Zeilen: keine Warnung
-        Path target = dir.resolve("ausgabe");
-        int exit = execute("run", "-c", config.toString(), "-p", "stichtag=2026-10-31", "-p", "fundId=F002",
+        Path target = dir.resolve("output");
+        int exit = execute("run", "-c", config.toString(), "-p", "asOfDate=2026-10-31", "-p", "fundId=F002",
                 "-o", target.toString(), "--json");
 
         assertThat(exit).isEqualTo(ExitCodes.OK);
-        assertThat(target.resolve("Monatsreport_F002_2026-10-31.pptx")).exists();
+        assertThat(target.resolve("MonthlyReport_F002_2026-10-31.pptx")).exists();
         var json = new ObjectMapper().readTree(out.toString());
         assertThat(json.get("status").asText()).isEqualTo("OK");
         // ein Ergebnis je Binding und Folienkopie (Folgefolie der Positionen, eine Folie je Anteilsklasse)
@@ -79,53 +79,53 @@ class MainTest {
 
     @Test
     void writesExcelReportOnRequest() {
-        int exit = execute("run", "-c", config.toString(), "-p", "stichtag=31.10.2026", "-p", "fundId=F001",
+        int exit = execute("run", "-c", config.toString(), "-p", "asOfDate=31.10.2026", "-p", "fundId=F001",
                 "--excel");
         assertThat(exit).isEqualTo(ExitCodes.WARNINGS);
-        assertThat(dir.resolve("Monatsreport_F001_2026-10-31.protokoll.xlsx")).isNotEmptyFile();
+        assertThat(dir.resolve("MonthlyReport_F001_2026-10-31.report.xlsx")).isNotEmptyFile();
         assertThat(out.toString()).contains("Excel-Protokoll: ");
     }
 
     @Test
     void runsSeriesForAllFunds() {
-        int exit = execute("run", "-c", config.toString(), "-p", "stichtag=31.10.2026", "--series");
+        int exit = execute("run", "-c", config.toString(), "-p", "asOfDate=31.10.2026", "--series");
         assertThat(exit).isEqualTo(ExitCodes.WARNINGS);
         assertThat(out.toString()).contains("Serienlauf über fundId: 2 Wert(e) – Warnung")
-                .containsPattern("\\[Warnung] +F001 +Monatsreport_F001_2026-10-31.pptx")
-                .containsPattern("\\[OK] +F002 +Monatsreport_F002_2026-10-31.pptx")
+                .containsPattern("\\[Warnung] +F001 +MonthlyReport_F001_2026-10-31.pptx")
+                .containsPattern("\\[OK] +F002 +MonthlyReport_F002_2026-10-31.pptx")
                 .contains("Gesamt: 1 OK, 1 Warnung, 0 Fehler");
         assertThat(err.toString()).contains("Lauf 2 von 2: F002");
-        assertThat(dir.resolve("Monatsreport_F002_2026-10-31.pptx")).exists();
+        assertThat(dir.resolve("MonthlyReport_F002_2026-10-31.pptx")).exists();
     }
 
     @Test
     void runsSeriesForGivenValues() {
-        int exit = execute("run", "-c", config.toString(), "-p", "stichtag=31.10.2026", "--series-values", "F002");
+        int exit = execute("run", "-c", config.toString(), "-p", "asOfDate=31.10.2026", "--series-values", "F002");
         assertThat(exit).isEqualTo(ExitCodes.OK);
         assertThat(out.toString()).contains("Serienlauf über fundId: 1 Wert(e) – OK");
-        assertThat(dir.resolve("Monatsreport_F001_2026-10-31.pptx")).doesNotExist();
+        assertThat(dir.resolve("MonthlyReport_F001_2026-10-31.pptx")).doesNotExist();
     }
 
     @Test
     void bindingErrorGivesExitCode2() throws Exception {
-        // Fehler in einer Abfrage der Bibliothek (txt_fondsname nutzt fonds/stammdaten)
-        Path query = dir.resolve("bibliothek/fonds/stammdaten.sql");
+        // Fehler in einer Abfrage der Bibliothek (txt_fund_name nutzt funds/master-data)
+        Path query = dir.resolve("library/funds/master-data.sql");
         Files.writeString(query, Files.readString(query).replace("SELECT fund_name, currency", "SELECT fund_nam"));
-        int exit = execute("run", "-c", config.toString(), "-p", "stichtag=31.10.2026", "-p", "fundId=F001");
+        int exit = execute("run", "-c", config.toString(), "-p", "asOfDate=31.10.2026", "-p", "fundId=F001");
 
         assertThat(exit).isEqualTo(ExitCodes.BINDING_ERRORS);
-        assertThat(out.toString()).contains("[Fehler]", "txt_fondsname", "Abfrage fehlgeschlagen");
+        assertThat(out.toString()).contains("[Fehler]", "txt_fund_name", "Abfrage fehlgeschlagen");
     }
 
     @Test
     void invalidParametersGiveExitCode3() {
-        int exit = execute("run", "-c", config.toString(), "-p", "stichtag=morgen");
+        int exit = execute("run", "-c", config.toString(), "-p", "asOfDate=morgen");
 
         assertThat(exit).isEqualTo(ExitCodes.NOT_RUN);
         assertThat(err.toString()).contains("Lauf nicht möglich:",
-                "  - Parameter 'stichtag': 'morgen' ist kein gültiges Datum",
+                "  - Parameter 'asOfDate': 'morgen' ist kein gültiges Datum",
                 "  - Parameter 'fundId' fehlt");
-        assertThat(dir.resolve("Monatsreport_F001_2026-10-31.pptx")).doesNotExist();
+        assertThat(dir.resolve("MonthlyReport_F001_2026-10-31.pptx")).doesNotExist();
     }
 
     @Test
@@ -140,14 +140,14 @@ class MainTest {
         assertThat(execute("validate", "-c", config.toString())).isEqualTo(ExitCodes.OK);
         assertThat(out.toString()).startsWith("Konfiguration gültig");
 
-        Files.writeString(config, Files.readString(config).replace("\"chart_risiko\"", "\"chart_risk\""));
+        Files.writeString(config, Files.readString(config).replace("\"chart_risk\"", "\"chart_riks\""));
         assertThat(execute("validate", "-c", config.toString())).isEqualTo(ExitCodes.NOT_RUN);
-        assertThat(err.toString()).contains("Binding 'chart_risk': Shape nicht in der Vorlage gefunden");
+        assertThat(err.toString()).contains("Binding 'chart_riks': Shape nicht in der Vorlage gefunden");
     }
 
     @Test
     void validateWithQueriesRunsBindingsWithoutWriting() throws Exception {
-        int exit = execute("validate", "-c", config.toString(), "--queries", "-p", "stichtag=31.10.2026",
+        int exit = execute("validate", "-c", config.toString(), "--queries", "-p", "asOfDate=31.10.2026",
                 "-p", "fundId=F001");
 
         assertThat(err.toString()).isEmpty();
@@ -157,14 +157,14 @@ class MainTest {
                 .contains("73 OK, 3 Warnung, 0 Fehler, 1 übersprungen");
         try (var files = Files.list(dir)) {
             assertThat(files.map(f -> f.getFileName().toString())).doesNotContain(
-                    "Monatsreport_F001_2026-10-31.pptx", "Monatsreport_F001_2026-10-31.protokoll.json");
+                    "MonthlyReport_F001_2026-10-31.pptx", "MonthlyReport_F001_2026-10-31.report.json");
         }
     }
 
     @Test
     void validateWithQueriesNeedsParameters() {
         assertThat(execute("validate", "-c", config.toString(), "--queries")).isEqualTo(ExitCodes.NOT_RUN);
-        assertThat(err.toString()).contains("Probelauf nicht möglich").contains("Parameter 'stichtag' fehlt");
+        assertThat(err.toString()).contains("Probelauf nicht möglich").contains("Parameter 'asOfDate' fehlt");
     }
 
     @Test
@@ -172,10 +172,10 @@ class MainTest {
         // feste Uhr: die Beispieldaten enden am 31.10.2026, „heute“ darf den Test nicht brechen
         var clock = java.time.Clock.fixed(java.time.Instant.parse("2026-11-15T10:00:00Z"), java.time.ZoneOffset.UTC);
         int exit = Main.commandLine(new PrintWriter(out, true), new PrintWriter(err, true), clock)
-                .execute("run", "-c", config.toString(), "-p", "stichtag=monatsende(-1)", "-p", "fundId=F001");
+                .execute("run", "-c", config.toString(), "-p", "asOfDate=endOfMonth(-1)", "-p", "fundId=F001");
 
         assertThat(exit).isIn(ExitCodes.OK, ExitCodes.WARNINGS);
-        assertThat(out.toString()).contains("stichtag=monatsende(-1) = 31.10.2026");
+        assertThat(out.toString()).contains("asOfDate=endOfMonth(-1) = 31.10.2026");
     }
 
     @Test
@@ -183,8 +183,8 @@ class MainTest {
         Path ds = dir.resolve("datasources.json");
         assertThat(execute("test-connection", "-d", ds.toString())).isEqualTo(ExitCodes.OK);
         assertThat(out.toString())
-                .containsPattern("\\[OK\\] +fondsdaten +Verbunden: H2 ")
-                .containsPattern("\\[OK\\] +risiko +Verbunden: H2 ")
+                .containsPattern("\\[OK\\] +funddata +Verbunden: H2 ")
+                .containsPattern("\\[OK\\] +risk +Verbunden: H2 ")
                 .contains("4 von 4 Datenquelle(n) erreichbar");
 
         assertThat(execute("test-connection", "-d", ds.toString(), "gibt-es-nicht")).isEqualTo(ExitCodes.NOT_RUN);
@@ -211,11 +211,11 @@ class MainTest {
     void runWritesPdfWhenLibreOfficeIsInstalled() {
         org.junit.jupiter.api.Assumptions.assumeTrue(
                 com.pptupdater.core.pdf.PdfConverter.find(System::getenv).isPresent(), "LibreOffice nicht installiert");
-        int exit = execute("run", "-c", config.toString(), "-p", "stichtag=31.10.2026", "-p", "fundId=F002", "--pdf");
+        int exit = execute("run", "-c", config.toString(), "-p", "asOfDate=31.10.2026", "-p", "fundId=F002", "--pdf");
 
         assertThat(err.toString()).isEmpty();
         assertThat(exit).isEqualTo(ExitCodes.OK);
-        assertThat(dir.resolve("Monatsreport_F002_2026-10-31.pdf")).isNotEmptyFile();
+        assertThat(dir.resolve("MonthlyReport_F002_2026-10-31.pdf")).isNotEmptyFile();
         assertThat(out.toString()).contains("PDF: ");
     }
 
@@ -223,18 +223,18 @@ class MainTest {
     void shapesListsNamedShapesWithBindings() {
         assertThat(execute("shapes", "-c", config.toString())).isEqualTo(ExitCodes.OK);
         assertThat(out.toString())
-                .containsPattern("1 +Text +txt_fondsname +text")
-                .containsPattern("2 +Tabelle +tbl_kennzahlen +table")
-                .containsPattern("2 +Text +txt_kommentar +text \\(manuell\\)")
+                .containsPattern("1 +Text +txt_fund_name +text")
+                .containsPattern("2 +Tabelle +tbl_key_figures +table")
+                .containsPattern("2 +Text +txt_comment +text \\(manuell\\)")
                 .containsPattern("3 +Chart +chart_performance +chart")
-                .containsPattern("1 +Text +txt_hinweis +-");
+                .containsPattern("1 +Text +txt_note +-");
     }
 
     @Test
     void shapesWorksWithTemplateOnly() {
-        assertThat(execute("shapes", "-t", dir.resolve("Monatsreport_Template.pptx").toString()))
+        assertThat(execute("shapes", "-t", dir.resolve("MonthlyReport_Template.pptx").toString()))
                 .isEqualTo(ExitCodes.OK);
-        assertThat(out.toString()).contains("chart_risiko").doesNotContain("Binding");
+        assertThat(out.toString()).contains("chart_risk").doesNotContain("Binding");
     }
 
     @Test

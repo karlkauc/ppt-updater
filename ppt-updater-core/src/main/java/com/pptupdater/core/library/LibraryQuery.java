@@ -7,7 +7,7 @@ import java.util.Optional;
 /**
  * Eine Abfrage der Abfrage-Bibliothek: eine {@code .sql}-Datei mit beschreibendem Kopf.
  *
- * @param library     ID der Bibliothek (aus {@code bibliotheken.json})
+ * @param library     ID der Bibliothek (aus {@code libraries.json})
  * @param id          ID innerhalb der Bibliothek: Pfad relativ zur Bibliothek ohne {@code .sql}, mit {@code /}
  * @param file        Datei
  * @param title       Titel
@@ -32,7 +32,7 @@ public record LibraryQuery(String library, String id, Path file, LocalizedText t
         sql = sql == null ? "" : sql;
     }
 
-    /** Voll qualifizierte Referenz {@code bibliothek:id}. */
+    /** Voll qualifizierte Referenz {@code library:id}. */
     public String ref() {
         return library + ":" + id;
     }

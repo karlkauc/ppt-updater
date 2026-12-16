@@ -9,31 +9,48 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Inhalt der {@code bibliotheken.json} neben der {@code datasources.json}: die Abfrage-Bibliotheken in der Reihenfolge,
+ * Inhalt der {@code libraries.json} neben der {@code datasources.json}: die Abfrage-Bibliotheken in der Reihenfolge,
  * in der kurze Referenzen gesucht werden.
  *
  * <pre>{@code
  * { "libraries": [
  *     { "id": "firma", "path": "\\\\server\\ppt\\bibliothek", "readOnly": true },
- *     { "id": "lokal", "path": "bibliothek" } ] }
+ *     { "id": "lokal", "path": "library" } ] }
  * }</pre>
  *
  * @param libraries Bibliotheken
  */
 public record LibrariesConfig(List<LibraryConfig> libraries) {
 
-    /** Dateiname neben der {@code datasources.json}. */
-    public static final String FILE_NAME = "bibliotheken.json";
+    /** File name next to {@code datasources.json}. */
+    public static final String FILE_NAME = "libraries.json";
+    /** Former German file name, still read when there is no {@value #FILE_NAME}. */
+    public static final String LEGACY_FILE_NAME = "bibliotheken.json";
 
-    /** Ordner der Standard-Bibliothek, wenn es keine {@code bibliotheken.json} gibt. */
-    public static final String DEFAULT_DIR = "bibliothek";
+    /** Folder of the default library when there is no {@value #FILE_NAME}. */
+    public static final String DEFAULT_DIR = "library";
+    /** Former German folder of the default library, still used when there is no {@value #DEFAULT_DIR}. */
+    public static final String LEGACY_DIR = "bibliothek";
 
-    /** ID der Standard-Bibliothek. */
-    public static final String DEFAULT_ID = "bibliothek";
+    /** ID of the default library. */
+    public static final String DEFAULT_ID = "library";
 
-    /** Ohne Datei: der Ordner {@code bibliothek} daneben. */
+    /** Without a file: the folder {@code library} next to it. */
     public static final LibrariesConfig DEFAULT = new LibrariesConfig(
             List.of(new LibraryConfig(DEFAULT_ID, DEFAULT_DIR, false, null)));
+
+    /** Default library for the folder {@code dir}: {@code library/}, or {@code bibliothek/} if only that exists. */
+    public static LibrariesConfig defaultFor(java.nio.file.Path dir) {
+        String folder = com.pptupdater.core.io.LegacyNames.resolve(dir, DEFAULT_DIR, LEGACY_DIR)
+                .getFileName().toString();
+        return new LibrariesConfig(List.of(new LibraryConfig(DEFAULT_ID, folder, false, null)));
+    }
+
+    /** {@code true} for the implicit default library (optional: its folder may be missing). */
+    public static boolean isDefault(LibraryConfig library) {
+        return DEFAULT_ID.equals(library.id()) && !library.readOnly() && library.description() == null
+                && (DEFAULT_DIR.equals(library.path()) || LEGACY_DIR.equals(library.path()));
+    }
 
     private static final Pattern ID = Pattern.compile("[A-Za-z][\\w-]*");
 

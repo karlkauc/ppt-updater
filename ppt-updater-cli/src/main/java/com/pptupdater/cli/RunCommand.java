@@ -29,7 +29,7 @@ import picocli.CommandLine.Model.CommandSpec;
 @Command(name = "run", mixinStandardHelpOptions = true,
         description = "Erzeugt eine aktualisierte Präsentation und ein Protokoll.",
         footer = {"", "Beispiel:",
-            "  ppt-updater run -c monatsreport.json -p stichtag=31.10.2026 -p fundId=F001"})
+            "  ppt-updater run -c monthly-report.json -p asOfDate=31.10.2026 -p fundId=F001"})
 final class RunCommand implements Callable<Integer> {
 
     @Spec
@@ -39,7 +39,7 @@ final class RunCommand implements Callable<Integer> {
     ConfigOptions options;
 
     @Option(names = {"-p", "--param"}, paramLabel = "<name=wert>",
-            description = "Laufparameter, z. B. stichtag=31.10.2026 (mehrfach angeben)")
+            description = "Laufparameter, z. B. asOfDate=31.10.2026 (mehrfach angeben)")
     Map<String, String> parameters = new LinkedHashMap<>();
 
     @Option(names = {"-o", "--output-dir"}, paramLabel = "<verzeichnis>",

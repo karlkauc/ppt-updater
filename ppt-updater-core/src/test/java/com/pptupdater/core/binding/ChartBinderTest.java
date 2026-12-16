@@ -140,7 +140,7 @@ class ChartBinderTest {
     void replacesExternalWorkbookLinksOfSeveralChartsByEmbeddedData() throws Exception {
         show = TestDecks.roundTrip(ExampleTemplate.create());
         // wie Charts, deren Daten in einer Arbeitsmappe auf SharePoint liegen
-        for (String name : List.of("chart_performance", "chart_risiko")) {
+        for (String name : List.of("chart_performance", "chart_risk")) {
             XSLFChart chart = ((XSLFGraphicFrame) ShapeIndex.of(show).find(name).getFirst().shape()).getChart();
             var ext = chart.getCTChartSpace().getExternalData();
             var part = chart.getPackagePart();
@@ -151,16 +151,16 @@ class ChartBinderTest {
             ext.setId(link.getId());
         }
         apply("chart_performance", "nav_date", List.of("nav", "benchmark"), performance(3));
-        var binding = new BindingConfig("chart_risiko", BindingType.CHART, "db", "SELECT ...",
-                new ChartMapping("klasse", List.of("anteil")), null, null, false);
-        new ChartBinder().apply(ShapeIndex.of(show).find("chart_risiko"), binding, new BindingData(Map.of(),
-                result(List.of("klasse", "anteil"), new Object[] {"A", 0.6}, new Object[] {"B", 0.4})),
+        var binding = new BindingConfig("chart_risk", BindingType.CHART, "db", "SELECT ...",
+                new ChartMapping("share_class", List.of("anteil")), null, null, false);
+        new ChartBinder().apply(ShapeIndex.of(show).find("chart_risk"), binding, new BindingData(Map.of(),
+                result(List.of("share_class", "anteil"), new Object[] {"A", 0.6}, new Object[] {"B", 0.4})),
                 new ValueFormatter(), report);
 
         assertThat(report.infos()).filteredOn(m -> m.contains("externen Arbeitsmappe")).hasSize(2)
                 .allSatisfy(m -> assertThat(m).contains("Daten.xlsm"));
         XSLFChart performance = reread("chart_performance");
-        XSLFChart risk = ((XSLFGraphicFrame) ShapeIndex.of(show).find("chart_risiko").getFirst().shape()).getChart();
+        XSLFChart risk = ((XSLFGraphicFrame) ShapeIndex.of(show).find("chart_risk").getFirst().shape()).getChart();
         for (XSLFChart chart : List.of(performance, risk)) {
             var rel = chart.getPackagePart().getRelationship(chart.getCTChartSpace().getExternalData().getId());
             assertThat(rel.getTargetMode()).isEqualTo(org.apache.poi.openxml4j.opc.TargetMode.INTERNAL);
@@ -221,17 +221,17 @@ class ChartBinderTest {
     @Test
     void updatesPieChart() throws Exception {
         show = TestDecks.roundTrip(ExampleTemplate.create());
-        apply("chart_risiko", "risk_class", List.of("share"), result(List.of("RISK_CLASS", "SHARE"),
-                new Object[] {"Niedrig", new BigDecimal("0.30")},
-                new Object[] {"Mittel", new BigDecimal("0.50")},
-                new Object[] {"Hoch", new BigDecimal("0.15")},
-                new Object[] {"Sehr hoch", new BigDecimal("0.05")}));
+        apply("chart_risk", "risk_class", List.of("share"), result(List.of("RISK_CLASS", "SHARE"),
+                new Object[] {"Low", new BigDecimal("0.30")},
+                new Object[] {"Medium", new BigDecimal("0.50")},
+                new Object[] {"High", new BigDecimal("0.15")},
+                new Object[] {"Very high", new BigDecimal("0.05")}));
 
-        XSLFChart chart = reread("chart_risiko");
+        XSLFChart chart = reread("chart_risk");
         assertCleanEmbeddedWorkbook(chart);
         var series = ChartXml.series(chart);
         assertThat(series).singleElement().extracting(ChartXml.Series::group).isEqualTo("pieChart");
-        assertThat(catCache(series.getFirst())).containsExactly("Niedrig", "Mittel", "Hoch", "Sehr hoch");
+        assertThat(catCache(series.getFirst())).containsExactly("Low", "Medium", "High", "Very high");
         assertThat(valCache(series.getFirst())).containsExactly("0=0.3", "1=0.5", "2=0.15", "3=0.05");
     }
 
@@ -278,13 +278,13 @@ class ChartBinderTest {
     @Test
     void longFormatBuildsSeriesFromData() throws Exception {
         barChart(1);
-        applyLong(result(List.of("MONAT", "FONDS", "WERT"),
+        applyLong(result(List.of("MONAT", "FUND", "WERT"),
                 new Object[] {"Jan", "F001", 1}, new Object[] {"Jan", "F002", 2},
-                new Object[] {"Feb", "F001", 3}, new Object[] {"Mär", "F003", 4}));
+                new Object[] {"Feb", "F001", 3}, new Object[] {"Mar", "F003", 4}));
 
         var series = ChartXml.series(reread("chart"));
         assertThat(series).extracting(ChartXml.Series::name).containsExactly("F001", "F002", "F003");
-        assertThat(catCache(series.getFirst())).containsExactly("Jan", "Feb", "Mär");
+        assertThat(catCache(series.getFirst())).containsExactly("Jan", "Feb", "Mar");
         assertThat(valCache(series.get(0))).containsExactly("0=1", "1=3");
         assertThat(valCache(series.get(1))).containsExactly("0=2");
         assertThat(valCache(series.get(2))).containsExactly("2=4");
@@ -295,7 +295,7 @@ class ChartBinderTest {
     @Test
     void longFormatRemovesUnusedTemplateSeriesWithoutWarning() throws Exception {
         barChart(3);
-        applyLong(result(List.of("MONAT", "FONDS", "WERT"), new Object[] {"Jan", "F001", 1}));
+        applyLong(result(List.of("MONAT", "FUND", "WERT"), new Object[] {"Jan", "F001", 1}));
 
         assertThat(ChartXml.series(reread("chart"))).extracting(ChartXml.Series::name).containsExactly("F001");
         assertThat(report.warnings()).isEmpty();
@@ -304,7 +304,7 @@ class ChartBinderTest {
     @Test
     void longFormatRejectsDuplicateCombination() {
         barChart(1);
-        assertThatThrownBy(() -> applyLong(result(List.of("MONAT", "FONDS", "WERT"),
+        assertThatThrownBy(() -> applyLong(result(List.of("MONAT", "FUND", "WERT"),
                 new Object[] {"Jan", "F001", 1}, new Object[] {"Jan", "F001", 2})))
                 .isInstanceOf(BindingException.class)
                 .hasMessage("Kategorie 'Jan' und Reihe 'F001' kommen mehrfach vor (Zeile 2)");
@@ -315,7 +315,7 @@ class ChartBinderTest {
         show.close();
         show = loaded;
         var binding = new BindingConfig("chart", BindingType.CHART, "db", "SELECT ...",
-                new ChartMapping("monat", List.of(), "fonds", "wert"), null, null, false);
+                new ChartMapping("monat", List.of(), "fund", "wert"), null, null, false);
         new ChartBinder().apply(ShapeIndex.of(show).find("chart"), binding, new BindingData(Map.of(), result),
                 new ValueFormatter(), report);
     }
@@ -336,10 +336,10 @@ class ChartBinderTest {
     @Test
     void updatesScatterChartWithNumericXValues() throws Exception {
         var series = new LinkedHashMap<String, Double[]>();
-        series.put("Fonds", new Double[] {5.0, 6.0});
+        series.put("Fund", new Double[] {5.0, 6.0});
         chart(show, show.createSlide(), "chart", ChartTypes.SCATTER, new Double[] {1.0, 2.0}, series);
 
-        apply("chart", "risiko", List.of("rendite"), result(List.of("RISIKO", "RENDITE"),
+        apply("chart", "risk", List.of("rendite"), result(List.of("RISK", "RENDITE"),
                 new Object[] {new BigDecimal("3.5"), new BigDecimal("4.25")},
                 new Object[] {new BigDecimal("7"), new BigDecimal("6")}));
 
@@ -369,7 +369,7 @@ class ChartBinderTest {
     @Test
     void scatterWithTextXValuesFailsWithoutChanges() throws Exception {
         var series = new LinkedHashMap<String, Double[]>();
-        series.put("Fonds", new Double[] {5.0});
+        series.put("Fund", new Double[] {5.0});
         chart(show, show.createSlide(), "chart", ChartTypes.SCATTER, new Double[] {1.0}, series);
 
         assertThatThrownBy(() -> apply("chart", "name", List.of("v"),

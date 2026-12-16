@@ -60,8 +60,8 @@ class RunViewTest {
     void runsDemoPresentationAndShowsProtocol() throws Exception {
         ListView<?> list = robot.lookup("#presentationList").queryAs(ListView.class);
         assertThat(list.getItems()).hasSize(3);
-        assertThat(robot.lookup("#presentationTitle").queryAs(Label.class).getText()).isEqualTo("Monatsreport Fonds");
-        DatePicker date = robot.lookup("#param-stichtag").queryAs(DatePicker.class);
+        assertThat(robot.lookup("#presentationTitle").queryAs(Label.class).getText()).isEqualTo("Fund Monthly Report");
+        DatePicker date = robot.lookup("#param-asOfDate").queryAs(DatePicker.class);
         assertThat(date.getValue()).as("Vorschlagswert der Demo: Stichtag der Beispieldaten")
                 .isEqualTo(LocalDate.of(2026, 10, 31));
         assertThat(robot.lookup("#param-fundId").queryAs(TextField.class).getText()).isEqualTo("F001");
@@ -76,46 +76,46 @@ class RunViewTest {
                 .isEqualTo("Präsentation erzeugt – bitte Warnungen prüfen");
         Label messages = robot.lookup("#resultMessages").queryAs(Label.class);
         assertThat(messages.isVisible()).isTrue();
-        assertThat(messages.getText()).startsWith("Meldungen:\n• tbl_kennzahlen: Vorlage hat 2 Datenzeile(n), Abfrage lieferte 4");
+        assertThat(messages.getText()).startsWith("Meldungen:\n• tbl_key_figures: Vorlage hat 2 Datenzeile(n), Abfrage lieferte 4");
         assertThat(messages.getMinHeight()).as("Meldung wird nicht abgeschnitten").isEqualTo(Region.USE_PREF_SIZE);
         assertThat(robot.lookup("#resultFile").queryAs(Label.class).getText())
-                .isEqualTo("Monatsreport_F001_2026-10-31.pptx");
-        assertThat(workspace.resolve("ausgabe/Monatsreport_F001_2026-10-31.pptx")).exists();
+                .isEqualTo("MonthlyReport_F001_2026-10-31.pptx");
+        assertThat(workspace.resolve("output/MonthlyReport_F001_2026-10-31.pptx")).exists();
 
         @SuppressWarnings("unchecked")
         TableView<BindingResult> table = robot.lookup("#protocolTable").queryAs(TableView.class);
         // ein Eintrag je Binding und Folienkopie; Warnungen nur bei den Tabellen mit mehr Zeilen als die Vorlage
         assertThat(table.getItems()).filteredOn(b -> b.status() != BindingStatus.OK)
                 .extracting(BindingResult::shape, BindingResult::status).containsExactly(
-                        org.assertj.core.groups.Tuple.tuple("tbl_kennzahlen", BindingStatus.WARNING),
-                        org.assertj.core.groups.Tuple.tuple("txt_kommentar", BindingStatus.SKIPPED),
-                        org.assertj.core.groups.Tuple.tuple("tbl_jahresrenditen", BindingStatus.WARNING),
+                        org.assertj.core.groups.Tuple.tuple("tbl_key_figures", BindingStatus.WARNING),
+                        org.assertj.core.groups.Tuple.tuple("txt_comment", BindingStatus.SKIPPED),
+                        org.assertj.core.groups.Tuple.tuple("tbl_annual_returns", BindingStatus.WARNING),
                         org.assertj.core.groups.Tuple.tuple("tbl_performance", BindingStatus.WARNING));
 
         int kpi = table.getItems().indexOf(table.getItems().stream()
-                .filter(b -> b.shape().equals("tbl_kennzahlen")).findFirst().orElseThrow());
+                .filter(b -> b.shape().equals("tbl_key_figures")).findFirst().orElseThrow());
         robot.interact(() -> table.getSelectionModel().select(kpi));
         assertThat(robot.lookup("#bindingDetail").queryAs(TextArea.class).getText())
-                .startsWith("tbl_kennzahlen (Tabelle) – Warnung\n• Vorlage hat 2 Datenzeile(n), Abfrage lieferte 4")
-                .contains("Datenquelle: fondsdaten · Prüfsumme der Daten: ").contains("…\nSELECT label, value_month");
+                .startsWith("tbl_key_figures (Tabelle) – Warnung\n• Vorlage hat 2 Datenzeile(n), Abfrage lieferte 4")
+                .contains("Datenquelle: funddata · Prüfsumme der Daten: ").contains("…\nSELECT label, value_month");
         UiTestSupport.screenshot("run-result");
 
         // Schaltfläche liegt bei langem Protokoll unterhalb des sichtbaren Bereichs: direkt auslösen
         robot.interact(() -> robot.lookup("#openResult").queryButton().fire());
-        assertThat(opened).containsExactly(workspace.resolve("ausgabe/Monatsreport_F001_2026-10-31.pptx"));
+        assertThat(opened).containsExactly(workspace.resolve("output/MonthlyReport_F001_2026-10-31.pptx"));
 
         // Protokoll als Excel exportieren (F18): vorgeschlagen neben dem JSON-Protokoll
         robot.interact(() -> robot.lookup("#exportProtocol").queryButton().fire());
-        Path xlsx = workspace.resolve("ausgabe/Monatsreport_F001_2026-10-31.protokoll.xlsx");
+        Path xlsx = workspace.resolve("output/MonthlyReport_F001_2026-10-31.report.xlsx");
         assertThat(xlsx).isNotEmptyFile();
         assertThat(opened).last().isEqualTo(xlsx);
         assertThat(UiTestSupport.toasts(robot))
-                .contains("Excel-Protokoll gespeichert: Monatsreport_F001_2026-10-31.protokoll.xlsx");
+                .contains("Excel-Protokoll gespeichert: MonthlyReport_F001_2026-10-31.report.xlsx");
 
         // PDF über LibreOffice, sofern installiert
         if (com.pptupdater.core.pdf.PdfConverter.find(System::getenv).isPresent()) {
             robot.interact(() -> robot.lookup("#exportPdf").queryButton().fire());
-            Path pdf = workspace.resolve("ausgabe/Monatsreport_F001_2026-10-31.pdf");
+            Path pdf = workspace.resolve("output/MonthlyReport_F001_2026-10-31.pdf");
             WaitForAsyncUtils.waitFor(120, TimeUnit.SECONDS, () -> opened.contains(pdf));
             assertThat(pdf).isNotEmptyFile();
         }
@@ -128,17 +128,17 @@ class RunViewTest {
         WaitForAsyncUtils.waitFor(60, TimeUnit.SECONDS, () -> history.getItems().size() == 2);
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(robot.lookup("#resultFile").queryAs(Label.class).getText())
-                .isEqualTo("Monatsreport_F002_2026-10-31.pptx");
+                .isEqualTo("MonthlyReport_F002_2026-10-31.pptx");
         robot.interact(() -> history.getSelectionModel().select(1));
         assertThat(robot.lookup("#resultFile").queryAs(Label.class).getText())
-                .isEqualTo("Monatsreport_F001_2026-10-31.pptx");
+                .isEqualTo("MonthlyReport_F001_2026-10-31.pptx");
         var scroll = robot.lookup("#runScroll").queryAs(javafx.scene.control.ScrollPane.class);
         robot.interact(() -> scroll.setVvalue(1));
         UiTestSupport.screenshot("run-history");
 
-        assertThat(new AppSettings(prefs).lastParameter("monatsreport-fonds", "fundId")).as("zuletzt verwendet")
+        assertThat(new AppSettings(prefs).lastParameter("monthly-report", "fundId")).as("zuletzt verwendet")
                 .contains("F002");
-        assertThat(new AppSettings(prefs).lastParameter("monatsreport-fonds", "stichtag")).contains("31.10.2026");
+        assertThat(new AppSettings(prefs).lastParameter("monthly-report", "asOfDate")).contains("31.10.2026");
     }
 
     @Test
@@ -146,7 +146,7 @@ class RunViewTest {
         var toggle = robot.lookup("#seriesToggle").queryAs(javafx.scene.control.CheckBox.class);
         assertThat(toggle.isVisible()).isTrue();
         assertThat(toggle.getText()).isEqualTo("Serienlauf: eine Präsentation je Fund Id (Werte aus Abfrage)");
-        DatePicker date = robot.lookup("#param-stichtag").queryAs(DatePicker.class);
+        DatePicker date = robot.lookup("#param-asOfDate").queryAs(DatePicker.class);
         robot.interact(() -> date.getEditor().setText("31.10.2026"));
         robot.interact(() -> toggle.setSelected(true));
         assertThat(robot.lookup("#param-fundId").query().isDisabled()).isTrue();
@@ -164,8 +164,8 @@ class RunViewTest {
                 .containsExactly("F001 WARNING", "F002 OK");
         robot.interact(() -> items.getSelectionModel().select(1));
         assertThat(robot.lookup("#resultFile").queryAs(Label.class).getText())
-                .isEqualTo("Monatsreport_F002_2026-10-31.pptx");
-        assertThat(workspace.resolve("ausgabe/Monatsreport_F001_2026-10-31.pptx")).exists();
+                .isEqualTo("MonthlyReport_F002_2026-10-31.pptx");
+        assertThat(workspace.resolve("output/MonthlyReport_F001_2026-10-31.pptx")).exists();
         var scroll = robot.lookup("#runScroll").queryAs(javafx.scene.control.ScrollPane.class);
         robot.interact(() -> scroll.setVvalue(0.25));
         UiTestSupport.screenshot("run-series");
@@ -174,7 +174,7 @@ class RunViewTest {
 
     @Test
     void blockingCheckShowsCopyableErrorText() throws Exception {
-        DatePicker date = robot.lookup("#param-stichtag").queryAs(DatePicker.class);
+        DatePicker date = robot.lookup("#param-asOfDate").queryAs(DatePicker.class);
         robot.interact(() -> date.getEditor().setText("31.10.2026"));
         setFund("1");
         robot.clickOn("#runButton");
@@ -185,13 +185,13 @@ class RunViewTest {
         String copied = WaitForAsyncUtils.asyncFx(() -> javafx.scene.input.Clipboard.getSystemClipboard().getString())
                 .get(10, TimeUnit.SECONDS);
         assertThat(copied).startsWith("Lauf nicht möglich\n• ")
-                .contains("Prüfung 'Kennzahlen zum Stichtag vorhanden' verhindert den Lauf");
+                .contains("Prüfung 'Key figures available for the reporting date' verhindert den Lauf");
     }
 
     @Test
     void helpers() {
         assertThat(RunView.label("fundId")).isEqualTo("Fund Id");
-        assertThat(RunView.label("stichtag")).isEqualTo("Stichtag");
+        assertThat(RunView.label("asOfDate")).isEqualTo("As Of Date");
         assertThat(RunView.defaultReportingDate(LocalDate.of(2026, 11, 18))).isEqualTo(LocalDate.of(2026, 10, 31));
         assertThat(RunView.defaultReportingDate(LocalDate.of(2026, 3, 1))).isEqualTo(LocalDate.of(2026, 2, 28));
         var converter = new RunView.GermanDateConverter();

@@ -18,13 +18,13 @@ class ConfigValidatorTest {
 
     private static Map<String, ParameterType> params() {
         var m = new LinkedHashMap<String, ParameterType>();
-        m.put("stichtag", ParameterType.DATE);
+        m.put("asOfDate", ParameterType.DATE);
         m.put("fundId", ParameterType.STRING);
         return m;
     }
 
     private static PresentationConfig presentation(BindingConfig... bindings) {
-        return new PresentationConfig("P", "t.pptx", "out_{stichtag}.pptx", PARAMS, List.of(bindings));
+        return new PresentationConfig("P", "t.pptx", "out_{asOfDate}.pptx", PARAMS, List.of(bindings));
     }
 
     private static BindingConfig text(String shape, String source, String query) {
@@ -40,7 +40,7 @@ class ConfigValidatorTest {
         var p = presentation(
                 text("txt_a", null, null),
                 text("txt_b", "db", "SELECT x FROM t WHERE id = :fundId"),
-                new BindingConfig("tbl", BindingType.TABLE, "db", "SELECT * FROM t WHERE d = :stichtag",
+                new BindingConfig("tbl", BindingType.TABLE, "db", "SELECT * FROM t WHERE d = :asOfDate",
                         null, List.of("a"), 2, false),
                 chart("chart", new ChartMapping("a", List.of("b"))));
         assertThat(validator.validate(p, dataSources)).isEmpty();
@@ -65,7 +65,7 @@ class ConfigValidatorTest {
 
     @Test
     void reportsUnknownSourceAndUndefinedQueryParameter() {
-        var p = presentation(text("txt", "fehlt", "SELECT a FROM t WHERE x = :fondsId AND d = :stichtag"));
+        var p = presentation(text("txt", "fehlt", "SELECT a FROM t WHERE x = :fondsId AND d = :asOfDate"));
         assertThat(validator.validate(p, dataSources)).containsExactly(
                 "Binding 'txt': Datenquelle 'fehlt' ist nicht definiert",
                 "Binding 'txt': Abfrage verwendet :fondsId, das ist kein definierter Parameter");
@@ -122,21 +122,21 @@ class ConfigValidatorTest {
 
     @Test
     void validatesDefaults() {
-        var config = new PresentationConfig("P", "t.pptx", "out_{stichtag}.pptx", PARAMS, List.of(), null, null,
+        var config = new PresentationConfig("P", "t.pptx", "out_{asOfDate}.pptx", PARAMS, List.of(), null, null,
                 null, null, null, false, null, null,
-                Map.of("stichtag", "monatsende(-1)", "fundId", "F001", "fonds", "x"));
+                Map.of("asOfDate", "monatsende(-1)", "fundId", "F001", "fund", "x"));
         assertThat(validator.validate(config, dataSources)).containsExactly(
-                "'defaults': Parameter 'fonds' ist nicht definiert");
-        var bad = new PresentationConfig("P", "t.pptx", "out_{stichtag}.pptx", PARAMS, List.of(), null, null,
-                null, null, null, false, null, null, Map.of("stichtag", "Ultimo"));
+                "'defaults': Parameter 'fund' ist nicht definiert");
+        var bad = new PresentationConfig("P", "t.pptx", "out_{asOfDate}.pptx", PARAMS, List.of(), null, null,
+                null, null, null, false, null, null, Map.of("asOfDate", "Ultimo"));
         assertThat(validator.validate(bad, dataSources)).singleElement().asString()
-                .startsWith("'defaults': Parameter 'stichtag': 'Ultimo' ist kein gültiges Datum");
+                .startsWith("'defaults': Parameter 'asOfDate': 'Ultimo' ist kein gültiges Datum");
     }
 
     @Test
     void outputPlaceholderMayHaveFormat() {
-        var config = new PresentationConfig("P", "t.pptx", "Bericht_{stichtag:yyyyMM}_{x:000}.pptx", PARAMS, List.of());
-        assertThat(validator.validate(config, dataSources)).noneMatch(p -> p.contains("{stichtag:yyyyMM}"))
+        var config = new PresentationConfig("P", "t.pptx", "Bericht_{asOfDate:yyyyMM}_{x:000}.pptx", PARAMS, List.of());
+        assertThat(validator.validate(config, dataSources)).noneMatch(p -> p.contains("{asOfDate:yyyyMM}"))
                 .anyMatch(p -> p.contains("Platzhalter {x:000} ist kein definierter Parameter"));
     }
 
@@ -144,7 +144,7 @@ class ConfigValidatorTest {
     void rowsPerSlideOnlyForTablesAndPositive() {
         var onText = new BindingConfig("txt", BindingType.TEXT, null, null, null, null, null, false, null, null, null,
                 null, null, null, null, null, null, null, null, false, null, null, null, null, null, 10);
-        var zero = new BindingConfig("tbl", BindingType.TABLE, "fondsdaten", "SELECT a FROM t", null, null, null,
+        var zero = new BindingConfig("tbl", BindingType.TABLE, "funddata", "SELECT a FROM t", null, null, null,
                 false, null, null, null, null, null, null, null, null, null, null, null, false, null, null, null, null,
                 null, 0);
         assertThat(validator.validate(presentation(onText), dataSources))
@@ -177,7 +177,7 @@ class ConfigValidatorTest {
 
     @Test
     void validatesInlineSources() {
-        var ok = DataSourceConfig.inline("ziele", null, Map.of("ziele", new InlineTable(List.of("a", "b"),
+        var ok = DataSourceConfig.inline("targets", null, Map.of("targets", new InlineTable(List.of("a", "b"),
                 List.of(List.of(1, "x")))));
         var bad = new DataSourceConfig("b", null, "jdbc:h2:mem:x", null, null, null, null, null, SourceType.INLINE,
                 Map.of("t", new InlineTable(List.of("a", "b"), List.of(List.of(1), List.of(1, Map.of("x", 1)))),
@@ -267,13 +267,13 @@ class ConfigValidatorTest {
     void inlineSourceRoundTripsThroughJson(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
         java.nio.file.Path file = dir.resolve("datasources.json");
         java.nio.file.Files.writeString(file, """
-                {"datasources": [{"id": "ziele", "type": "inline",
-                  "tables": {"ziele": {"columns": ["fonds", "ziel"], "rows": [["A", 5.0], ["B", null]]}}}]}
+                {"datasources": [{"id": "targets", "type": "inline",
+                  "tables": {"targets": {"columns": ["fund", "target"], "rows": [["A", 5.0], ["B", null]]}}}]}
                 """);
         DataSourcesConfig loaded = new ConfigLoader().loadDataSources(file);
         DataSourceConfig ds = loaded.datasources().getFirst();
         assertThat(ds.effectiveType()).isEqualTo(SourceType.INLINE);
-        assertThat(ds.tables().get("ziele").rows().get(1)).containsExactly("B", null);
+        assertThat(ds.tables().get("targets").rows().get(1)).containsExactly("B", null);
         assertThat(validator.validate(loaded)).isEmpty();
         String json = new ConfigLoader().mapper().writeValueAsString(loaded);
         assertThat(json.indexOf("\"type\"")).isLessThan(json.indexOf("\"tables\""));
@@ -283,7 +283,7 @@ class ConfigValidatorTest {
 
     @Test
     void validatesChecksAndQueryFiles() {
-        var p = new PresentationConfig("P", "t.pptx", "out_{stichtag}.pptx", PARAMS, List.of(
+        var p = new PresentationConfig("P", "t.pptx", "out_{asOfDate}.pptx", PARAMS, List.of(
                 new BindingConfig("txt", BindingType.TEXT, "db", "SELECT 1", null, null, null, false, null, "a.sql")),
                 null, null, List.of(
                         new CheckConfig("Summe", "db", "SELECT 1 WHERE :unbekannt = 1", null, false),

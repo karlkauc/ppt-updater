@@ -1,0 +1,96 @@
+{
+  "formatVersion": 1,
+  "name": "Fund Risk Report (Excel)",
+  "template": "RiskReport_Template.xlsx",
+  "output": "RiskReport_{fundId}_{asOfDate}.xlsx",
+  "locale": "en-US",
+  "parameters": {
+    "asOfDate": "date",
+    "fundId": "string"
+  },
+  "bindings": [
+    {
+      "shape": "Report",
+      "type": "text",
+      "libraryQuery": "funds/master-data"
+    },
+    {
+      "shape": "kf_volatility",
+      "type": "text",
+      "source": "funddata",
+      "query": "SELECT value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate AND label = 'Volatility'"
+    },
+    {
+      "shape": "tbl_key_figures",
+      "type": "table",
+      "source": "funddata",
+      "query": "SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY sort_order",
+      "rules": [
+        "value_month < 0: color=C00000",
+        "value_ytd < 0: color=C00000"
+      ]
+    },
+    {
+      "shape": "positions",
+      "type": "table",
+      "libraryQuery": "funds/positions",
+      "columns": [
+        "asset_class",
+        "position",
+        "isin",
+        "weight",
+        "market_value"
+      ],
+      "headerRows": 1,
+      "footerRows": 1,
+      "mergeColumns": [
+        "asset_class"
+      ],
+      "rules": [
+        "weight >= 0.05: bold, fill=DCEBF3"
+      ]
+    },
+    {
+      "shape": "chart_performance",
+      "type": "chart",
+      "source": "funddata",
+      "query": "SELECT p.nav_date, p.nav / FIRST_VALUE(p.nav) OVER (ORDER BY p.nav_date) * 100 AS nav, p.benchmark / FIRST_VALUE(p.benchmark) OVER (ORDER BY p.nav_date) * 100 AS benchmark FROM fund_performance p JOIN fund_period_return r ON r.fund_id = p.fund_id AND r.as_of = :asOfDate AND r.share_class = 'A' WHERE p.fund_id = :fundId AND p.nav_date >= r.from_1y AND p.nav_date <= :asOfDate ORDER BY p.nav_date",
+      "mapping": {
+        "category": "nav_date",
+        "series": [
+          "nav",
+          "benchmark"
+        ]
+      },
+      "axis": {
+        "scale": "data",
+        "format": "0"
+      }
+    },
+    {
+      "shape": "chart_risk",
+      "type": "chart",
+      "source": "risk",
+      "libraryQuery": "risk/risk-classes",
+      "mapping": {
+        "category": "risk_class",
+        "series": [
+          "share"
+        ]
+      },
+      "altText": "Risk classes as of {asOfDate}"
+    },
+    {
+      "shape": "img_logo",
+      "type": "image",
+      "source": "funddata",
+      "query": "SELECT logo FROM fund_share_class WHERE fund_id = :fundId AND share_class = 'A'",
+      "altText": "Logo {fundId}"
+    }
+  ],
+  "properties": {
+    "title": "Risk report {fundId} as of {asOfDate}",
+    "author": "Fund Reporting",
+    "category": "Risk report"
+  }
+}

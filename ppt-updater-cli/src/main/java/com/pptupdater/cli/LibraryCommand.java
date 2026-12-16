@@ -44,14 +44,14 @@ final class LibraryCommand implements Runnable {
         spec.commandLine().usage(spec.commandLine().getOut());
     }
 
-    /** Gemeinsame Option: die Datenquellen-Datei, neben der {@code bibliotheken.json} bzw. {@code bibliothek/} liegt. */
+    /** Gemeinsame Option: die Datenquellen-Datei, neben der {@code libraries.json} bzw. {@code bibliothek/} liegt. */
     abstract static class Base implements Callable<Integer> {
 
         @Spec
         CommandSpec spec;
 
         @Option(names = {"-d", "--datasources"}, required = true, paramLabel = "<datei>",
-                description = "Datenquellen (JSON); die Bibliotheken stehen daneben (bibliotheken.json bzw. bibliothek/)")
+                description = "Datenquellen (JSON); die Bibliotheken stehen daneben (libraries.json bzw. library/)")
         Path datasources;
 
         PrintWriter out() {
@@ -125,10 +125,10 @@ final class LibraryCommand implements Runnable {
 
     @Command(name = "show", mixinStandardHelpOptions = true,
             description = "Eine Abfrage mit Beschreibung, Parametern, Spalten und SQL anzeigen.",
-            footer = {"", "Beispiel:", "  ppt-updater library show -d datasources.json fonds/kennzahlen"})
+            footer = {"", "Beispiel:", "  ppt-updater library show -d datasources.json funds/key-figures"})
     static final class Show extends Base {
 
-        @Parameters(paramLabel = "<abfrage>", description = "ID der Abfrage, z. B. fonds/kennzahlen oder firma:fonds/kennzahlen")
+        @Parameters(paramLabel = "<abfrage>", description = "ID der Abfrage, z. B. funds/key-figures oder firma:funds/key-figures")
         String ref;
 
         @Override
@@ -228,14 +228,14 @@ final class LibraryCommand implements Runnable {
 
     @Command(name = "usages", mixinStandardHelpOptions = true,
             description = "Zeigt, welche Präsentationen eine Abfrage verwenden.",
-            footer = {"", "Beispiel:", "  ppt-updater library usages -d datasources.json fonds/kennzahlen"})
+            footer = {"", "Beispiel:", "  ppt-updater library usages -d datasources.json funds/key-figures"})
     static final class Usages extends Base {
 
         @Parameters(paramLabel = "<abfrage>", description = "ID der Abfrage")
         String ref;
 
         @Option(names = "--presentations", paramLabel = "<ordner>",
-                description = "Ordner mit den Präsentationskonfigurationen; Standard: praesentationen neben der"
+                description = "Ordner mit den Präsentationskonfigurationen; Standard: presentations neben der"
                         + " Datenquellen-Datei")
         Path presentations;
 

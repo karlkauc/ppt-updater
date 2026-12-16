@@ -12,14 +12,14 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * CI-Farben aus {@code farben.json} (neben der {@code datasources.json}), gültig für alle Präsentationen.
+ * CI-Farben aus {@code colors.json} (neben der {@code datasources.json}), gültig für alle Präsentationen.
  *
  * <pre>{@code
  * {
- *   "colors":     { "ci-blau": "003366", "ci-orange": "E87722", "ci-grau": "8C8C8C" },
- *   "palette":    [ "ci-blau", "ci-orange", "ci-grau" ],
- *   "series":     { "Benchmark": "ci-grau" },
- *   "categories": { "Aktien": "ci-blau", "Anleihen": "ci-orange" }
+ *   "colors":     { "ci-blue": "003366", "ci-orange": "E87722", "ci-gray": "8C8C8C" },
+ *   "palette":    [ "ci-blue", "ci-orange", "ci-gray" ],
+ *   "series":     { "Benchmark": "ci-gray" },
+ *   "categories": { "Aktien": "ci-blue", "Anleihen": "ci-orange" }
  * }
  * }</pre>
  *
@@ -34,7 +34,9 @@ public record ColorConfig(Map<String, String> colors, List<String> palette, Map<
                           Map<String, String> categories) {
 
     /** Dateiname neben der {@code datasources.json}. */
-    public static final String FILE_NAME = "farben.json";
+    public static final String FILE_NAME = "colors.json";
+    /** Former German file name, still read when there is no {@value #FILE_NAME}. */
+    public static final String LEGACY_FILE_NAME = "farben.json";
 
     public static final ColorConfig EMPTY = new ColorConfig(null, null, null, null);
 
@@ -124,7 +126,7 @@ public record ColorConfig(Map<String, String> colors, List<String> palette, Map<
      * Farbe für einen Namen aus einer Zuordnung (Reihe oder Kategorie): erst genau, dann ohne Groß-/Kleinschreibung.
      *
      * @param primary zuerst geprüfte Zuordnung (z. B. die des Bindings), darf leer sein
-     * @param fallback danach geprüfte Zuordnung (z. B. aus {@code farben.json})
+     * @param fallback danach geprüfte Zuordnung (z. B. aus {@code colors.json})
      */
     public Optional<String> lookup(String name, Map<String, String> primary, Map<String, String> fallback) {
         if (name == null) {

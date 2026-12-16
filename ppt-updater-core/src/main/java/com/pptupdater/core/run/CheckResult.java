@@ -14,7 +14,7 @@ import java.util.List;
  * @param rows       Anzahl der Befunde (Ergebniszeilen), falls die Abfrage lief
  * @param durationMs Dauer
  * @param messages   Befunde bzw. Fehlermeldung
- * @param libraryQuery Bibliotheks-Abfrage ({@code bibliothek:id}), falls die Abfrage aus der Bibliothek kam
+ * @param libraryQuery Bibliotheks-Abfrage ({@code library:id}), falls die Abfrage aus der Bibliothek kam
  * @param querySha256  Prüfsumme des SQL-Texts der Bibliotheks-Abfrage
  */
 public record CheckResult(

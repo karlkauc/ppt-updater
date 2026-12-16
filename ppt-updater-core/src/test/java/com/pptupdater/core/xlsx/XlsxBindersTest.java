@@ -45,7 +45,7 @@ class XlsxBindersTest {
         table.setName("tbl");
         table.setDisplayName("tbl");
         table.updateHeaders();
-        sheet.createRow(6).createCell(0).setCellValue("Stand {stichtag}");
+        sheet.createRow(6).createCell(0).setCellValue("Stand {asOfDate}");
         sheet.createRow(7).createCell(0).setCellValue("{wert}");
         var name = wb.createName();
         name.setNameName("einzel");
@@ -94,7 +94,7 @@ class XlsxBindersTest {
             XSSFSheet sheet = wb.getSheet("Daten");
             assertThat(sheet.getTables().getFirst().getArea().formatAsString()).isEqualTo("A1:B2");
             assertThat(sheet.getRow(3).getCell(1).getCellFormula()).isEqualTo("SUM(B2:B2)");
-            assertThat(sheet.getRow(5).getCell(0).getStringCellValue()).isEqualTo("Stand {stichtag}");
+            assertThat(sheet.getRow(5).getCell(0).getStringCellValue()).isEqualTo("Stand {asOfDate}");
         }
     }
 
@@ -127,7 +127,7 @@ class XlsxBindersTest {
     void textFillsPlaceholdersTypedAndNamedCell() throws Exception {
         try (XSSFWorkbook wb = workbook()) {
             var index = XlsxIndex.of(wb);
-            var result = new QueryResult(List.of("STICHTAG", "WERT"),
+            var result = new QueryResult(List.of("ASOFDATE", "WERT"),
                     List.of(Arrays.asList(LocalDate.of(2026, 10, 31), new BigDecimal("12.5"))));
             new XlsxTextBinder().apply(index.find("Daten"),
                     new BindingConfig("Daten", BindingType.TEXT, "db", "SELECT ...", null, null, null, false),

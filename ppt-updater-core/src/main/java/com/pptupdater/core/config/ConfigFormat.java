@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Formatversion der JSON-Dateien ({@code datasources.json}, {@code farben.json}, {@code bibliotheken.json},
+ * Formatversion der JSON-Dateien ({@code datasources.json}, {@code colors.json}, {@code libraries.json},
  * Präsentationskonfigurationen). Jede gespeicherte Datei trägt {@code "formatVersion"} als erstes Feld.
  *
  * <p>Beim Lesen gilt: ohne Feld Version 1 (Dateien von vor der Einführung); ältere Versionen werden über

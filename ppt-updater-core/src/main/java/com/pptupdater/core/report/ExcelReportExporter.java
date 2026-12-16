@@ -48,7 +48,7 @@ public final class ExcelReportExporter {
         this.zone = zone;
     }
 
-    /** Standardname neben der Protokolldatei: {@code …protokoll.json} → {@code …protokoll.xlsx}. */
+    /** Default name next to the report file: {@code …report.json} → {@code …report.xlsx}. */
     public static Path defaultTarget(Path reportJson) {
         String name = reportJson.getFileName().toString().replaceFirst("\\.json$", "") + ".xlsx";
         return reportJson.resolveSibling(name);

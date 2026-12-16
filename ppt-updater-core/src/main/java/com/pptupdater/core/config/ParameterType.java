@@ -28,9 +28,15 @@ public enum ParameterType {
     private static final DateTimeFormatter GERMAN_DATE = DateTimeFormatter.ofPattern("dd.MM.uuuu")
             .withResolverStyle(ResolverStyle.STRICT);
 
-    /** Relatives Datum, z. B. {@code monatsende(-1)} = letzter Tag des Vormonats. */
+    /**
+     * Relative date, e.g. {@code endOfMonth(-1)} = last day of the previous month. The German names
+     * ({@code heute}, {@code monatsanfang}, {@code monatsende}, {@code quartalsende}, {@code jahresende}) are
+     * accepted as aliases.
+     */
     private static final Pattern RELATIVE_DATE = Pattern.compile(
-            "(heute|monatsanfang|monatsende|quartalsende|jahresende)\\s*(?:\\(\\s*([+-]?\\d{1,4})\\s*\\))?",
+            "(today|startOfMonth|endOfMonth|endOfQuarter|endOfYear"
+                    + "|heute|monatsanfang|monatsende|quartalsende|jahresende)"
+                    + "\\s*(?:\\(\\s*([+-]?\\d{1,4})\\s*\\))?",
             Pattern.CASE_INSENSITIVE);
 
     private static final Pattern GERMAN_NUMBER = Pattern.compile("[+-]?\\d{1,3}(\\.\\d{3})*(,\\d+)?|[+-]?\\d+,\\d+");
@@ -49,10 +55,10 @@ public enum ParameterType {
      * Wandelt einen eingegebenen Wert in den Typ um.
      *
      * <ul>
-     *   <li>Datum: {@code 2026-10-31}, {@code 31.10.2026} oder relativ zu {@code today}:
-     *       {@code heute}, {@code monatsanfang}, {@code monatsende}, {@code quartalsende},
-     *       {@code jahresende}, jeweils optional mit Versatz in Tagen bzw. Monaten, Quartalen, Jahren,
-     *       z. B. {@code monatsende(-1)}.</li>
+     *   <li>Date: {@code 2026-10-31}, {@code 31.10.2026} or relative to {@code today}:
+     *       {@code today}, {@code startOfMonth}, {@code endOfMonth}, {@code endOfQuarter},
+     *       {@code endOfYear} (German aliases accepted), each optionally with an offset in days, months,
+     *       quarters or years, e.g. {@code endOfMonth(-1)}.</li>
      *   <li>Zahl: {@code 1234.5}, {@code 1234,5} oder {@code 1.234,5}.</li>
      * </ul>
      *
@@ -70,7 +76,7 @@ public enum ParameterType {
         };
     }
 
-    /** {@code true}, wenn der Wert ein relatives Datum wie {@code monatsende(-1)} ist. */
+    /** {@code true} if the value is a relative date such as {@code endOfMonth(-1)} (or a German alias). */
     public static boolean isRelativeDate(String raw) {
         return raw != null && RELATIVE_DATE.matcher(raw.strip()).matches();
     }
@@ -81,10 +87,10 @@ public enum ParameterType {
             int offset = relative.group(2) == null ? 0 : Integer.parseInt(relative.group(2));
             YearMonth month = YearMonth.from(today);
             return switch (relative.group(1).toLowerCase(Locale.ROOT)) {
-                case "heute" -> today.plusDays(offset);
-                case "monatsanfang" -> month.plusMonths(offset).atDay(1);
-                case "monatsende" -> month.plusMonths(offset).atEndOfMonth();
-                case "quartalsende" -> YearMonth.of(today.getYear(), (today.getMonthValue() - 1) / 3 * 3 + 3)
+                case "today", "heute" -> today.plusDays(offset);
+                case "startofmonth", "monatsanfang" -> month.plusMonths(offset).atDay(1);
+                case "endofmonth", "monatsende" -> month.plusMonths(offset).atEndOfMonth();
+                case "endofquarter", "quartalsende" -> YearMonth.of(today.getYear(), (today.getMonthValue() - 1) / 3 * 3 + 3)
                         .plusMonths(3L * offset).atEndOfMonth();
                 default -> LocalDate.of(today.getYear() + offset, 12, 31);
             };
@@ -93,7 +99,7 @@ public enum ParameterType {
             return value.contains(".") ? LocalDate.parse(value, GERMAN_DATE) : LocalDate.parse(value);
         } catch (DateTimeParseException e) {
             throw new IllegalArgumentException(tr("'%s' ist kein gültiges Datum (erwartet 2026-10-31, "
-                    + "31.10.2026 oder z. B. monatsende(-1))", value), e);
+                    + "31.10.2026 oder z. B. endOfMonth(-1))", value), e);
         }
     }
 

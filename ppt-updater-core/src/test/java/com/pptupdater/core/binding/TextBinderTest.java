@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 class TextBinderTest {
 
     private static final Map<String, Object> PARAMS =
-            Map.of("stichtag", LocalDate.of(2026, 10, 31), "fundId", "F001");
+            Map.of("asOfDate", LocalDate.of(2026, 10, 31), "fundId", "F001");
     private static final BindingConfig BINDING =
             new BindingConfig("txt", BindingType.TEXT, null, null, null, null, null, false);
 
@@ -46,8 +46,8 @@ class TextBinderTest {
 
     @Test
     void replacesParametersAndColumnsAndSurvivesRoundTrip() throws Exception {
-        textBox(show.createSlide(), "txt", "{FUND_NAME} ({fundId}), NAV {nav} per {stichtag}");
-        textBox(show.createSlide(), "txt", "Stand {stichtag:MMMM yyyy}");
+        textBox(show.createSlide(), "txt", "{FUND_NAME} ({fundId}), NAV {nav} per {asOfDate}");
+        textBox(show.createSlide(), "txt", "Stand {asOfDate:MMMM yyyy}");
 
         apply(result(List.of("FUND_NAME", "NAV"), new Object[] {"Global Equity", new BigDecimal("1234.5")}));
 
@@ -63,8 +63,8 @@ class TextBinderTest {
 
     @Test
     void columnWinsOverParameter() throws Exception {
-        XSLFTextShape box = textBox(show.createSlide(), "txt", "{stichtag}");
-        apply(result(List.of("STICHTAG"), new Object[] {LocalDate.of(2026, 9, 30)}));
+        XSLFTextShape box = textBox(show.createSlide(), "txt", "{asOfDate}");
+        apply(result(List.of("ASOFDATE"), new Object[] {LocalDate.of(2026, 9, 30)}));
         assertThat(box.getText()).isEqualTo("30.09.2026");
     }
 
@@ -78,7 +78,7 @@ class TextBinderTest {
 
     @Test
     void emptyResultLeavesQueryPlaceholdersButFillsParameters() throws Exception {
-        XSLFTextShape box = textBox(show.createSlide(), "txt", "{name} per {stichtag}");
+        XSLFTextShape box = textBox(show.createSlide(), "txt", "{name} per {asOfDate}");
         apply(result(List.of("name")));
         assertThat(box.getText()).isEqualTo("{name} per 31.10.2026");
         assertThat(report.warnings()).containsExactly(
@@ -89,11 +89,11 @@ class TextBinderTest {
     @Test
     void reportsEachUnknownPlaceholderOnce() throws Exception {
         textBox(show.createSlide(), "txt", "{fondsId} {fondsId}");
-        textBox(show.createSlide(), "txt", "{fondsId} {stichtag:HH:mm}");
+        textBox(show.createSlide(), "txt", "{fondsId} {asOfDate:HH:mm}");
         apply(null);
         assertThat(report.warnings()).containsExactly(
                 "Platzhalter {fondsId} nicht ersetzt: weder Laufparameter noch Spalte der Abfrage",
-                "Platzhalter {stichtag:HH:mm} nicht ersetzt: Ungültiges Datumsformat 'HH:mm'");
+                "Platzhalter {asOfDate:HH:mm} nicht ersetzt: Ungültiges Datumsformat 'HH:mm'");
     }
 
     @Test
@@ -105,7 +105,7 @@ class TextBinderTest {
 
     @Test
     void rejectsNonTextShapeWithoutChangingAnything() throws Exception {
-        XSLFTextShape box = textBox(show.createSlide(), "txt", "{stichtag}");
+        XSLFTextShape box = textBox(show.createSlide(), "txt", "{asOfDate}");
         var picture = show.createSlide().createPicture(show.addPicture(
                 java.util.Base64.getDecoder().decode(TINY_PNG), org.apache.poi.sl.usermodel.PictureData.PictureType.PNG));
         com.pptupdater.core.testsupport.TestDecks.name(picture, "txt");
@@ -113,13 +113,13 @@ class TextBinderTest {
         assertThatThrownBy(() -> apply(null))
                 .isInstanceOf(BindingException.class)
                 .hasMessage("Shape auf Folie 2 enthält keinen Text, sondern ist Bild");
-        assertThat(box.getText()).isEqualTo("{stichtag}");
+        assertThat(box.getText()).isEqualTo("{asOfDate}");
     }
 
     @Test
     void replacesPlaceholdersInTableCells() throws Exception {
         com.pptupdater.core.testsupport.TestDecks.table(show.createSlide(), "txt",
-                new String[] {"Kennzahl", "Stand {stichtag}"}, new String[][] {{"Fonds", "{fundId}"}});
+                new String[] {"Kennzahl", "Stand {asOfDate}"}, new String[][] {{"Fund", "{fundId}"}});
 
         apply(null);
 
@@ -140,7 +140,7 @@ class TextBinderTest {
         com.pptupdater.core.testsupport.TestDecks.chart(show, show.createSlide(), "txt",
                 org.apache.poi.xddf.usermodel.chart.ChartTypes.BAR, new String[] {"a"}, series);
         var chart = show.getCharts().getFirst();
-        chart.setTitleText("Wertentwicklung bis {stichtag}");
+        chart.setTitleText("Wertentwicklung bis {asOfDate}");
 
         XMLSlideShow loaded = TestDecks.roundTrip(show);
         new TextBinder().apply(ShapeIndex.of(loaded).find("txt"), BINDING, new BindingData(PARAMS, null),

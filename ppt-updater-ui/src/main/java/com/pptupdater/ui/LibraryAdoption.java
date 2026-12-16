@@ -23,7 +23,7 @@ record LibraryAdoption(LibraryQuery draft, List<String> libraries, QueryLibrary 
     /** ID innerhalb der Bibliothek: Ordner und Name aus Buchstaben, Ziffern, {@code _} und {@code -}. */
     private static final Pattern ID = Pattern.compile("[\\p{L}\\p{N}_-]+(/[\\p{L}\\p{N}_-]+)*");
 
-    /** true, wenn {@code id} eine gültige ID innerhalb einer Bibliothek ist (z. B. {@code fonds/stammdaten}). */
+    /** true, wenn {@code id} eine gültige ID innerhalb einer Bibliothek ist (z. B. {@code funds/master-data}). */
     static boolean validId(String id) {
         return id != null && ID.matcher(id).matches();
     }
@@ -31,7 +31,7 @@ record LibraryAdoption(LibraryQuery draft, List<String> libraries, QueryLibrary 
     /** Meldung zu einer ungültigen ID. */
     static String invalidId(String id) {
         return tr("Ungültige ID '%s': Ordner und Name aus Buchstaben, Ziffern, _ und -, getrennt mit /, "
-                + "z. B. fonds/stammdaten", id);
+                + "z. B. funds/master-data", id);
     }
 
     LibraryAdoption {

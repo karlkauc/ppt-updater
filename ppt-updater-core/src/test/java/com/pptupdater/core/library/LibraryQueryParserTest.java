@@ -16,9 +16,9 @@ class LibraryQueryParserTest {
             -- @desc.de    NAV je Handelstag bis zum Stichtag,
             --             aufsteigend sortiert.
             -- @desc.en    NAV per trading day, ascending.
-            -- @source     fondsdaten
+            -- @source     funddata
             -- @tags       wertentwicklung, kurse
-            -- @param  fonds     string             ISIN des Fonds | ISIN of the fund
+            -- @param  fund     string             ISIN des Fonds | ISIN of the fund
             -- @param  bis       date = monatsende(-1)  Letzter Tag | Last day
             -- @param  name      string = "A B"
             -- @column nav_date  date   Kursdatum | Price date
@@ -26,7 +26,7 @@ class LibraryQueryParserTest {
 
             -- normaler Kommentar
             SELECT nav_date, nav FROM fund_performance
-             WHERE fund_id = :fonds AND nav_date <= :bis AND :name IS NOT NULL
+             WHERE fund_id = :fund AND nav_date <= :bis AND :name IS NOT NULL
             """;
 
     @Test
@@ -35,10 +35,10 @@ class LibraryQueryParserTest {
         assertThat(q.ref()).isEqualTo("firma:wertentwicklung/kurse");
         assertThat(q.title()).isEqualTo(new LocalizedText("Tägliche Kurse eines Fonds", "Daily prices of a fund"));
         assertThat(q.description().de()).isEqualTo("NAV je Handelstag bis zum Stichtag, aufsteigend sortiert.");
-        assertThat(q.source()).isEqualTo("fondsdaten");
+        assertThat(q.source()).isEqualTo("funddata");
         assertThat(q.tags()).containsExactly("wertentwicklung", "kurse");
         assertThat(q.parameters()).containsExactly(
-                new LibraryParameter("fonds", ParameterType.STRING, null,
+                new LibraryParameter("fund", ParameterType.STRING, null,
                         new LocalizedText("ISIN des Fonds", "ISIN of the fund")),
                 new LibraryParameter("bis", ParameterType.DATE, "monatsende(-1)",
                         new LocalizedText("Letzter Tag", "Last day")),

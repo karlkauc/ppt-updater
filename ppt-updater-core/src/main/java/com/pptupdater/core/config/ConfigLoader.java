@@ -41,18 +41,18 @@ public final class ConfigLoader {
 
     /** Liest die zentrale Datenquellen-Datei, ohne sie zu validieren. */
     public DataSourcesConfig loadDataSources(Path file) throws ConfigException {
-        // eigene JDBC-Treiber aus dem Ordner „treiber“ neben der Datei
+        // own JDBC drivers from the folder "drivers" next to the file
         com.pptupdater.core.data.DriverFolder.load(com.pptupdater.core.data.DriverFolder.besides(file));
         return read(file, DataSourcesConfig.class).withColors(loadColors(colorsFile(file)))
                 .withBaseDir(file.toAbsolutePath().getParent())
                 .withLibrary(loadLibrary(librariesFile(file)));
     }
 
-    /** {@code bibliotheken.json} neben der Datenquellen-Datei. */
+    /** {@code libraries.json} (or the former {@code libraries.json}) next to the data sources file. */
     public static Path librariesFile(Path dataSourcesFile) {
-        Path dir = dataSourcesFile.toAbsolutePath().getParent();
-        String name = com.pptupdater.core.library.LibrariesConfig.FILE_NAME;
-        return dir == null ? Path.of(name) : dir.resolve(name);
+        return com.pptupdater.core.io.LegacyNames.resolve(dataSourcesFile.toAbsolutePath().getParent(),
+                com.pptupdater.core.library.LibrariesConfig.FILE_NAME,
+                com.pptupdater.core.library.LibrariesConfig.LEGACY_FILE_NAME);
     }
 
     /**
@@ -64,10 +64,10 @@ public final class ConfigLoader {
         return com.pptupdater.core.library.QueryLibrary.of(loadLibraries(file), dir);
     }
 
-    /** Liest {@code bibliotheken.json}; ohne Datei die Standard-Bibliothek. */
+    /** Liest {@code libraries.json}; ohne Datei die Standard-Bibliothek. */
     public com.pptupdater.core.library.LibrariesConfig loadLibraries(Path file) throws ConfigException {
         if (!Files.exists(file)) {
-            return com.pptupdater.core.library.LibrariesConfig.DEFAULT;
+            return com.pptupdater.core.library.LibrariesConfig.defaultFor(file.toAbsolutePath().getParent());
         }
         var config = read(file, com.pptupdater.core.library.LibrariesConfig.class);
         List<String> problems = config.problems();
@@ -77,10 +77,10 @@ public final class ConfigLoader {
         return config;
     }
 
-    /** {@code farben.json} neben der Datenquellen-Datei. */
+    /** {@code colors.json} (or the former {@code colors.json}) next to the data sources file. */
     public static Path colorsFile(Path dataSourcesFile) {
-        Path dir = dataSourcesFile.toAbsolutePath().getParent();
-        return dir == null ? Path.of(ColorConfig.FILE_NAME) : dir.resolve(ColorConfig.FILE_NAME);
+        return com.pptupdater.core.io.LegacyNames.resolve(dataSourcesFile.toAbsolutePath().getParent(),
+                ColorConfig.FILE_NAME, ColorConfig.LEGACY_FILE_NAME);
     }
 
     /** Liest CI-Farben und prüft sie; ohne Datei leer. */

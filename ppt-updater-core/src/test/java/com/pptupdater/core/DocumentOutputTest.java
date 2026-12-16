@@ -50,7 +50,7 @@ import org.junit.jupiter.api.io.TempDir;
 class DocumentOutputTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");
-    private static final Map<String, String> PARAMS = Map.of("stichtag", "31.10.2026", "fundId", "F001");
+    private static final Map<String, String> PARAMS = Map.of("asOfDate", "31.10.2026", "fundId", "F001");
 
     @TempDir
     Path out;
@@ -67,16 +67,16 @@ class DocumentOutputTest {
         String url = "jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1";
         db = DriverManager.getConnection(url);
         try (var st = db.createStatement()) {
-            st.execute("RUNSCRIPT FROM '" + EXAMPLES.resolve("beispiel-datenbank.sql").toAbsolutePath().toString()
+            st.execute("RUNSCRIPT FROM '" + EXAMPLES.resolve("sample-database.sql").toAbsolutePath().toString()
                     .replace('\\', '/') + "'");
         }
         dataSources = new DataSourcesConfig(List.of(
-                new DataSourceConfig("fondsdaten", null, url, null, null, null),
-                new DataSourceConfig("risiko", null, url, null, null, null),
-                new DataSourceConfig("renditen", null, url, null, null, null),
-                new DataSourceConfig("ziele", null, url, null, null, null)))
+                new DataSourceConfig("funddata", null, url, null, null, null),
+                new DataSourceConfig("risk", null, url, null, null, null),
+                new DataSourceConfig("returns", null, url, null, null, null),
+                new DataSourceConfig("targets", null, url, null, null, null)))
                 .withLibrary(com.pptupdater.core.testsupport.ExampleLibrary.of());
-        example = new ConfigLoader().loadPresentation(EXAMPLES.resolve("monatsreport.json"));
+        example = new ConfigLoader().loadPresentation(EXAMPLES.resolve("monthly-report.json"));
     }
 
     @AfterEach
@@ -96,7 +96,7 @@ class DocumentOutputTest {
     @Test
     void writesDocumentPropertiesAndMarksFinal() throws Exception {
         RunResult r = run(example.config().template(), new DocumentProperties("Monatsreport {fundId}", null,
-                "Reporting", "Fonds, {stichtag}", null, null, Map.of("Stichtag", "{stichtag}", "Fonds", "{fundId}")),
+                "Reporting", "Fonds, {asOfDate}", null, null, Map.of("Stichtag", "{asOfDate}", "Fund", "{fundId}")),
                 true, null);
         try (OPCPackage pkg = OPCPackage.open(r.output().toFile()); XMLSlideShow show = new XMLSlideShow(pkg)) {
             var props = show.getProperties();
@@ -116,8 +116,8 @@ class DocumentOutputTest {
                 null, null, null, null, false, null,
                 new com.pptupdater.core.config.ColorConfig(Map.of("benchmark-farbe", "112233"), null,
                         Map.of("Benchmark", "benchmark-farbe"), null));
-        var central = dataSources.withColors(new com.pptupdater.core.config.ColorConfig(Map.of("ci-grau", "AAAAAA"),
-                null, Map.of("Benchmark", "ci-grau", "Fonds", "ci-grau"), null));
+        var central = dataSources.withColors(new com.pptupdater.core.config.ColorConfig(Map.of("ci-gray", "AAAAAA"),
+                null, Map.of("Benchmark", "ci-gray", "Fund", "ci-gray"), null));
         RunResult r = updater.run(new RunRequest(new LoadedPresentation(config, example.configFile()), central,
                 PARAMS, out));
         try (InputStream in = Files.newInputStream(r.output()); XMLSlideShow show = new XMLSlideShow(in)) {
@@ -134,9 +134,9 @@ class DocumentOutputTest {
         var c = example.config();
         var config = new PresentationConfig(c.name(), c.template(), c.output(), c.parameters(), c.bindings(), null,
                 null, null, null, null, false, null,
-                new com.pptupdater.core.config.ColorConfig(null, null, Map.of("NAV", "ci-lila"), null));
+                new com.pptupdater.core.config.ColorConfig(null, null, Map.of("NAV", "ci-purple"), null));
         assertThat(new com.pptupdater.core.config.ConfigValidator().validate(config, dataSources))
-                .anyMatch(p -> p.startsWith("'colors':") && p.contains("ci-lila"));
+                .anyMatch(p -> p.startsWith("'colors':") && p.contains("ci-purple"));
     }
 
     @Test
@@ -146,7 +146,7 @@ class DocumentOutputTest {
         assertThat(r.password(Map.of("REPORT_PW", "geheim-123")::get)).isEqualTo("geheim-123");
         Path plain = Encryption.decryptToTemp(r.output(), "geheim-123");
         try (InputStream in = Files.newInputStream(plain); XMLSlideShow show = new XMLSlideShow(in)) {
-            assertThat(ShapeIndex.of(show).find("tbl_kennzahlen")).isNotEmpty();
+            assertThat(ShapeIndex.of(show).find("tbl_key_figures")).isNotEmpty();
         } finally {
             Files.deleteIfExists(plain);
         }
@@ -179,7 +179,7 @@ class DocumentOutputTest {
             <dgm:dataModel xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" \
             xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
             <dgm:ptLst><dgm:pt modelId="{00000000-0000-0000-0000-000000000001}" type="doc"><dgm:prSet/><dgm:spPr/>\
-            <dgm:t><a:bodyPr/><a:p><a:r><a:t>Fonds {fonds}</a:t></a:r></a:p></dgm:t></dgm:pt></dgm:ptLst>
+            <dgm:t><a:bodyPr/><a:p><a:r><a:t>Fonds {fund}</a:t></a:r></a:p></dgm:t></dgm:pt></dgm:ptLst>
             <dgm:cxnLst/><dgm:bg/><dgm:whole/>
             <dgm:extLst><a:ext uri="http://schemas.microsoft.com/office/drawing/2008/diagram">\
             <dsp:dataModelExt xmlns:dsp="http://schemas.microsoft.com/office/drawing/2008/diagram" relId="rIdD" \
@@ -193,7 +193,7 @@ class DocumentOutputTest {
             <dsp:sp modelId="{00000000-0000-0000-0000-000000000002}"><dsp:nvSpPr><dsp:cNvPr id="0" name=""/>\
             <dsp:cNvSpPr/></dsp:nvSpPr><dsp:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="100" cy="100"/></a:xfrm>\
             <a:prstGeom prst="rect"><a:avLst/></a:prstGeom></dsp:spPr><dsp:txBody><a:bodyPr/><a:p><a:r>\
-            <a:t>Fonds {fonds}</a:t></a:r></a:p></dsp:txBody></dsp:sp></dsp:spTree></dsp:drawing>""";
+            <a:t>Fonds {fund}</a:t></a:r></a:p></dsp:txBody></dsp:sp></dsp:spTree></dsp:drawing>""";
 
     private static final String FRAME = """
             <p:graphicFrame xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" \
@@ -241,7 +241,7 @@ class DocumentOutputTest {
             assertThat(targets).singleElement().satisfies(t -> assertThat(t.kind()).isEqualTo("SmartArt"));
             BindingReport report = new BindingReport();
             new TextBinder().apply(targets, new BindingConfig("smart_fonds", BindingType.TEXT, null, null, null, null,
-                    null, false), new BindingData(Map.of("fonds", "Global Equity"), null), new ValueFormatter(), report);
+                    null, false), new BindingData(Map.of("fund", "Global Equity"), null), new ValueFormatter(), report);
             assertThat(report.infos()).contains("2 Platzhalter ersetzt");
             Files.write(file, TestDecks.bytes(show));
         }
@@ -249,7 +249,7 @@ class DocumentOutputTest {
             for (String name : List.of("/ppt/diagrams/data1.xml", "/ppt/diagrams/drawing1.xml")) {
                 try (InputStream in = pkg.getPart(PackagingURIHelper.createPartName(name)).getInputStream()) {
                     assertThat(new String(in.readAllBytes(), StandardCharsets.UTF_8)).contains("Fonds Global Equity")
-                            .doesNotContain("{fonds}");
+                            .doesNotContain("{fund}");
                 }
             }
         }

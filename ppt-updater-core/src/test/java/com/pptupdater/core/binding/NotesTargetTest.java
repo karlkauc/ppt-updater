@@ -27,26 +27,26 @@ class NotesTargetTest {
     void replacesPlaceholdersInSpeakerNotesOfTheShapesSlide() throws Exception {
         try (XMLSlideShow show = new XMLSlideShow()) {
             var slide = show.createSlide();
-            TestDecks.textBox(slide, "txt_titel", "Titel {fonds}");
+            TestDecks.textBox(slide, "txt_titel", "Titel {fund}");
             var notes = show.getNotesSlide(slide);
             notes.getPlaceholderDetails(org.apache.poi.sl.usermodel.Placeholder.BODY);
             XSLFTextShape body = notes.getShapes().stream().filter(XSLFTextShape.class::isInstance)
                     .map(XSLFTextShape.class::cast).filter(t -> t.getPlaceholderDetails().getPlaceholder()
                             == org.apache.poi.sl.usermodel.Placeholder.BODY).findFirst().orElseThrow();
-            body.setText("Sprechen über {fonds}");
+            body.setText("Sprechen über {fund}");
             try (XMLSlideShow loaded = TestDecks.roundTrip(show)) {
                 var binding = new BindingConfig("txt_titel", BindingType.TEXT, null, null, null, null, null, false,
                         null, null, null, null, null, TextTarget.NOTES);
                 BindingReport report = new BindingReport();
                 new TextBinder().apply(ShapeIndex.of(loaded).find("txt_titel"), binding,
-                        new BindingData(Map.of("fonds", "Global Equity"), null), new ValueFormatter(), report);
+                        new BindingData(Map.of("fund", "Global Equity"), null), new ValueFormatter(), report);
 
                 var s = loaded.getSlides().getFirst();
                 assertThat(s.getNotes().getShapes()).filteredOn(XSLFTextShape.class::isInstance)
                         .map(t -> ((XSLFTextShape) t).getText()).contains("Sprechen über Global Equity");
                 // das Shape selbst bleibt unverändert
                 assertThat(((XSLFTextShape) ShapeIndex.of(loaded).find("txt_titel").getFirst().shape()).getText())
-                        .isEqualTo("Titel {fonds}");
+                        .isEqualTo("Titel {fund}");
                 assertThat(report.infos()).contains("1 Platzhalter ersetzt");
             }
         }
@@ -54,7 +54,7 @@ class NotesTargetTest {
 
     @Test
     void validatesModeTargetAndAppend() {
-        var config = new PresentationConfig("p", "t.pptx", "out.pptx", Map.of("stichtag", ParameterType.DATE),
+        var config = new PresentationConfig("p", "t.pptx", "out.pptx", Map.of("asOfDate", ParameterType.DATE),
                 List.of(new BindingConfig("a", BindingType.TEXT, null, null, null, null, null, false, null, null,
                                 null, null, SlideMode.HIDE, null),
                         new BindingConfig("b", BindingType.SLIDE, "db", "SELECT 1", null, null, null, false, null,

@@ -58,7 +58,7 @@ class ShortcutsTest {
         robot.interact(() -> description.setText("Geändert per Tastatur"));
         robot.push(KeyCode.SHORTCUT, KeyCode.S);
 
-        assertThat(workspace.loadDataSources().find("fondsdaten").orElseThrow().description())
+        assertThat(workspace.loadDataSources().find("funddata").orElseThrow().description())
                 .isEqualTo("Geändert per Tastatur");
         assertThat(UiTestSupport.toasts(robot)).contains("Gespeichert.");
         UiTestSupport.screenshot("toast");

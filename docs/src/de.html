@@ -32,7 +32,7 @@
           <li><a href="#ui-datenquellen">Datenquellen einrichten</a></li>
           <li><a href="#ui-farben">CI-Farben pflegen</a></li>
           <li><a href="#ui-bibliothek">Abfrage-Bibliothek pflegen</a></li>
-          <li><a href="#ui-praesentationen">Präsentationen einrichten</a></li>
+          <li><a href="#ui-presentations">Präsentationen einrichten</a></li>
           <li><a href="#ui-design">Kürzel, Design, Hilfe</a></li>
         </ol>
       </li>
@@ -134,21 +134,21 @@
   Das Ergebnis ist <code>ppt-updater-cli/build/libs/ppt-updater-<!--@version-->-all.jar</code>. Unter Windows <code>gradlew.bat</code> verwenden.</li>
   <li>Demo ausführen (ebenfalls im Projektverzeichnis, weil die Demo-Datenbank ihr Skript relativ dazu lädt):
 <pre class="command"><code>java -jar ppt-updater-cli/build/libs/ppt-updater-<!--@version-->-all.jar run \
-     -c examples/monatsreport.json -d examples/datasources-demo.json \
-     -p stichtag=31.10.2026 -p fundId=F001</code></pre>
+     -c examples/monthly-report.json -d examples/datasources-demo.json \
+     -p asOfDate=31.10.2026 -p fundId=F001</code></pre>
 <!--@snippet run-->
   </li>
-  <li>Ergebnis öffnen: <code>examples/Monatsreport_F001_2026-10-31.pptx</code>. Daneben liegt das Protokoll <code>Monatsreport_F001_2026-10-31.protokoll.json</code>.</li>
+  <li>Ergebnis öffnen: <code>examples/MonthlyReport_F001_2026-10-31.pptx</code>. Daneben liegt das Protokoll <code>MonthlyReport_F001_2026-10-31.report.json</code>.</li>
 </ol>
 
-<p>Die Warnungen bei <code>tbl_kennzahlen</code>, <code>tbl_performance</code> und <code>tbl_jahresrenditen</code> sind gewollt: Die Vorlage hat weniger Datenzeilen, als die Abfrage liefert (beim Fonds F002 passt es, der Lauf endet ohne Warnung). Die Tabelle wird erweitert, das Layout sollte kurz geprüft werden. Mehrere Zeilen je Binding im Protokoll gehören zu Folgefolien und zu Folien, die je Anteilsklasse vervielfältigt werden.</p>
+<p>Die Warnungen bei <code>tbl_key_figures</code>, <code>tbl_performance</code> und <code>tbl_annual_returns</code> sind gewollt: Die Vorlage hat weniger Datenzeilen, als die Abfrage liefert (beim Fonds F002 passt es, der Lauf endet ohne Warnung). Die Tabelle wird erweitert, das Layout sollte kurz geprüft werden. Mehrere Zeilen je Binding im Protokoll gehören zu Folgefolien und zu Folien, die je Anteilsklasse vervielfältigt werden.</p>
 
 <h3 id="vorher-nachher">Vorher und nachher</h3>
 <p>Links die Vorlage mit Platzhaltern und Beispieldaten, rechts das Ergebnis des Laufs. Das Ergebnis hat mehr Folien als die Vorlage (Folgefolien, eine Folie je Anteilsklasse, Anhang); ab Folie 14 weichen die Nummern daher ab. Der kleine graue Text am Fuß vieler Folien nennt jeweils die gezeigten Funktionen. Klick auf ein Bild öffnet es in voller Größe.</p>
 
 <div class="shots">
-  <figure><p class="label">Vorlage · Folie 1</p><a href="images/template-1.png"><img src="images/template-1.png" alt="Vorlage Folie 1: Titel mit Platzhaltern {fund_name}, {currency} und {stichtag}" loading="lazy"></a></figure>
-  <figure><p class="label">Ergebnis · Folie 1</p><a href="images/result-1.png"><img src="images/result-1.png" alt="Ergebnis Folie 1: Global Equity Fonds (EUR), Monatsreport per 31. Oktober 2026" loading="lazy"></a></figure>
+  <figure><p class="label">Vorlage · Folie 1</p><a href="images/template-1.png"><img src="images/template-1.png" alt="Vorlage Folie 1: Titel mit Platzhaltern {fund_name}, {currency} und {asOfDate}" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 1</p><a href="images/result-1.png"><img src="images/result-1.png" alt="Ergebnis Folie 1: Global Equity Fund (EUR), Monthly report as of October 31, 2026" loading="lazy"></a></figure>
   <p class="shot-caption">Text-Bindings: Platzhalter im Titel und in der Fußzeile werden durch Werte aus Abfrage und Laufparametern ersetzt.</p>
   <figure><p class="label">Vorlage · Folie 2</p><a href="images/template-2.png"><img src="images/template-2.png" alt="Vorlage Folie 2: Kennzahlen-Tabelle mit zwei Datenzeilen" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 2</p><a href="images/result-2.png"><img src="images/result-2.png" alt="Ergebnis Folie 2: Tabelle mit vier Kennzahlen in Prozent, negative Werte rot" loading="lazy"></a></figure>
@@ -164,7 +164,7 @@
   <p class="shot-caption">Performance-Contribution: zwei Tabellen aus derselben Datenbanktabelle (sortiert, <code>FETCH FIRST 5 ROWS ONLY</code>) und Balken mit der Summe je Anlageklasse (<code>GROUP BY</code>).</p>
   <figure><p class="label">Vorlage · Folie 6</p><a href="images/template-6.png"><img src="images/template-6.png" alt="Vorlage Folie 6: Liniendiagramm mit einer Reihe und Kombi-Diagramm aus Säulen und Linie" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 6</p><a href="images/result-6.png"><img src="images/result-6.png" alt="Ergebnis Folie 6: drei Linien Fonds, Benchmark und Peergroup; Säulen der Mittelflüsse mit Volumen auf der rechten Achse" loading="lazy"></a></figure>
-  <p class="shot-caption">Lange Form (<code>seriesColumn</code>, <code>valueColumn</code>): Benchmark und Peergroup entstehen aus den Daten, Farben aus <code>farben.json</code> und den Farben der Präsentation (<code>colors</code>). Kombi-Diagramm mit zweiter Achse; die Sprechernotizen erhalten aktuelle Zahlen (<code>target: notes</code>).</p>
+  <p class="shot-caption">Lange Form (<code>seriesColumn</code>, <code>valueColumn</code>): Benchmark und Peergroup entstehen aus den Daten, Farben aus <code>colors.json</code> und den Farben der Präsentation (<code>colors</code>). Kombi-Diagramm mit zweiter Achse; die Sprechernotizen erhalten aktuelle Zahlen (<code>target: notes</code>).</p>
   <figure><p class="label">Vorlage · Folie 7</p><a href="images/template-7.png"><img src="images/template-7.png" alt="Vorlage Folie 7: Säulen mit Jahr und Monat als Kategorien und gestapelte Fläche mit zwei Anteilsklassen" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 7</p><a href="images/result-7.png"><img src="images/result-7.png" alt="Ergebnis Folie 7: zwölf Monatsrenditen unter den Jahren 2025 und 2026, gestapelte Fläche mit drei Anteilsklassen" loading="lazy"></a></figure>
   <p class="shot-caption">Zweistufige Kategorien (<code>categoryGroup</code>) mit Achse aus den Daten. Die dritte Anteilsklasse kommt mit dem Lauf hinzu und bekommt die nächste Farbe der Palette.</p>
@@ -173,7 +173,7 @@
   <p class="shot-caption">Kursdiagramm (Hoch, Tief, Schluss) mit Achse aus den Daten und Rand bezogen auf den Wert (<code>paddingOf: value</code>); Punktdiagramm mit Zahlen als X-Werten.</p>
   <figure><p class="label">Vorlage · Folie 9</p><a href="images/template-9.png"><img src="images/template-9.png" alt="Vorlage Folie 9: Ringdiagramm mit drei Anlageklassen und Balkendiagramm mit drei Sektoren" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 9</p><a href="images/result-9.png"><img src="images/result-9.png" alt="Ergebnis Folie 9: Ring mit vier Anlageklassen in CI-Farben, Balken mit neun Sektoren gegen Benchmark" loading="lazy"></a></figure>
-  <p class="shot-caption">Ring und Balken: Farben je Anlageklasse aus <code>farben.json</code> (<code>categories</code>) und je Binding (<code>categoryColors</code>, <code>seriesColors</code>), Datenbeschriftungen (<code>dataLabels</code>, <code>numberFormat</code>), Werteachse aus den Daten ab 0.</p>
+  <p class="shot-caption">Ring und Balken: Farben je Anlageklasse aus <code>colors.json</code> (<code>categories</code>) und je Binding (<code>categoryColors</code>, <code>seriesColors</code>), Datenbeschriftungen (<code>dataLabels</code>, <code>numberFormat</code>), Werteachse aus den Daten ab 0.</p>
   <figure><p class="label">Vorlage · Folie 10</p><a href="images/template-10.png"><img src="images/template-10.png" alt="Vorlage Folie 10: zu 100 % gestapelte Säulen mit zwei Reihen" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 10</p><a href="images/result-10.png"><img src="images/result-10.png" alt="Ergebnis Folie 10: zwölf Monate mit sechs Anlageklassen, gestapelt auf 100 %" loading="lazy"></a></figure>
   <p class="shot-caption">Anlageklassen im Zeitablauf: zu 100 % gestapelte Säulen in langer Form, eine Reihe je Anlageklasse aus den Daten.</p>
@@ -187,10 +187,10 @@
   <figure><p class="label">Ergebnis · Folie 13</p><a href="images/result-13.png"><img src="images/result-13.png" alt="Ergebnis Folie 13: zwölf Aktienpositionen, Anlageklasse verbunden, Summenzeile, Titel Seite 1 von 3" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 14 (Folgefolie)</p><a href="images/result-14.png"><img src="images/result-14.png" alt="Ergebnis Folie 14: zwölf weitere Positionen" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 15 (Folgefolie)</p><a href="images/result-15.png"><img src="images/result-15.png" alt="Ergebnis Folie 15: Anleihen, Rohstoffe und Liquidität" loading="lazy"></a></figure>
-  <p class="shot-caption">Bestand mit verbundenen Zellen (<code>mergeColumns</code>), Summenzeile (<code>footerRows</code>), Regeln für Zelle und ganze Zeile (<code>row</code> über die nicht angezeigte Spalte <code>esg</code>) und höchstens zwölf Zeilen je Folie (<code>rowsPerSlide</code>, Titel mit <code>{seite}</code>/<code>{seiten}</code>).</p>
+  <p class="shot-caption">Bestand mit verbundenen Zellen (<code>mergeColumns</code>), Summenzeile (<code>footerRows</code>), Regeln für Zelle und ganze Zeile (<code>row</code> über die nicht angezeigte Spalte <code>esg</code>) und höchstens zwölf Zeilen je Folie (<code>rowsPerSlide</code>, Titel mit <code>{page}</code>/<code>{pages}</code>).</p>
   <figure><p class="label">Vorlage · Folie 14</p><a href="images/template-14.png"><img src="images/template-14.png" alt="Vorlage Folie 14: Torte mit drei Risikoklassen und Stress-Tabelle" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 16</p><a href="images/result-16.png"><img src="images/result-16.png" alt="Ergebnis Folie 16: sechs Risikoklassen und acht Stress-Szenarien" loading="lazy"></a></figure>
-  <p class="shot-caption">Risikoklassen und Stress-Szenarien kommen aus zwei Excel-Tabellen derselben Arbeitsmappe (Datenquelle <code>risiko</code>); Farben je Risikoklasse aus <code>farben.json</code>.</p>
+  <p class="shot-caption">Risikoklassen und Stress-Szenarien kommen aus zwei Excel-Tabellen derselben Arbeitsmappe (Datenquelle <code>risk</code>); Farben je Risikoklasse aus <code>colors.json</code>.</p>
   <figure><p class="label">Vorlage · Folie 15</p><a href="images/template-15.png"><img src="images/template-15.png" alt="Vorlage Folie 15: Blasendiagramm mit drei Blasen und Netzdiagramm mit zwei Reihen" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 17</p><a href="images/result-17.png"><img src="images/result-17.png" alt="Ergebnis Folie 17: sieben Blasen der Peergroup, Netz mit Profil von Fonds und Benchmark" loading="lazy"></a></figure>
   <p class="shot-caption">Blasendiagramm: X aus <code>category</code>, Y aus <code>series</code>, Größe aus <code>mapping.size</code>. Netzdiagramm mit eigener Farbe für die Reihe „Fonds“ (<code>seriesColors</code>).</p>
@@ -199,18 +199,18 @@
   <p class="shot-caption">Folie nur bei Bedarf (<code>slide</code>, Standard <code>remove</code>): Sie bleibt, weil der Drawdown über 5 % liegt; beim Fonds F002 entfällt sie.</p>
   <figure><p class="label">Vorlage · Folie 17</p><a href="images/template-17.png"><img src="images/template-17.png" alt="Vorlage Folie 17: Tabelle mit drei Spalten Anteilsklasse, Jahr, Jahr" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 19</p><a href="images/result-19.png"><img src="images/result-19.png" alt="Ergebnis Folie 19: Tabelle mit fünf Spalten für die Jahre 2022 bis 2025, negative Werte rot" loading="lazy"></a></figure>
-  <p class="shot-caption">Spalten nach dem Ergebnis (<code>dynamicColumns</code>) aus einer CSV-Datei (Datenquelle <code>renditen</code>); die Kopfzeile trägt die Spaltennamen der Abfrage.</p>
-  <figure><p class="label">Vorlage · Folie 18</p><a href="images/template-18.png"><img src="images/template-18.png" alt="Vorlage Folie 18: Platzhalter für Anteilsklasse, Logo, Rendite, Ziel, Schaltfläche Factsheet und Hinweis Währungsgesichert" loading="lazy"></a></figure>
+  <p class="shot-caption">Spalten nach dem Ergebnis (<code>dynamicColumns</code>) aus einer CSV-Datei (Datenquelle <code>returns</code>); die Kopfzeile trägt die Spaltennamen der Abfrage.</p>
+  <figure><p class="label">Vorlage · Folie 18</p><a href="images/template-18.png"><img src="images/template-18.png" alt="Vorlage Folie 18: Platzhalter für Anteilsklasse, Logo, Rendite, Ziel, Schaltfläche Factsheet und Hinweis Currency hedged" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 20</p><a href="images/result-20.png"><img src="images/result-20.png" alt="Ergebnis Folie 20: Anteilsklasse A mit Fondslogo, Rendite grün, Ziel 6,0 %" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 21 (Kopie)</p><a href="images/result-21.png"><img src="images/result-21.png" alt="Ergebnis Folie 21: Anteilsklasse I" loading="lazy"></a></figure>
-  <figure><p class="label">Ergebnis · Folie 22 (Kopie)</p><a href="images/result-22.png"><img src="images/result-22.png" alt="Ergebnis Folie 22: Anteilsklasse USD hedged mit Hinweis Währungsgesichert" loading="lazy"></a></figure>
-  <p class="shot-caption">Eine Folie je Anteilsklasse (<code>slide</code> mit <code>mode: repeat</code>); die Spalten der Zeile sind Parameter der übrigen Bindings. Logo als SVG (<code>image</code>), Ziel aus festen Werten (Datenquelle <code>ziele</code> vom Typ <code>inline</code>), Text grün oder rot nach Regel, Link auf der Schaltfläche (<code>link</code>) und „Währungsgesichert“ nur bei abgesicherten Klassen (Regel <code>hidden</code>).</p>
+  <figure><p class="label">Ergebnis · Folie 22 (Kopie)</p><a href="images/result-22.png"><img src="images/result-22.png" alt="Ergebnis Folie 22: Anteilsklasse USD hedged mit Hinweis Currency hedged" loading="lazy"></a></figure>
+  <p class="shot-caption">Eine Folie je Anteilsklasse (<code>slide</code> mit <code>mode: repeat</code>); die Spalten der Zeile sind Parameter der übrigen Bindings. Logo als SVG (<code>image</code>), Ziel aus festen Werten (Datenquelle <code>targets</code> vom Typ <code>inline</code>), Text grün oder rot nach Regel, Link auf der Schaltfläche (<code>link</code>) und „Currency hedged“ nur bei abgesicherten Klassen (Regel <code>hidden</code>).</p>
   <figure><p class="label">Vorlage · Folie 19</p><a href="images/template-19.png"><img src="images/template-19.png" alt="Vorlage Folie 19: Transaktionstabelle mit einer Datenzeile" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 23</p><a href="images/result-23.png"><img src="images/result-23.png" alt="Ergebnis Folie 23: zwölf Transaktionen, Verkäufe rot, Titel Seite 1 von 3" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 24 (Folgefolie)</p><a href="images/result-24.png"><img src="images/result-24.png" alt="Ergebnis Folie 24: zwölf weitere Transaktionen" loading="lazy"></a></figure>
   <figure><p class="label">Ergebnis · Folie 25 (Folgefolie)</p><a href="images/result-25.png"><img src="images/result-25.png" alt="Ergebnis Folie 25: letzte Transaktionen" loading="lazy"></a></figure>
   <p class="shot-caption">Anhang: Transaktionen der letzten drei Monate über mehrere Folien (<code>rowsPerSlide</code>), Verkäufe mit negativem Gegenwert rot.</p>
-  <figure><p class="label">Ergebnis · Folie 26 (Anhang)</p><a href="images/result-26.png"><img src="images/result-26.png" alt="Ergebnis Folie 26: angehängte Folie Wichtige Hinweise" loading="lazy"></a></figure>
+  <figure><p class="label">Ergebnis · Folie 26 (Anhang)</p><a href="images/result-26.png"><img src="images/result-26.png" alt="Ergebnis Folie 26: angehängte Folie Important information" loading="lazy"></a></figure>
   <p class="shot-caption">Angehängt aus <code>Disclaimer.pptx</code> (<code>append</code>).</p>
 </div>
 
@@ -233,13 +233,15 @@
 <div class="table-wrap"><table>
   <tr><th>Inhalt</th><th>Bedeutung</th></tr>
   <tr><td><code>datasources.json</code></td><td>Gemeinsame <a href="#datenquellen">Datenquellen</a> aller Präsentationen.</td></tr>
-  <tr><td><code>praesentationen/</code></td><td>Eine <a href="#praesentation">Konfiguration</a> je Präsentation.</td></tr>
-  <tr><td><code>vorlagen/</code></td><td>Kopien der PowerPoint-Vorlagen.</td></tr>
-  <tr><td><code>ausgabe/</code></td><td>Erzeugte Präsentationen und Protokolle.</td></tr>
-  <tr><td><code>bibliothek/</code></td><td>Standard-<a href="#abfrage-bibliothek">Abfrage-Bibliothek</a>: wiederverwendbare SQL-Abfragen als <code>.sql</code>-Dateien.</td></tr>
-  <tr><td><code>bibliotheken.json</code></td><td>Optional: weitere bzw. andere <a href="#abfrage-bibliothek">Abfrage-Bibliotheken</a>, z. B. eine zentrale auf einem Netzlaufwerk.</td></tr>
+  <tr><td><code>presentations/</code></td><td>Eine <a href="#praesentation">Konfiguration</a> je Präsentation.</td></tr>
+  <tr><td><code>templates/</code></td><td>Kopien der PowerPoint-Vorlagen.</td></tr>
+  <tr><td><code>output/</code></td><td>Erzeugte Präsentationen und Protokolle.</td></tr>
+  <tr><td><code>library/</code></td><td>Standard-<a href="#abfrage-bibliothek">Abfrage-Bibliothek</a>: wiederverwendbare SQL-Abfragen als <code>.sql</code>-Dateien.</td></tr>
+  <tr><td><code>libraries.json</code></td><td>Optional: weitere bzw. andere <a href="#abfrage-bibliothek">Abfrage-Bibliotheken</a>, z. B. eine zentrale auf einem Netzlaufwerk.</td></tr>
+  <tr><td><code>colors.json</code></td><td>Optional: <a href="#ci-farben">CI-Farben</a> für Diagramme und Formatregeln.</td></tr>
 </table></div>
-<p>Beim ersten Start zeigt die App den Startbildschirm wie in Office: <strong>Arbeitsverzeichnis öffnen</strong> wählt einen vorhandenen oder leeren Ordner, <strong>Demo ausprobieren</strong> erstellt in einem leeren Ordner ein sofort lauffähiges Beispiel mit Vorlage, Präsentation „Monatsreport Fonds“, Beispieldatenbank und einer Excel-Mappe als zweiter Datenquelle. Darunter stehen unter <em>Zuletzt verwendet</em> die letzten Arbeitsverzeichnisse (bis zu fünf) zum direkten Öffnen. Später geht es über <em>Datei → Öffnen</em> (<kbd>Strg</kbd>+<kbd>O</kbd>) zu einem anderen Arbeitsverzeichnis und über <em>Datei → Schließen</em> zurück zum Startbildschirm.</p>
+<p>Ältere Arbeitsverzeichnisse mit den früheren deutschen Namen (<code>praesentationen/</code>, <code>vorlagen/</code>, <code>ausgabe/</code>, <code>bibliothek/</code>, <code>farben.json</code>, <code>bibliotheken.json</code>, <code>treiber/</code>) funktionieren weiter: Gibt es nur den deutschen Namen, wird er verwendet; neu angelegt wird immer der englische. Ebenso listet der Verlauf weiterhin ältere Protokolle <code>*.protokoll.json</code>.</p>
+<p>Beim ersten Start zeigt die App den Startbildschirm wie in Office: <strong>Arbeitsverzeichnis öffnen</strong> wählt einen vorhandenen oder leeren Ordner, <strong>Demo ausprobieren</strong> erstellt in einem leeren Ordner ein sofort lauffähiges Beispiel mit Vorlage, Präsentation „Fund Monthly Report“, Beispieldatenbank und einer Excel-Mappe als zweiter Datenquelle. Darunter stehen unter <em>Zuletzt verwendet</em> die letzten Arbeitsverzeichnisse (bis zu fünf) zum direkten Öffnen. Später geht es über <em>Datei → Öffnen</em> (<kbd>Strg</kbd>+<kbd>O</kbd>) zu einem anderen Arbeitsverzeichnis und über <em>Datei → Schließen</em> zurück zum Startbildschirm.</p>
 <figure class="ui-shot"><a href="images/ui-welcome-recent.png"><img src="images/ui-welcome-recent.png" alt="Startbildschirm: Arbeitsverzeichnis öffnen, Demo ausprobieren und zuletzt verwendete Arbeitsverzeichnisse" loading="lazy"></a><figcaption>Startbildschirm mit zuletzt verwendeten Arbeitsverzeichnissen.</figcaption></figure>
 
 <h3 id="ui-bedienung">Menüband und Bedienung</h3>
@@ -265,13 +267,13 @@
   <li>Laufparameter setzen: Datumswerte über den Kalender oder als <code>31.10.2026</code>, Texte im Eingabefeld. Die App schlägt die zuletzt verwendeten Werte oder die <a href="#vorschlagswerte">Vorschlagswerte</a> der Präsentation vor; ein neuer Stichtag ohne Vorschlagswert ist mit dem letzten Tag des Vormonats vorbelegt. Die Demo schlägt den Stichtag ihrer Beispieldaten (31.10.2026) und den Fonds F001 vor; beim Neuanlegen der Demo vergisst die App die zuletzt verwendeten Werte der Demo-Präsentation, damit diese Vorschläge gelten.</li>
   <li><strong>Präsentation erzeugen</strong> klicken (im Formular oder im Menüband, <kbd>Strg</kbd>+<kbd>Enter</kbd>). Der Lauf läuft im Hintergrund; der Fortschritt zeigt das aktuelle Binding, die Statusleiste „Wird erzeugt …“. <strong>Abbrechen</strong> beendet den Lauf und bricht eine laufende Abfrage ab; es wird dann keine Präsentation geschrieben (beim Serienlauf bleiben bereits erzeugte Präsentationen erhalten).</li>
 </ol>
-<figure class="ui-shot"><a href="images/ui-run-form.png"><img src="images/ui-run-form.png" alt="Ausführen: Präsentation Monatsreport Fonds mit Stichtag 31.10.2026 und Fonds F001" loading="lazy"></a><figcaption>Präsentation wählen und Laufparameter setzen.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-run-form.png"><img src="images/ui-run-form.png" alt="Ausführen: Präsentation Fund Monthly Report mit Stichtag 31.10.2026 und Fonds F001" loading="lazy"></a><figcaption>Präsentation wählen und Laufparameter setzen.</figcaption></figure>
 <p>Danach zeigt die App das Ergebnis in der Farbe des <a href="#protokoll">Gesamtstatus</a>, mit Startzeit, Parametern und Knöpfen zum Öffnen der Präsentation und des Ordners. Bei Warnungen oder Fehlern listet die Meldungsleiste die Meldungen der betroffenen Shapes vollständig auf (höchstens zehn, die übrigen stehen im Protokoll). Dieselben Befehle stehen im Menüband in der Gruppe <em>Ergebnis</em>. <strong>Excel-Protokoll</strong> speichert das Protokoll als Excel-Datei (vorgeschlagen neben der Präsentation) und öffnet sie. <strong>PDF</strong> speichert die Präsentation zusätzlich als PDF neben der Präsentation und öffnet sie; das braucht ein installiertes LibreOffice (siehe <a href="#pdf">PDF</a>). Darunter steht das Protokoll je Binding; ein Klick auf eine Zeile zeigt alle Meldungen, die Datenquelle und die Abfrage.</p>
 <figure class="ui-shot"><a href="images/ui-run-result.png"><img src="images/ui-run-result.png" alt="Ergebnis: Präsentation erzeugt mit einer Warnung, darunter das Protokoll je Binding" loading="lazy"></a><figcaption>Ergebnis mit Protokoll; ausgewählt ist die Tabelle mit Warnung.</figcaption></figure>
 <p>Fehlt ein Parameter oder ist die Konfiguration fehlerhaft, erscheint statt des Ergebnisses eine rote Meldung mit allen Problemen; es entsteht keine Datei. <strong>Fehlertext kopieren</strong> (oder Rechtsklick auf die Meldung, <em>Kopieren</em>) legt Überschrift und Meldungen in die Zwischenablage, z. B. für eine Anfrage an den Support.</p>
 <p><strong>Serienlauf:</strong> Ist für die Präsentation ein <a href="#serienlauf">Serienlauf</a> eingerichtet, erscheint unter den Parametern der Schalter <em>Serienlauf: eine Präsentation je …</em>. Eingeschaltet wird der Serienparameter ausgegraut, der Knopf heißt <em>Serie erzeugen</em>, und der Fortschritt zeigt Wert und Binding. Danach listet eine Tabelle alle Läufe der Serie mit Status und Datei; die Auswahl einer Zeile zeigt Ergebnis und Protokoll dieses Laufs.</p>
 <figure class="ui-shot"><a href="images/ui-run-series.png"><img src="images/ui-run-series.png" alt="Serie erzeugt: zwei Präsentationen für F001 und F002, darunter Ergebnis und Protokoll von F002" loading="lazy"></a><figcaption>Serienlauf über alle Fonds mit Ergebnis je Lauf.</figcaption></figure>
-<p>Ganz unten steht der <strong>Verlauf</strong>: alle früheren Läufe der Präsentation aus dem Ordner <code>ausgabe/</code>, neueste zuerst, mit Zeit, Datei, Parametern und Status. Die Auswahl eines Laufs zeigt dessen Ergebnis und Protokoll; auch ältere Protokolle lassen sich so als Excel exportieren. Ein Doppelklick öffnet die Präsentation.</p>
+<p>Ganz unten steht der <strong>Verlauf</strong>: alle früheren Läufe der Präsentation aus dem Ordner <code>output/</code>, neueste zuerst, mit Zeit, Datei, Parametern und Status. Die Auswahl eines Laufs zeigt dessen Ergebnis und Protokoll; auch ältere Protokolle lassen sich so als Excel exportieren. Ein Doppelklick öffnet die Präsentation.</p>
 <figure class="ui-shot"><a href="images/ui-run-history.png"><img src="images/ui-run-history.png" alt="Protokoll eines Laufs und darunter der Verlauf mit zwei Läufen für F002 und F001" loading="lazy"></a><figcaption>Protokoll und Verlauf früherer Läufe.</figcaption></figure>
 
 <h3 id="ui-datenquellen">Datenquellen einrichten</h3>
@@ -286,16 +288,16 @@
   <li><strong>ID umbenennen:</strong> Beim Speichern werden die Verweise in allen Präsentationen angepasst; ein gespeichertes Passwort wandert mit. Beim Löschen einer Datenquelle wird ihr gespeichertes Passwort entfernt.</li>
   <li><strong>Löschen</strong> einer verwendeten Datenquelle fragt nach und nennt die betroffenen Präsentationen.</li>
 </ul>
-<figure class="ui-shot"><a href="images/ui-datasources.png"><img src="images/ui-datasources.png" alt="Datenquellen: Liste mit fondsdaten und risiko, Formular mit JDBC-URL und erfolgreichem Verbindungstest" loading="lazy"></a><figcaption>Datenquelle bearbeiten und Verbindung testen.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-datasources.png"><img src="images/ui-datasources.png" alt="Datenquellen: Liste mit funddata und risiko, Formular mit JDBC-URL und erfolgreichem Verbindungstest" loading="lazy"></a><figcaption>Datenquelle bearbeiten und Verbindung testen.</figcaption></figure>
 <p><strong>Feste Werte</strong> stehen im Feld darunter als Text: je Tabelle eine Zeile <code>[name]</code>, darauf die Spaltennamen und die Zeilen, Werte durch <code>;</code> getrennt. Zahlen dürfen ein Dezimalkomma oder einen Punkt haben (ohne Tausendertrennzeichen). Text in Anführungszeichen bleibt Text, z. B. <code>"007"</code>. Fehler wie eine Zeile mit zu wenigen Werten erscheinen sofort unter dem Feld. <em>Verbindung testen</em> lädt die Werte und nennt die Zahl der Tabellen.</p>
-<figure class="ui-shot"><a href="images/ui-datasources-inline.png"><img src="images/ui-datasources-inline.png" alt="Datenquelle vom Typ Feste Werte: Tabelle ziele mit Spalten fonds, ziel und stichtag, Verbindungstest erfolgreich" loading="lazy"></a><figcaption>Datenquelle mit festen Werten.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-datasources-inline.png"><img src="images/ui-datasources-inline.png" alt="Datenquelle vom Typ Feste Werte: Tabelle ziele mit Spalten fonds, ziel und asOfDate, Verbindungstest erfolgreich" loading="lazy"></a><figcaption>Datenquelle mit festen Werten.</figcaption></figure>
 <p><strong>Excel- und CSV-Dateien:</strong> <em>Durchsuchen …</em> wählt die Datei; liegt sie im Arbeitsverzeichnis, wird der Pfad relativ gespeichert, sodass das Arbeitsverzeichnis kopiert werden kann. Bei CSV lassen sich Trennzeichen, Zeichensatz, Dezimalzeichen und Tabellenname einstellen; leer bedeutet automatisch. <em>Verbindung testen</em> liest die Datei und nennt die Zahl der Tabellen.</p>
 <figure class="ui-shot"><a href="images/ui-datasources-file.png"><img src="images/ui-datasources-file.png" alt="Datenquelle vom Typ CSV-Datei: Datei daten/export.csv, Trennzeichen und Zeichensatz automatisch, Tabellenname volumen" loading="lazy"></a><figcaption>Datenquelle aus einer CSV-Datei.</figcaption></figure>
 <p><strong>REST-Schnittstellen:</strong> <em>Adresse</em> ist die Basisadresse der Schnittstelle. Unter <em>Endpunkte</em> steht je Zeile <code>name = pfad | zeilen</code>; Fehler erscheinen sofort darunter. <em>Anmeldung</em> wählt, wie Benutzer und Passwort bzw. Token gesendet werden; das Passwort bzw. Token wird wie bei Datenbanken mit <em>Passwort speichern …</em> oder über eine Umgebungsvariable hinterlegt. <em>Verbindung testen</em> ruft die Endpunkte ohne Parameter ab; Endpunkte mit <code>:parameter</code> im Pfad werden erst beim Lauf bzw. bei <em>Abfrage testen</em> abgerufen.</p>
 <figure class="ui-shot"><a href="images/ui-datasources-rest.png"><img src="images/ui-datasources-rest.png" alt="Datenquelle vom Typ REST-Schnittstelle: Adresse, zwei Endpunkte fonds und kpis, Anmeldung Keine" loading="lazy"></a><figcaption>Datenquelle aus einer REST-Schnittstelle.</figcaption></figure>
 
 <h3 id="ui-farben">CI-Farben pflegen</h3>
-<p>Die Seite <em>Farben</em> (<kbd>Strg</kbd>+<kbd>4</kbd>) bearbeitet die <a href="#ci-farben">CI-Farben</a> in der <code>farben.json</code> des Arbeitsverzeichnisses. Fehlt die Datei, legt <em>Speichern</em> sie an.</p>
+<p>Die Seite <em>Farben</em> (<kbd>Strg</kbd>+<kbd>4</kbd>) bearbeitet die <a href="#ci-farben">CI-Farben</a> in der <code>colors.json</code> des Arbeitsverzeichnisses. Fehlt die Datei, legt <em>Speichern</em> sie an.</p>
 <ul>
   <li><strong>Farben:</strong> Name und Farbwert je Zeile; der Farbwähler links und das Feld <code>RRGGBB</code> bleiben gleich. <em>Neue Farbe</em> (<kbd>Strg</kbd>+<kbd>N</kbd>) legt eine Zeile an, die Pfeile ändern die Reihenfolge. Wird eine Farbe umbenannt, ziehen Palette und Zuordnungen mit.</li>
   <li><strong>Palette für neue Reihen:</strong> Reihenfolge der Farben für Reihen, die beim Lauf hinzukommen; darüber steht die Vorschau. Leer gelten alle Farben in ihrer Reihenfolge.</li>
@@ -308,28 +310,28 @@
 <p>Die Seite <em>Bibliothek</em> (<kbd>Strg</kbd>+<kbd>5</kbd>) zeigt die Abfragen der <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a>: links als Baum aus Bibliotheken, Ordnern und Abfragen (Titel in der Sprache der Oberfläche, daneben der Dateiname), rechts die gewählte Abfrage. Das Suchfeld (<kbd>Strg</kbd>+<kbd>F</kbd>) filtert nach ID, Titel, Beschreibung und Schlagworten in beiden Sprachen. Schreibgeschützte Bibliotheken (<code>readOnly</code>) tragen ein Schloss; ihre Abfragen lassen sich ansehen, testen und duplizieren, aber nicht ändern. Fehlerhafte Dateien stehen unter dem Baum.</p>
 <ul>
   <li><strong>Beschreibung:</strong> Titel und Beschreibung auf Deutsch und Englisch, Standard-Datenquelle (<code>@source</code>, leer = jedes Binding gibt eine an) und Schlagworte.</li>
-  <li><strong>Abfrage und Parameter:</strong> das SQL mit Hervorhebung und Autovervollständigung. Jedes <code>:name</code> im SQL erscheint sofort als Parameter mit Typ (Vorschlag nach dem Namen, z. B. <em>Datum</em> für <code>stichtag</code>), Standardwert und Beschreibung in beiden Sprachen; verschwindet es aus dem SQL, verschwindet auch der Parameter.</li>
+  <li><strong>Abfrage und Parameter:</strong> das SQL mit Hervorhebung und Autovervollständigung. Jedes <code>:name</code> im SQL erscheint sofort als Parameter mit Typ (Vorschlag nach dem Namen, z. B. <em>Datum</em> für <code>asOfDate</code>), Standardwert und Beschreibung in beiden Sprachen; verschwindet es aus dem SQL, verschwindet auch der Parameter.</li>
   <li><strong>Ergebnisspalten</strong> (<code>@column</code>, optional): Name, Typ und Beschreibung je Spalte. <em>Spalten aus dem Testergebnis</em> übernimmt die Spalten des letzten Tests mit einem Typ nach ihrem ersten Wert.</li>
-  <li><strong>Abfrage testen</strong> (<kbd>Strg</kbd>+<kbd>Enter</kbd>): führt die Abfrage mit den Testwerten aus und zeigt die ersten 50 Zeilen. Leere Testwerte nehmen den Standardwert; Datumswerte dürfen relativ sein (<code>monatsende(-1)</code>).</li>
+  <li><strong>Abfrage testen</strong> (<kbd>Strg</kbd>+<kbd>Enter</kbd>): führt die Abfrage mit den Testwerten aus und zeigt die ersten 50 Zeilen. Leere Testwerte nehmen den Standardwert; Datumswerte dürfen relativ sein (<code>endOfMonth(-1)</code>).</li>
   <li><strong>Verwendet in:</strong> alle Bindings, Prüfregeln und Serienläufe, die die Abfrage nutzen, auch über die kurze Referenz. Doppelklick oder <kbd>Enter</kbd> öffnet die Präsentation beim Binding.</li>
 </ul>
 <p>Im Menüband: <em>Neue Abfrage</em> (<kbd>Strg</kbd>+<kbd>N</kbd>) fragt nach der ID (Ordner/Name) in der gewählten Bibliothek, vorgeschlagen im gewählten Ordner. <em>Speichern</em> (<kbd>Strg</kbd>+<kbd>S</kbd>) prüft die Abfrage wie beim Laden (Titel, Parameter passend zum SQL, nur lesend) und schreibt die <code>.sql</code>-Datei mit Kopf; fehlt eine Beschreibung, nennt ein Hinweis das. Hat jemand anderes die Datei seit dem Laden geändert, fragt die App vor dem Überschreiben. <em>Duplizieren</em> (<kbd>Strg</kbd>+<kbd>D</kbd>) legt eine Kopie an – aus einer schreibgeschützten Bibliothek in die erste beschreibbare, um eine zentrale Abfrage anzupassen. <em>Umbenennen</em> (<kbd>F2</kbd>) ändert die ID oder verschiebt die Abfrage in einen anderen Ordner und stellt alle Präsentationen, die sie verwenden, auf die neue ID um. <em>Löschen</em> (<kbd>Entf</kbd>) ist erst möglich, wenn keine Präsentation die Abfrage mehr verwendet.</p>
-<p><em>Bibliotheken verwalten</em> bearbeitet die <code>bibliotheken.json</code>: je Bibliothek ID, Ordner (relativ zum Arbeitsverzeichnis oder absolut, auch <code>\\server\freigabe</code>), schreibgeschützt und Beschreibung. Die Reihenfolge bestimmt, welche Bibliothek bei kurzen Referenzen gilt. Fehlende Ordner beschreibbarer Bibliotheken werden angelegt. <em>Ordner öffnen</em> zeigt den Ordner der gewählten Bibliothek im Explorer.</p>
-<p>Im Abfrage-Editor einer Präsentation springt <em>In Bibliothek öffnen</em> (Modus <a href="#ui-praesentationen">„Aus Bibliothek“</a>) direkt zur verwendeten Abfrage.</p>
-<figure class="ui-shot"><a href="images/ui-library.png"><img src="images/ui-library.png" alt="Seite Bibliothek: links der Baum mit Bibliothek, Ordnern und Abfragen, rechts Titel und Beschreibung auf Deutsch und Englisch, Datenquelle, Schlagworte und SQL" loading="lazy"></a><figcaption>Abfrage <code>fonds/stammdaten</code> der Demo-Bibliothek.</figcaption></figure>
+<p><em>Bibliotheken verwalten</em> bearbeitet die <code>libraries.json</code>: je Bibliothek ID, Ordner (relativ zum Arbeitsverzeichnis oder absolut, auch <code>\\server\freigabe</code>), schreibgeschützt und Beschreibung. Die Reihenfolge bestimmt, welche Bibliothek bei kurzen Referenzen gilt. Fehlende Ordner beschreibbarer Bibliotheken werden angelegt. <em>Ordner öffnen</em> zeigt den Ordner der gewählten Bibliothek im Explorer.</p>
+<p>Im Abfrage-Editor einer Präsentation springt <em>In Bibliothek öffnen</em> (Modus <a href="#ui-presentations">„Aus Bibliothek“</a>) direkt zur verwendeten Abfrage.</p>
+<figure class="ui-shot"><a href="images/ui-library.png"><img src="images/ui-library.png" alt="Seite Bibliothek: links der Baum mit Bibliothek, Ordnern und Abfragen, rechts Titel und Beschreibung auf Deutsch und Englisch, Datenquelle, Schlagworte und SQL" loading="lazy"></a><figcaption>Abfrage <code>funds/master-data</code> der Demo-Bibliothek.</figcaption></figure>
 <figure class="ui-shot"><a href="images/ui-library-test.png"><img src="images/ui-library-test.png" alt="Unterer Teil der Seite Bibliothek: Testwerte, Ergebnis der Testabfrage und Liste der Präsentationen, die die Abfrage verwenden" loading="lazy"></a><figcaption>Testabfrage und Verwendungen.</figcaption></figure>
 <figure class="ui-shot"><a href="images/ui-library-manage.png"><img src="images/ui-library-manage.png" alt="Dialog Bibliotheken verwalten mit einer schreibgeschützten Bibliothek auf einem Netzlaufwerk und der lokalen Bibliothek" loading="lazy"></a><figcaption>Bibliotheken verwalten: zentrale, schreibgeschützte Bibliothek vor der lokalen.</figcaption></figure>
 
-<h3 id="ui-praesentationen">Präsentationen einrichten</h3>
-<p>Die Seite <em>Präsentationen</em> ist der Arbeitsplatz des Power-Users. Links stehen alle Präsentationen; die Befehle stehen im Menüband auf der Registerkarte <em>Präsentationen</em> und im Kontextmenü der Liste. <em>Neue Präsentation</em> (<kbd>Strg</kbd>+<kbd>N</kbd>) fragt nach der PowerPoint-Vorlage und einem Namen und kopiert die Vorlage nach <code>vorlagen/</code>. Alternativ eine PPTX-Datei aus dem Explorer auf die Liste ziehen. <em>Duplizieren</em> (<kbd>Strg</kbd>+<kbd>D</kbd>) legt eine Kopie an, <em>Löschen</em> (<kbd>Entf</kbd>) entfernt nur die Konfiguration (Vorlage und erzeugte Dateien bleiben).</p>
+<h3 id="ui-presentations">Präsentationen einrichten</h3>
+<p>Die Seite <em>Präsentationen</em> ist der Arbeitsplatz des Power-Users. Links stehen alle Präsentationen; die Befehle stehen im Menüband auf der Registerkarte <em>Präsentationen</em> und im Kontextmenü der Liste. <em>Neue Präsentation</em> (<kbd>Strg</kbd>+<kbd>N</kbd>) fragt nach der PowerPoint-Vorlage und einem Namen und kopiert die Vorlage nach <code>templates/</code>. Alternativ eine PPTX-Datei aus dem Explorer auf die Liste ziehen. <em>Duplizieren</em> (<kbd>Strg</kbd>+<kbd>D</kbd>) legt eine Kopie an, <em>Löschen</em> (<kbd>Entf</kbd>) entfernt nur die Konfiguration (Vorlage und erzeugte Dateien bleiben).</p>
 <p>Rechts gibt es fünf Reiter. Änderungen werden erst mit <strong>Speichern</strong> geschrieben (<em>Verwerfen</em> kehrt zum gespeicherten Stand zurück); <strong>Prüfen</strong> zeigt dieselben Probleme wie ein Lauf (fehlende Datenquelle, unbekannter Parameter, Shape nicht in der Vorlage …). Eine lange Liste lässt sich in der Meldungsleiste scrollen. Gespeichert wird auch eine noch unvollständige Präsentation; die Meldung nennt dann, was für einen Lauf noch fehlt. Nach dem Speichern bleiben das gewählte Binding, der Filter der Binding-Liste und das zuletzt bearbeitete Eingabefeld samt Cursor erhalten, sodass sich direkt weiterarbeiten lässt.</p>
 <p><strong>Rückgängig und Wiederholen</strong> (Menüband, Gruppe <em>Speichern</em>, oder <kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Strg</kbd>+<kbd>Y</kbd>) gelten für alle Änderungen im Editor: Eingaben werden nach einer kurzen Pause zu einem Schritt zusammengefasst, Hinzufügen, Entfernen und Verschieben von Bindings, Parametern und Prüfregeln sind eigene Schritte. Der Verlauf bleibt nach dem Speichern erhalten und beginnt beim Wechsel der Präsentation neu.</p>
 <p><strong>Gemeinsames Arbeitsverzeichnis:</strong> Hat jemand anderes (oder ein zweites Fenster) die Präsentation bzw. <code>datasources.json</code> seit dem Laden geändert, fragt die App vor dem Speichern, ob sie die fremden Änderungen überschreiben soll. Mit <em>Abbrechen</em> und anschließend <em>Verwerfen</em> wird der neue Stand geladen.</p>
 
 <h4>Allgemein</h4>
-<p>Name, Vorlage (<em>Vorlage ersetzen …</em>), Muster für die Ausgabedatei mit Beispiel-Dateinamen, <em>Zahlen- und Datumsformat</em> (<a href="#locale">Ländereinstellung</a>, leer = de-DE) und die <a href="#parameter">Laufparameter</a> mit Typ <em>Datum</em>, <em>Text</em> oder <em>Zahl</em>. Darunter wird der <a href="#serienlauf">Serienlauf</a> eingerichtet: Parameter, Datenquelle und Werte-Abfrage oder feste Werte; <em>Werte ermitteln</em> zeigt vorab, für welche Werte die Serie läuft. Ganz unten stehen die <a href="#pruefregeln">Prüfregeln</a>: Name, Datenquelle, Abfrage und ob die Prüfung den Lauf verhindert. Werte-Abfrage und Prüfregeln haben denselben Umschalter <em>Direkt</em> / <em>Aus Datei</em> / <em>Aus Bibliothek</em>, dieselbe Dateiauswahl, Bibliotheks-Auswahl mit Parameter-Zuordnung, Autovervollständigung und denselben großen Editor wie die <a href="#ui-praesentationen">Bindings</a>.</p>
-<figure class="ui-shot"><a href="images/ui-presentations-series.png"><img src="images/ui-presentations-series.png" alt="Abschnitt Serienlauf: Parameter fundId, Datenquelle fondsdaten, Werte-Abfrage und ermittelte Werte F001, F002" loading="lazy"></a><figcaption>Serienlauf einrichten und Werte prüfen.</figcaption></figure>
-<figure class="ui-shot"><a href="images/ui-presentations-general.png"><img src="images/ui-presentations-general.png" alt="Reiter Allgemein: Name, Vorlage, Ausgabedatei mit Beispiel, Laufparameter stichtag und fundId" loading="lazy"></a><figcaption>Allgemeine Angaben und Laufparameter.</figcaption></figure>
+<p>Name, Vorlage (<em>Vorlage ersetzen …</em>), Muster für die Ausgabedatei mit Beispiel-Dateinamen, <em>Zahlen- und Datumsformat</em> (<a href="#locale">Ländereinstellung</a>, leer = de-DE) und die <a href="#parameter">Laufparameter</a> mit Typ <em>Datum</em>, <em>Text</em> oder <em>Zahl</em>. Darunter wird der <a href="#serienlauf">Serienlauf</a> eingerichtet: Parameter, Datenquelle und Werte-Abfrage oder feste Werte; <em>Werte ermitteln</em> zeigt vorab, für welche Werte die Serie läuft. Ganz unten stehen die <a href="#pruefregeln">Prüfregeln</a>: Name, Datenquelle, Abfrage und ob die Prüfung den Lauf verhindert. Werte-Abfrage und Prüfregeln haben denselben Umschalter <em>Direkt</em> / <em>Aus Datei</em> / <em>Aus Bibliothek</em>, dieselbe Dateiauswahl, Bibliotheks-Auswahl mit Parameter-Zuordnung, Autovervollständigung und denselben großen Editor wie die <a href="#ui-presentations">Bindings</a>.</p>
+<figure class="ui-shot"><a href="images/ui-presentations-series.png"><img src="images/ui-presentations-series.png" alt="Abschnitt Serienlauf: Parameter fundId, Datenquelle funddata, Werte-Abfrage und ermittelte Werte F001, F002" loading="lazy"></a><figcaption>Serienlauf einrichten und Werte prüfen.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-presentations-general.png"><img src="images/ui-presentations-general.png" alt="Reiter Allgemein: Name, Vorlage, Ausgabedatei mit Beispiel, Laufparameter asOfDate und fundId" loading="lazy"></a><figcaption>Allgemeine Angaben und Laufparameter.</figcaption></figure>
 
 <h4>Bindings</h4>
 <p>Die Tabelle zeigt alle Bindings in der Reihenfolge der Ausführung (mit den Pfeilen oder durch Ziehen einer Zeile änderbar), die Folie(n) ihres Shapes und ob das Shape in der Vorlage vorkommt. Solange dieser Reiter offen ist, stehen die Befehle auch auf der Registerkarte <em>Bindingtools</em>. Darunter wird das ausgewählte Binding bearbeitet; der Teiler zwischen Tabelle und Editor lässt sich verschieben, um bei vielen Bindings mehr Zeilen zu sehen.</p>
@@ -337,11 +339,11 @@
 <ul>
   <li><strong>Shape</strong> aus der Liste der Vorlage wählen oder eintippen; <strong>Typ</strong> Text, Tabelle, Chart, Folie oder Bild; <strong>Manuell gepflegt</strong> schließt das Shape vom Befüllen aus.</li>
   <li><strong>Datenquelle</strong> aus der Liste und die <strong>Abfrage</strong> mit Parametern als <code>:name</code>. Der Umschalter über dem Abfragefeld zeigt, woher die Abfrage kommt: <em>Direkt</em> (steht in der Konfiguration), <em>Aus Datei</em> (eigene <code>.sql</code>-Datei, <a href="#bindings"><code>queryFile</code></a>) oder <em>Aus Bibliothek</em> (siehe unten); die aktive Option ist farbig hervorgehoben. Beim Wechsel zu <em>Aus Datei</em> wird eine vorhandene Abfrage in eine neue Datei übernommen (Speichern-Dialog, Vorschlag <code>sql/&lt;shape&gt;.sql</code>); ohne Abfrage wählt man eine vorhandene Datei. Im Dateimodus wählt <em>Durchsuchen …</em> eine andere Datei, <em>Neue Datei …</em> legt eine neue mit der aktuellen Abfrage an; der Pfad wird immer relativ zur Präsentationskonfiguration gespeichert und angezeigt, damit das Arbeitsverzeichnis verschoben werden kann. Das Abfragefeld zeigt dann den Inhalt der Datei; er lässt sich dort bearbeiten, beim Speichern der Präsentation wird die Datei geschrieben (eine fehlende Datei wird angelegt). Zurück zu <em>Direkt</em> übernimmt den Inhalt der Datei als Abfrage; die Datei bleibt liegen.</li>
-  <li><strong>Aus Bibliothek:</strong> verwendet eine Abfrage der <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a> (<code>libraryQuery</code>). <em>Auswählen …</em> öffnet die Liste aller Abfragen mit Titel, Datenquelle, Parametern und Beschreibung in der eingestellten Sprache; die Suche findet Wörter in ID, Titel, Beschreibung (beide Sprachen) und Schlagworten. Die ID lässt sich auch eintippen. Darunter stehen Titel, Beschreibung und Datenquelle der Abfrage und die <strong>Zuordnung der Parameter</strong> (<code>arguments</code>): je Parameter der Bibliotheks-Abfrage ein Feld, das einen Laufparameter passenden Typs (<code>:name</code>, zur Auswahl) oder einen festen Wert aufnimmt. Leer bleibt der gleichnamige Laufparameter bzw. der Standardwert der Abfrage zuständig – der graue Platzhalter zeigt, was dann gilt; rot markiert ist ein Parameter, der so keinen Wert bekommt. Das SQL wird nur angezeigt und in der Bibliothek gepflegt. Eine eigene Datenquelle im Binding hat Vorrang vor der der Bibliothek; in der Tabelle steht sonst „fondsdaten (Bibliothek)“. <em>Abfrage testen</em> verwendet die Zuordnung mit den Testwerten. Beschreibt die Abfrage ihre Ergebnisspalten (<code>@column</code>), stehen sie in den Spalten-Auswahlen von Tabelle und Chart sofort zur Verfügung, ohne zu testen; <em>Prüfen</em> und Speichern nennen als Hinweis Spalten, die dort nicht beschrieben sind. Zurück zu <em>Direkt</em> bringt die vorherige eigene Abfrage wieder bzw. – wenn es keine gab – eine Kopie des Bibliotheks-SQL zum Anpassen. <em>In Bibliothek öffnen</em> zeigt die Abfrage auf der Seite <a href="#ui-bibliothek">Bibliothek</a>, um sie zu bearbeiten oder zu testen.</li>
-  <li><strong>In Bibliothek übernehmen …</strong> (unter einer direkten oder Datei-Abfrage) macht aus der Abfrage eine Bibliotheks-Abfrage: Im Dialog wählt man die Bibliothek (nur beschreibbare, ohne <code>readOnly</code>), die ID (z. B. <code>fonds/kennzahlen</code>, Vorschlag aus dem Shape-Namen) und ergänzt Titel und Beschreibung auf Deutsch und Englisch, Schlagworte sowie Typ und Beschreibung der Parameter. Die Parameter kommen aus den <code>:name</code> im SQL, ihre Typen aus den Laufparametern der Präsentation; die Datenquelle des Bindings wird zu <code>@source</code>. Gibt es die ID schon oder fehlt ein Titel, nennt der Dialog den Grund und bleibt offen. Die Datei wird sofort geschrieben, das Binding verwendet danach die neue Abfrage (gespeichert mit der Präsentation). So lassen sich bestehende Präsentationen Schritt für Schritt auf die Bibliothek umstellen.</li>
-  <li><strong>SQL bearbeiten:</strong> Die Abfragefelder heben SQL farbig hervor (Schlüsselwörter, Parameter wie <code>:stichtag</code>, Zeichenketten, Zahlen, Kommentare) und zeigen Zeilennummern. Mit dem Griff unten rechts lässt sich das Feld höher ziehen; die Höhe wird gemerkt. <kbd>Strg</kbd>+<kbd>Leertaste</kbd> öffnet die <strong>Autovervollständigung</strong>, nach <code>.</code> und <code>:</code> erscheint sie von selbst: Spalten der Tabellen aus <code>FROM</code>/<code>JOIN</code> (nach <code>alias.</code> nur die Spalten dieser Tabelle), Tabellen der Datenquelle (direkt nach <code>FROM</code>/<code>JOIN</code> zuerst), Schlüsselwörter und nach <code>:</code> die Laufparameter. <kbd>↑</kbd>/<kbd>↓</kbd> wählen, <kbd>Enter</kbd> oder <kbd>Tab</kbd> übernehmen, <kbd>Esc</kbd> schließt. Die Tabellen werden beim ersten Gebrauch im Hintergrund geladen. Außerdem: <kbd>Enter</kbd> übernimmt die Einrückung der Vorzeile, <kbd>Tab</kbd>/<kbd>Umschalt</kbd>+<kbd>Tab</kbd> rücken ein und aus, <kbd>Strg</kbd>+<kbd>/</kbd> kommentiert die gewählten Zeilen aus bzw. wieder ein.</li>
+  <li><strong>Aus Bibliothek:</strong> verwendet eine Abfrage der <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a> (<code>libraryQuery</code>). <em>Auswählen …</em> öffnet die Liste aller Abfragen mit Titel, Datenquelle, Parametern und Beschreibung in der eingestellten Sprache; die Suche findet Wörter in ID, Titel, Beschreibung (beide Sprachen) und Schlagworten. Die ID lässt sich auch eintippen. Darunter stehen Titel, Beschreibung und Datenquelle der Abfrage und die <strong>Zuordnung der Parameter</strong> (<code>arguments</code>): je Parameter der Bibliotheks-Abfrage ein Feld, das einen Laufparameter passenden Typs (<code>:name</code>, zur Auswahl) oder einen festen Wert aufnimmt. Leer bleibt der gleichnamige Laufparameter bzw. der Standardwert der Abfrage zuständig – der graue Platzhalter zeigt, was dann gilt; rot markiert ist ein Parameter, der so keinen Wert bekommt. Das SQL wird nur angezeigt und in der Bibliothek gepflegt. Eine eigene Datenquelle im Binding hat Vorrang vor der der Bibliothek; in der Tabelle steht sonst „funddata (Bibliothek)“. <em>Abfrage testen</em> verwendet die Zuordnung mit den Testwerten. Beschreibt die Abfrage ihre Ergebnisspalten (<code>@column</code>), stehen sie in den Spalten-Auswahlen von Tabelle und Chart sofort zur Verfügung, ohne zu testen; <em>Prüfen</em> und Speichern nennen als Hinweis Spalten, die dort nicht beschrieben sind. Zurück zu <em>Direkt</em> bringt die vorherige eigene Abfrage wieder bzw. – wenn es keine gab – eine Kopie des Bibliotheks-SQL zum Anpassen. <em>In Bibliothek öffnen</em> zeigt die Abfrage auf der Seite <a href="#ui-bibliothek">Bibliothek</a>, um sie zu bearbeiten oder zu testen.</li>
+  <li><strong>In Bibliothek übernehmen …</strong> (unter einer direkten oder Datei-Abfrage) macht aus der Abfrage eine Bibliotheks-Abfrage: Im Dialog wählt man die Bibliothek (nur beschreibbare, ohne <code>readOnly</code>), die ID (z. B. <code>funds/key-figures</code>, Vorschlag aus dem Shape-Namen) und ergänzt Titel und Beschreibung auf Deutsch und Englisch, Schlagworte sowie Typ und Beschreibung der Parameter. Die Parameter kommen aus den <code>:name</code> im SQL, ihre Typen aus den Laufparametern der Präsentation; die Datenquelle des Bindings wird zu <code>@source</code>. Gibt es die ID schon oder fehlt ein Titel, nennt der Dialog den Grund und bleibt offen. Die Datei wird sofort geschrieben, das Binding verwendet danach die neue Abfrage (gespeichert mit der Präsentation). So lassen sich bestehende Präsentationen Schritt für Schritt auf die Bibliothek umstellen.</li>
+  <li><strong>SQL bearbeiten:</strong> Die Abfragefelder heben SQL farbig hervor (Schlüsselwörter, Parameter wie <code>:asOfDate</code>, Zeichenketten, Zahlen, Kommentare) und zeigen Zeilennummern. Mit dem Griff unten rechts lässt sich das Feld höher ziehen; die Höhe wird gemerkt. <kbd>Strg</kbd>+<kbd>Leertaste</kbd> öffnet die <strong>Autovervollständigung</strong>, nach <code>.</code> und <code>:</code> erscheint sie von selbst: Spalten der Tabellen aus <code>FROM</code>/<code>JOIN</code> (nach <code>alias.</code> nur die Spalten dieser Tabelle), Tabellen der Datenquelle (direkt nach <code>FROM</code>/<code>JOIN</code> zuerst), Schlüsselwörter und nach <code>:</code> die Laufparameter. <kbd>↑</kbd>/<kbd>↓</kbd> wählen, <kbd>Enter</kbd> oder <kbd>Tab</kbd> übernehmen, <kbd>Esc</kbd> schließt. Die Tabellen werden beim ersten Gebrauch im Hintergrund geladen. Außerdem: <kbd>Enter</kbd> übernimmt die Einrückung der Vorzeile, <kbd>Tab</kbd>/<kbd>Umschalt</kbd>+<kbd>Tab</kbd> rücken ein und aus, <kbd>Strg</kbd>+<kbd>/</kbd> kommentiert die gewählten Zeilen aus bzw. wieder ein.</li>
   <li><strong>Großer Editor:</strong> Der Knopf ⤢ rechts über dem Abfragefeld (oder <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>E</kbd> im Feld) öffnet die Abfrage in einem eigenen, frei vergrößerbaren Fenster, daneben die Tabellen und Spalten der Datenquelle. <em>Übernehmen</em> (<kbd>Strg</kbd>+<kbd>Enter</kbd>) schreibt den Text zurück, <em>Abbrechen</em> verwirft ihn. Größe und Teiler des Fensters werden gemerkt.</li>
-  <li>Bei Tabellen: <strong>Spalten</strong> als Liste: Spalte aus dem Ergebnis von „Abfrage testen“ wählen, Format aus Vorlagen wie Zahl, Prozent oder Datum (oder eigenes), „leer als „-““, daneben der Beispielwert der ersten Zeile; Reihenfolge mit ↑/↓, <em>Alle aus Abfrage übernehmen</em> füllt die Liste in einem Schritt. Spalten, die im Ergebnis fehlen, sind rot markiert, <strong>Kopfzeilen</strong> und <strong>Formatregeln</strong> (eine <a href="#regeln">Regel</a> je Zeile). Bei Charts: <strong>Kategorie-Spalte</strong> und <strong>Reihen-Spalten</strong> (ebenfalls als Liste, in der Reihenfolge des Charts) oder für die <a href="#chart">lange Form</a> <strong>Reihenname-Spalte</strong> und <strong>Wert-Spalte</strong>, dazu <strong>Reihenfarben</strong> und <strong>Kategoriefarben</strong> („Name = Farbe“ je Zeile, siehe <a href="#ci-farben">CI-Farben</a>); darunter stehen die Farbnamen aus der <code>farben.json</code>.</li>
+  <li>Bei Tabellen: <strong>Spalten</strong> als Liste: Spalte aus dem Ergebnis von „Abfrage testen“ wählen, Format aus Vorlagen wie Zahl, Prozent oder Datum (oder eigenes), „leer als „-““, daneben der Beispielwert der ersten Zeile; Reihenfolge mit ↑/↓, <em>Alle aus Abfrage übernehmen</em> füllt die Liste in einem Schritt. Spalten, die im Ergebnis fehlen, sind rot markiert, <strong>Kopfzeilen</strong> und <strong>Formatregeln</strong> (eine <a href="#regeln">Regel</a> je Zeile). Bei Charts: <strong>Kategorie-Spalte</strong> und <strong>Reihen-Spalten</strong> (ebenfalls als Liste, in der Reihenfolge des Charts) oder für die <a href="#chart">lange Form</a> <strong>Reihenname-Spalte</strong> und <strong>Wert-Spalte</strong>, dazu <strong>Reihenfarben</strong> und <strong>Kategoriefarben</strong> („Name = Farbe“ je Zeile, siehe <a href="#ci-farben">CI-Farben</a>); darunter stehen die Farbnamen aus der <code>colors.json</code>.</li>
   <li><strong>Abfrage testen</strong> führt die Abfrage mit den Testwerten aus und zeigt die ersten 50 Zeilen; es werden nur so viele Zeilen gelesen, auch wenn die Abfrage mehr liefern würde. Fehlen Spalten, die das Binding erwartet, steht das neben der Zeilenzahl. <kbd>Strg</kbd>+<kbd>Enter</kbd> startet den Test ebenfalls.</li>
   <li><strong>Ungespeicherte Datenquellen:</strong> Gibt es auf der Seite <em>Datenquellen</em> gültige, noch nicht gespeicherte Änderungen (z. B. eine neue Datenquelle oder eine geänderte JDBC-Adresse), nutzen <em>Abfrage testen</em>, die Tabellenliste, <em>Werte ermitteln</em> und die Vorschau mit Daten diesen Stand; neben dem Ergebnis steht dann „ungespeicherte Datenquellen“. So lässt sich eine Verbindung ausprobieren, bevor sie gespeichert wird. <em>Prüfen</em> und der Lauf verwenden immer die gespeicherte <code>datasources.json</code>. Ein umbenannter Eintrag findet sein gespeichertes Passwort erst nach dem Speichern.</li>
   <li><strong>Spalte</strong> neben den Feldern für Spalten, Kategorie und Reihen bietet die Spalten der letzten Testabfrage zur Auswahl an; so entstehen keine Tippfehler.</li>
@@ -349,7 +351,7 @@
 </ul>
 <figure class="ui-shot"><a href="images/ui-presentations-bindings.png"><img src="images/ui-presentations-bindings.png" alt="Reiter Bindings: Chart-Binding mit Abfrage, Kategorie- und Reihen-Spalten und Datenvorschau mit zwölf Zeilen" loading="lazy"></a><figcaption>Chart-Binding bearbeiten und Abfrage mit Datenvorschau testen.</figcaption></figure>
 <figure class="ui-shot"><a href="images/ui-binding-query-file.png"><img src="images/ui-binding-query-file.png" alt="Abfrage eines Bindings mit aktivem Umschalter „Aus Datei“, Pfad sql/perf.sql, Knöpfen Durchsuchen und Neue Datei, Hinweis und Inhalt der Datei mit Zeilennummern" loading="lazy"></a><figcaption>Umschalter „Direkt“ / „Aus Datei“ / „Aus Bibliothek“, hier mit relativem Pfad.</figcaption></figure>
-<figure class="ui-shot"><a href="images/ui-binding-library.png"><img src="images/ui-binding-library.png" alt="Abfrage eines Bindings im Modus „Aus Bibliothek“: Referenz wertentwicklung/seit-auflage, Titel und Beschreibung, Zuordnung :fonds = :fundId und :bis = :stichtag, darunter das SQL nur zur Ansicht" loading="lazy"></a><figcaption>Bibliotheks-Abfrage mit Zuordnung der Parameter.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-binding-library.png"><img src="images/ui-binding-library.png" alt="Abfrage eines Bindings im Modus „Aus Bibliothek“: Referenz performance/since-inception, Titel und Beschreibung, Zuordnung :fonds = :fundId und :bis = :asOfDate, darunter das SQL nur zur Ansicht" loading="lazy"></a><figcaption>Bibliotheks-Abfrage mit Zuordnung der Parameter.</figcaption></figure>
 <figure class="ui-shot"><a href="images/ui-library-picker.png"><img src="images/ui-library-picker.png" alt="Dialog Abfrage aus der Bibliothek wählen: Suchfeld und Liste mit Titel, Referenz, Datenquelle, Parametern und Beschreibung je Abfrage" loading="lazy"></a><figcaption>Abfrage aus der Bibliothek wählen.</figcaption></figure>
 <figure class="ui-shot"><a href="images/ui-library-adopt.png"><img src="images/ui-library-adopt.png" alt="Dialog Abfrage in die Bibliothek übernehmen: Bibliothek, ID, Titel und Beschreibung auf Deutsch und Englisch, Schlagworte, Parameter mit Typ und Beschreibung" loading="lazy"></a><figcaption>Abfrage in die Bibliothek übernehmen.</figcaption></figure>
 <figure class="ui-shot"><a href="images/ui-sql-completion.png"><img src="images/ui-sql-completion.png" alt="Autovervollständigung nach p.: Spalten fund_id, nav_date, nav und benchmark der Tabelle fund_performance" loading="lazy"></a><figcaption>Autovervollständigung: nach <code>p.</code> nur die Spalten von <code>fund_performance</code>.</figcaption></figure>
@@ -360,14 +362,14 @@
 <figure class="ui-shot"><a href="images/ui-presentations-shapes.png"><img src="images/ui-presentations-shapes.png" alt="Reiter Shapes der Vorlage: benannte Shapes mit Art, Folie und Binding" loading="lazy"></a><figcaption>Benannte Shapes der Vorlage und ihre Bindings.</figcaption></figure>
 <h4 id="folienvorschau">Folienvorschau</h4>
 <p>Zeigt die Folien der Vorlage mit allen benannten Shapes: <span class="status ok">grün</span> gebunden, blau gestrichelt noch nicht gebunden, grau manuell gepflegt. Mit den Pfeilen wird geblättert. Ein Klick auf ein Shape zeigt Name, Art und Binding; <strong>Binding öffnen</strong> bzw. <strong>Binding anlegen</strong> führt direkt zum Editor. Die Vorschau rendert die App selbst (Apache POI); sie ist zum Zuordnen gedacht, nicht pixelgenau, und Charts erscheinen nur als Fläche.</p>
-<figure class="ui-shot"><a href="images/ui-presentations-preview.png"><img src="images/ui-presentations-preview.png" alt="Folienvorschau: Folie 2 mit eingezeichneten Shapes, ausgewählt die gebundene Tabelle tbl_kennzahlen" loading="lazy"></a><figcaption>Folienvorschau mit anklickbaren Shapes.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-presentations-preview.png"><img src="images/ui-presentations-preview.png" alt="Folienvorschau: Folie 2 mit eingezeichneten Shapes, ausgewählt die gebundene Tabelle tbl_key_figures" loading="lazy"></a><figcaption>Folienvorschau mit anklickbaren Shapes.</figcaption></figure>
 <p id="shape-umbenennen"><strong>Umbenennen</strong> vergibt dem ausgewählten Shape einen neuen Namen direkt in der Vorlage, ohne den Auswahlbereich von PowerPoint. Ungespeicherte Änderungen an der Präsentation werden vorher gespeichert. Ist der Name nicht gebunden, ändert sich nur das Shape auf dieser Folie (z. B. eines der vielen „Titel 1“). Befüllt ein Binding den Namen – auch in einer anderen Präsentation mit derselben Vorlage –, werden nach einer Rückfrage alle Vorkommen auf allen Folien umbenannt und die Bindings dieser Präsentationen angepasst. Ein Name, den es auf derselben Folie schon gibt, wird abgelehnt; auf anderen Folien ist er erlaubt (das Binding gilt dann für alle). Ist die Vorlage in PowerPoint geöffnet, bleibt sie unverändert: erst schließen. In der Vorschau <em>Mit Daten</em> lässt sich nichts umbenennen.</p>
 <p><strong>Mit Daten</strong> führt einen Probelauf mit den Testwerten aus dem Reiter <em>Bindings</em> aus (leere Testwerte: Vorschlagswerte) und zeigt das Ergebnis statt der Vorlage, auch mit noch nicht gespeicherten Änderungen. Gespeichert wird dabei nichts im Ausgabeordner. Über der Folie stehen die verwendeten Werte und der Gesamtstatus; ein erneuter Klick kehrt zur Vorlage zurück.</p>
 <figure class="ui-shot"><a href="images/ui-presentations-preview-data.png"><img src="images/ui-presentations-preview-data.png" alt="Folienvorschau mit Daten: Kennzahlentabelle mit vier Zeilen, negative Werte rot" loading="lazy"></a><figcaption>Vorschau eines Probelaufs mit echten Daten.</figcaption></figure>
 <p><strong>Excel- und Word-Vorlagen</strong> zeigt die Vorschau vereinfacht: bei <a href="#excel">Excel</a> ein Blatt je Seite mit Zellwerten, Füllfarben, Bildern und Chart-Flächen (höchstens 60 Zeilen und 26 Spalten), bei <a href="#word">Word</a> die Seiten des Dokuments mit Absätzen, Tabellen, Bildern, Chart-Flächen sowie Kopf- und Fußzeile. Eingezeichnet sind die Ziele – Excel-Tabellen, benannte Bereiche und Objekte bzw. Inhaltssteuerelemente, Textmarken, Tabellen, Bilder und Charts; <code>document</code> und ganze Blätter nicht. Schriften und Seitenumbrüche schätzt die App und kann von Excel bzw. Word abweichen. Umbenennen geht nur in Excel bzw. Word selbst, <em>Mit Daten</em> funktioniert wie bei PowerPoint.</p>
-<figure class="ui-shot"><a href="images/ui-presentations-preview-word.png"><img src="images/ui-presentations-preview-word.png" alt="Vorschau einer Word-Vorlage: Seite 1 mit Logo, Titel, Textmarke und ausgewähltem Inhaltssteuerelement ctl_kommentar" loading="lazy"></a><figcaption>Vorschau einer Word-Vorlage.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-presentations-preview-word.png"><img src="images/ui-presentations-preview-word.png" alt="Vorschau einer Word-Vorlage: Seite 1 mit Logo, Titel, Textmarke und ausgewähltem Inhaltssteuerelement ctl_comment" loading="lazy"></a><figcaption>Vorschau einer Word-Vorlage.</figcaption></figure>
 <h4 id="praesentation-farben">Farben</h4>
-<p>Der Reiter <em>Farben</em> legt <a href="#ci-farben">CI-Farben</a> nur für diese Präsentation fest: eigene benannte Farben, eine eigene Palette und feste Farben je Reihe oder Kategorie. Sie ergänzen die zentrale <code>farben.json</code> bzw. übersteuern sie bei gleichem Namen; was leer bleibt, kommt weiter aus <code>farben.json</code>. Auswahllisten und Vorschau zeigen zentrale und eigene Farben zusammen, ebenso die Farbnamen unter den Farbfeldern eines Chart-Bindings.</p>
+<p>Der Reiter <em>Farben</em> legt <a href="#ci-farben">CI-Farben</a> nur für diese Präsentation fest: eigene benannte Farben, eine eigene Palette und feste Farben je Reihe oder Kategorie. Sie ergänzen die zentrale <code>colors.json</code> bzw. übersteuern sie bei gleichem Namen; was leer bleibt, kommt weiter aus <code>colors.json</code>. Auswahllisten und Vorschau zeigen zentrale und eigene Farben zusammen, ebenso die Farbnamen unter den Farbfeldern eines Chart-Bindings.</p>
 <p>Gibt es ungespeicherte Änderungen, fragt die App vor dem Wechsel der Präsentation, des Arbeitsverzeichnisses und vor dem Beenden, ob sie gespeichert werden sollen (siehe <a href="#ui-bedienung">Bedienung</a>).</p>
 
 
@@ -417,24 +419,24 @@
 <p>Bewährt hat sich ein Präfix je Art:</p>
 <div class="table-wrap"><table>
   <tr><th>Präfix</th><th>Art</th><th>Beispiel</th></tr>
-  <tr><td><code>txt_</code></td><td>Textfeld oder Form mit Text</td><td><code>txt_stichtag</code>, <code>txt_fondsname</code></td></tr>
-  <tr><td><code>tbl_</code></td><td>Tabelle</td><td><code>tbl_kennzahlen</code></td></tr>
+  <tr><td><code>txt_</code></td><td>Textfeld oder Form mit Text</td><td><code>txt_as_of_date</code>, <code>txt_fund_name</code></td></tr>
+  <tr><td><code>tbl_</code></td><td>Tabelle</td><td><code>tbl_key_figures</code></td></tr>
   <tr><td><code>chart_</code></td><td>Diagramm</td><td><code>chart_performance</code></td></tr>
 </table></div>
 
 <ul>
-  <li><strong>Gleicher Name auf mehreren Folien:</strong> erlaubt und nützlich, z. B. eine Fußzeile <code>txt_fusszeile</code> auf jeder Folie. Das Binding befüllt alle Vorkommen.</li>
+  <li><strong>Gleicher Name auf mehreren Folien:</strong> erlaubt und nützlich, z. B. eine Fußzeile <code>txt_footer</code> auf jeder Folie. Das Binding befüllt alle Vorkommen.</li>
   <li><strong>Gruppen:</strong> Shapes innerhalb von Gruppen werden gefunden.</li>
-  <li><strong>Texte:</strong> Platzhalter wie <code>{stichtag}</code> direkt in den Text schreiben. Die Formatierung des Platzhalters (Schrift, Farbe, fett) übernimmt der eingesetzte Wert.</li>
+  <li><strong>Texte:</strong> Platzhalter wie <code>{asOfDate}</code> direkt in den Text schreiben. Die Formatierung des Platzhalters (Schrift, Farbe, fett) übernimmt der eingesetzte Wert.</li>
   <li><strong>Tabellen:</strong> Kopfzeile(n) und mindestens eine Datenzeile anlegen und so formatieren, wie alle Datenzeilen aussehen sollen.</li>
   <li><strong>Charts:</strong> Einen normalen PowerPoint-Chart mit beliebigen Beispieldaten einfügen und gestalten. Anzahl und Reihenfolge der Datenreihen sollten zum Binding passen. Können Werte negativ sein, die Beschriftung der Kategorienachse auf <em>Achse formatieren → Beschriftungen → Position: Niedrig</em> stellen, damit sie unten am Rand steht und nicht in den negativen Säulen.</li>
 </ul>
 
-<div class="callout"><strong>Tipp</strong><p>Welche benannten Shapes die App in einer Vorlage findet, zeigt der Reiter <a href="#ui-praesentationen">Shapes der Vorlage</a> oder der Befehl <a href="#cmd-shapes"><code>shapes</code></a>.</p></div>
+<div class="callout"><strong>Tipp</strong><p>Welche benannten Shapes die App in einer Vorlage findet, zeigt der Reiter <a href="#ui-presentations">Shapes der Vorlage</a> oder der Befehl <a href="#cmd-shapes"><code>shapes</code></a>.</p></div>
 
 <!-- ================================================================== -->
 <h2 id="excel">Excel-Vorlagen</h2>
-<p>Statt einer PowerPoint-Vorlage lässt sich auch eine Excel-Arbeitsmappe (<code>.xlsx</code>, als Vorlage <code>.xltx</code>) befüllen, ebenso ein <a href="#word">Word-Dokument</a>. Das Format folgt aus der Endung von <code>template</code>; <code>output</code> muss dann auf <code>.xlsx</code> enden. Parameter, Prüfregeln, Serienlauf, Abfrage-Bibliothek, Dokumenteigenschaften, Verschlüsselung, PDF und Protokoll funktionieren wie bei PowerPoint. Beispiel: <code>examples/risikobericht.json</code> mit <code>Risikobericht_Template.xlsx</code>; die Demo der Oberfläche enthält es als „Risikobericht Fonds (Excel)“.</p>
+<p>Statt einer PowerPoint-Vorlage lässt sich auch eine Excel-Arbeitsmappe (<code>.xlsx</code>, als Vorlage <code>.xltx</code>) befüllen, ebenso ein <a href="#word">Word-Dokument</a>. Das Format folgt aus der Endung von <code>template</code>; <code>output</code> muss dann auf <code>.xlsx</code> enden. Parameter, Prüfregeln, Serienlauf, Abfrage-Bibliothek, Dokumenteigenschaften, Verschlüsselung, PDF und Protokoll funktionieren wie bei PowerPoint. Beispiel: <code>examples/risk-report.json</code> mit <code>RiskReport_Template.xlsx</code>; die Demo der Oberfläche enthält es als „Fund Risk Report (Excel)“.</p>
 
 <h3 id="excel-ziele">Ziele benennen</h3>
 <p><code>shape</code> nennt bei Excel ein <strong>Ziel</strong>. Gesucht wird in dieser Reihenfolge:</p>
@@ -446,7 +448,7 @@
   <tr><td>Blatt</td><td>Name des Arbeitsblatts</td><td><code>text</code></td></tr>
 </table></div>
 <p>Die Binding-Typen <code>slide</code> und <code>shape</code>, <code>rowsPerSlide</code>, <code>append</code>, <code>target: notes</code> und <code>rows: paragraphs</code> gibt es nur für PowerPoint; die <a href="#cmd-validate">Prüfung</a> meldet sie vor dem Lauf.</p>
-<pre class="command"><code>ppt-updater shapes -c risikobericht.json</code></pre>
+<pre class="command"><code>ppt-updater shapes -c risk-report.json</code></pre>
 <!--@snippet shapes-excel-->
 
 <h3 id="excel-text">Text in Zellen</h3>
@@ -474,7 +476,7 @@
 
 <!-- ================================================================== -->
 <h2 id="word">Word-Vorlagen</h2>
-<p>Word-Dokumente (<code>.docx</code>, als Vorlage <code>.dotx</code>) werden genauso befüllt; <code>output</code> endet dann auf <code>.docx</code>. Beispiel: <code>examples/factsheet.json</code> mit <code>Factsheet_Template.docx</code>, in der Demo der Oberfläche „Steckbrief Fonds (Word)“.</p>
+<p>Word-Dokumente (<code>.docx</code>, als Vorlage <code>.dotx</code>) werden genauso befüllt; <code>output</code> endet dann auf <code>.docx</code>. Beispiel: <code>examples/factsheet.json</code> mit <code>Factsheet_Template.docx</code>, in der Demo der Oberfläche „Fund Summary (Word)“.</p>
 
 <h3 id="word-ziele">Ziele benennen</h3>
 <div class="table-wrap"><table>
@@ -499,7 +501,7 @@
 
 <h3 id="word-tabelle">Tabellen, Charts und Bilder</h3>
 <ul>
-  <li><strong>Tabellen</strong> wie bei PowerPoint: <code>headerRows</code> (Standard 1) und <code>footerRows</code> bleiben stehen, die letzte Datenzeile ist die Formatvorlage, fehlende Zeilen werden als Kopie eingefügt, überzählige entfernt. <code>columns</code> mit Formaten, <code>rules</code> (Zellschattierung bei <code>fill</code>), <code>mergeColumns</code> (senkrecht verbundene Zellen) und Summen in der Fußzeile (<code>{anzahl}</code>, <code>{spalte:Format}</code>) funktionieren gleich. Eine Kopfzeile mit „Überschrift wiederholen“ erscheint auf jeder Seite.</li>
+  <li><strong>Tabellen</strong> wie bei PowerPoint: <code>headerRows</code> (Standard 1) und <code>footerRows</code> bleiben stehen, die letzte Datenzeile ist die Formatvorlage, fehlende Zeilen werden als Kopie eingefügt, überzählige entfernt. <code>columns</code> mit Formaten, <code>rules</code> (Zellschattierung bei <code>fill</code>), <code>mergeColumns</code> (senkrecht verbundene Zellen) und Summen in der Fußzeile (<code>{count}</code>, <code>{spalte:Format}</code>) funktionieren gleich. Eine Kopfzeile mit „Überschrift wiederholen“ erscheint auf jeder Seite.</li>
   <li><strong>Charts</strong> wie bei PowerPoint; die Daten stehen in der eingebetteten Arbeitsmappe des Charts.</li>
   <li><strong>Bilder</strong> behalten ihr Seitenverhältnis und werden in den Rahmen der Vorlage eingepasst; SVG als PNG-Vorschau.</li>
 </ul>
@@ -508,13 +510,13 @@
 <h2 id="tutorial">Tutorial: eigene Präsentation einrichten</h2>
 <p>Von der eigenen PowerPoint-Datei zum ersten automatischen Lauf, in der Oberfläche und ohne JSON von Hand. Beispiel: ein Quartalsbericht mit Stichtag, Fondsname, Kennzahlentabelle und Chart.</p>
 <ol>
-  <li><strong>Vorlage vorbereiten.</strong> In PowerPoint im Auswahlbereich (<kbd>Alt</kbd>+<kbd>F10</kbd>) die Shapes benennen, z. B. <code>txt_titel</code>, <code>tbl_kennzahlen</code>, <code>chart_wertentwicklung</code>. Im Titel einen Platzhalter schreiben: „Quartalsbericht {fund_name} per {stichtag:d. MMMM yyyy}“. Die Tabelle mit Kopfzeile und einer gestalteten Datenzeile anlegen, den Chart mit Beispieldaten und gewünschtem Aussehen. Siehe <a href="#vorlage">Vorlage vorbereiten</a>.</li>
-  <li><strong>Datenquelle anlegen.</strong> Seite <em>Datenquellen</em> → <em>Neue Datenquelle</em>, ID z. B. <code>fondsdaten</code>, über <em>Vorlage</em> die JDBC-URL einsetzen und anpassen, Benutzer eintragen, <em>Passwort speichern …</em>, <em>Verbindung testen</em>, <em>Speichern</em>. Den Datenbankbenutzer am besten mit reinen Leserechten anlegen lassen (siehe <a href="#administration">Administration</a>).</li>
-  <li><strong>Präsentation anlegen.</strong> Seite <em>Präsentationen</em> → <em>Neue Präsentation</em> (oder die PPTX-Datei auf die Liste ziehen), Name vergeben. Im Reiter <em>Allgemein</em> den Laufparameter <code>stichtag</code> (Typ Datum) prüfen und z. B. <code>fundId</code> (Text) ergänzen; das Muster der Ausgabedatei anpassen, z. B. <code>Quartalsbericht_{fundId}_{stichtag:yyyyMM}.pptx</code>.</li>
+  <li><strong>Vorlage vorbereiten.</strong> In PowerPoint im Auswahlbereich (<kbd>Alt</kbd>+<kbd>F10</kbd>) die Shapes benennen, z. B. <code>txt_titel</code>, <code>tbl_key_figures</code>, <code>chart_wertentwicklung</code>. Im Titel einen Platzhalter schreiben: „Quartalsbericht {fund_name} per {asOfDate:d. MMMM yyyy}“. Die Tabelle mit Kopfzeile und einer gestalteten Datenzeile anlegen, den Chart mit Beispieldaten und gewünschtem Aussehen. Siehe <a href="#vorlage">Vorlage vorbereiten</a>.</li>
+  <li><strong>Datenquelle anlegen.</strong> Seite <em>Datenquellen</em> → <em>Neue Datenquelle</em>, ID z. B. <code>funddata</code>, über <em>Vorlage</em> die JDBC-URL einsetzen und anpassen, Benutzer eintragen, <em>Passwort speichern …</em>, <em>Verbindung testen</em>, <em>Speichern</em>. Den Datenbankbenutzer am besten mit reinen Leserechten anlegen lassen (siehe <a href="#administration">Administration</a>).</li>
+  <li><strong>Präsentation anlegen.</strong> Seite <em>Präsentationen</em> → <em>Neue Präsentation</em> (oder die PPTX-Datei auf die Liste ziehen), Name vergeben. Im Reiter <em>Allgemein</em> den Laufparameter <code>asOfDate</code> (Typ Datum) prüfen und z. B. <code>fundId</code> (Text) ergänzen; das Muster der Ausgabedatei anpassen, z. B. <code>Quartalsbericht_{fundId}_{asOfDate:yyyyMM}.pptx</code>.</li>
   <li><strong>Bindings anlegen.</strong> Im Reiter <em>Folienvorschau</em> ein Shape anklicken und <em>Binding anlegen</em> wählen – der Typ passt zur Art des Shapes. Datenquelle wählen und die Abfrage schreiben; <em>Tabellen und Spalten der Datenquelle</em> hilft bei den Namen. Testwerte eintragen und <em>Abfrage testen</em> (<kbd>Strg</kbd>+<kbd>Enter</kbd>); danach Spalten und Reihen über das Menü <em>Spalte</em> übernehmen.</li>
   <li><strong>Prüfen und ansehen.</strong> <em>Prüfen</em> zeigt, was für einen Lauf noch fehlt. In der <em>Folienvorschau</em> zeigt <em>Mit Daten</em> das Ergebnis eines Probelaufs. Formatregeln (z. B. negative Werte rot) und <a href="#pruefregeln">Prüfregeln</a> (z. B. „Kennzahlen zum Stichtag vorhanden“) ergänzen. <em>Speichern</em>.</li>
   <li><strong>Erzeugen.</strong> Seite <em>Start</em>: Präsentation wählen, Parameter setzen, <em>Präsentation erzeugen</em>. Warnungen im Protokoll prüfen, das Ergebnis öffnen, bei Bedarf als PDF speichern.</li>
-  <li><strong>Automatisieren.</strong> Mit <code>validate --queries</code> den Lauf auf der Kommandozeile prüfen und ihn dann in der Aufgabenplanung mit <code>stichtag=quartalsende(-1)</code> einrichten (siehe <a href="#planer">Geplante Läufe</a>). Mit einem <a href="#serienlauf">Serienlauf</a> entsteht ein Bericht je Fonds.</li>
+  <li><strong>Automatisieren.</strong> Mit <code>validate --queries</code> den Lauf auf der Kommandozeile prüfen und ihn dann in der Aufgabenplanung mit <code>asOfDate=endOfQuarter(-1)</code> einrichten (siehe <a href="#planer">Geplante Läufe</a>). Mit einem <a href="#serienlauf">Serienlauf</a> entsteht ein Bericht je Fonds.</li>
 </ol>
 <div class="callout"><strong>Tipp</strong><p>Bei Problemen hilft das Protokoll: Jede Zeile nennt Shape, Abfrage und Ursache; <a href="#meldungen">Meldungen und Fehlerbehebung</a> erklärt die häufigsten.</p></div>
 
@@ -530,7 +532,7 @@
 <p>Unbekannte Felder sind ein Fehler, damit Tippfehler wie <code>querry</code> sofort auffallen. Die Meldung nennt Zeile, Spalte und die erlaubten Felder.</p>
 
 <h3 id="datenquellen">Datenquellen</h3>
-<p>Alle Präsentationen nutzen dieselben Datenquellen. Unterstützt werden relationale Datenbanken über JDBC (Typ <code>jdbc</code>, Standard); Treiber für <strong>PostgreSQL</strong> und <strong>Oracle</strong> sind enthalten, <strong>H2</strong> für die Demo. Dazu kommen <a href="#dateien">Excel- und CSV-Dateien</a> (Typ <code>excel</code> bzw. <code>csv</code>), <a href="#rest">REST-Schnittstellen</a> mit JSON-Antworten (Typ <code>rest</code>) und <a href="#feste-werte">feste Werte</a> direkt in der Konfiguration (Typ <code>inline</code>). Abgefragt werden alle Arten gleich: mit SQL und Parametern wie <code>:stichtag</code>.</p>
+<p>Alle Präsentationen nutzen dieselben Datenquellen. Unterstützt werden relationale Datenbanken über JDBC (Typ <code>jdbc</code>, Standard); Treiber für <strong>PostgreSQL</strong> und <strong>Oracle</strong> sind enthalten, <strong>H2</strong> für die Demo. Dazu kommen <a href="#dateien">Excel- und CSV-Dateien</a> (Typ <code>excel</code> bzw. <code>csv</code>), <a href="#rest">REST-Schnittstellen</a> mit JSON-Antworten (Typ <code>rest</code>) und <a href="#feste-werte">feste Werte</a> direkt in der Konfiguration (Typ <code>inline</code>). Abgefragt werden alle Arten gleich: mit SQL und Parametern wie <code>:asOfDate</code>.</p>
 <!--@file datasources.json-->
 
 <div class="table-wrap"><table>
@@ -538,7 +540,7 @@
   <tr><td><code>id</code></td><td>ja</td><td>Eindeutige ID, auf die Bindings über <code>source</code> verweisen.</td></tr>
   <tr><td><code>description</code></td><td>nein</td><td>Beschreibung für Menschen.</td></tr>
   <tr><td><code>type</code></td><td>nein</td><td>Art der Datenquelle: <code>jdbc</code> (Standard) für eine Datenbank, <code>excel</code> bzw. <code>csv</code> für eine <a href="#dateien">Datei</a>, <code>rest</code> für eine <a href="#rest">REST-Schnittstelle</a> oder <code>inline</code> für <a href="#feste-werte">feste Werte</a>. In der Oberfläche: <em>Typ</em>.</td></tr>
-  <tr><td><code>jdbcUrl</code></td><td>bei <code>jdbc</code></td><td>JDBC-Adresse, z. B. <code>jdbc:postgresql://host:5432/db</code>, <code>jdbc:oracle:thin:@//host:1521/SERVICE</code>, <code>jdbc:sqlserver://host:1433;databaseName=db;encrypt=true</code> oder <code>jdbc:mariadb://host:3306/db</code> (auch für MySQL). Treiber für weitere Datenbanken (z. B. DB2) als JAR-Datei in den Ordner <code>treiber</code> neben der <code>datasources.json</code> legen; sie werden beim Start geladen. Ein Passwort in der URL (<code>password=</code>, <code>benutzer/passwort@</code>) wird abgelehnt. H2-Dateien dürfen relativ zur <code>datasources.json</code> angegeben werden, beginnend mit <code>./</code> oder <code>../</code>, z. B. <code>jdbc:h2:file:./datenbank/fonds</code>; ebenso <code>RUNSCRIPT FROM './daten.sql'</code>. So lässt sich das Arbeitsverzeichnis samt Datenbank auf einen anderen Rechner kopieren.</td></tr>
+  <tr><td><code>jdbcUrl</code></td><td>bei <code>jdbc</code></td><td>JDBC-Adresse, z. B. <code>jdbc:postgresql://host:5432/db</code>, <code>jdbc:oracle:thin:@//host:1521/SERVICE</code>, <code>jdbc:sqlserver://host:1433;databaseName=db;encrypt=true</code> oder <code>jdbc:mariadb://host:3306/db</code> (auch für MySQL). Treiber für weitere Datenbanken (z. B. DB2) als JAR-Datei in den Ordner <code>drivers</code> neben der <code>datasources.json</code> legen; sie werden beim Start geladen. Ein Passwort in der URL (<code>password=</code>, <code>benutzer/passwort@</code>) wird abgelehnt. H2-Dateien dürfen relativ zur <code>datasources.json</code> angegeben werden, beginnend mit <code>./</code> oder <code>../</code>, z. B. <code>jdbc:h2:file:./datenbank/fund</code>; ebenso <code>RUNSCRIPT FROM './daten.sql'</code>. So lässt sich das Arbeitsverzeichnis samt Datenbank auf einen anderen Rechner kopieren.</td></tr>
   <tr><td><code>user</code></td><td>nein</td><td>Benutzername (Datenbank bzw. REST-Anmeldung <code>basic</code>).</td></tr>
   <tr><td><code>passwordEnv</code></td><td>nein</td><td>Name der <strong>Umgebungsvariable</strong>, die das Passwort enthält. Das Passwort selbst steht nie in der Datei; ein Feld <code>password</code> wird abgelehnt.</td></tr>
   <tr><td><code>queryTimeoutSeconds</code></td><td>nein</td><td>Höchstdauer einer Abfrage und des Verbindungsaufbaus in Sekunden. Standard: 60.</td></tr>
@@ -553,13 +555,13 @@
 <p>Daten, die als Excel-Arbeitsmappe oder CSV-Export vorliegen, lassen sich direkt als Datenquelle verwenden. Wie <a href="#feste-werte">feste Werte</a> werden sie bei der ersten Abfrage eines Laufs in eine Datenbank im Speicher geladen und mit SQL abgefragt. Jeder Lauf liest die Datei neu, Änderungen wirken also sofort.</p>
 <pre class="code"><code>{ "id": "planung", "type": "excel", "file": { "path": "daten/planung.xlsx" } }
 { "id": "export",  "type": "csv",   "file": { "path": "daten/export.csv", "table": "volumen" } }</code></pre>
-<pre class="code"><code>SELECT ziel FROM ziele WHERE fonds = :fundId
+<pre class="code"><code>SELECT target FROM targets WHERE fund = :fundId
 SELECT SUM(volumen) AS summe FROM volumen</code></pre>
 <p><strong>Excel</strong> (<code>.xlsx</code>, <code>.xlsm</code>, <code>.xls</code>):</p>
 <ul>
   <li>Jedes Blatt ist eine Tabelle mit dem Namen des Blatts. Die erste nicht leere Zeile enthält die Spaltennamen, die Daten beginnen darunter; leere Zeilen werden übersprungen. Die Tabelle darf irgendwo im Blatt beginnen, z. B. bei B2.</li>
   <li>Jede <strong>Excel-Tabelle</strong> („Als Tabelle formatieren“) ist zusätzlich eine Tabelle mit ihrem Namen, ohne Ergebniszeile. Heißt sie wie ein Blatt, gilt die Excel-Tabelle. Excel-Tabellen sind der sicherste Weg, wenn ein Blatt außer den Daten noch Überschriften oder Notizen enthält.</li>
-  <li>Jeder <strong>benannte Bereich</strong> der Arbeitsmappe (<em>Formeln → Namens-Manager</em>, Bereich „Arbeitsmappe“) ist ebenfalls eine Tabelle mit seinem Namen: erste Zeile = Spaltennamen, darunter die Daten. Ganze Spalten wie <code>$A:$C</code> werden bis zur letzten belegten Zeile gelesen. Ein Name für eine <strong>einzelne Zelle</strong> (z. B. <code>Stichtag</code>) ergibt eine Zeile mit der Spalte <code>VALUE</code>: <code>SELECT value FROM stichtag</code>. Bei gleichen Namen gilt: Excel-Tabelle vor benanntem Bereich vor Blatt. Übersprungen (mit Vermerk im Log) werden Namen, die nur für ein Blatt gelten, Konstanten, mehrere Bereiche, Verweise auf <code>#BEZUG!</code> und dynamische Namen aus Formeln wie <code>BEREICH.VERSCHIEBEN</code>; für wachsende Bereiche eine Excel-Tabelle verwenden.</li>
+  <li>Jeder <strong>benannte Bereich</strong> der Arbeitsmappe (<em>Formeln → Namens-Manager</em>, Bereich „Arbeitsmappe“) ist ebenfalls eine Tabelle mit seinem Namen: erste Zeile = Spaltennamen, darunter die Daten. Ganze Spalten wie <code>$A:$C</code> werden bis zur letzten belegten Zeile gelesen. Ein Name für eine <strong>einzelne Zelle</strong> (z. B. <code>Stichtag</code>) ergibt eine Zeile mit der Spalte <code>VALUE</code>: <code>SELECT value FROM asOfDate</code>. Bei gleichen Namen gilt: Excel-Tabelle vor benanntem Bereich vor Blatt. Übersprungen (mit Vermerk im Log) werden Namen, die nur für ein Blatt gelten, Konstanten, mehrere Bereiche, Verweise auf <code>#BEZUG!</code> und dynamische Namen aus Formeln wie <code>BEREICH.VERSCHIEBEN</code>; für wachsende Bereiche eine Excel-Tabelle verwenden.</li>
   <li>Zahlen, Datumswerte, Texte und Wahrheitswerte behalten ihren Typ. Von Formeln gilt der Wert, den Excel zuletzt gespeichert hat; die App rechnet nicht neu.</li>
 </ul>
 <p><strong>CSV</strong>: eine Tabelle, erste Zeile = Spaltennamen, Felder optional in Anführungszeichen. Zahlen wie <code>1.234,5</code>, ganze Zahlen und Datumswerte wie <code>31.12.2026</code> oder <code>2026-12-31</code> werden erkannt, alles andere ist Text. Einstellungen in <code>file</code>:</p>
@@ -581,8 +583,8 @@ SELECT SUM(volumen) AS summe FROM volumen</code></pre>
     "baseUrl": "https://intern.example/api/v1",
     "auth": "bearer",
     "endpoints": {
-      "kpis":  { "path": "/funds/:fundId/kpis?asOf=:stichtag", "rowsPath": "data.items" },
-      "fonds": { "path": "/funds" }
+      "kpis":  { "path": "/funds/:fundId/kpis?asOf=:asOfDate", "rowsPath": "data.items" },
+      "fund": { "path": "/funds" }
     }
   },
   "passwordEnv": "PPT_KPI_TOKEN"
@@ -607,14 +609,14 @@ SELECT SUM(volumen) AS summe FROM volumen</code></pre>
 <p>Wer Dateien lieber direkt in SQL anspricht, z. B. viele CSV-Dateien auf einmal oder Parquet-Dateien aus einem Data Lake, kann <a href="https://duckdb.org/">DuckDB</a> als gewöhnliche JDBC-Datenquelle nutzen. Der Treiber gehört nicht zum Lieferumfang (rund 80 MB), sondern wird bei Bedarf ergänzt:</p>
 <ol>
   <li>Die JAR-Datei <code>duckdb_jdbc-&lt;Version&gt;.jar</code> von <a href="https://central.sonatype.com/artifact/org.duckdb/duckdb_jdbc">Maven Central</a> herunterladen. Sie enthält die Programmteile für Windows, Linux und macOS.</li>
-  <li>Die Datei in den Ordner <code>treiber</code> neben der <code>datasources.json</code> legen und die App neu starten.</li>
+  <li>Die Datei in den Ordner <code>drivers</code> neben der <code>datasources.json</code> legen und die App neu starten.</li>
   <li>Eine Datenquelle vom Typ <code>jdbc</code> anlegen:</li>
 </ol>
 <pre class="code"><code>{ "id": "duckdb", "jdbcUrl": "jdbc:duckdb:;autoinstall_known_extensions=false;autoload_known_extensions=false" }</code></pre>
-<pre class="code"><code>SELECT fonds, SUM(volumen) AS volumen
+<pre class="code"><code>SELECT fund, SUM(volumen) AS volumen
 FROM read_csv('C:/Daten/Exporte/*.csv')
-WHERE stichtag = :stichtag
-GROUP BY fonds
+WHERE asOfDate = :asOfDate
+GROUP BY fund
 
 SELECT * FROM read_parquet('C:/Daten/kennzahlen.parquet') WHERE fund_id = :fundId</code></pre>
 <ul>
@@ -626,16 +628,16 @@ SELECT * FROM read_parquet('C:/Daten/kennzahlen.parquet') WHERE fund_id = :fundI
 <h4 id="feste-werte">Feste Werte</h4>
 <p>Werte, die in keiner Datenbank stehen, z. B. Zielwerte, Schwellen oder Kommentare, lassen sich direkt in der <code>datasources.json</code> pflegen. Sie werden bei der ersten Abfrage in eine Datenbank im Speicher (H2) geladen und wie eine Datenbank mit SQL abgefragt, also auch mit Filtern, Verknüpfungen und Parametern:</p>
 <pre class="code"><code>{
-  "id": "ziele",
+  "id": "targets",
   "type": "inline",
   "tables": {
-    "ziele": {
-      "columns": ["fonds", "ziel", "stichtag"],
+    "targets": {
+      "columns": ["fund", "target", "asOfDate"],
       "rows": [["F001", 5.0, "2026-12-31"], ["F002", 4.2, "2026-12-31"]]
     }
   }
 }</code></pre>
-<pre class="code"><code>SELECT ziel FROM ziele WHERE fonds = :fundId</code></pre>
+<pre class="code"><code>SELECT target FROM targets WHERE fund = :fundId</code></pre>
 <ul>
   <li><strong>Werte:</strong> Zahl, Text, <code>true</code>/<code>false</code> oder <code>null</code>. Texte im Format <code>JJJJ-MM-TT</code> werden zu Datumswerten, wenn die ganze Spalte so aussieht. Spalten mit nur ganzen Zahlen werden ganze Zahlen, gemischte Spalten Text.</li>
   <li><strong>Namen:</strong> Tabellen- und Spaltennamen werden zu einfachen SQL-Namen: Großbuchstaben, Umlaute umschrieben, Wortgrenzen in CamelCase und andere Zeichen als <code>_</code>, z. B. wird aus <code>Ziele 2025</code> die Tabelle <code>ZIELE_2025</code> und aus <code>asOf</code> die Spalte <code>AS_OF</code>. In Abfragen ist die Groß-/Kleinschreibung egal. Spalten wie <code>value</code> oder <code>year</code> brauchen keine Anführungszeichen.</li>
@@ -650,33 +652,33 @@ SELECT * FROM read_parquet('C:/Daten/kennzahlen.parquet') WHERE fund_id = :fundI
   <li><strong>Ohne Passwort</strong>, z. B. bei Windows-Anmeldung an der Datenbank oder in der Demo.</li>
 </ol>
 <p>Umgebungsvariable setzen, z. B. unter Windows (PowerShell) bzw. Linux:</p>
-<pre class="code"><code>$env:PPT_FONDSDATEN_PASSWORD = "…"      # PowerShell
-export PPT_FONDSDATEN_PASSWORD="…"      # Linux/macOS</code></pre>
+<pre class="code"><code>$env:PPT_FUNDDATA_PASSWORD = "…"      # PowerShell
+export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
 
 <details>
   <summary>Demo-Datenquellen (<code>examples/datasources-demo.json</code>)</summary>
 <!--@file datasources-demo.json-->
-  <p>Die Demo nutzt zwei Arten von Datenquellen: <code>fondsdaten</code> ist eine H2-Datenbank im Speicher, in die H2 beim Verbinden das Skript <code>examples/beispiel-datenbank.sql</code> einspielt. <code>risiko</code> ist die Excel-Mappe <code>examples/beispiel-risiko.xlsx</code>, ein Export eines Risikosystems: Über den Daten steht eine Überschrift, deshalb fragen Tortendiagramm und Prüfregel die Excel-Tabelle <code>risk_allocation</code> ab, nicht das Blatt (siehe <a href="#dateien">Excel- und CSV-Dateien</a>).</p>
+  <p>Die Demo nutzt zwei Arten von Datenquellen: <code>funddata</code> ist eine H2-Datenbank im Speicher, in die H2 beim Verbinden das Skript <code>examples/sample-database.sql</code> einspielt. <code>risk</code> ist die Excel-Mappe <code>examples/sample-risk.xlsx</code>, ein Export eines Risikosystems: Über den Daten steht eine Überschrift, deshalb fragen Tortendiagramm und Prüfregel die Excel-Tabelle <code>risk_allocation</code> ab, nicht das Blatt (siehe <a href="#dateien">Excel- und CSV-Dateien</a>).</p>
 </details>
 
 <h3 id="praesentation">Präsentation</h3>
-<p>Eine Datei je Präsentation beschreibt Vorlage, Ausgabedatei, Laufparameter und Bindings. Das vollständige Beispiel aus <code>examples/monatsreport.json</code>:</p>
-<!--@file monatsreport.json-->
+<p>Eine Datei je Präsentation beschreibt Vorlage, Ausgabedatei, Laufparameter und Bindings. Das vollständige Beispiel aus <code>examples/monthly-report.json</code>:</p>
+<!--@file monthly-report.json-->
 
 <div class="table-wrap"><table>
   <tr><th>Feld</th><th>Pflicht</th><th>Bedeutung</th></tr>
   <tr><td><code>name</code></td><td>ja</td><td>Anzeigename, erscheint im Protokoll.</td></tr>
   <tr><td><code>template</code></td><td>ja</td><td>Pfad zur Vorlage (<code>.pptx</code> oder Entwurfsvorlage <code>.potx</code>). Relativ zur Konfigurationsdatei oder absolut. Aus einer <code>.potx</code> entsteht eine normale Präsentation.</td></tr>
-  <tr><td><code>output</code></td><td>ja</td><td>Muster für den Dateinamen der Ausgabe mit Platzhaltern, z. B. <code>Monatsreport_{fundId}_{stichtag}.pptx</code>. Datumswerte erscheinen als <code>2026-10-31</code>, damit Dateien sortierbar sind; ein Format ist möglich (<code>{stichtag:yyyyMM}</code>). Zeichen, die Windows in Dateinamen verbietet, werden durch <code>_</code> ersetzt. Muss auf <code>.pptx</code> enden.</td></tr>
+  <tr><td><code>output</code></td><td>ja</td><td>Muster für den Dateinamen der Ausgabe mit Platzhaltern, z. B. <code>MonthlyReport_{fundId}_{asOfDate}.pptx</code>. Datumswerte erscheinen als <code>2026-10-31</code>, damit Dateien sortierbar sind; ein Format ist möglich (<code>{asOfDate:yyyyMM}</code>). Zeichen, die Windows in Dateinamen verbietet, werden durch <code>_</code> ersetzt. Muss auf <code>.pptx</code> enden.</td></tr>
   <tr><td><code>parameters</code></td><td>nein</td><td>Laufparameter mit Typ, siehe <a href="#parameter">Laufparameter</a>.</td></tr>
-  <tr><td><code>defaults</code></td><td>nein</td><td>Vorschlagswerte der Laufparameter (Name → Wert, auch relativ wie <code>monatsende(-1)</code>), siehe <a href="#vorschlagswerte">Vorschlagswerte</a>.</td></tr>
+  <tr><td><code>defaults</code></td><td>nein</td><td>Vorschlagswerte der Laufparameter (Name → Wert, auch relativ wie <code>endOfMonth(-1)</code>), siehe <a href="#vorschlagswerte">Vorschlagswerte</a>.</td></tr>
   <tr><td><code>bindings</code></td><td>nein</td><td>Liste der <a href="#bindings">Bindings</a>.</td></tr>
   <tr><td><code>series</code></td><td>nein</td><td><a href="#serienlauf">Serienlauf</a>: eine Präsentation je Wert eines Parameters.</td></tr>
   <tr><td><code>locale</code></td><td>nein</td><td>Sprache und Land für Zahlen- und Datumsformate, z. B. <code>de-AT</code> oder <code>en-GB</code> (siehe <a href="#locale">Ländereinstellung</a>). Standard: <code>de-DE</code>.</td></tr>
   <tr><td><code>checks</code></td><td>nein</td><td><a href="#pruefregeln">Prüfregeln</a>, die vor den Bindings laufen.</td></tr>
-  <tr><td><code>properties</code></td><td>nein</td><td>Dokumenteigenschaften der Ausgabe mit Platzhaltern: <code>{ "title": "Monatsreport {fundId}", "author": "Reporting", "subject", "keywords", "category", "status", "custom": { "Stichtag": "{stichtag}" } }</code>. Sie erscheinen in PowerPoint unter Datei → Informationen und lassen sich z. B. in SharePoint oder einem DMS auswerten.</td></tr>
+  <tr><td><code>properties</code></td><td>nein</td><td>Dokumenteigenschaften der Ausgabe mit Platzhaltern: <code>{ "title": "Monatsreport {fundId}", "author": "Reporting", "subject", "keywords", "category", "status", "custom": { "Stichtag": "{asOfDate}" } }</code>. Sie erscheinen in PowerPoint unter Datei → Informationen und lassen sich z. B. in SharePoint oder einem DMS auswerten.</td></tr>
   <tr><td><code>markFinal</code></td><td>nein</td><td><code>true</code>: Ausgabe als abgeschlossen kennzeichnen; PowerPoint öffnet sie schreibgeschützt mit dem Hinweis „Als abgeschlossen gekennzeichnet“ (Status „Final“).</td></tr>
-  <tr><td><code>colors</code></td><td>nein</td><td>Eigene <a href="#ci-farben">CI-Farben</a> der Präsentation, gleicher Aufbau wie <code>farben.json</code> (<code>colors</code>, <code>palette</code>, <code>series</code>, <code>categories</code>). Ergänzen bzw. übersteuern die zentralen Farben.</td></tr>
+  <tr><td><code>colors</code></td><td>nein</td><td>Eigene <a href="#ci-farben">CI-Farben</a> der Präsentation, gleicher Aufbau wie <code>colors.json</code> (<code>colors</code>, <code>palette</code>, <code>series</code>, <code>categories</code>). Ergänzen bzw. übersteuern die zentralen Farben.</td></tr>
   <tr><td><code>protection</code></td><td>nein</td><td>Kennwortschutz der Ausgabe: <code>{ "passwordEnv": "PPT_REPORT_PASSWORD" }</code>. Das Kennwort kommt aus der Umgebungsvariable, nie aus der Konfiguration; fehlt sie, bricht der Lauf ab. Verschlüsselt wird wie mit „Mit Kennwort verschlüsseln“ in PowerPoint (AES-256). Eine PDF wird vorher aus der unverschlüsselten Fassung erzeugt und ist nicht geschützt.</td></tr>
   <tr><td><code>append</code></td><td>nein</td><td>Folien aus anderen Dateien, die am Ende angehängt werden: <code>[{ "file": "anhang/disclaimer.pptx", "slides": "1-2" }]</code> (Pfad relativ zur Konfiguration; <code>slides</code> wie <code>1-3,5</code>, leer = alle). Siehe <a href="#folie">Folie</a>.</td></tr>
 </table></div>
@@ -685,23 +687,24 @@ export PPT_FONDSDATEN_PASSWORD="…"      # Linux/macOS</code></pre>
 <p>Parameter werden bei jedem Lauf angegeben (z. B. Stichtag und Fonds). Sie stehen in allen Abfragen als <code>:name</code> und in allen Texten als <code>{name}</code> zur Verfügung.</p>
 <div class="table-wrap"><table>
   <tr><th>Typ</th><th>Eingabe</th><th>Hinweis</th></tr>
-  <tr><td><code>date</code></td><td><code>2026-10-31</code>, <code>31.10.2026</code> oder relativ, z. B. <code>monatsende(-1)</code></td><td>Ungültige Daten wie <code>31.02.2026</code> werden abgelehnt. In Abfragen als SQL-Datum gebunden.</td></tr>
+  <tr><td><code>date</code></td><td><code>2026-10-31</code>, <code>31.10.2026</code> oder relativ, z. B. <code>endOfMonth(-1)</code></td><td>Ungültige Daten wie <code>31.02.2026</code> werden abgelehnt. In Abfragen als SQL-Datum gebunden.</td></tr>
   <tr><td><code>string</code></td><td>beliebiger Text</td><td>Leerzeichen am Anfang und Ende werden entfernt.</td></tr>
   <tr><td><code>number</code></td><td><code>1234,5</code>, <code>1.234,5</code> oder <code>1234.5</code></td><td>Punkte mit drei folgenden Ziffern gelten als Tausendertrennzeichen (<code>1.234</code> = 1234). In Abfragen als Dezimalzahl gebunden.</td></tr>
 </table></div>
 <p id="relative-daten"><strong>Relative Datumsangaben</strong> werden beim Lauf ab dem heutigen Datum berechnet; damit brauchen <a href="#planer">geplante Läufe</a> kein festes Datum. Die Zahl in Klammern verschiebt um Tage (<code>heute</code>) bzw. Monate, Quartale oder Jahre; ohne Klammer gilt 0. Beispiele für einen Lauf am 18.11.2026:</p>
 <div class="table-wrap"><table>
   <tr><th>Eingabe</th><th>Bedeutung</th><th>Ergebnis</th></tr>
-  <tr><td><code>heute</code>, <code>heute(-1)</code></td><td>heute, gestern</td><td>18.11.2026, 17.11.2026</td></tr>
-  <tr><td><code>monatsanfang</code>, <code>monatsanfang(-1)</code></td><td>erster Tag des Monats bzw. Vormonats</td><td>01.11.2026, 01.10.2026</td></tr>
-  <tr><td><code>monatsende(-1)</code></td><td>letzter Tag des Vormonats (übliches Berichtsdatum)</td><td>31.10.2026</td></tr>
-  <tr><td><code>quartalsende(-1)</code></td><td>letzter Tag des Vorquartals</td><td>30.09.2026</td></tr>
-  <tr><td><code>jahresende(-1)</code></td><td>letzter Tag des Vorjahres</td><td>31.12.2025</td></tr>
+  <tr><td><code>today</code>, <code>today(-1)</code></td><td>heute, gestern</td><td>18.11.2026, 17.11.2026</td></tr>
+  <tr><td><code>startOfMonth</code>, <code>startOfMonth(-1)</code></td><td>erster Tag des Monats bzw. Vormonats</td><td>01.11.2026, 01.10.2026</td></tr>
+  <tr><td><code>endOfMonth(-1)</code></td><td>letzter Tag des Vormonats (übliches Berichtsdatum)</td><td>31.10.2026</td></tr>
+  <tr><td><code>endOfQuarter(-1)</code></td><td>letzter Tag des Vorquartals</td><td>30.09.2026</td></tr>
+  <tr><td><code>endOfYear(-1)</code></td><td>letzter Tag des Vorjahres</td><td>31.12.2025</td></tr>
 </table></div>
-<p>Das Protokoll zeigt Eingabe und Ergebnis, z. B. <code>monatsende(-1) = 31.10.2026</code>. In der Oberfläche lassen sich relative Angaben ebenfalls ins Datumsfeld tippen; sie werden sofort in das Datum umgerechnet.</p>
-<p id="vorschlagswerte"><strong>Vorschlagswerte:</strong> Unter <code>defaults</code> hat jeder Parameter auf Wunsch einen Vorschlagswert, gleiche Schreibweise wie die Eingabe. Er gilt beim Lauf, wenn kein Wert angegeben ist (Kommandozeile, Planer, Serienlauf), und füllt das Laufformular der Oberfläche vor. Dort gewinnt sonst der zuletzt verwendete Wert, ein relatives Datum wie <code>monatsende(-1)</code> aber immer, damit es mit der Zeit mitläuft. Im Editor steht der Vorschlagswert neben Name und Typ des Parameters.</p>
-<pre class="code"><code>"parameters": { "stichtag": "date", "periode_von": "date", "fonds": "string" },
-"defaults":   { "stichtag": "monatsende(-1)", "periode_von": "jahresende(-1)", "fonds": "E77" }</code></pre>
+<p>Groß- und Kleinschreibung spielt keine Rolle. Die früheren deutschen Namen <code>heute</code>, <code>monatsanfang</code>, <code>monatsende</code>, <code>quartalsende</code> und <code>jahresende</code> gelten weiterhin.</p>
+<p>Das Protokoll zeigt Eingabe und Ergebnis, z. B. <code>endOfMonth(-1) = 31.10.2026</code>. In der Oberfläche lassen sich relative Angaben ebenfalls ins Datumsfeld tippen; sie werden sofort in das Datum umgerechnet.</p>
+<p id="vorschlagswerte"><strong>Vorschlagswerte:</strong> Unter <code>defaults</code> hat jeder Parameter auf Wunsch einen Vorschlagswert, gleiche Schreibweise wie die Eingabe. Er gilt beim Lauf, wenn kein Wert angegeben ist (Kommandozeile, Planer, Serienlauf), und füllt das Laufformular der Oberfläche vor. Dort gewinnt sonst der zuletzt verwendete Wert, ein relatives Datum wie <code>endOfMonth(-1)</code> aber immer, damit es mit der Zeit mitläuft. Im Editor steht der Vorschlagswert neben Name und Typ des Parameters.</p>
+<pre class="code"><code>"parameters": { "asOfDate": "date", "periode_von": "date", "fund": "string" },
+"defaults":   { "asOfDate": "endOfMonth(-1)", "periode_von": "endOfYear(-1)", "fund": "E77" }</code></pre>
 
 <h3 id="pruefregeln">Prüfregeln</h3>
 <p>Prüfregeln sichern die Daten ab, bevor eine Präsentation entsteht, z. B. „Risikoallokation ergibt 100 %“ oder „Kennzahlen zum Stichtag sind geladen“. Jede Prüfung ist eine Abfrage, die <strong>Befunde</strong> liefert: Jede Ergebniszeile ist ein Befund, ohne Zeilen ist die Prüfung bestanden. Die Prüfungen laufen vor den Bindings, mit denselben Laufparametern.</p>
@@ -716,13 +719,13 @@ export PPT_FONDSDATEN_PASSWORD="…"      # Linux/macOS</code></pre>
 <pre class="code"><code>"checks": [
   {
     "name": "Risikoallokation ergibt 100 %",
-    "source": "risiko",
-    "query": "SELECT SUM(share) AS summe FROM risk_allocation WHERE fund_id = :fundId AND as_of = :stichtag HAVING ABS(SUM(share) - 1) &gt; 0.0001"
+    "source": "risk",
+    "query": "SELECT SUM(share) AS summe FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001"
   },
   {
     "name": "Kennzahlen zum Stichtag vorhanden",
-    "source": "fondsdaten",
-    "query": "SELECT :fundId AS fonds WHERE NOT EXISTS (SELECT 1 FROM fund_kpi WHERE fund_id = :fundId AND as_of = :stichtag)",
+    "source": "funddata",
+    "query": "SELECT :fundId AS fund WHERE NOT EXISTS (SELECT 1 FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate)",
     "blocking": true
   }
 ]</code></pre>
@@ -732,15 +735,15 @@ export PPT_FONDSDATEN_PASSWORD="…"      # Linux/macOS</code></pre>
 <p>Ein Serienlauf erzeugt aus einer Vorlage in einem Durchgang eine Präsentation je Wert eines Laufparameters, z. B. ein Deck je Fonds. Jeder Wert ist ein eigener Lauf mit eigener Präsentation und eigenem Protokoll; schlägt ein Wert fehl, laufen die übrigen weiter.</p>
 <pre class="code"><code>"series": {
   "parameter": "fundId",
-  "source": "fondsdaten",
+  "source": "funddata",
   "query": "SELECT fund_id FROM fund ORDER BY fund_id"
 }</code></pre>
 <div class="table-wrap"><table>
   <tr><th>Feld</th><th>Bedeutung</th></tr>
   <tr><td><code>parameter</code></td><td>Laufparameter, der durchlaufen wird. Er muss im Muster der Ausgabedatei vorkommen (z. B. <code>{fundId}</code>), sonst würden sich die Präsentationen gegenseitig überschreiben.</td></tr>
   <tr><td><code>source</code></td><td>Datenquelle der Werte-Abfrage.</td></tr>
-  <tr><td><code>query</code></td><td>Abfrage, deren erste Spalte die Werte liefert (doppelte und leere Werte entfallen, die Reihenfolge bleibt). Sie darf andere Laufparameter wie <code>:stichtag</code> verwenden, nicht aber den Serienparameter selbst.</td></tr>
-  <tr><td><code>queryFile</code></td><td>Statt <code>query</code>: Datei mit der Werte-Abfrage, relativ zur Präsentationskonfiguration, z. B. <code>"sql/fonds.sql"</code> (UTF-8). Fehlt sie, melden <em>Prüfen</em> und <code>validate</code> das vor dem Lauf.</td></tr>
+  <tr><td><code>query</code></td><td>Abfrage, deren erste Spalte die Werte liefert (doppelte und leere Werte entfallen, die Reihenfolge bleibt). Sie darf andere Laufparameter wie <code>:asOfDate</code> verwenden, nicht aber den Serienparameter selbst.</td></tr>
+  <tr><td><code>queryFile</code></td><td>Statt <code>query</code>: Datei mit der Werte-Abfrage, relativ zur Präsentationskonfiguration, z. B. <code>"sql/fund.sql"</code> (UTF-8). Fehlt sie, melden <em>Prüfen</em> und <code>validate</code> das vor dem Lauf.</td></tr>
   <tr><td><code>libraryQuery</code></td><td>Statt <code>query</code>: Werte-Abfrage aus der <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a>. Ihre Parameter kommen aus den übrigen Laufparametern.</td></tr>
   <tr><td><code>arguments</code></td><td>Nur mit <code>libraryQuery</code>: Zuordnung der Parameter, wie bei <a href="#bibliothek-verwenden">Bindings</a>.</td></tr>
   <tr><td><code>values</code></td><td>Alternativ zur Abfrage: feste Liste der Werte, z. B. <code>["F001", "F002"]</code>.</td></tr>
@@ -757,16 +760,16 @@ export PPT_FONDSDATEN_PASSWORD="…"      # Linux/macOS</code></pre>
 --            zum Stichtag, in der Reihenfolge des Factsheets.
 -- @desc.en   Monthly and year-to-date key figures (volatility, Sharpe ratio, max. drawdown …)
 --            as of the reporting date, in factsheet order.
--- @source    fondsdaten
+-- @source    funddata
 -- @tags      kennzahlen, factsheet
 -- @param  fundId    string  Fonds-ID | Fund ID
--- @param  stichtag  date    Stichtag | Reporting date
+-- @param  asOfDate  date    Stichtag | Reporting date
 -- @column label     string  Kennzahl | Key figure
 -- @column value_ytd number  Wert seit Jahresbeginn | Year-to-date value
 
 SELECT label, value_month, value_ytd
   FROM fund_kpi
- WHERE fund_id = :fundId AND as_of = :stichtag
+ WHERE fund_id = :fundId AND as_of = :asOfDate
  ORDER BY sort_order</code></pre>
 <div class="table-wrap"><table>
   <tr><th>Schlüssel</th><th>Pflicht</th><th>Bedeutung</th></tr>
@@ -774,14 +777,14 @@ SELECT label, value_month, value_ytd
   <tr><td><code>@desc.de</code>, <code>@desc.en</code></td><td>nein</td><td>Was die Abfrage liefert, wofür sie gedacht ist, Besonderheiten. Weitere Kommentarzeilen ohne <code>@</code> direkt darunter setzen die Beschreibung fort. <code>library check</code> warnt, wenn eine Sprache fehlt.</td></tr>
   <tr><td><code>@source</code></td><td>nein</td><td>Standard-Datenquelle (ID aus der <code>datasources.json</code>). Ein Binding mit eigener <code>source</code> überschreibt sie.</td></tr>
   <tr><td><code>@tags</code></td><td>nein</td><td>Schlagworte, durch Komma getrennt; für die Suche.</td></tr>
-  <tr><td><code>@param</code></td><td>je Parameter</td><td><code>name typ [= standard] Beschreibung | Description</code>. Typ wie bei <a href="#parameter">Laufparametern</a>: <code>date</code>, <code>string</code> oder <code>number</code>. Der Standardwert ist optional und wird wie eine Eingabe gelesen, z. B. <code>= 5</code> oder <code>= monatsende(-1)</code>; mit Leerzeichen in Anführungszeichen. Jedes <code>:name</code> im SQL braucht ein <code>@param</code> und umgekehrt.</td></tr>
+  <tr><td><code>@param</code></td><td>je Parameter</td><td><code>name typ [= standard] Beschreibung | Description</code>. Typ wie bei <a href="#parameter">Laufparametern</a>: <code>date</code>, <code>string</code> oder <code>number</code>. Der Standardwert ist optional und wird wie eine Eingabe gelesen, z. B. <code>= 5</code> oder <code>= endOfMonth(-1)</code>; mit Leerzeichen in Anführungszeichen. Jedes <code>:name</code> im SQL braucht ein <code>@param</code> und umgekehrt.</td></tr>
   <tr><td><code>@column</code></td><td>nein</td><td><code>name typ Beschreibung | Description</code>: Spalten des Ergebnisses, zur Information für alle, die die Abfrage verwenden. Die Oberfläche bietet sie in den Spalten-Auswahlen von Tabellen und Charts an, ohne die Abfrage auszuführen; nennt ein Binding eine Spalte, die hier fehlt, meldet die Prüfung (<code>validate</code>, <em>Prüfen</em>) einen Hinweis.</td></tr>
 </table></div>
 <p>Der Kopf endet an der ersten Zeile, die nicht mit <code>--</code> beginnt; eine Leerzeile trennt ihn von der Abfrage. Unbekannte Schlüssel sind ein Fehler. Für die Abfrage gelten dieselben Regeln wie überall: nur <code>SELECT</code> oder <code>WITH</code>, Parameter als <code>:name</code>.</p>
-<p><strong>ID einer Abfrage</strong> ist ihr Pfad in der Bibliothek ohne <code>.sql</code>, mit <code>/</code> getrennt: <code>bibliothek/fonds/kennzahlen.sql</code> hat die ID <code>fonds/kennzahlen</code>. Umbenennen oder Verschieben der Datei ändert also die ID.</p>
-<p><strong>Beispiel-Bibliothek:</strong> <code>examples/bibliothek</code> enthält 27 Abfragen auf die Beispieldatenbank (Datenquelle <code>fondsdaten</code>, in der Demo H2), geordnet nach <code>fonds/</code> (Stammdaten, Anteilsklassen, eine Anteilsklasse, Ampel, Mittelfluss, Volumen, Profil, Peergroup), <code>bestand/</code> (Positionen, Anlageklassen, Sektoren, Transaktionen), <code>wertentwicklung/</code> (seit Auflage, ein Jahr, Zeiträume, Monatsrenditen, Vergleich, Kursspanne, Beiträge), <code>anleihen/</code> und <code>risiko/</code> (Risikoklassen, Stresstests). Fast alle nehmen <code>fundId</code> und <code>stichtag</code>; <code>bestand/groesste-positionen</code> hat zusätzlich den optionalen Parameter <code>anzahl</code> (Standard 10). Die Demo der Oberfläche kopiert sie in ihr Arbeitsverzeichnis; sie eignen sich als Vorlage für eigene Abfragen.</p>
+<p><strong>ID einer Abfrage</strong> ist ihr Pfad in der Bibliothek ohne <code>.sql</code>, mit <code>/</code> getrennt: <code>library/funds/key-figures.sql</code> hat die ID <code>funds/key-figures</code>. Umbenennen oder Verschieben der Datei ändert also die ID.</p>
+<p><strong>Beispiel-Bibliothek:</strong> <code>examples/bibliothek</code> enthält 27 Abfragen auf die Beispieldatenbank (Datenquelle <code>funddata</code>, in der Demo H2), geordnet nach <code>fund/</code> (Stammdaten, Anteilsklassen, eine Anteilsklasse, Ampel, Mittelfluss, Volumen, Profil, Peergroup), <code>bestand/</code> (Positionen, Anlageklassen, Sektoren, Transaktionen), <code>wertentwicklung/</code> (seit Auflage, ein Jahr, Zeiträume, Monatsrenditen, Vergleich, Kursspanne, Beiträge), <code>anleihen/</code> und <code>risiko/</code> (Risikoklassen, Stresstests). Fast alle nehmen <code>fundId</code> und <code>asOfDate</code>; <code>holdings/top-positions</code> hat zusätzlich den optionalen Parameter <code>anzahl</code> (Standard 10). Die Demo der Oberfläche kopiert sie in ihr Arbeitsverzeichnis; sie eignen sich als Vorlage für eigene Abfragen.</p>
 
-<p id="bibliotheken"><strong>Mehrere Bibliotheken:</strong> Ohne weitere Angabe gibt es eine Bibliothek, den Ordner <code>bibliothek</code> neben der <code>datasources.json</code>. Weitere – z. B. eine zentrale Firmen-Bibliothek auf einem Netzlaufwerk und eine persönliche – stehen in <code>bibliotheken.json</code> neben der <code>datasources.json</code>:</p>
+<p id="bibliotheken"><strong>Mehrere Bibliotheken:</strong> Ohne weitere Angabe gibt es eine Bibliothek, den Ordner <code>library</code> neben der <code>datasources.json</code>. Weitere – z. B. eine zentrale Firmen-Bibliothek auf einem Netzlaufwerk und eine persönliche – stehen in <code>libraries.json</code> neben der <code>datasources.json</code>:</p>
 <pre class="code"><code>{
   "libraries": [
     { "id": "lokal", "path": "bibliothek" },
@@ -791,32 +794,32 @@ SELECT label, value_month, value_ytd
 }</code></pre>
 <div class="table-wrap"><table>
   <tr><th>Feld</th><th>Pflicht</th><th>Bedeutung</th></tr>
-  <tr><td><code>id</code></td><td>ja</td><td>Kurzname der Bibliothek (Buchstaben, Ziffern, <code>-</code>, <code>_</code>), Teil voll qualifizierter Verweise wie <code>firma:fonds/kennzahlen</code>.</td></tr>
-  <tr><td><code>path</code></td><td>ja</td><td>Ordner; relativ zur <code>bibliotheken.json</code> oder absolut, auch als UNC-Pfad. <code>%NAME%</code> und <code>${NAME}</code> werden durch Umgebungsvariablen ersetzt.</td></tr>
+  <tr><td><code>id</code></td><td>ja</td><td>Kurzname der Bibliothek (Buchstaben, Ziffern, <code>-</code>, <code>_</code>), Teil voll qualifizierter Verweise wie <code>firma:funds/key-figures</code>.</td></tr>
+  <tr><td><code>path</code></td><td>ja</td><td>Ordner; relativ zur <code>libraries.json</code> oder absolut, auch als UNC-Pfad. <code>%NAME%</code> und <code>${NAME}</code> werden durch Umgebungsvariablen ersetzt.</td></tr>
   <tr><td><code>readOnly</code></td><td>nein</td><td><code>true</code>: in der Oberfläche nicht bearbeitbar, z. B. für eine zentral gepflegte Bibliothek. Die Dateirechte auf dem Netzlaufwerk gelten zusätzlich.</td></tr>
   <tr><td><code>description</code></td><td>nein</td><td>Beschreibung für Menschen.</td></tr>
 </table></div>
-<p>Ein kurzer Verweis (<code>fonds/kennzahlen</code>) nimmt die erste Bibliothek der Liste, die die Abfrage enthält. Steht eine eigene Bibliothek vor der zentralen, kann sie einzelne Abfragen bewusst ersetzen; <code>library check</code> nennt solche verdeckten Abfragen. Ein voll qualifizierter Verweis (<code>firma:fonds/kennzahlen</code>) nimmt immer genau diese Bibliothek.</p>
+<p>Ein kurzer Verweis (<code>funds/key-figures</code>) nimmt die erste Bibliothek der Liste, die die Abfrage enthält. Steht eine eigene Bibliothek vor der zentralen, kann sie einzelne Abfragen bewusst ersetzen; <code>library check</code> nennt solche verdeckten Abfragen. Ein voll qualifizierter Verweis (<code>firma:funds/key-figures</code>) nimmt immer genau diese Bibliothek.</p>
 
 <p id="bibliothek-verwenden"><strong>Bibliotheks-Abfragen verwenden:</strong> Ein Binding (ebenso eine <a href="#pruefregeln">Prüfregel</a> oder der <a href="#serienlauf">Serienlauf</a>) verweist mit <code>libraryQuery</code> statt <code>query</code> auf die Abfrage. Die Parameter werden so zugeordnet, in dieser Reihenfolge:</p>
 <ol>
-  <li>Eintrag in <code>arguments</code>: <code>":name"</code> nimmt den Laufparameter <code>name</code> der Präsentation, jeder andere Text ist ein fester Wert im Typ des Parameters (z. B. <code>"rating"</code>, <code>"5"</code>, <code>"monatsende(-1)"</code>).</li>
+  <li>Eintrag in <code>arguments</code>: <code>":name"</code> nimmt den Laufparameter <code>name</code> der Präsentation, jeder andere Text ist ein fester Wert im Typ des Parameters (z. B. <code>"rating"</code>, <code>"5"</code>, <code>"endOfMonth(-1)"</code>).</li>
   <li>sonst ein gleichnamiger Laufparameter der Präsentation,</li>
   <li>sonst der Standardwert aus <code>@param</code>.</li>
 </ol>
-<pre class="code"><code>{ "shape": "txt_fondsname", "type": "text", "libraryQuery": "fonds/stammdaten" },
-{ "shape": "chart_seit_beginn", "type": "chart", "libraryQuery": "wertentwicklung/seit-auflage",
-  "arguments": { "fonds": ":fundId", "bis": ":stichtag" },
+<pre class="code"><code>{ "shape": "txt_fund_name", "type": "text", "libraryQuery": "funds/master-data" },
+{ "shape": "chart_since_inception", "type": "chart", "libraryQuery": "performance/since-inception",
+  "arguments": { "fund": ":fundId", "bis": ":asOfDate" },
   "mapping": { "category": "nav_date", "series": ["nav", "benchmark"] } },
-{ "shape": "chart_anleihen_rating", "type": "chart", "libraryQuery": "anleihen/aufteilung",
+{ "shape": "chart_bond_rating", "type": "chart", "libraryQuery": "bonds/breakdown",
   "arguments": { "dimension": "rating" },
   "mapping": { "category": "bucket", "series": ["share"] } }</code></pre>
 <p><em>Prüfen</em> und <code>validate</code> melden vor dem Lauf fehlende oder fehlerhafte Bibliotheks-Abfragen, Parameter ohne Wert und Typen, die nicht zusammenpassen (z. B. ein <code>string</code>-Parameter für einen <code>date</code>-Parameter der Bibliothek). Mit vervielfältigten Folien (<code>repeat</code>) prüft der Lauf die Zuordnung, weil dann Spalten der Zeile als Parameter dazukommen.</p>
 <p>Eine Bibliotheks-Abfrage erhält beim Lauf nur ihre eigenen Parameter. Nutzen mehrere Bindings dieselbe Abfrage mit denselben Werten, läuft sie nur einmal – auch auf vervielfältigten Folien.</p>
-<p><strong>Im Beispiel</strong> (<code>monatsreport.json</code>) holen die meisten Bindings ihre Daten aus der Beispiel-Bibliothek. <code>ampel_status</code>, <code>balken_quote</code> und <code>txt_quote</code> nutzen z. B. alle <code>fonds/status</code>, das deshalb nur einmal läuft. Auf den Folien je Anteilsklasse liefert <code>fonds/anteilsklassen</code> die Zeilen zum Vervielfältigen, und <code>fonds/anteilsklasse</code> erhält <code>share_class</code> aus der jeweiligen Zeile. Binding-spezifische Abfragen bleiben direkt im Binding, etwa die Top-/Flop-Positionen der Performance-Beiträge, die Folienregel <code>txt_warnung</code>, die Prüfregeln und die Werte des Serienlaufs; <code>tbl_kennzahlen</code> und <code>chart_performance</code> zeigen bewusst direkte Abfragen. <code>chart_risiko</code> und <code>tbl_stress</code> lesen die Bibliotheks-Abfrage mit eigener <code>source</code> aus dem Risikosystem.</p>
+<p><strong>Im Beispiel</strong> (<code>monthly-report.json</code>) holen die meisten Bindings ihre Daten aus der Beispiel-Bibliothek. <code>light_status</code>, <code>bar_ratio</code> und <code>txt_ratio</code> nutzen z. B. alle <code>funds/status</code>, das deshalb nur einmal läuft. Auf den Folien je Anteilsklasse liefert <code>funds/share-classes</code> die Zeilen zum Vervielfältigen, und <code>funds/share-class</code> erhält <code>share_class</code> aus der jeweiligen Zeile. Binding-spezifische Abfragen bleiben direkt im Binding, etwa die Top-/Flop-Positionen der Performance-Beiträge, die Folienregel <code>txt_warning</code>, die Prüfregeln und die Werte des Serienlaufs; <code>tbl_key_figures</code> und <code>chart_performance</code> zeigen bewusst direkte Abfragen. <code>chart_risk</code> und <code>tbl_stress</code> lesen die Bibliotheks-Abfrage mit eigener <code>source</code> aus dem Risikosystem.</p>
 
 <h3 id="formatversion">Formatversion und Aktualisierung</h3>
-<p>Jede Konfigurationsdatei (<code>datasources.json</code>, <code>farben.json</code>, <code>bibliotheken.json</code>, die Präsentationen in <code>praesentationen/</code>) beginnt mit <code>formatVersion</code>. Die Oberfläche schreibt das Feld beim Speichern selbst; von Hand muss es nicht gepflegt werden. Auch das <a href="#protokoll">Protokoll</a> trägt eine <code>formatVersion</code>.</p>
+<p>Jede Konfigurationsdatei (<code>datasources.json</code>, <code>colors.json</code>, <code>libraries.json</code>, die Präsentationen in <code>presentations/</code>) beginnt mit <code>formatVersion</code>. Die Oberfläche schreibt das Feld beim Speichern selbst; von Hand muss es nicht gepflegt werden. Auch das <a href="#protokoll">Protokoll</a> trägt eine <code>formatVersion</code>.</p>
 <ul>
   <li><strong>Ohne Feld:</strong> Dateien aus Versionen vor der Einführung gelten als Format 1 und werden unverändert gelesen. Beim nächsten Speichern kommt das Feld dazu.</li>
   <li><strong>Älteres Format:</strong> Ändert eine spätere Version das Dateiformat, stellt sie ältere Dateien beim Lesen selbst um; beim Speichern entsteht das neue Format. Vor einem Update deshalb das Arbeitsverzeichnis sichern.</li>
@@ -824,7 +827,7 @@ SELECT label, value_month, value_ytd
 </ul>
 <pre><code>{
   "formatVersion": 1,
-  "name": "Monatsreport Fonds",
+  "name": "Fund Monthly Report",
   ...
 }</code></pre>
 
@@ -840,14 +843,14 @@ SELECT label, value_month, value_ytd
   <tr><td><code>source</code></td><td>alle</td><td>ID der Datenquelle. Bei Text-Bindings ohne Abfrage weglassen.</td></tr>
   <tr><td><code>query</code></td><td>alle</td><td>SQL-Abfrage. Nur <code>SELECT</code> oder <code>WITH</code>. Parameter als <code>:name</code>; sie werden sicher gebunden, nie in den SQL-Text eingefügt.</td></tr>
   <tr><td><code>queryFile</code></td><td>alle</td><td>Statt <code>query</code>: Datei mit der Abfrage, relativ zur Präsentationskonfiguration, z. B. <code>"sql/kennzahlen.sql"</code> (UTF-8). Lange Abfragen lassen sich so mit einem SQL-Editor pflegen und in der Versionsverwaltung vergleichen. Das Protokoll enthält den Text der Abfrage.</td></tr>
-  <tr><td><code>libraryQuery</code></td><td>alle</td><td>Statt <code>query</code>/<code>queryFile</code>: Abfrage aus der <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a>, z. B. <code>"fonds/stammdaten"</code> oder voll qualifiziert <code>"firma:fonds/stammdaten"</code>. <code>source</code> darf dann fehlen, wenn die Bibliotheks-Abfrage eine Datenquelle nennt.</td></tr>
-  <tr><td><code>arguments</code></td><td>alle</td><td>Nur mit <code>libraryQuery</code>: Werte für die Parameter der Bibliotheks-Abfrage, z. B. <code>{ "fonds": ":fundId", "dimension": "rating" }</code>; siehe <a href="#bibliothek-verwenden">Bibliotheks-Abfragen verwenden</a>.</td></tr>
+  <tr><td><code>libraryQuery</code></td><td>alle</td><td>Statt <code>query</code>/<code>queryFile</code>: Abfrage aus der <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a>, z. B. <code>"funds/master-data"</code> oder voll qualifiziert <code>"firma:funds/master-data"</code>. <code>source</code> darf dann fehlen, wenn die Bibliotheks-Abfrage eine Datenquelle nennt.</td></tr>
+  <tr><td><code>arguments</code></td><td>alle</td><td>Nur mit <code>libraryQuery</code>: Werte für die Parameter der Bibliotheks-Abfrage, z. B. <code>{ "fund": ":fundId", "dimension": "rating" }</code>; siehe <a href="#bibliothek-verwenden">Bibliotheks-Abfragen verwenden</a>.</td></tr>
   <tr><td><code>mapping</code></td><td>chart</td><td><code>category</code>: Spalte der Kategorien; <code>series</code>: Spalten der Datenreihen. Alternativ lange Form mit <code>seriesColumn</code> (Spalte mit dem Reihennamen) und <code>valueColumn</code> (Spalte mit dem Wert), siehe <a href="#chart">Chart</a>. Dazu <code>size</code> (Blasengröße bei Blasendiagrammen) und <code>categoryGroup</code> (äußere Kategorienebene).</td></tr>
   <tr><td><code>columns</code></td><td>table</td><td>Spalten in Reihenfolge, optional mit Format (<code>"value_ytd:#,##0.00 %"</code>). Leer: alle Spalten des Ergebnisses.</td></tr>
   <tr><td><code>headerRows</code></td><td>table</td><td>Anzahl der Kopfzeilen der Vorlage, die erhalten bleiben. Standard: 1.</td></tr>
   <tr><td><code>rules</code></td><td>table</td><td>Bedingte Formatierung einzelner Zellen, z. B. <code>"value_month &lt; 0: color=C00000"</code>, siehe <a href="#regeln">Formatregeln</a>.</td></tr>
-  <tr><td><code>seriesColors</code></td><td>chart</td><td>Farbe je Reihenname (Farbname oder <code>RRGGBB</code>), z. B. <code>{ "Benchmark": "ci-grau" }</code>; siehe <a href="#ci-farben">CI-Farben</a>.</td></tr>
-  <tr><td><code>categoryColors</code></td><td>chart</td><td>Farbe je Kategorie bei Charts mit einer Reihe, z. B. <code>{ "Aktien": "ci-blau" }</code>; siehe <a href="#ci-farben">CI-Farben</a>.</td></tr>
+  <tr><td><code>seriesColors</code></td><td>chart</td><td>Farbe je Reihenname (Farbname oder <code>RRGGBB</code>), z. B. <code>{ "Benchmark": "ci-gray" }</code>; siehe <a href="#ci-farben">CI-Farben</a>.</td></tr>
+  <tr><td><code>categoryColors</code></td><td>chart</td><td>Farbe je Kategorie bei Charts mit einer Reihe, z. B. <code>{ "Equities": "ci-blue" }</code>; siehe <a href="#ci-farben">CI-Farben</a>.</td></tr>
   <tr><td><code>mode</code></td><td>slide</td><td><code>remove</code> (Standard), <code>hide</code>, <code>repeat</code> oder <code>move</code>; siehe <a href="#folie">Folie</a>.</td></tr>
   <tr><td><code>target</code></td><td>text</td><td><code>shape</code> (Standard) oder <code>notes</code>: Platzhalter in den Sprechernotizen der Folie ersetzen.</td></tr>
   <tr><td><code>rows</code></td><td>text</td><td><code>first</code> (Standard: erste Zeile) oder <code>paragraphs</code>: jeder Absatz mit einem Spalten-Platzhalter wird je Ergebniszeile wiederholt (Aufzählung).</td></tr>
@@ -858,7 +861,7 @@ SELECT label, value_month, value_ytd
   <tr><td><code>dynamicColumns</code></td><td>table</td><td><code>true</code>: Spalten nach dem Ergebnis ergänzen oder entfernen, Kopfzeile aus den Spaltennamen.</td></tr>
   <tr><td><code>mergeColumns</code></td><td>table</td><td>Spalten, in denen gleiche Werte untereinander zu einer Zelle verbunden werden, z. B. <code>["asset_class"]</code>.</td></tr>
   <tr><td><code>footerRows</code></td><td>table</td><td>Letzte Zeilen der Vorlage, die als Fußzeilen (z. B. Summe) unten bleiben; <code>{spalte}</code> darin ist die Summe der Spalte.</td></tr>
-  <tr><td><code>rowsPerSlide</code></td><td>table</td><td>Höchstens so viele Zeilen je Folie; weitere Zeilen auf Kopien der Folie (Folgefolien) mit <code>{seite}</code>/<code>{seiten}</code>. In der Oberfläche: <em>Zeilen je Folie</em>.</td></tr>
+  <tr><td><code>rowsPerSlide</code></td><td>table</td><td>Höchstens so viele Zeilen je Folie; weitere Zeilen auf Kopien der Folie (Folgefolien) mit <code>{page}</code>/<code>{pages}</code>. In der Oberfläche: <em>Zeilen je Folie</em>.</td></tr>
   <tr><td><code>axis</code></td><td>chart</td><td>Werteachse: <code>scale</code> (<code>template</code>, <code>fixed</code>, <code>auto</code>, <code>data</code>), <code>min</code>, <code>max</code>, <code>majorUnit</code>, <code>format</code>, bei <code>data</code> zusätzlich <code>padding</code>, <code>paddingOf</code>, <code>includeZero</code> (siehe <a href="#skalierung">Skalierung der Werteachse</a>); fehlende Angaben bleiben wie in der Vorlage.</td></tr>
   <tr><td><code>dataLabels</code></td><td>chart</td><td>Datenbeschriftungen: <code>value</code>, <code>percent</code>, <code>category</code> (Kategorie und Wert) oder <code>none</code>; ohne Angabe wie in der Vorlage.</td></tr>
   <tr><td><code>numberFormat</code></td><td>chart</td><td>Zahlenformat der Werte und Beschriftungen im Excel-Format, z. B. <code>#,##0.0</code> oder <code>0.0 %</code>.</td></tr>
@@ -866,14 +869,14 @@ SELECT label, value_month, value_ytd
 </table></div>
 
 <h3 id="text">Text</h3>
-<p>Ersetzt Platzhalter in einem Textfeld, in allen Zellen einer Tabelle oder im Titel und den Achsentiteln eines Charts. Ein Platzhalter ist <code>{name}</code> oder mit Format <code>{name:format}</code>, z. B. <code>{stichtag:d. MMMM yyyy}</code> → „31. Oktober 2026“. Nach <code>|</code> steht der Text für leere Werte: <code>{rendite_pa:0.00%|-}</code> schreibt „-“, wenn der Wert fehlt. Das gilt auch für Spaltenformate von Tabellen (<code>"duration:0.00|-"</code>).</p>
+<p>Ersetzt Platzhalter in einem Textfeld, in allen Zellen einer Tabelle oder im Titel und den Achsentiteln eines Charts. Ein Platzhalter ist <code>{name}</code> oder mit Format <code>{name:format}</code>, z. B. <code>{asOfDate:d. MMMM yyyy}</code> → „31. Oktober 2026“. Nach <code>|</code> steht der Text für leere Werte: <code>{rendite_pa:0.00%|-}</code> schreibt „-“, wenn der Wert fehlt. Das gilt auch für Spaltenformate von Tabellen (<code>"duration:0.00|-"</code>).</p>
 <ul>
   <li><strong>Herkunft der Werte:</strong> zuerst eine Spalte der <em>ersten Ergebniszeile</em> (Groß-/Kleinschreibung egal), sonst ein Laufparameter. Gibt es beides, gewinnt die Spalte.</li>
   <li><strong>Ohne Abfrage:</strong> <code>source</code> und <code>query</code> weglassen, dann stehen nur die Laufparameter zur Verfügung.</li>
-  <li><strong>Mehrere Zeilen als Aufzählung:</strong> Mit <code>"rows": "paragraphs"</code> wird jeder Absatz, der einen Platzhalter mit einer Spalte der Abfrage enthält, je Ergebniszeile wiederholt – mit Aufzählungszeichen und Einzug der Vorlage. Andere Absätze (z. B. eine Überschrift mit <code>{stichtag}</code>) bleiben einmal. Ohne Zeilen fallen die Absätze weg.</li>
+  <li><strong>Mehrere Zeilen als Aufzählung:</strong> Mit <code>"rows": "paragraphs"</code> wird jeder Absatz, der einen Platzhalter mit einer Spalte der Abfrage enthält, je Ergebniszeile wiederholt – mit Aufzählungszeichen und Einzug der Vorlage. Andere Absätze (z. B. eine Überschrift mit <code>{asOfDate}</code>) bleiben einmal. Ohne Zeilen fallen die Absätze weg.</li>
   <li><strong>Zeilenumbrüche:</strong> Enthält ein Wert Zeilenumbrüche, werden daraus Zeilenumbrüche im Text.</li>
   <li><strong>Links:</strong> <code>"links": { "fund_name": "factsheet_url" }</code> verlinkt den eingesetzten Wert mit der Adresse aus der Spalte derselben Zeile.</li>
-  <li><strong>Regeln:</strong> <code>rules</code> wie bei Tabellen färben das ganze Textfeld nach der ersten Zeile, z. B. <code>"perf &lt; 0: color=ci-rot"</code>; <code>fill</code> färbt die Form.</li>
+  <li><strong>Regeln:</strong> <code>rules</code> wie bei Tabellen färben das ganze Textfeld nach der ersten Zeile, z. B. <code>"perf &lt; 0: color=ci-red"</code>; <code>fill</code> färbt die Form.</li>
   <li><strong>Sprechernotizen:</strong> Mit <code>"target": "notes"</code> ersetzt das Binding die Platzhalter in den Notizen der Folie(n), auf denen das Shape liegt, statt im Shape selbst – z. B. Hinweise für den Vortrag mit aktuellen Zahlen.</li>
   <li><strong>SmartArt:</strong> Platzhalter in SmartArt-Grafiken werden ebenfalls ersetzt – im Datenmodell und in der gespeicherten Zeichnung, damit die Änderung sichtbar bleibt, auch wenn PowerPoint die Grafik neu anordnet.</li>
   <li><strong>Formatierung:</strong> Der Wert übernimmt die Formatierung des Textstücks, in dem der Platzhalter beginnt. Auch Platzhalter, die PowerPoint intern in mehrere Stücke zerlegt hat, werden erkannt.</li>
@@ -881,12 +884,12 @@ SELECT label, value_month, value_ytd
   <li>Ein Platzhalter ohne Wert bleibt sichtbar stehen und erzeugt eine Warnung.</li>
 </ul>
 <pre class="code"><code>{
-  "shape": "txt_fondsname",
+  "shape": "txt_fund_name",
   "type": "text",
-  "source": "fondsdaten",
+  "source": "funddata",
   "query": "SELECT fund_name, currency FROM fund WHERE fund_id = :fundId"
 }</code></pre>
-<p>Text in der Vorlage: <code>{fund_name} ({currency})</code> → Ergebnis: „Global Equity Fonds (EUR)“.</p>
+<p>Text in der Vorlage: <code>{fund_name} ({currency})</code> → Ergebnis: „Global Equity Fund (EUR)“.</p>
 
 <h3 id="tabelle">Tabelle</h3>
 <p>Schreibt das Abfrageergebnis zeilenweise in eine Tabelle.</p>
@@ -896,17 +899,17 @@ SELECT label, value_month, value_ytd
   <li><strong>Mehr Ergebniszeilen</strong> als Datenzeilen in der Vorlage: Die letzte Datenzeile wird mit Format kopiert. <strong>Weniger:</strong> Überzählige Zeilen werden entfernt. Beides erzeugt eine Warnung, weil das Layout geprüft werden sollte. Die Höhe des Tabellenrahmens wird angepasst.</li>
   <li>Abweichende Spaltenzahl erzeugt eine Warnung; überzählige Spalten werden nicht geschrieben, fehlende Zellen bleiben leer.</li>
   <li>Unter den Kopfzeilen muss mindestens eine Datenzeile als Formatvorlage stehen.</li>
-  <li><strong>Fußzeilen:</strong> <code>"footerRows": 1</code> hält die letzte Zeile der Vorlage (z. B. „Summe“) unter den Daten. Platzhalter darin: <code>{spalte}</code> ist die Summe der Spalte über alle Zeilen, <code>{anzahl}</code> die Zeilenzahl, dazu die Laufparameter; Formate wie <code>{value_month:#,##0.00 %}</code> gelten.</li>
+  <li><strong>Fußzeilen:</strong> <code>"footerRows": 1</code> hält die letzte Zeile der Vorlage (z. B. „Summe“) unter den Daten. Platzhalter darin: <code>{spalte}</code> ist die Summe der Spalte über alle Zeilen, <code>{count}</code> die Zeilenzahl (früher <code>{anzahl}</code>, gilt weiterhin), dazu die Laufparameter; Formate wie <code>{value_month:#,##0.00 %}</code> gelten.</li>
   <li><strong>Spalten nach dem Ergebnis:</strong> <code>"dynamicColumns": true</code> legt so viele Spalten an, wie das Ergebnis hat (Kopie der letzten Spalte, Gesamtbreite bleibt), und schreibt die Spaltennamen in die (letzte) Kopfzeile – praktisch bei wechselnden Fonds oder Monaten als Spalten.</li>
   <li><strong>Zellen verbinden:</strong> <code>"mergeColumns": ["asset_class"]</code> verbindet gleiche Werte untereinander zu einer Zelle (Gruppen wie in Excel).</li>
   <li><strong>Ganze Zeilen nach einer nicht angezeigten Spalte:</strong> Eine Regel mit <code>row</code> darf jede Spalte des Abfrageergebnisses prüfen, auch eine, die nicht in der Tabelle steht, z. B. <code>"ebene = 0: bold, row"</code> für Haupt- und Unterzeilen.</li>
-  <li><strong>Folgefolien:</strong> <code>"rowsPerSlide": 28</code> schreibt höchstens 28 Zeilen auf die Folie; weitere Zeilen kommen auf Kopien der Folie direkt dahinter (Kopf- und Fußzeilen der Tabelle sowie alle anderen Shapes werden mitkopiert). Die Abfrage läuft einmal. Auf jeder dieser Folien gibt es die Parameter <code>{seite}</code> und <code>{seiten}</code>, z. B. für den Titel „Transaktionen ({seite}/{seiten})“ (Titel als Text-Binding ohne Abfrage). Die Vorlagentabelle hat am besten so viele Datenzeilen wie <code>rowsPerSlide</code>; Abweichungen der Zeilenzahl ergeben hier keine Warnung.</li>
+  <li><strong>Folgefolien:</strong> <code>"rowsPerSlide": 28</code> schreibt höchstens 28 Zeilen auf die Folie; weitere Zeilen kommen auf Kopien der Folie direkt dahinter (Kopf- und Fußzeilen der Tabelle sowie alle anderen Shapes werden mitkopiert). Die Abfrage läuft einmal. Auf jeder dieser Folien gibt es die Parameter <code>{page}</code> und <code>{pages}</code> (die früheren Namen <code>{seite}</code>/<code>{seiten}</code> gelten weiterhin), z. B. für den Titel „Transaktionen ({page}/{pages})“ (Titel als Text-Binding ohne Abfrage). Die Vorlagentabelle hat am besten so viele Datenzeilen wie <code>rowsPerSlide</code>; Abweichungen der Zeilenzahl ergeben hier keine Warnung.</li>
 </ul>
 <pre class="code"><code>{
-  "shape": "tbl_kennzahlen",
+  "shape": "tbl_key_figures",
   "type": "table",
-  "source": "fondsdaten",
-  "query": "SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :stichtag ORDER BY sort_order",
+  "source": "funddata",
+  "query": "SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY sort_order",
   "columns": ["label", "value_month:#,##0.00 %", "value_ytd:#,##0.00 %"],
   "headerRows": 1,
   "rules": ["value_month &lt; 0: color=C00000", "value_ytd &lt; 0: color=C00000"]
@@ -917,12 +920,12 @@ SELECT label, value_month, value_ytd
 <ul>
   <li><strong>Spalte:</strong> eine Spalte des Abfrageergebnisses, die in der Tabelle angezeigt wird. Formatiert wird ihre Zelle.</li>
   <li><strong>Vergleich:</strong> <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>=</code>, <code>!=</code> (auch <code>&lt;&gt;</code>). Zahlen werden als Zahl verglichen (<code>0,05</code> oder <code>0.05</code>), alles andere als Text ohne Beachtung der Groß-/Kleinschreibung; Text darf in <code>'…'</code> stehen. Verglichen wird der Wert aus der Datenbank, nicht der formatierte Text (bei Prozentformaten also <code>0.05</code> für 5 %). Leere Werte erfüllen keinen Vergleich.</li>
-  <li><strong>Formate:</strong> <code>color=RRGGBB</code> (Schriftfarbe), <code>fill=RRGGBB</code> (Hintergrund der Zelle), <code>bold</code> (fett), <code>italic</code> (kursiv), <code>row</code> (ganze Zeile statt nur der Zelle). Statt <code>RRGGBB</code> geht auch ein Farbname aus der <a href="#ci-farben"><code>farben.json</code></a>, z. B. <code>color=ci-rot</code>. Treffen mehrere Regeln zu, gewinnt bei Farben die spätere.</li>
+  <li><strong>Formate:</strong> <code>color=RRGGBB</code> (Schriftfarbe), <code>fill=RRGGBB</code> (Hintergrund der Zelle), <code>bold</code> (fett), <code>italic</code> (kursiv), <code>row</code> (ganze Zeile statt nur der Zelle). Statt <code>RRGGBB</code> geht auch ein Farbname aus der <a href="#ci-farben"><code>colors.json</code></a>, z. B. <code>color=ci-red</code>. Treffen mehrere Regeln zu, gewinnt bei Farben die spätere.</li>
 </ul>
 <pre class="code"><code>"rules": [
   "value_month &lt; 0: color=C00000",
-  "risk_class = 'Hoch': fill=FFC7CE, color=9C0006, bold",
-  "risk_class = 'Mittel': fill=FFEB9C"
+  "risk_class = 'High': fill=FFC7CE, color=9C0006, bold",
+  "risk_class = 'Medium': fill=FFEB9C"
 ]</code></pre>
 
 <h3 id="chart">Chart</h3>
@@ -944,8 +947,8 @@ SELECT label, value_month, value_ytd
 <pre class="code"><code>{
   "shape": "chart_performance",
   "type": "chart",
-  "source": "fondsdaten",
-  "query": "SELECT nav_date, nav, benchmark FROM fund_performance WHERE fund_id = :fundId AND nav_date &lt;= :stichtag ORDER BY nav_date",
+  "source": "funddata",
+  "query": "SELECT nav_date, nav, benchmark FROM fund_performance WHERE fund_id = :fundId AND nav_date &lt;= :asOfDate ORDER BY nav_date",
   "mapping": { "category": "nav_date", "series": ["nav", "benchmark"] },
   "axis": { "scale": "data", "format": "0" }
 }</code></pre>
@@ -969,10 +972,10 @@ SELECT label, value_month, value_ytd
 <pre class="code"><code>"axis": { "scale": "data", "padding": 0.05, "paddingOf": "value", "includeZero": false, "format": "0.0" }</code></pre>
 <p><strong>Lange Form:</strong> Liefert die Abfrage eine Zeile je Kategorie und Reihe (z. B. Monat, Fonds, Wert), stehen statt <code>series</code> die Felder <code>seriesColumn</code> und <code>valueColumn</code>. Die Reihen entstehen dann aus den Daten, in der Reihenfolge ihres ersten Auftretens, und heißen wie die Werte in <code>seriesColumn</code>. Die Vorlage braucht nur eine Reihe als Formatvorlage; fehlende Reihen werden ergänzt, überzählige ohne Warnung entfernt. Fehlt eine Kombination aus Kategorie und Reihe, bleibt eine Lücke; kommt sie doppelt vor, schlägt das Binding fehl.</p>
 <pre class="code"><code>{
-  "shape": "chart_vergleich",
+  "shape": "chart_comparison",
   "type": "chart",
-  "source": "fondsdaten",
-  "query": "SELECT nav_date, fund_id, nav FROM fund_performance WHERE nav_date &lt;= :stichtag ORDER BY nav_date, fund_id",
+  "source": "funddata",
+  "query": "SELECT nav_date, fund_id, nav FROM fund_performance WHERE nav_date &lt;= :asOfDate ORDER BY nav_date, fund_id",
   "mapping": { "category": "nav_date", "seriesColumn": "fund_id", "valueColumn": "nav" }
 }</code></pre>
 
@@ -981,7 +984,7 @@ SELECT label, value_month, value_ytd
 <pre class="code"><code>WITH beitrag AS (
   SELECT asset_class AS kategorie, SUM(contribution) AS betrag
   FROM fund_contribution
-  WHERE fund_id = :fundId AND as_of = :stichtag
+  WHERE fund_id = :fundId AND as_of = :asOfDate
   GROUP BY asset_class
 ), schritte AS (
   SELECT kategorie, betrag,
@@ -1002,16 +1005,16 @@ ORDER BY reihenfolge</code></pre>
 <pre class="code"><code>"mapping": { "category": "kategorie", "series": ["basis", "zuwachs", "rueckgang"] }</code></pre>
 <p>Die Formel für <code>basis</code> setzt voraus, dass die laufende Summe nicht unter null fällt; kreuzt der Wasserfall die Nulllinie, die Basis-Reihe weglassen oder die Darstellung anders wählen. <code>LEAST</code>, <code>GREATEST</code> und Fensterfunktionen (<code>OVER</code>) gibt es in PostgreSQL, Oracle, H2 und MariaDB/MySQL; unter SQL Server stattdessen <code>CASE WHEN … THEN … ELSE … END</code> schreiben.</p>
 <h4 id="ci-farben">CI-Farben</h4>
-<p>Damit Charts die Farben des Corporate Designs zeigen, auch wenn Reihen aus den Daten entstehen, gibt es die Datei <code>farben.json</code> neben der <code>datasources.json</code> (im Arbeitsverzeichnis der Oberfläche bzw. neben der mit <code>-d</code> angegebenen Datei). Sie gilt für alle Präsentationen und lässt sich auf der Seite <a href="#ui-farben">Farben</a> bearbeiten:</p>
-<!--@file farben.json-->
+<p>Damit Charts die Farben des Corporate Designs zeigen, auch wenn Reihen aus den Daten entstehen, gibt es die Datei <code>colors.json</code> neben der <code>datasources.json</code> (im Arbeitsverzeichnis der Oberfläche bzw. neben der mit <code>-d</code> angegebenen Datei). Sie gilt für alle Präsentationen und lässt sich auf der Seite <a href="#ui-farben">Farben</a> bearbeiten:</p>
+<!--@file colors.json-->
 <ul>
-  <li><code>colors</code>: benannte Farben als <code>RRGGBB</code>. Die Namen (Buchstaben, Ziffern, <code>-</code>, <code>_</code>) können überall statt eines Farbwerts stehen, auch in <a href="#regeln">Formatregeln</a> (<code>color=ci-rot</code>).</li>
-  <li><code>palette</code>: Farben für Reihen, die beim Lauf neu hinzukommen, nach ihrer Position im Chart (die dritte Reihe bekommt die dritte Farbe). Fehlt die Palette, gelten alle <code>colors</code> in ihrer Reihenfolge; ohne <code>farben.json</code> nimmt PowerPoint die Akzentfarben des Designs der Vorlage.</li>
+  <li><code>colors</code>: benannte Farben als <code>RRGGBB</code>. Die Namen (Buchstaben, Ziffern, <code>-</code>, <code>_</code>) können überall statt eines Farbwerts stehen, auch in <a href="#regeln">Formatregeln</a> (<code>color=ci-red</code>).</li>
+  <li><code>palette</code>: Farben für Reihen, die beim Lauf neu hinzukommen, nach ihrer Position im Chart (die dritte Reihe bekommt die dritte Farbe). Fehlt die Palette, gelten alle <code>colors</code> in ihrer Reihenfolge; ohne <code>colors.json</code> nimmt PowerPoint die Akzentfarben des Designs der Vorlage.</li>
   <li><code>series</code>: feste Farbe je Reihenname, in jedem Chart und jeder Präsentation; z. B. bleibt die Benchmark immer grau, und in der <a href="#chart">langen Form</a> hat derselbe Fonds überall dieselbe Farbe. Gilt auch für Reihen, die in der Vorlage schon eingefärbt sind.</li>
   <li><code>categories</code>: feste Farbe je Kategorie für Charts mit einer Reihe (Torte, Ring, Balken), z. B. je Anlage- oder Risikoklasse, unabhängig von Reihenfolge und Anzahl.</li>
 </ul>
-<p><strong>Je Präsentation</strong> ergänzen bzw. übersteuern die Angaben unter <code>colors</code> der Präsentation (Reiter <a href="#praesentation-farben">Farben</a>) die <code>farben.json</code>: benannte Farben und feste Farben je Reihe oder Kategorie werden zusammengeführt (bei gleichem Namen gilt die Präsentation), eine eigene Palette ersetzt die zentrale. Vorrang hat damit: Binding, dann Präsentation, dann <code>farben.json</code>.</p>
-<p>Pro Chart-Binding ergänzen bzw. übersteuern <code>seriesColors</code> und <code>categoryColors</code> die Angaben aus <code>farben.json</code>, z. B. <code>"seriesColors": { "F001": "ci-blau", "Benchmark": "8C8C8C" }</code>. Namen von Reihen und Kategorien werden ohne Beachtung der Groß-/Kleinschreibung verglichen. Reihen ohne Eintrag behalten die Formatierung der Vorlage. Bei Linien-, Punkt- und Netzdiagrammen wird die Linie (und die Markierung) eingefärbt, sonst die Füllung; Linienstärke und Strichart bleiben. Das Protokoll nennt, wie viele Reihen und Datenpunkte eingefärbt wurden. Ein unbekannter Farbname lässt das Binding fehlschlagen; <code>validate</code> und <em>Prüfen</em> melden ihn vorher.</p>
+<p><strong>Je Präsentation</strong> ergänzen bzw. übersteuern die Angaben unter <code>colors</code> der Präsentation (Reiter <a href="#praesentation-farben">Farben</a>) die <code>colors.json</code>: benannte Farben und feste Farben je Reihe oder Kategorie werden zusammengeführt (bei gleichem Namen gilt die Präsentation), eine eigene Palette ersetzt die zentrale. Vorrang hat damit: Binding, dann Präsentation, dann <code>colors.json</code>.</p>
+<p>Pro Chart-Binding ergänzen bzw. übersteuern <code>seriesColors</code> und <code>categoryColors</code> die Angaben aus <code>colors.json</code>, z. B. <code>"seriesColors": { "F001": "ci-blue", "Benchmark": "8C8C8C" }</code>. Namen von Reihen und Kategorien werden ohne Beachtung der Groß-/Kleinschreibung verglichen. Reihen ohne Eintrag behalten die Formatierung der Vorlage. Bei Linien-, Punkt- und Netzdiagrammen wird die Linie (und die Markierung) eingefärbt, sonst die Füllung; Linienstärke und Strichart bleiben. Das Protokoll nennt, wie viele Reihen und Datenpunkte eingefärbt wurden. Ein unbekannter Farbname lässt das Binding fehlschlagen; <code>validate</code> und <em>Prüfen</em> melden ihn vorher.</p>
 
 <h3 id="folie">Folie (entfernen, ausblenden, vervielfältigen, verschieben)</h3>
 <p>Ein <code>slide</code>-Binding entscheidet über die Folie, auf der das Shape liegt (bei mehreren Shapes gleichen Namens über alle diese Folien). Was passiert, legt <code>mode</code> fest:</p>
@@ -1021,36 +1024,36 @@ ORDER BY reihenfolge</code></pre>
   <li><code>repeat</code>: eine Folie je Ergebniszeile, direkt hintereinander – z. B. eine Folie je Fonds oder je Region. Die erste Zeile gilt für die Folie selbst, für jede weitere entsteht eine Kopie (mit Charts, Tabellen, Bildern und Notizen); ohne Zeilen wird die Folie entfernt. Auf jeder Kopie stehen die Spalten ihrer Zeile den übrigen Bindings dieser Folie als Platzhalter <code>{spalte}</code> und Abfrage-Parameter <code>:spalte</code> zur Verfügung (Name wie in der Abfrage oder klein geschrieben); Laufparameter gleichen Namens haben Vorrang. Das Protokoll enthält solche Bindings einmal je Kopie.</li>
   <li><code>move</code>: Der erste Wert ist die neue Position der Folie (1 = erste Folie), z. B. um eine Folie je nach Fonds nach vorn zu holen. Verschoben wird nach dem Entfernen.</li>
 </ul>
-<pre class="code"><code>{ "shape": "chart_risiko", "type": "slide", "mode": "repeat", "source": "risiko",
-  "query": "SELECT DISTINCT fund_id FROM risk_allocation WHERE as_of = :stichtag ORDER BY fund_id" },
-{ "shape": "chart_risiko", "type": "chart", "source": "risiko",
-  "query": "SELECT risk_class, share FROM risk_allocation WHERE fund_id = :fund_id AND as_of = :stichtag",
+<pre class="code"><code>{ "shape": "chart_risk", "type": "slide", "mode": "repeat", "source": "risk",
+  "query": "SELECT DISTINCT fund_id FROM risk_allocation WHERE as_of = :asOfDate ORDER BY fund_id" },
+{ "shape": "chart_risk", "type": "chart", "source": "risk",
+  "query": "SELECT risk_class, share FROM risk_allocation WHERE fund_id = :fund_id AND as_of = :asOfDate",
   "mapping": { "category": "risk_class", "series": ["share"] } }</code></pre>
 <p>Mit <code>repeat</code> prüft <code>validate</code> unbekannte <code>:parameter</code> in Abfragen erst beim Lauf, weil die Spalten der Zeilen dann erst bekannt sind.</p>
 <p><strong>Folien anhängen:</strong> <code>append</code> in der Präsentation hängt Folien aus anderen Dateien am Ende an, z. B. einen Disclaimer, der zentral gepflegt wird. Das Layout wird nach seinem Namen im Folienmaster der Vorlage gesucht, sonst gilt das erste Layout. In der Oberfläche: Seite <em>Präsentationen</em>, Reiter <em>Allgemein</em>, <em>Folien anhängen</em>.</p>
 <p>Beispiel für <code>remove</code>:</p>
 <pre class="code"><code>{
-  "shape": "chart_risiko",
+  "shape": "chart_risk",
   "type": "slide",
-  "source": "risiko",
-  "query": "SELECT COUNT(*) FROM risk_allocation WHERE fund_id = :fundId AND as_of = :stichtag"
+  "source": "risk",
+  "query": "SELECT COUNT(*) FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate"
 }</code></pre>
 <p>Typisch ist ein Shape, das ohnehin auf der Folie liegt (hier der Chart, der zusätzlich ein eigenes <code>chart</code>-Binding hat), oder ein eigenes, unsichtbares Markierungs-Shape.</p>
 
-<p><strong>Folienmaster, Layouts und Notizen:</strong> Gibt es den Shape-Namen auf keiner Folie, sucht die App auch im Folienmaster, in den Layouts und auf den Notizenseiten. So lässt sich z. B. ein Textfeld „Stand {stichtag}“ im Master einmal für alle Folien befüllen, oder eine Quellenangabe in den Notizen. Ein Shape auf einer Folie hat immer Vorrang.</p>
+<p><strong>Folienmaster, Layouts und Notizen:</strong> Gibt es den Shape-Namen auf keiner Folie, sucht die App auch im Folienmaster, in den Layouts und auf den Notizenseiten. So lässt sich z. B. ein Textfeld „Stand {asOfDate}“ im Master einmal für alle Folien befüllen, oder eine Quellenangabe in den Notizen. Ein Shape auf einer Folie hat immer Vorrang.</p>
 
 <h3 id="form">Form</h3>
 <p>Ein <code>shape</code>-Binding verändert eine Form (Rechteck, Kreis, Pfeil, Textfeld, Gruppe) nach der ersten Ergebniszeile oder den Laufparametern – ohne ihren Text anzufassen:</p>
 <ul>
-  <li><strong>Regeln</strong> (<code>rules</code>) wie bei Tabellen, dazu <code>line=RRGGBB</code> (Rahmen) und <code>hidden</code> (ausblenden), z. B. eine Ampel: <code>"status = 'rot': fill=ci-rot"</code>, <code>"status = 'grün': fill=ci-gruen"</code>.</li>
+  <li><strong>Regeln</strong> (<code>rules</code>) wie bei Tabellen, dazu <code>line=RRGGBB</code> (Rahmen) und <code>hidden</code> (ausblenden), z. B. eine Ampel: <code>"status = 'red': fill=ci-red"</code>, <code>"status = 'green': fill=ci-green"</code>.</li>
   <li><strong>Größe</strong> (<code>size</code>): Breite (links bleibt) oder Höhe (unten bleibt) anteilig zum Wert; die Vorlage zeigt die volle Größe bei <code>max</code> (Standard 1). So entstehen Fortschrittsbalken oder einfache Balkengrafiken.</li>
   <li><strong>Link</strong> (<code>link</code>): Spalte mit einer Adresse, die ein Klick auf die Form öffnet.</li>
 </ul>
-<pre class="code"><code>{ "shape": "balken_quote", "type": "shape", "source": "fondsdaten",
+<pre class="code"><code>{ "shape": "bar_ratio", "type": "shape", "source": "funddata",
   "query": "SELECT quote, status, factsheet_url FROM fund_status WHERE fund_id = :fundId",
   "size": { "column": "quote", "max": 1 }, "link": "factsheet_url",
-  "rules": ["status = 'rot': fill=ci-rot", "status = 'grün': fill=ci-gruen"] }</code></pre>
-<p>Für alle Typen setzt <code>altText</code> den Alternativtext des Shapes (Screenreader, Barrierefreiheit), z. B. <code>"Risikoklassen {fund_name} per {stichtag}"</code>.</p>
+  "rules": ["status = 'red': fill=ci-red", "status = 'green': fill=ci-green"] }</code></pre>
+<p>Für alle Typen setzt <code>altText</code> den Alternativtext des Shapes (Screenreader, Barrierefreiheit), z. B. <code>"Risikoklassen {fund_name} per {asOfDate}"</code>.</p>
 
 <h3 id="bild">Bild</h3>
 <p>Ersetzt ein Bild der Vorlage, z. B. das Logo des Fonds oder eine extern erzeugte Grafik. Der erste Wert der ersten Ergebniszeile ist entweder</p>
@@ -1062,7 +1065,7 @@ ORDER BY reihenfolge</code></pre>
 <pre class="code"><code>{
   "shape": "img_logo",
   "type": "image",
-  "source": "fondsdaten",
+  "source": "funddata",
   "query": "SELECT 'logos/' || fund_id || '.png' FROM fund WHERE fund_id = :fundId"
 }</code></pre>
 
@@ -1097,7 +1100,7 @@ ORDER BY reihenfolge</code></pre>
   <tr><td><code>yyyyMM</code></td><td>2026-10-31</td><td>202610</td></tr>
 </table></div>
 <p>Zahlenformate folgen Javas <code>DecimalFormat</code> (<code>#</code> optionale Ziffer, <code>0</code> Pflichtziffer, <code>,</code> Tausendertrennung, <code>.</code> Dezimaltrennung, <code>%</code> multipliziert mit 100). Datumsformate folgen <code>DateTimeFormatter</code> mit deutschen Monatsnamen.</p>
-<p id="locale"><strong>Ländereinstellung:</strong> Das Feld <code>locale</code> der Präsentation (z. B. <code>"locale": "en-GB"</code>, <code>de-AT</code>, <code>de-CH</code>) ändert Dezimal- und Tausendertrennzeichen, Monatsnamen und Ja/Nein für alle Bindings dieser Präsentation. Deutschsprachige Länder schreiben Datumswerte als <code>31.10.2026</code>, andere im üblichen Format des Landes (en-GB: <code>31 Oct 2026</code>, <code>1,234.50</code>, <code>Yes</code>/<code>No</code>). Ohne Angabe gilt <code>de-DE</code>. Dateinamen und Laufparameter sind davon nicht betroffen.</p>
+<p id="locale"><strong>Ländereinstellung:</strong> Das Feld <code>locale</code> der Präsentation (z. B. <code>"locale": "en-GB"</code>, <code>de-AT</code>, <code>de-CH</code>) ändert Dezimal- und Tausendertrennzeichen, Monatsnamen und Ja/Nein für alle Bindings und die Dokumenteigenschaften dieser Präsentation. Deutschsprachige Länder schreiben Datumswerte als <code>31.10.2026</code>, andere im üblichen Format des Landes (en-GB: <code>31 Oct 2026</code>, <code>1,234.50</code>, <code>Yes</code>/<code>No</code>). Ohne Angabe gilt <code>de-DE</code>. Dateinamen und Laufparameter sind davon nicht betroffen.</p>
 
 <!-- ================================================================== -->
 <h2 id="lauf">Ein Lauf im Detail</h2>
@@ -1124,7 +1127,7 @@ ORDER BY reihenfolge</code></pre>
   <li><code>--param</code>: Laufparameter als <code>name=wert</code>, für jeden Parameter einmal.</li>
   <li><code>--output-dir</code>: Zielverzeichnis; Standard ist das Verzeichnis der Konfiguration.</li>
   <li><code>--json</code>: Protokoll als JSON auf die Standardausgabe, z. B. zur Weiterverarbeitung.</li>
-  <li><code>--excel</code>: Protokoll zusätzlich als Excel-Datei <code>&lt;Ausgabe&gt;.protokoll.xlsx</code> neben der Ausgabe speichern.</li>
+  <li><code>--excel</code>: Protokoll zusätzlich als Excel-Datei <code>&lt;Ausgabe&gt;.report.xlsx</code> neben der Ausgabe speichern.</li>
   <li id="pdf"><code>--pdf</code>: Präsentation zusätzlich als PDF <code>&lt;Ausgabe&gt;.pdf</code> speichern, beim Serienlauf je Wert. Dafür wird <strong>LibreOffice</strong> verwendet (kostenlos; PowerPoint ist nicht nötig). Die App sucht es unter <code>C:\Program Files\LibreOffice</code> und im <code>PATH</code>; ein anderer Ort wird in der Umgebungsvariable <code>PPT_UPDATER_SOFFICE</code> angegeben (Pfad zu <code>soffice.exe</code>). Scheitert die PDF, bleibt die Präsentation erhalten, die Meldung steht auf der Fehlerausgabe und der Exit-Code ist mindestens 1. Entfernte Folien (<a href="#folie"><code>slide</code></a>) fehlen auch in der PDF.</li>
   <li><code>--series</code>: <a href="#serienlauf">Serienlauf</a> mit den konfigurierten Werten; der Serienparameter wird nicht angegeben. Ausgegeben wird eine Zeile je Wert mit Status und Datei; der Exit-Code ist der schlechteste der Serie.</li>
   <li><code>--series-values</code>: Serienlauf mit eigenen Werten statt der konfigurierten, z. B. <code>--series-values F001,F002</code>.</li>
@@ -1134,22 +1137,22 @@ ORDER BY reihenfolge</code></pre>
   <li><code>--lang</code>: Sprache der Ausgaben, Meldungen, Hilfe und des Protokolls: <code>de</code> oder <code>en</code>. Ohne Angabe gilt die Umgebungsvariable <code>PPT_UPDATER_LANG</code>, sonst die Sprache des Systems (Deutsch, wenn Windows deutsch eingestellt ist, sonst Englisch). Gilt für alle Befehle, z. B. <code>ppt-updater --lang en run …</code> oder <code>ppt-updater run --lang en …</code>. Für geplante Läufe empfiehlt sich eine feste Angabe, damit Log und Protokoll nicht von der Spracheinstellung des Dienstkontos abhängen.</li>
 </ul>
 <p>Ungültige Eingaben werden vor dem Lauf abgelehnt:</p>
-<pre class="command"><code>ppt-updater run -c monatsreport.json -p stichtag=31.13.2026</code></pre>
+<pre class="command"><code>ppt-updater run -c monthly-report.json -p asOfDate=31.13.2026</code></pre>
 <!--@snippet run-invalid-->
 
 <h3 id="cmd-validate">validate – Konfiguration prüfen</h3>
 <p>Prüft Konfiguration, Datenquellen und ob jedes gebundene Shape in der Vorlage existiert. Ohne <code>--queries</code> führt der Befehl keine Abfragen aus. Unter <em>Hinweise</em> stehen Auffälligkeiten, die einen Lauf nicht verhindern, z. B. Spalten eines Bindings, die die <a href="#abfrage-bibliothek">Bibliotheks-Abfrage</a> nicht in <code>@column</code> beschreibt.</p>
 <!--@snippet help-validate-->
-<pre class="command"><code>ppt-updater validate -c monatsreport.json</code></pre>
+<pre class="command"><code>ppt-updater validate -c monthly-report.json</code></pre>
 <!--@snippet validate-->
 <p><code>--queries</code> macht zusätzlich einen <strong>Probelauf</strong>: Alle Abfragen und Bindings laufen wie bei <code>run</code>, es wird aber weder Präsentation noch Protokoll geschrieben. Die Laufparameter werden dafür mit <code>--param</code> angegeben. Der Exit-Code entspricht dem eines echten Laufs (0, 1 oder 2; 3, wenn kein Lauf möglich ist).</p>
-<pre class="command"><code>ppt-updater validate -c monatsreport.json --queries -p stichtag=31.10.2026 -p fundId=F001</code></pre>
+<pre class="command"><code>ppt-updater validate -c monthly-report.json --queries -p asOfDate=31.10.2026 -p fundId=F001</code></pre>
 <!--@snippet validate-queries-->
 
 <h3 id="cmd-shapes">shapes – Shapes einer Vorlage anzeigen</h3>
 <p>Listet alle benannten Shapes mit Folie und Art, bei Excel- und Word-Vorlagen die Ziele mit Ort (<a href="#excel-ziele">Excel</a>, <a href="#word-ziele">Word</a>). Mit <code>--config</code> zeigt die letzte Spalte, wie ein Shape gebunden ist (<code>-</code> = nicht gebunden). Mit <code>--template</code> genügt eine Vorlage ohne Konfiguration.</p>
 <!--@snippet help-shapes-->
-<pre class="command"><code>ppt-updater shapes -c monatsreport.json</code></pre>
+<pre class="command"><code>ppt-updater shapes -c monthly-report.json</code></pre>
 <!--@snippet shapes-->
 
 <h3 id="cmd-test-connection">test-connection – Verbindungen prüfen</h3>
@@ -1159,29 +1162,29 @@ ORDER BY reihenfolge</code></pre>
 <!--@snippet test-connection-->
 
 <h3 id="cmd-library">library – Abfrage-Bibliothek anzeigen und prüfen</h3>
-<p>Zeigt die <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a> an, ohne eine Datenbank zu öffnen. Alle Unterbefehle brauchen mit <code>--datasources</code> die Datenquellen-Datei; die Bibliotheken stehen daneben (<code>bibliotheken.json</code> bzw. der Ordner <code>bibliothek</code>). Titel und Beschreibungen erscheinen in der eingestellten Sprache (<code>--lang</code>).</p>
+<p>Zeigt die <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a> an, ohne eine Datenbank zu öffnen. Alle Unterbefehle brauchen mit <code>--datasources</code> die Datenquellen-Datei; die Bibliotheken stehen daneben (<code>libraries.json</code> bzw. der Ordner <code>library</code>). Titel und Beschreibungen erscheinen in der eingestellten Sprache (<code>--lang</code>).</p>
 <!--@snippet help-library-->
 <div class="table-wrap"><table>
   <tr><th>Unterbefehl</th><th>Bedeutung</th></tr>
   <tr><td><code>list</code></td><td>Alle Abfragen mit Titel und Parametern. <code>--tag</code> zeigt nur Abfragen mit diesem Schlagwort, <code>--search</code> nur solche, deren ID, Titel, Beschreibung oder Schlagworte den Text enthalten.</td></tr>
   <tr><td><code>show &lt;abfrage&gt;</code></td><td>Eine Abfrage mit Beschreibung, Datei, Datenquelle, Parametern, Spalten und SQL.</td></tr>
   <tr><td><code>check</code></td><td>Prüft alle Dateien: Fehler im Kopf oder SQL, unbekannte Datenquellen (<code>@source</code>); Hinweise bei fehlender Übersetzung und bei Abfragen, die von einer gleichnamigen in einer früheren Bibliothek verdeckt werden. Exit-Code 0 ohne Befund, 1 bei Hinweisen, 3 bei Fehlern – geeignet als Prüfung, bevor Änderungen an einer zentralen Bibliothek freigegeben werden.</td></tr>
-  <tr><td><code>usages &lt;abfrage&gt;</code></td><td>Welche Präsentationen (Bindings, Prüfregeln, Serienlauf) die Abfrage verwenden; vor dem Ändern oder Löschen nützlich. Gesucht wird im Ordner <code>praesentationen</code> neben der Datenquellen-Datei oder im Ordner aus <code>--presentations</code>.</td></tr>
+  <tr><td><code>usages &lt;abfrage&gt;</code></td><td>Welche Präsentationen (Bindings, Prüfregeln, Serienlauf) die Abfrage verwenden; vor dem Ändern oder Löschen nützlich. Gesucht wird im Ordner <code>presentations</code> neben der Datenquellen-Datei oder im Ordner aus <code>--presentations</code>.</td></tr>
 </table></div>
 <pre class="command"><code>ppt-updater library list -d datasources.json</code></pre>
 <!--@snippet library-list-->
-<pre class="command"><code>ppt-updater library show -d datasources.json fonds/kennzahlen</code></pre>
+<pre class="command"><code>ppt-updater library show -d datasources.json funds/key-figures</code></pre>
 <!--@snippet library-show-->
 <pre class="command"><code>ppt-updater library check -d datasources.json</code></pre>
 <!--@snippet library-check-->
 
 <h3 id="cmd-password">password – Passwörter speichern</h3>
 <p>Pflegt die Passwörter der Datenquellen in der Windows-Anmeldeinformationsverwaltung (siehe <a href="#passwoerter">Passwörter</a>). Das Passwort wird nie angezeigt.</p>
-<pre class="code"><code>ppt-updater password set fondsdaten              # verdeckte Eingabe, zweimal
-ppt-updater password set fondsdaten --user report_reader
-echo %PASSWORT% | ppt-updater password set fondsdaten --stdin   # für Skripte
-ppt-updater password status fondsdaten risiko    # gespeichert / nicht gespeichert
-ppt-updater password delete fondsdaten</code></pre>
+<pre class="code"><code>ppt-updater password set funddata              # verdeckte Eingabe, zweimal
+ppt-updater password set funddata --user report_reader
+echo %PASSWORT% | ppt-updater password set funddata --stdin   # für Skripte
+ppt-updater password status funddata risiko    # gespeichert / nicht gespeichert
+ppt-updater password delete funddata</code></pre>
 <p>Die Einträge gelten für den Windows-Benutzer, der den Befehl ausführt. Für geplante Läufe unter einem Dienstkonto daher unter diesem Konto speichern. Auf Systemen ohne Passwortspeicher (z. B. Linux) meldet der Befehl das und verweist auf <code>passwordEnv</code>.</p>
 
 <h3 id="exit-codes">Exit-Codes</h3>
@@ -1197,7 +1200,7 @@ ppt-updater password delete fondsdaten</code></pre>
 
 <!-- ================================================================== -->
 <h2 id="protokoll">Protokoll</h2>
-<p>Jeder Lauf schreibt neben die Ausgabe eine Datei <code>&lt;Ausgabe&gt;.protokoll.json</code>. Sie macht jede Zahl auf ihre Abfrage zurückführbar.</p>
+<p>Jeder Lauf schreibt neben die Ausgabe eine Datei <code>&lt;Ausgabe&gt;.report.json</code>. Sie macht jede Zahl auf ihre Abfrage zurückführbar.</p>
 <div class="table-wrap"><table>
   <tr><th>Status</th><th>Bedeutung</th></tr>
   <tr><td><span class="status ok">OK</span> (<code>OK</code>)</td><td>Ohne Auffälligkeiten befüllt.</td></tr>
@@ -1206,7 +1209,7 @@ ppt-updater password delete fondsdaten</code></pre>
   <tr><td><span class="status skip">Übersprungen</span> (<code>SKIPPED</code>)</td><td>Manuell gepflegt, absichtlich nicht befüllt.</td></tr>
 </table></div>
 <p><strong>Excel-Export:</strong> Über <em>Excel-Protokoll</em> in der Oberfläche oder <code>run --excel</code> entsteht dasselbe Protokoll als Excel-Datei: oben die Kopfdaten (Status, Start, Dauer, Parameter, Ausgabe, Vorlage mit Prüfsumme), darunter eine Zeile je Binding mit farbigem Status, Folien, Datenquelle, Zeilen, Dauer, Meldungen und Abfrage – mit Filter und fixierter Kopfzeile, zum Weitergeben und Archivieren.</p>
-<p><strong>Herkunft je Wert:</strong> Für Text-Bindings steht im Protokoll unter <code>origins</code> jeder eingesetzte Wert mit seiner Herkunft, z. B. <code>{fund_name} = Global Equity Fonds ← Spalte FUND_NAME, Zeile 1</code> oder <code>← Parameter stichtag</code>. Jedes Binding mit Abfrage erhält unter <code>dataSha256</code> eine Prüfsumme des Abfrageergebnisses: Gleiche Daten ergeben dieselbe Prüfsumme, so lässt sich später belegen, mit welchem Datenstand eine Präsentation entstand. Beides zeigt auch die Detailansicht einer Protokollzeile in der Oberfläche und das Excel-Protokoll. Die Ergebnisse der <a href="#pruefregeln">Prüfregeln</a> stehen unter <code>checks</code>. Kommt die Abfrage aus der <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a>, nennen <code>libraryQuery</code> die Abfrage (<code>bibliothek:id</code>) und <code>querySha256</code> eine Prüfsumme ihres SQL-Texts; so ist belegt, welche Fassung einer gemeinsam gepflegten Abfrage lief.</p>
+<p><strong>Herkunft je Wert:</strong> Für Text-Bindings steht im Protokoll unter <code>origins</code> jeder eingesetzte Wert mit seiner Herkunft, z. B. <code>{fund_name} = Global Equity Fund ← Spalte FUND_NAME, Zeile 1</code> oder <code>← Parameter asOfDate</code>. Jedes Binding mit Abfrage erhält unter <code>dataSha256</code> eine Prüfsumme des Abfrageergebnisses: Gleiche Daten ergeben dieselbe Prüfsumme, so lässt sich später belegen, mit welchem Datenstand eine Präsentation entstand. Beides zeigt auch die Detailansicht einer Protokollzeile in der Oberfläche und das Excel-Protokoll. Die Ergebnisse der <a href="#pruefregeln">Prüfregeln</a> stehen unter <code>checks</code>. Kommt die Abfrage aus der <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a>, nennen <code>libraryQuery</code> die Abfrage (<code>library:id</code>) und <code>querySha256</code> eine Prüfsumme ihres SQL-Texts; so ist belegt, welche Fassung einer gemeinsam gepflegten Abfrage lief.</p>
 <p><strong>Wer und wo:</strong> <code>user</code> nennt den angemeldeten Benutzer, der den Lauf gestartet hat (unter Windows mit Domäne, z. B. <code>FIRMA\mmuster</code>), <code>host</code> den Rechner. Beides zeigen auch Lauf, Verlauf und Excel-Protokoll. Der Benutzername ist ein personenbezogenes Datum: Protokolle so aufbewahren und löschen wie die erzeugten Präsentationen. Bei geplanten Läufen steht hier das Dienstkonto der Aufgabe.</p>
 <p>Der Gesamtstatus ist der schlechteste Status aller Bindings und Prüfungen. Inhalt des Protokolls aus dem Schnellstart:</p>
 <!--@snippet report-json-->
@@ -1217,7 +1220,7 @@ ppt-updater password delete fondsdaten</code></pre>
   <tr><th>Meldung</th><th>Ursache und Lösung</th></tr>
   <tr><td>Shape '…' nicht in der Vorlage gefunden</td><td>Name im Auswahlbereich prüfen; bei anderer Groß-/Kleinschreibung schlägt die App den richtigen Namen vor. <code>shapes</code> zeigt alle Namen.</td></tr>
   <tr><td>Umgebungsvariable … mit dem Passwort … ist nicht gesetzt</td><td>Variable vor dem Start setzen (siehe <a href="#datenquellen">Datenquellen</a>).</td></tr>
-  <tr><td>Kein JDBC-Treiber für diese URL gefunden</td><td><code>jdbcUrl</code> prüfen; enthalten sind PostgreSQL, Oracle, SQL Server, MariaDB/MySQL und H2. Andere Treiber in den Ordner <code>treiber</code> neben der <code>datasources.json</code> legen.</td></tr>
+  <tr><td>Kein JDBC-Treiber für diese URL gefunden</td><td><code>jdbcUrl</code> prüfen; enthalten sind PostgreSQL, Oracle, SQL Server, MariaDB/MySQL und H2. Andere Treiber in den Ordner <code>drivers</code> neben der <code>datasources.json</code> legen.</td></tr>
   <tr><td>Regel '…': Spalte '…' wird in der Tabelle nicht angezeigt</td><td>Eine <a href="#regeln">Formatregel</a> bezieht sich auf eine Spalte, die nicht in <code>columns</code> steht.</td></tr>
   <tr><td>Kategorie '…' und Reihe '…' kommen mehrfach vor</td><td>Lange Form eines Charts: Die Abfrage liefert dieselbe Kombination zweimal; in der Abfrage zusammenfassen (z. B. <code>GROUP BY</code>).</td></tr>
   <tr><td>PDF nicht erzeugt: LibreOffice nicht gefunden</td><td>LibreOffice installieren oder den Pfad zu <code>soffice.exe</code> in <code>PPT_UPDATER_SOFFICE</code> angeben.</td></tr>
@@ -1281,21 +1284,21 @@ ppt-updater password delete fondsdaten</code></pre>
 <h3 id="planer">Geplante Läufe</h3>
 <p>Mit der <a href="#kommandozeile">Kommandozeile</a> lassen sich Präsentationen zeitgesteuert erzeugen, z. B. mit der Windows-Aufgabenplanung jeden Monatsersten um 6 Uhr:</p>
 <pre class="code"><code>schtasks /Create /TN "PPT Updater Monatsreport" /SC MONTHLY /D 1 /ST 06:00 ^
-  /TR "\"%LOCALAPPDATA%\PPT Updater\ppt-updater.exe\" run -c \"S:\Berichte\praesentationen\monatsreport-fonds.json\" -d \"S:\Berichte\datasources.json\" -p stichtag=monatsende(-1) -p fundId=F001 --excel --log-file \"S:\Berichte\ppt-updater.log\""</code></pre>
-<p>Mit <code>stichtag=monatsende(-1)</code> rechnet jeder Lauf den letzten Tag des Vormonats selbst aus (siehe <a href="#parameter">relative Datumsangaben</a>); das Protokoll zeigt den aufgelösten Wert, z. B. <code>monatsende(-1) = 31.10.2026</code>. <code>--log-file</code> hängt das Log jedes Laufs mit Datum und Uhrzeit an die Datei an. Vor dem Einrichten prüft <a href="#cmd-test-connection"><code>test-connection</code></a> die Verbindungen und <a href="#cmd-validate"><code>validate --queries</code></a> den ganzen Lauf, ohne etwas zu schreiben.</p>
+  /TR "\"%LOCALAPPDATA%\PPT Updater\ppt-updater.exe\" run -c \"S:\Berichte\presentations\monthly-report.json\" -d \"S:\Berichte\datasources.json\" -p asOfDate=endOfMonth(-1) -p fundId=F001 --excel --log-file \"S:\Berichte\ppt-updater.log\""</code></pre>
+<p>Mit <code>asOfDate=endOfMonth(-1)</code> rechnet jeder Lauf den letzten Tag des Vormonats selbst aus (siehe <a href="#parameter">relative Datumsangaben</a>); das Protokoll zeigt den aufgelösten Wert, z. B. <code>endOfMonth(-1) = 31.10.2026</code>. <code>--log-file</code> hängt das Log jedes Laufs mit Datum und Uhrzeit an die Datei an. Vor dem Einrichten prüft <a href="#cmd-test-connection"><code>test-connection</code></a> die Verbindungen und <a href="#cmd-validate"><code>validate --queries</code></a> den ganzen Lauf, ohne etwas zu schreiben.</p>
 <p>Der <a href="#exit-codes">Exit-Code</a> zeigt das Ergebnis (0 OK, 1 Warnungen, 2 Fehler in Bindings, 3 kein Lauf); die Aufgabenplanung zeigt ihn als „Letztes Ergebnis“. Passwörter für geplante Läufe unter dem Konto speichern, unter dem die Aufgabe läuft.</p>
 <p id="bei-fehler"><strong>Rückmeldung bei Fehlschlag:</strong> Die App verschickt selbst keine Nachrichten. Ein kleines Skript, das die Aufgabenplanung statt <code>ppt-updater.exe</code> startet, wertet den Exit-Code aus und hinterlässt z. B. einen Vermerk im Teamordner, den alle sehen. Statt der Datei kann dort jeder andere Befehl stehen, etwa ein Eintrag im Ereignisprotokoll (<code>eventcreate</code>, braucht beim ersten Mal Administratorrechte) oder ein Skript für die Benachrichtigung, die im Haus üblich ist:</p>
 <pre class="code"><code>@echo off
-rem monatsreport.bat – von der Aufgabenplanung gestartet
+rem monthly-report.bat – von der Aufgabenplanung gestartet
 set LOG=S:\Berichte\ppt-updater.log
-"%LOCALAPPDATA%\PPT Updater\ppt-updater.exe" run -c "S:\Berichte\praesentationen\monatsreport-fonds.json" ^
-  -d "S:\Berichte\datasources.json" -p stichtag=monatsende(-1) -p fundId=F001 --log-file "%LOG%"
+"%LOCALAPPDATA%\PPT Updater\ppt-updater.exe" run -c "S:\Berichte\presentations\monthly-report.json" ^
+  -d "S:\Berichte\datasources.json" -p asOfDate=endOfMonth(-1) -p fundId=F001 --log-file "%LOG%"
 set RC=%ERRORLEVEL%
 rem 0 = OK, 1 = Warnungen: nichts zu tun (für Warnungen "LSS 1" schreiben)
 if %RC% LSS 2 exit /b %RC%
 echo %DATE% %TIME% Monatsreport fehlgeschlagen, Exit-Code %RC%, Details in %LOG%&gt;&gt; "S:\Berichte\FEHLGESCHLAGEN.txt"
 exit /b %RC%</code></pre>
-<p>Das Skript gibt den Exit-Code weiter, damit die Aufgabenplanung ihn weiterhin als „Letztes Ergebnis“ zeigt. In der Aufgabe dann <code>/TR "S:\Berichte\monatsreport.bat"</code> eintragen. Klammern in Meldungen innerhalb von <code>if (…)</code>-Blöcken vermeiden; deshalb endet das Skript oben bei Erfolg vorher mit <code>exit /b</code>, und die Meldung steht außerhalb eines Blocks.</p>
+<p>Das Skript gibt den Exit-Code weiter, damit die Aufgabenplanung ihn weiterhin als „Letztes Ergebnis“ zeigt. In der Aufgabe dann <code>/TR "S:\Berichte\monthly-report.bat"</code> eintragen. Klammern in Meldungen innerhalb von <code>if (…)</code>-Blöcken vermeiden; deshalb endet das Skript oben bei Erfolg vorher mit <code>exit /b</code>, und die Meldung steht außerhalb eines Blocks.</p>
 
 <!-- ================================================================== -->
 <h2 id="administration">Administration</h2>
@@ -1310,24 +1313,24 @@ exit /b %RC%</code></pre>
 <h3>Datenbankzugang</h3>
 <p>Für jede Datenquelle einen eigenen Benutzer mit <strong>reinen Leserechten</strong> auf die benötigten Tabellen oder Sichten anlegen, z. B. unter PostgreSQL:</p>
 <pre class="code"><code>CREATE ROLE ppt_leser LOGIN PASSWORD '…';
-GRANT CONNECT ON DATABASE fonds TO ppt_leser;
+GRANT CONNECT ON DATABASE fund TO ppt_leser;
 GRANT USAGE ON SCHEMA reporting TO ppt_leser;
 GRANT SELECT ON ALL TABLES IN SCHEMA reporting TO ppt_leser;
 ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
 <p>Unter Oracle entsprechend <code>CREATE USER … ; GRANT CREATE SESSION …; GRANT SELECT ON … TO …</code>, unter SQL Server die Rolle <code>db_datareader</code>. Sichten (<code>VIEW</code>) für die Berichte entkoppeln die Präsentationen von Änderungen am Datenmodell.</p>
 <h3>Arbeitsverzeichnis und Rechte</h3>
 <ul>
-  <li>Das Arbeitsverzeichnis (<code>datasources.json</code>, <code>praesentationen/</code>, <code>vorlagen/</code>, <code>ausgabe/</code>) kann auf einem Netzlaufwerk liegen; wer Präsentationen einrichtet, braucht Schreibrechte, wer nur erzeugt, Schreibrechte auf <code>ausgabe/</code>.</li>
+  <li>Das Arbeitsverzeichnis (<code>datasources.json</code>, <code>presentations/</code>, <code>templates/</code>, <code>output/</code>) kann auf einem Netzlaufwerk liegen; wer Präsentationen einrichtet, braucht Schreibrechte, wer nur erzeugt, Schreibrechte auf <code>output/</code>.</li>
   <li>Passwörter liegen je Windows-Benutzer in der Anmeldeinformationsverwaltung; für geplante Läufe unter einem Dienstkonto einmal unter diesem Konto <code>ppt-updater password set &lt;id&gt;</code> ausführen.</li>
-  <li>Eigene JDBC-Treiber (z. B. DB2 oder <a href="#duckdb">DuckDB</a>) als JAR-Datei in den Ordner <code>treiber</code> neben <code>datasources.json</code> legen.</li>
-  <li>CI-Farben zentral in <code>farben.json</code> neben <code>datasources.json</code> pflegen (siehe <a href="#ci-farben">CI-Farben</a>); die Demo legt ein Beispiel an.</li>
-  <li><strong>Gemeinsame Abfrage-Bibliothek:</strong> Eine zentrale <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a> auf einem Netzlaufwerk in <code>bibliotheken.json</code> eintragen (Seite <a href="#ui-bibliothek">Bibliothek</a>, <em>Bibliotheken verwalten</em>), mit <code>"readOnly": true</code> für alle, die sie nur nutzen. Schreibrechte auf den Ordner bekommen nur die, die Abfragen pflegen. Vor dem Freigeben einer Änderung prüft <a href="#cmd-library"><code>library check</code></a> alle Dateien, <code>library usages</code> zeigt die betroffenen Präsentationen. Jeder Lauf protokolliert Referenz und Prüfsumme der verwendeten Abfrage.</li>
+  <li>Eigene JDBC-Treiber (z. B. DB2 oder <a href="#duckdb">DuckDB</a>) als JAR-Datei in den Ordner <code>drivers</code> neben <code>datasources.json</code> legen.</li>
+  <li>CI-Farben zentral in <code>colors.json</code> neben <code>datasources.json</code> pflegen (siehe <a href="#ci-farben">CI-Farben</a>); die Demo legt ein Beispiel an.</li>
+  <li><strong>Gemeinsame Abfrage-Bibliothek:</strong> Eine zentrale <a href="#abfrage-bibliothek">Abfrage-Bibliothek</a> auf einem Netzlaufwerk in <code>libraries.json</code> eintragen (Seite <a href="#ui-bibliothek">Bibliothek</a>, <em>Bibliotheken verwalten</em>), mit <code>"readOnly": true</code> für alle, die sie nur nutzen. Schreibrechte auf den Ordner bekommen nur die, die Abfragen pflegen. Vor dem Freigeben einer Änderung prüft <a href="#cmd-library"><code>library check</code></a> alle Dateien, <code>library usages</code> zeigt die betroffenen Präsentationen. Jeder Lauf protokolliert Referenz und Prüfsumme der verwendeten Abfrage.</li>
   <li>Konfiguration und SQL-Dateien sind Text: Sie lassen sich in einer Versionsverwaltung (z. B. Git) ablegen, vergleichen und im Vier-Augen-Prinzip freigeben.</li>
 </ul>
 <h3 id="lizenzen">Drittlizenzen und Stückliste</h3>
 <ul>
-  <li>PPT Updater selbst ist Open Source unter der Apache License 2.0. Lizenztext und Hinweise liegen im Ordner <code>lizenzen</code> als <code>PPT-Updater-LICENSE.txt</code> und <code>PPT-Updater-NOTICE.txt</code>, in den JAR-Dateien unter <code>META-INF/LICENSE</code> und <code>META-INF/NOTICE</code>. Mitgelieferte Bibliotheken behalten ihre eigenen Lizenzen; der Oracle-JDBC-Treiber steht unter den <em>Oracle Free Use Terms and Conditions</em> (frei nutzbar und weitergebbar, aber nicht Open Source).</li>
-  <li>Der Ordner <code>lizenzen</code> im Programmverzeichnis enthält <code>THIRD-PARTY-LICENSES.html</code> (alle mitgelieferten Bibliotheken mit Version und Lizenz) und <code>ppt-updater-sbom.cdx.json</code>, eine Stückliste (SBOM) im Format CycloneDX für Werkzeuge der Schwachstellen- und Lizenzverwaltung. Dieselbe Liste zeigt die Oberfläche unter <em>Datei → Info</em>. <code>NOTICE.txt</code> fasst die NOTICE-Dateien aller Bibliotheken zusammen (verlangt von der Apache License 2.0), der Unterordner <code>bibliotheken</code> enthält die Lizenz- und NOTICE-Dateien jeder Bibliothek im Original; dieselben Dateien liegen in den JAR-Dateien unter <code>META-INF/third-party</code>. Die Lizenztexte der eingebauten Java-Laufzeit liegen unter <code>runtime</code> im Ordner <code>legal</code>.</li>
+  <li>PPT Updater selbst ist Open Source unter der Apache License 2.0. Lizenztext und Hinweise liegen im Ordner <code>licenses</code> als <code>PPT-Updater-LICENSE.txt</code> und <code>PPT-Updater-NOTICE.txt</code>, in den JAR-Dateien unter <code>META-INF/LICENSE</code> und <code>META-INF/NOTICE</code>. Mitgelieferte Bibliotheken behalten ihre eigenen Lizenzen; der Oracle-JDBC-Treiber steht unter den <em>Oracle Free Use Terms and Conditions</em> (frei nutzbar und weitergebbar, aber nicht Open Source).</li>
+  <li>Der Ordner <code>licenses</code> im Programmverzeichnis enthält <code>THIRD-PARTY-LICENSES.html</code> (alle mitgelieferten Bibliotheken mit Version und Lizenz) und <code>ppt-updater-sbom.cdx.json</code>, eine Stückliste (SBOM) im Format CycloneDX für Werkzeuge der Schwachstellen- und Lizenzverwaltung. Dieselbe Liste zeigt die Oberfläche unter <em>Datei → Info</em>. <code>NOTICE.txt</code> fasst die NOTICE-Dateien aller Bibliotheken zusammen (verlangt von der Apache License 2.0), der Unterordner <code>bibliotheken</code> enthält die Lizenz- und NOTICE-Dateien jeder Bibliothek im Original; dieselben Dateien liegen in den JAR-Dateien unter <code>META-INF/third-party</code>. Die Lizenztexte der eingebauten Java-Laufzeit liegen unter <code>runtime</code> im Ordner <code>legal</code>.</li>
   <li>Jede Version wird vor der Freigabe mit OWASP Dependency-Check gegen die National Vulnerability Database (NVD) geprüft. Bekannte Schwachstellen ab CVSS 7 verhindern die Freigabe; bewusst hingenommene Funde stehen mit Begründung in <code>config/dependency-check/suppressions.xml</code> im Quellcode. Der Build bricht außerdem ab, sobald eine Bibliothek eine nicht freigegebene Lizenz hat.</li>
 </ul>
 
@@ -1351,7 +1354,7 @@ ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
   <li>Charts: Farben je Datenpunkt (<code>categories</code>) nur bei Charts mit einer Reihe; Farbverläufe und Muster der Vorlage werden bei eingefärbten Reihen durch eine Volltonfarbe ersetzt.</li>
   <li>Bilder: Die PNG-Vorschau von SVG-Bildern zeigt nur, was Batik darstellen kann (z. B. keine Webfonts).</li>
   <li>PDF über LibreOffice: Die Darstellung kann in Einzelheiten (Schriften, Effekte) von PowerPoint abweichen.</li>
-  <li>Englisch: Schlüsselwörter der relativen Datumsangaben (<code>monatsende</code> …), Ordner- und Dateinamen (<code>ausgabe</code>, <code>.protokoll.json</code>) und Log-Meldungen bleiben deutsch.</li>
+  <li>Log-Meldungen sind deutsch, unabhängig von der Sprache der Oberfläche.</li>
   <li>Tabellen: Beim Ergänzen wird die letzte Datenzeile kopiert. Eine Summenzeile am Tabellenende würde mitkopiert.</li>
   <li>Excel- und Word-Vorlagen: die Vorschau in der Oberfläche ist vereinfacht (Seitenumbrüche geschätzt). Excel: Charts schreiben ihre Daten in die Zellen unter den Bezügen der Vorlage (diese werden überschrieben); Pivot-Tabellen und Formeln in anderen Arbeitsmappen werden nicht angepasst.</li>
   <li>Getestet mit Vorlagen, die die App selbst erzeugt, und mit in PowerPoint (2010, Mac) erstellten Vorlagen mit Texten, Bildern, Master und Layouts. Charts und Tabellen aus aktuellen PowerPoint-Versionen sind noch nicht mit echten Dateien geprüft.</li>
@@ -1367,31 +1370,31 @@ ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
   <li><strong>Shapes in der App benennen:</strong> In der Folienvorschau ein Shape anklicken und <a href="#shape-umbenennen">umbenennen</a>, ohne den Auswahlbereich von PowerPoint; Bindings werden angepasst.</li>
   <li><strong>REST hinter einem Proxy:</strong> Der Proxy aus den Windows-Einstellungen wird übernommen, je Datenquelle lässt sich mit <code>proxy</code> ein fester Proxy oder <code>none</code> eintragen.</li>
   <li><strong>Benannte Bereiche aus Excel</strong> lassen sich wie Excel-Tabellen abfragen, einzelne Zellen als Spalte <code>VALUE</code>.</li>
-  <li><strong>Abfrage-Bibliothek:</strong> wiederverwendbare SQL-Abfragen als <code>.sql</code>-Dateien mit Titel und Beschreibung auf Deutsch und Englisch, typisierten Parametern und Ergebnisspalten; auch mehrere Bibliotheken, z. B. eine zentrale auf einem Netzlaufwerk. Bindings, Prüfregeln und Serienlauf verweisen mit <code>libraryQuery</code> darauf, <code>arguments</code> ordnet die Parameter zu. In der Oberfläche wählt der Modus <a href="#ui-praesentationen">„Aus Bibliothek“</a> eine Abfrage mit Suche und Parameter-Zuordnung; <em>In Bibliothek übernehmen …</em> macht aus einer vorhandenen Abfrage eine Bibliotheks-Abfrage. Die Seite <a href="#ui-bibliothek">Bibliothek</a> (<kbd>Strg</kbd>+<kbd>5</kbd>) bearbeitet, testet, dupliziert, benennt um (mit allen Verweisen) und löscht Abfragen, zeigt ihre Verwendungen und verwaltet die Bibliotheken.</li>
+  <li><strong>Abfrage-Bibliothek:</strong> wiederverwendbare SQL-Abfragen als <code>.sql</code>-Dateien mit Titel und Beschreibung auf Deutsch und Englisch, typisierten Parametern und Ergebnisspalten; auch mehrere Bibliotheken, z. B. eine zentrale auf einem Netzlaufwerk. Bindings, Prüfregeln und Serienlauf verweisen mit <code>libraryQuery</code> darauf, <code>arguments</code> ordnet die Parameter zu. In der Oberfläche wählt der Modus <a href="#ui-presentations">„Aus Bibliothek“</a> eine Abfrage mit Suche und Parameter-Zuordnung; <em>In Bibliothek übernehmen …</em> macht aus einer vorhandenen Abfrage eine Bibliotheks-Abfrage. Die Seite <a href="#ui-bibliothek">Bibliothek</a> (<kbd>Strg</kbd>+<kbd>5</kbd>) bearbeitet, testet, dupliziert, benennt um (mit allen Verweisen) und löscht Abfragen, zeigt ihre Verwendungen und verwaltet die Bibliotheken.</li>
   <li><strong>Chart-Beschriftungen:</strong> Datumsachsen zeigen immer das erste und letzte Datum, Datenbeschriftungen gruppierter Balken stehen außen am Balkenende; in der Demo stehen Monate und Achsenwerte bei negativen Werten unten am Rand, Randbalken werden in PowerPoint nicht mehr abgeschnitten.</li>
   <li><strong>Demo wie ein echter Monatsreport:</strong> tägliche Kurse eines Jahres (Datumsachse) und seit Auflage, Performanceübersicht je Anteilsklasse, Performance-Contribution, Anlageklassen im Zeitablauf, Positionierung Anleihen, Top 10 aus vollständigem Bestand, sechs Risikoklassen mit Stress-Szenarien, Transaktionen im Anhang und ausführliche Dokumenteigenschaften; alle Zahlen aus einer erzeugten Kursreihe (<code>./gradlew :ppt-updater-core:exampleDatabase</code>).</li>
   <li><strong>Demo zeigt alle Funktionen:</strong> 14 Folien mit allen Chart-Typen (Ring, Balken, Kombi mit zweiter Achse, mehrstufige Kategorien, Fläche, Blase, Netz, Kurs, Punkt), Tabellen mit verbundenen Zellen, Summenzeile, Folgefolien und Spalten aus den Daten, Folien je Anteilsklasse mit Logo und Link, CSV- und feste Werte als Datenquellen, Anhang.</li>
   <li><strong>Fehlende Abfrage-Datei</strong> wird auch in Präsentationen mit vervielfältigten Folien (<code>repeat</code>) schon bei der Prüfung gemeldet, nicht erst beim Lauf.</li>
   <li><strong>Robustheit und Sicherheit:</strong> strengere Nur-Lese-Prüfung, geprüfte JDBC-URLs, Zeilengrenze <code>maxRows</code>, Zeitlimit beim Verbindungsaufbau, Läufe abbrechbar.</li>
-  <li><strong>Betrieb:</strong> relative Stichtage (<code>monatsende(-1)</code>), Parametertyp Zahl, <code>validate --queries</code>, <code>test-connection</code>, <code>--log-file</code>, <code>--lang</code>.</li>
+  <li><strong>Betrieb:</strong> relative Stichtage (<code>endOfMonth(-1)</code>), Parametertyp Zahl, <code>validate --queries</code>, <code>test-connection</code>, <code>--log-file</code>, <code>--lang</code>.</li>
   <li><strong>Abfrage testen</strong> mit ungespeicherten Änderungen an den Datenquellen.</li>
   <li><strong>Charts mit externer Arbeitsmappe</strong> (z. B. auf SharePoint) erhalten eine eingebettete Arbeitsmappe mit den neuen Werten; vorher brach der Lauf bei mehreren solchen Charts ab.</li>
   <li><strong>Folienkopien</strong> (Folgefolien, Folie je Zeile) behalten Zeilenumbrüche und Felder; Foliennummern stimmen auch im PDF.</li>
-  <li><strong>Ausgabename</strong> mit Format, z. B. <code>{stichtag:yyyyMM}</code>, wird bei der Prüfung nicht mehr abgelehnt.</li>
+  <li><strong>Ausgabename</strong> mit Format, z. B. <code>{asOfDate:yyyyMM}</code>, wird bei der Prüfung nicht mehr abgelehnt.</li>
   <li><strong>Abfragen gleichzeitig</strong> über mehrere Verbindungen je Datenquelle (<code>maxConnections</code>, Standard 4); gleiche Abfragen nur einmal.</li>
   <li><strong>Spalten im Binding-Editor als Liste</strong> mit Formatvorlagen, Beispielwert und Reihenfolge statt Freitext.</li>
-  <li><strong>Relative H2-Pfade</strong> (<code>jdbc:h2:file:./datenbank/fonds</code>) gelten relativ zur <code>datasources.json</code>; Arbeitsverzeichnisse mit Datenbank lassen sich so kopieren.</li>
+  <li><strong>Relative H2-Pfade</strong> (<code>jdbc:h2:file:./datenbank/fund</code>) gelten relativ zur <code>datasources.json</code>; Arbeitsverzeichnisse mit Datenbank lassen sich so kopieren.</li>
   <li><strong>Präsentation öffnen</strong> und Ordner öffnen nutzen unter Windows PowerPoint bzw. den Explorer statt des Browsers.</li>
   <li><strong>Windows-Programm selbst bauen</strong> mit <code>bauen-windows.bat</code> bzw. <code>packageWindows</code>; Portable-ZIP auch lokal (<code>packagePortable</code>).</li>
-  <li><strong>Vorschlagswerte für Laufparameter</strong> (<code>defaults</code>, im Editor neben dem Parameter), auch relativ wie <code>monatsende(-1)</code>.</li>
+  <li><strong>Vorschlagswerte für Laufparameter</strong> (<code>defaults</code>, im Editor neben dem Parameter), auch relativ wie <code>endOfMonth(-1)</code>.</li>
   <li><strong>Text für leere Werte</strong> in Formaten: <code>{wert:0.00%|-}</code>.</li>
-  <li><strong>Folgefolien für lange Tabellen</strong> (<code>rowsPerSlide</code>, <em>Zeilen je Folie</em>) mit <code>{seite}</code>/<code>{seiten}</code>.</li>
-  <li><strong>CI-Farben je Präsentation</strong> (<code>colors</code>, Reiter <em>Farben</em>), ergänzen bzw. übersteuern <code>farben.json</code>.</li>
+  <li><strong>Folgefolien für lange Tabellen</strong> (<code>rowsPerSlide</code>, <em>Zeilen je Folie</em>) mit <code>{page}</code>/<code>{pages}</code>.</li>
+  <li><strong>CI-Farben je Präsentation</strong> (<code>colors</code>, Reiter <em>Farben</em>), ergänzen bzw. übersteuern <code>colors.json</code>.</li>
   <li><strong>Folien:</strong> je Datenzeile vervielfältigen (<code>repeat</code>), ausblenden (<code>hide</code>), verschieben (<code>move</code>), Folien aus anderen Dateien anhängen (<code>append</code>), Platzhalter in Sprechernotizen (<code>target: notes</code>).</li>
   <li><strong>Texte, Formen, Tabellen:</strong> Aufzählung je Zeile, Links und Zeilenumbrüche aus Daten, Regeln für Texte, neuer Typ <code>shape</code> (Ampel, ausblenden, Fortschrittsbalken, Link), Alternativtext, Tabellen mit Fußzeilen, Spalten nach dem Ergebnis und verbundenen Zellen.</li>
   <li><strong>Dokument und Ausgabe:</strong> Dokumenteigenschaften mit Platzhaltern, als abgeschlossen kennzeichnen, Kennwortschutz (<code>protection</code>, <code>--password-env</code>), Entwurfsvorlagen (<code>.potx</code>), Platzhalter in SmartArt.</li>
   <li><strong>Charts und Bilder:</strong> Werteachse, Datenbeschriftungen und Zahlenformat, Blasen-, Kurs- und Oberflächendiagramme, mehrstufige Kategorien; Bilder als TIFF, SVG, EMF und WMF, Bild als Füllung einer Form, alte Bilder werden aus der Datei entfernt.</li>
-  <li><strong>CI-Farben</strong> (<code>farben.json</code>): Palette für neue Chart-Reihen, feste Farben je Reihe und Kategorie, Farbnamen in Formatregeln; eigene Seite <em>Farben</em> zum Bearbeiten.</li>
+  <li><strong>CI-Farben</strong> (<code>colors.json</code>): Palette für neue Chart-Reihen, feste Farben je Reihe und Kategorie, Farbnamen in Formatregeln; eigene Seite <em>Farben</em> zum Bearbeiten.</li>
   <li><strong>Erscheinungsbild:</strong> App-Icon und Dokumentation im PowerPoint-Look der Oberfläche (Titelleiste, Seitenleiste wie die Datei-Ansicht, Farben der App, hell und dunkel).</li>
   <li><strong>Funktionen:</strong> PDF-Export, Formatregeln für Tabellen, Folien entfernen (<code>slide</code>), Bilder (<code>image</code>), Charts mit ergänzten Reihen und langer Form, Ländereinstellung, Platzhalter in Tabellenzellen, Chart-Titeln, Master und Notizen, Treiber für SQL Server und MariaDB/MySQL.</li>
   <li><strong>Nachvollziehbarkeit:</strong> Prüfregeln, Herkunft je Wert und Prüfsumme der Daten im Protokoll, Abfragen in <code>.sql</code>-Dateien.</li>
@@ -1423,8 +1426,8 @@ ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
 ./gradlew :ppt-updater-ui:shadowJar      # Oberfläche als JAR
 ./gradlew :ppt-updater-ui:run            # Oberfläche starten
 ./gradlew :ppt-updater-core:exampleTemplate   # Beispielvorlage neu erzeugen
-./gradlew :ppt-updater-core:exampleWorkbook   # Excel-Mappe der Demo (beispiel-risiko.xlsx) neu erzeugen
-./gradlew :ppt-updater-core:exampleDatabase   # Beispieldaten (beispiel-datenbank.sql, jahresrenditen.csv) neu erzeugen
+./gradlew :ppt-updater-core:exampleWorkbook   # Excel-Mappe der Demo (sample-risk.xlsx) neu erzeugen
+./gradlew :ppt-updater-core:exampleDatabase   # Beispieldaten (sample-database.sql, sample-annual-returns.csv) neu erzeugen
 ./gradlew docs                           # diese Dokumentation neu erzeugen
 ./gradlew :ppt-updater-ui:packageApp     # Programmverzeichnis mit eingebautem Java
 ./gradlew :ppt-updater-ui:jlinkRuntime   # nur die schlanke Java-Laufzeit (build/jlink/runtime)

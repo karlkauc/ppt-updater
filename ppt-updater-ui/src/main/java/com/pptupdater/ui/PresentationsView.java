@@ -266,7 +266,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private final TextField numberFormat = new TextField();
     private final TextArea seriesColors = new TextArea();
     private final TextArea categoryColors = new TextArea();
-    /** Farbnamen aus farben.json als Hinweis unter den Farbfeldern. */
+    /** Farbnamen aus colors.json als Hinweis unter den Farbfeldern. */
     private final Label colorNames = new Label();
     /** Spalten der letzten Testabfrage, für die Auswahlmenüs „Spalte“. */
     private List<String> testedColumns = List.of();
@@ -295,11 +295,11 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     /** Eigene CI-Farben der Präsentation (Reiter Farben). */
     private final ColorEditor presentationColors = new ColorEditor("pres-", () -> general(m -> m.colors =
             this.presentationColors.value()), List.of(
-            tr("Eigene oder geänderte Farben nur für diese Präsentation; ein Name aus farben.json wird hier "
+            tr("Eigene oder geänderte Farben nur für diese Präsentation; ein Name aus colors.json wird hier "
                     + "übersteuert."),
-            tr("Leer: die Palette aus farben.json. Eine eigene Palette ersetzt sie für diese Präsentation."),
-            tr("Ergänzt bzw. übersteuert die festen Farben je Reihe aus farben.json."),
-            tr("Ergänzt bzw. übersteuert die festen Farben je Kategorie aus farben.json.")));
+            tr("Leer: die Palette aus colors.json. Eine eigene Palette ersetzt sie für diese Präsentation."),
+            tr("Ergänzt bzw. übersteuert die festen Farben je Reihe aus colors.json."),
+            tr("Ergänzt bzw. übersteuert die festen Farben je Kategorie aus colors.json.")));
     /** Folien anhängen (Reiter Allgemein). */
     private final VBox appendRows = new VBox(8);
     private final GridPane chartFields = new GridPane();
@@ -1098,7 +1098,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         Label paramHint = new Label(
                 tr("Parameter stehen in Abfragen als :name und in Texten als {name} zur Verfügung. Der "
                         + "Vorschlagswert füllt das Laufformular vor und gilt auf der Kommandozeile, wenn kein Wert "
-                        + "angegeben ist; Datum auch relativ, z. B. monatsende(-1) oder jahresende(-1)."));
+                        + "angegeben ist; Datum auch relativ, z. B. endOfMonth(-1) oder endOfYear(-1)."));
         paramHint.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.TEXT_MUTED);
         Button addParam = new Button(tr("Parameter hinzufügen"), Icons.of(Feather.PLUS));
         addParam.setId("addParameter");
@@ -1146,7 +1146,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         Label docTitleLabel = new Label(tr("Dokument"));
         docTitleLabel.getStyleClass().add(Styles.TITLE_4);
         Label docHint = new Label(tr("Eigenschaften der erzeugten Datei (in PowerPoint unter Datei → Informationen), "
-                + "mit Platzhaltern wie {stichtag}; leer = wie in der Vorlage."));
+                + "mit Platzhaltern wie {asOfDate}; leer = wie in der Vorlage."));
         docHint.setWrapText(true);
         docHint.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.TEXT_MUTED);
         GridPane docGrid = form();
@@ -1158,7 +1158,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
             docGrid.addRow(docRow++, new Label(field.getKey()), field.getValue());
         }
         docCustom.setPrefRowCount(2);
-        docCustom.setPromptText(tr("benutzerdefiniert, „Name = Wert“ je Zeile, z. B.\nStichtag = {stichtag}"));
+        docCustom.setPromptText(tr("benutzerdefiniert, „Name = Wert“ je Zeile, z. B.\nStichtag = {asOfDate}"));
         docGrid.addRow(docRow++, new Label(tr("Eigene Eigenschaften")), docCustom);
         markFinal.setText(tr("Als abgeschlossen kennzeichnen (PowerPoint öffnet schreibgeschützt)"));
         docGrid.add(markFinal, 1, docRow++);
@@ -1198,8 +1198,8 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
 
     /** Reiter Farben: eigene CI-Farben der Präsentation, Vorschau mit den zentralen. */
     private Node buildColors() {
-        Label hint = new Label(tr("Die CI-Farben aus farben.json gelten auch für diese Präsentation. Hier lassen "
-                + "sie sich ergänzen oder übersteuern; was leer bleibt, kommt aus farben.json. In Auswahllisten und "
+        Label hint = new Label(tr("Die CI-Farben aus colors.json gelten auch für diese Präsentation. Hier lassen "
+                + "sie sich ergänzen oder übersteuern; was leer bleibt, kommt aus colors.json. In Auswahllisten und "
                 + "Vorschau sind beide zusammen zu sehen."));
         hint.setWrapText(true);
         hint.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.TEXT_MUTED);
@@ -1481,8 +1481,8 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
             d.setId("param-default-" + model.parameters.indexOf(p));
             d.setPrefWidth(200);
             d.setPromptText(tr("Vorschlagswert"));
-            d.setTooltip(new Tooltip(tr("Vorschlagswert, z. B. E77, 31.12.2025 oder relativ monatsende(-1), "
-                    + "quartalsende(-1), jahresende(-1), heute")));
+            d.setTooltip(new Tooltip(tr("Vorschlagswert, z. B. E77, 31.12.2025 oder relativ endOfMonth(-1), "
+                    + "endOfQuarter(-1), endOfYear(-1), today")));
             d.textProperty().addListener((o, a, v) -> {
                 p.defaultValue = v;
                 changed();
@@ -1980,7 +1980,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         rowsPerSlide.setEditable(true);
         rowsPerSlide.setPrefWidth(100);
         rowsPerSlide.setTooltip(new Tooltip(tr("Höchstens so viele Zeilen je Folie; weitere Zeilen kommen auf Kopien "
-                + "der Folie direkt dahinter. Platzhalter {seite} und {seiten} z. B. im Titel. 0 = alle Zeilen auf "
+                + "der Folie direkt dahinter. Platzhalter {page} und {pages} z. B. im Titel. 0 = alle Zeilen auf "
                 + "einer Folie.")));
         rowsPerSlide.valueProperty().addListener((o, a, v) -> edit(b -> b.rowsPerSlide = v == null || v == 0 ? null
                 : v));
@@ -2046,11 +2046,11 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         rules.textProperty().addListener((o, a, v) -> edit(b -> b.rules = new ArrayList<>(PresentationModel.lines(v))));
         seriesColors.setId("binding-seriesColors");
         seriesColors.setPrefRowCount(2);
-        seriesColors.setPromptText(tr("optional, „Reihenname = Farbe“ je Zeile, z. B.\nBenchmark = ci-grau"));
+        seriesColors.setPromptText(tr("optional, „Reihenname = Farbe“ je Zeile, z. B.\nBenchmark = ci-gray"));
         categoryColors.setId("binding-categoryColors");
         categoryColors.setPrefRowCount(2);
         categoryColors.setPromptText(tr("optional, „Kategorie = Farbe“ je Zeile (Charts mit einer Reihe), z. B.\n"
-                + "Aktien = ci-blau"));
+                + "Aktien = ci-blue"));
         colorNames.setId("colorNames");
         colorNames.setWrapText(true);
         colorNames.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.TEXT_MUTED);
@@ -3090,7 +3090,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
             try {
                 library = new com.pptupdater.core.config.ConfigLoader().loadLibrary(workspace.librariesFile());
             } catch (ConfigException e) {
-                // bibliotheken.json fehlerhaft: die Prüfung meldet es
+                // libraries.json fehlerhaft: die Prüfung meldet es
                 library = QueryLibrary.EMPTY;
             }
         }

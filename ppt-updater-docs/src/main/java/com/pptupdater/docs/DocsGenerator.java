@@ -47,7 +47,7 @@ public final class DocsGenerator {
     public static final List<String> PAGES = List.of("", "it-");
 
     private static final Pattern MARKER = Pattern.compile("<!--@(snippet|file|version)(?:\\s+([\\w.-]+))?\\s*-->");
-    private static final String STICHTAG = "31.10.2026";
+    private static final String AS_OF_DATE = "31.10.2026";
     private static final String FUND = "F001";
 
     private DocsGenerator() {
@@ -183,30 +183,30 @@ public final class DocsGenerator {
         // eigene In-Memory-Datenbanken je Sprache
         String db = english ? "docs_en_" : "docs_";
         Path examples = root.resolve("examples");
-        Path config = Files.copy(examples.resolve("monatsreport.json"), work.resolve("monatsreport.json"));
-        Files.copy(examples.resolve("Monatsreport_Template.pptx"), work.resolve("Monatsreport_Template.pptx"));
-        Files.copy(examples.resolve("farben.json"), work.resolve("farben.json"));
-        Files.copy(examples.resolve("beispiel-risiko.xlsx"), work.resolve("beispiel-risiko.xlsx"));
-        Files.copy(examples.resolve("beispiel-jahresrenditen.csv"), work.resolve("beispiel-jahresrenditen.csv"));
+        Path config = Files.copy(examples.resolve("monthly-report.json"), work.resolve("monthly-report.json"));
+        Files.copy(examples.resolve("MonthlyReport_Template.pptx"), work.resolve("MonthlyReport_Template.pptx"));
+        Files.copy(examples.resolve("colors.json"), work.resolve("colors.json"));
+        Files.copy(examples.resolve("sample-risk.xlsx"), work.resolve("sample-risk.xlsx"));
+        Files.copy(examples.resolve("sample-annual-returns.csv"), work.resolve("sample-annual-returns.csv"));
         Files.copy(examples.resolve("Disclaimer.pptx"), work.resolve("Disclaimer.pptx"));
-        Path excelConfig = Files.copy(examples.resolve("risikobericht.json"), work.resolve("risikobericht.json"));
-        Files.copy(examples.resolve("Risikobericht_Template.xlsx"), work.resolve("Risikobericht_Template.xlsx"));
+        Path excelConfig = Files.copy(examples.resolve("risk-report.json"), work.resolve("risk-report.json"));
+        Files.copy(examples.resolve("RiskReport_Template.xlsx"), work.resolve("RiskReport_Template.xlsx"));
         Path wordConfig = Files.copy(examples.resolve("factsheet.json"), work.resolve("factsheet.json"));
         Files.copy(examples.resolve("Factsheet_Template.docx"), work.resolve("Factsheet_Template.docx"));
-        copyTree(examples.resolve("bibliothek"), work.resolve("bibliothek"));
+        copyTree(examples.resolve("library"), work.resolve("library"));
         Path logos = Files.createDirectories(work.resolve("logos"));
         for (String logo : List.of("F001.svg", "F002.svg")) {
             Files.copy(examples.resolve("logos").resolve(logo), logos.resolve(logo));
         }
-        String script = examples.resolve("beispiel-datenbank.sql").toString().replace('\\', '/');
+        String script = examples.resolve("sample-database.sql").toString().replace('\\', '/');
         Path datasources = Files.writeString(work.resolve("datasources.json"), """
                 { "datasources": [
-                  { "id": "fondsdaten", "jdbcUrl": "jdbc:h2:mem:%2$sfondsdaten;INIT=RUNSCRIPT FROM '%1$s'" },
-                  { "id": "risiko", "type": "excel", "file": { "path": "beispiel-risiko.xlsx" } },
-                  { "id": "renditen", "type": "csv",
-                    "file": { "path": "beispiel-jahresrenditen.csv", "table": "jahresrenditen" } },
-                  { "id": "ziele", "type": "inline", "tables": { "ziele": {
-                    "columns": ["fonds", "klasse", "ziel", "sri"],
+                  { "id": "funddata", "jdbcUrl": "jdbc:h2:mem:%2$sfondsdaten;INIT=RUNSCRIPT FROM '%1$s'" },
+                  { "id": "risk", "type": "excel", "file": { "path": "sample-risk.xlsx" } },
+                  { "id": "returns", "type": "csv",
+                    "file": { "path": "sample-annual-returns.csv", "table": "annual_returns" } },
+                  { "id": "targets", "type": "inline", "tables": { "targets": {
+                    "columns": ["fund", "share_class", "target", "sri"],
                     "rows": [["F001", "A", 0.06, 4], ["F001", "I", 0.065, 4], ["F001", "USD hedged", 0.055, 4],
                              ["F002", "A", 0.02, 2]] } } }
                 ] }""".replace("%1$s", script).replace("%2$s", db));
@@ -222,25 +222,25 @@ public final class DocsGenerator {
         s.put("shapes-excel", cli("shapes", "-c", excelConfig.toString()).out());
         s.put("shapes-word", cli("shapes", "-c", wordConfig.toString()).out());
         s.put("validate", cli("validate", "-c", c, "-d", d).out());
-        Call dry = cli("validate", "-c", c, "-d", d, "--queries", "-p", "stichtag=" + STICHTAG, "-p", "fundId=" + FUND);
+        Call dry = cli("validate", "-c", c, "-d", d, "--queries", "-p", "asOfDate=" + AS_OF_DATE, "-p", "fundId=" + FUND);
         s.put("validate-queries", dry.out() + exitCode + dry.exitCode());
         s.put("help-test-connection", cli("test-connection", "--help").out());
         s.put("test-connection", cli("test-connection", "-d", d).out());
         s.put("help-library", cli("library", "--help").out());
         s.put("library-list", cli("library", "list", "-d", d).out());
-        s.put("library-show", cli("library", "show", "-d", d, "fonds/kennzahlen").out());
+        s.put("library-show", cli("library", "show", "-d", d, "funds/key-figures").out());
         s.put("library-check", cli("library", "check", "-d", d).out());
 
-        Call run = cli("run", "-c", c, "-d", d, "-p", "stichtag=" + STICHTAG, "-p", "fundId=" + FUND);
+        Call run = cli("run", "-c", c, "-d", d, "-p", "asOfDate=" + AS_OF_DATE, "-p", "fundId=" + FUND);
         if (run.exitCode() > 1) {
             throw new IllegalStateException("Demo-Lauf fehlgeschlagen (" + run.exitCode() + "): " + run.out() + run.err());
         }
         s.put("run", run.out() + exitCode + run.exitCode());
 
-        Call invalid = cli("run", "-c", c, "-d", d, "-p", "stichtag=31.13.2026");
+        Call invalid = cli("run", "-c", c, "-d", d, "-p", "asOfDate=31.13.2026");
         s.put("run-invalid", invalid.err() + exitCode + invalid.exitCode());
 
-        Path report = work.resolve("Monatsreport_" + FUND + "_2026-10-31" + PptUpdater.REPORT_SUFFIX);
+        Path report = work.resolve("MonthlyReport_" + FUND + "_2026-10-31" + PptUpdater.REPORT_SUFFIX);
         s.put("report-json", Files.readString(report, StandardCharsets.UTF_8));
 
         s.replaceAll((k, v) -> normalize(v, work, root));
@@ -298,8 +298,8 @@ public final class DocsGenerator {
         Path profile = work.resolve("lo-profile");
 
         Map<String, Path> decks = Map.of(
-                "template", work.resolve("Monatsreport_Template.pptx"),
-                "result", work.resolve("Monatsreport_" + FUND + "_2026-10-31.pptx"));
+                "template", work.resolve("MonthlyReport_Template.pptx"),
+                "result", work.resolve("MonthlyReport_" + FUND + "_2026-10-31.pptx"));
         for (var deck : decks.entrySet()) {
             List<String> command = new ArrayList<>(List.of(soffice, "-env:UserInstallation=" + profile.toUri(),
                     "--headless", "--convert-to", "pdf", "--outdir", pdfDir.toString(), deck.getValue().toString()));

@@ -82,7 +82,7 @@ import org.kordamp.ikonli.feather.Feather;
 /**
  * Seite „Bibliothek“: Abfragen der Abfrage-Bibliotheken ansehen, bearbeiten, testen, anlegen, duplizieren,
  * umbenennen (mit den Verweisen in allen Präsentationen) und löschen; dazu die Liste der Bibliotheken
- * ({@code bibliotheken.json}). Jede Abfrage ist eine eigene {@code .sql}-Datei und wird einzeln gespeichert.
+ * ({@code libraries.json}). Jede Abfrage ist eine eigene {@code .sql}-Datei und wird einzeln gespeichert.
  */
 final class LibraryView extends SplitPane implements Refreshable, PageActions, RibbonPage, UnsavedChanges {
 
@@ -254,7 +254,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         manageButton.setId("manageLibraries");
         manageButton.setOnAction(e -> manageLibraries());
         RibbonGroup.tip(manageButton, tr("Bibliotheken verwalten"), null, tr("Bibliotheken anlegen, ordnen und "
-                + "schreibschützen, z. B. eine zentrale Bibliothek auf dem Netzlaufwerk (bibliotheken.json)."));
+                + "schreibschützen, z. B. eine zentrale Bibliothek auf dem Netzlaufwerk (libraries.json)."));
         RibbonGroup.small(folderButton, tr("Ordner öffnen"), Feather.FOLDER);
         folderButton.setId("openLibraryFolder");
         folderButton.setOnAction(e -> openFolder());
@@ -709,7 +709,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         preview.setPlaceholder(new Label(tr("Noch nicht getestet")));
         preview.getStyleClass().addAll(Styles.STRIPED, Styles.DENSE);
         VBox testCard = Ui.card(tr("Abfrage testen"), tr("Leere Testwerte: Standardwert des Parameters. Datumswerte "
-                + "auch relativ, z. B. monatsende(-1)."), testGrid, new HBox(10, testButton, previewInfo), preview);
+                + "auch relativ, z. B. endOfMonth(-1)."), testGrid, new HBox(10, testButton, previewInfo), preview);
 
         // Verwendungen
         usages.setId("libraryUsages");
@@ -991,12 +991,13 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
     /** Typvorschlag für einen neuen Parameter nach seinem Namen. */
     static ParameterType guessType(String name) {
         String n = name.toLowerCase(Locale.ROOT);
-        if (n.contains("datum") || n.contains("date") || n.contains("stichtag") || n.contains("tag")
-                || n.endsWith("von") || n.endsWith("bis")) {
+        if (n.contains("datum") || n.contains("date") || n.contains("asOfDate") || n.contains("tag")
+                || n.startsWith("asof") || n.endsWith("von") || n.endsWith("bis") || n.endsWith("from")
+                || n.endsWith("until") || n.equals("to")) {
             return ParameterType.DATE;
         }
         if (n.startsWith("anzahl") || n.startsWith("jahre") || n.startsWith("limit") || n.startsWith("top")
-                || n.equals("n")) {
+                || n.startsWith("count") || n.startsWith("years") || n.equals("n")) {
             return ParameterType.NUMBER;
         }
         return ParameterType.STRING;
@@ -1240,7 +1241,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         String folder = sel == null || !sel.library().id().equals(lib.get().id()) ? "" : sel.folderForNew();
         String suggestion = (folder.isEmpty() ? "" : folder + "/") + "neue-abfrage";
         Optional<String> id = askId(tr("Neue Abfrage"), tr("ID in der Bibliothek „%s“ (Ordner/Name, z. B. "
-                + "fonds/stammdaten):", lib.get().id()), suggestion, lib.get());
+                + "funds/master-data):", lib.get().id()), suggestion, lib.get());
         if (id.isEmpty()) {
             if (current == null) {
                 rebuildTree(null);

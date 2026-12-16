@@ -8,10 +8,10 @@ import java.util.Optional;
  * Inhalt der zentralen {@code datasources.json}, die alle Präsentationen nutzen.
  *
  * @param datasources Datenquellen
- * @param colors      CI-Farben aus {@code farben.json} daneben (nicht Teil der {@code datasources.json}; leer, wenn
+ * @param colors      CI-Farben aus {@code colors.json} daneben (nicht Teil der {@code datasources.json}; leer, wenn
  *                    die Datei fehlt)
  * @param baseDir     Ordner der {@code datasources.json} (nicht gespeichert)
- * @param library     Abfrage-Bibliotheken aus {@code bibliotheken.json} daneben (nicht gespeichert)
+ * @param library     Abfrage-Bibliotheken aus {@code libraries.json} daneben (nicht gespeichert)
  */
 public record DataSourcesConfig(List<DataSourceConfig> datasources, @JsonIgnore ColorConfig colors,
                                 @JsonIgnore java.nio.file.Path baseDir,

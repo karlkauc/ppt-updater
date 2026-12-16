@@ -176,7 +176,7 @@ final class LibraryDialogs {
         library.setValue(draft.library());
         TextField id = new TextField(draft.id());
         id.setId("adoptId");
-        id.setPromptText(tr("z. B. fonds/stammdaten"));
+        id.setPromptText(tr("z. B. funds/master-data"));
         TextField titleDe = new TextField(draft.title().de());
         titleDe.setId("adoptTitleDe");
         TextField titleEn = new TextField(draft.title().en());
@@ -370,7 +370,7 @@ final class LibraryDialogs {
         add.setId("addLibrary");
         add.getStyleClass().add(Styles.FLAT);
         add.setOnAction(e -> {
-            rows.add(LibraryRow.of(new LibraryConfig("bibliothek-" + (rows.size() + 1), "", false, null)));
+            rows.add(LibraryRow.of(new LibraryConfig("library-" + (rows.size() + 1), "", false, null)));
             rebuild[0].run();
             rows.getLast().id().requestFocus();
         });

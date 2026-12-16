@@ -8,9 +8,9 @@ import java.util.Map;
 import java.util.regex.Matcher;
 
 /**
- * Bildet den Dateinamen der Ausgabe aus dem Muster, z. B. {@code Monatsreport_{stichtag}.pptx}.
+ * Bildet den Dateinamen der Ausgabe aus dem Muster, z. B. {@code MonthlyReport_{asOfDate}.pptx}.
  * Datumswerte erscheinen ohne eigenes Format als {@code 2026-10-31}, damit Dateien sortierbar
- * sind; ein Format ist wie im Text möglich ({@code {stichtag:yyyyMM}}). Zeichen, die unter Windows
+ * sind; ein Format ist wie im Text möglich ({@code {asOfDate:yyyyMM}}). Zeichen, die unter Windows
  * in Dateinamen verboten sind, werden durch {@code _} ersetzt.
  */
 public final class OutputNames {

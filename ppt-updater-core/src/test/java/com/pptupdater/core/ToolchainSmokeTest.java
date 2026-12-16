@@ -18,14 +18,14 @@ class ToolchainSmokeTest {
         byte[] bytes;
         try (var show = new XMLSlideShow(); var out = new ByteArrayOutputStream()) {
             XSLFTextBox box = show.createSlide().createTextBox();
-            ((CTShape) box.getXmlObject()).getNvSpPr().getCNvPr().setName("txt_stichtag");
-            box.setText("{stichtag}");
+            ((CTShape) box.getXmlObject()).getNvSpPr().getCNvPr().setName("txt_as_of_date");
+            box.setText("{asOfDate}");
             show.write(out);
             bytes = out.toByteArray();
         }
         try (var show = new XMLSlideShow(new ByteArrayInputStream(bytes))) {
             var shape = show.getSlides().getFirst().getShapes().getFirst();
-            assertThat(shape.getShapeName()).isEqualTo("txt_stichtag");
+            assertThat(shape.getShapeName()).isEqualTo("txt_as_of_date");
         }
     }
 

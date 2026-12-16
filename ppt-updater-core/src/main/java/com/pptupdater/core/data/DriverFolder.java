@@ -31,8 +31,10 @@ import org.slf4j.LoggerFactory;
  */
 public final class DriverFolder {
 
-    /** Name des Ordners neben der Datenquellen-Datei. */
-    public static final String NAME = "treiber";
+    /** Name of the folder next to the data sources file. */
+    public static final String NAME = "drivers";
+    /** Former German folder name, still used when there is no {@value #NAME}. */
+    public static final String LEGACY_NAME = "treiber";
 
     private static final Logger LOG = LoggerFactory.getLogger(DriverFolder.class);
     private static final Set<Path> LOADED = new HashSet<>();
@@ -43,8 +45,8 @@ public final class DriverFolder {
 
     /** Ordner für eine Datenquellen-Datei. */
     public static Path besides(Path dataSourcesFile) {
-        Path parent = dataSourcesFile.toAbsolutePath().getParent();
-        return parent == null ? Path.of(NAME) : parent.resolve(NAME);
+        return com.pptupdater.core.io.LegacyNames.resolve(dataSourcesFile.toAbsolutePath().getParent(), NAME,
+                LEGACY_NAME);
     }
 
     /**

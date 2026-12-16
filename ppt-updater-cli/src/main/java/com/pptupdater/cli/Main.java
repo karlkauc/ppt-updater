@@ -83,7 +83,7 @@ public final class Main implements Runnable {
         return commandLine(out, err, passwords, Clock.systemDefaultZone());
     }
 
-    /** Mit fester Uhr für relative Stichtage wie {@code monatsende(-1)} (Tests). */
+    /** Mit fester Uhr für relative Stichtage wie {@code endOfMonth(-1)} (Tests). */
     static CommandLine commandLine(PrintWriter out, PrintWriter err, Clock clock) {
         return commandLine(out, err, PasswordCommand.Environment.system(), clock);
     }

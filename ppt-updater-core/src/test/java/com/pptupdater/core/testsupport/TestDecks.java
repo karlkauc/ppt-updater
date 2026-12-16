@@ -78,7 +78,7 @@ public final class TestDecks {
         slide.addChart(chart, new java.awt.geom.Rectangle2D.Double(0, 0, 6_000_000, 4_000_000));
         var tree = slide.getXmlObject().getCSld().getSpTree();
         tree.getGraphicFrameArray(tree.sizeOfGraphicFrameArray() - 1).getNvGraphicFramePr().getCNvPr().setName(name);
-        ExampleShowcase.dateLineChart(chart, first, values.length, "dd.mm.yy", new String[] {"Fonds"},
+        ExampleShowcase.dateLineChart(chart, first, values.length, "dd.mm.yy", new String[] {"Fund"},
                 new java.awt.Color[] {java.awt.Color.BLUE}, new Double[][] {values});
     }
 

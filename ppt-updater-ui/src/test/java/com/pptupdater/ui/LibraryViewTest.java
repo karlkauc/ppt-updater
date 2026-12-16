@@ -133,12 +133,12 @@ class LibraryViewTest {
     @Test
     void showsQueryTestsAndSavesChanges() throws Exception {
         assertThat(robot.lookup("#nav-library").queryAs(ToggleButton.class).isSelected()).isTrue();
-        assertThat(treeRefs()).hasSize(27).contains("bibliothek:fonds/stammdaten", "bibliothek:anleihen/aufteilung");
+        assertThat(treeRefs()).hasSize(27).contains("library:funds/master-data", "library:bonds/breakdown");
 
         // Auswahl im Baum zeigt die Abfrage
-        TreeItem<LibraryView.Item> stammdaten = find(tree().getRoot(), "bibliothek:fonds/stammdaten");
+        TreeItem<LibraryView.Item> stammdaten = find(tree().getRoot(), "library:funds/master-data");
         robot.interact(() -> tree().getSelectionModel().select(stammdaten));
-        assertThat(view().current().id()).isEqualTo("fonds/stammdaten");
+        assertThat(view().current().id()).isEqualTo("funds/master-data");
         assertThat(field("lib-titleDe").getText()).isEqualTo("Stammdaten eines Fonds");
         assertThat(field("lib-titleEn").getText()).isEqualTo("Master data of a fund");
         assertThat(type("lib-param-type-fundId").getValue()).isEqualTo(ParameterType.STRING);
@@ -146,18 +146,18 @@ class LibraryViewTest {
         @SuppressWarnings("unchecked")
         ListView<Workspace.LibraryUsage> usages = robot.lookup("#libraryUsages").queryAs(ListView.class);
         assertThat(usages.getItems()).extracting(Workspace.LibraryUsage::shape)
-                .containsExactly("txt_fondsname", "txt_fusszeile", "Bericht", "document");
+                .containsExactly("txt_fund_name", "txt_footer", "Report", "document");
         UiTestSupport.screenshot("library");
 
         // neuer Parameter aus dem SQL, Typ nach dem Namen vorgeschlagen
-        set("lib-sql", "SELECT fund_name, currency FROM fund WHERE fund_id = :fundId AND :stichtag IS NOT NULL");
-        assertThat(type("lib-param-type-stichtag").getValue()).isEqualTo(ParameterType.DATE);
-        set("lib-param-de-stichtag", "Stichtag");
+        set("lib-sql", "SELECT fund_name, currency FROM fund WHERE fund_id = :fundId AND :asOfDate IS NOT NULL");
+        assertThat(type("lib-param-type-asOfDate").getValue()).isEqualTo(ParameterType.DATE);
+        set("lib-param-de-asOfDate", "Stichtag");
         set("lib-descEn", "Name and currency of a fund.");
         assertThat(view().isDirty()).isTrue();
 
         set("libtest-fundId", "F001");
-        set("libtest-stichtag", "31.10.2026");
+        set("libtest-asOfDate", "31.10.2026");
         runTest();
         @SuppressWarnings("unchecked")
         TableView<List<Object>> preview = robot.lookup("#libraryPreview").queryAs(TableView.class);
@@ -171,18 +171,18 @@ class LibraryViewTest {
         robot.press(KeyCode.SHORTCUT, KeyCode.S).release(KeyCode.S, KeyCode.SHORTCUT);
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(view().isDirty()).isFalse();
-        String text = Files.readString(libDir.resolve("fonds/stammdaten.sql"));
-        assertThat(text).contains("Name and currency of a fund.").contains("stichtag").contains("Stichtag")
-                .contains(":stichtag IS NOT NULL");
+        String text = Files.readString(libDir.resolve("funds/master-data.sql"));
+        assertThat(text).contains("Name and currency of a fund.").contains("asOfDate").contains("Stichtag")
+                .contains(":asOfDate IS NOT NULL");
         assertThat(UiTestSupport.toasts(robot)).contains("Gespeichert.");
 
         // ungespeicherte Änderung und Wechsel: Rückfrage, „Nicht speichern“ verwirft
         set("lib-titleDe", "Geändert");
-        open("fonds/kennzahlen");
-        assertThat(dialogs.questions).anyMatch(q -> q.startsWith("Möchten Sie die Änderungen an „bibliothek:fonds/"
-                + "stammdaten“ speichern?"));
-        assertThat(view().current().id()).isEqualTo("fonds/kennzahlen");
-        assertThat(Files.readString(libDir.resolve("fonds/stammdaten.sql"))).doesNotContain("Geändert");
+        open("funds/key-figures");
+        assertThat(dialogs.questions).anyMatch(q -> q.startsWith("Möchten Sie die Änderungen an „library:funds/"
+                + "master-data“ speichern?"));
+        assertThat(view().current().id()).isEqualTo("funds/key-figures");
+        assertThat(Files.readString(libDir.resolve("funds/master-data.sql"))).doesNotContain("Geändert");
     }
 
     private static TreeItem<LibraryView.Item> find(TreeItem<LibraryView.Item> item, String ref) {
@@ -202,11 +202,11 @@ class LibraryViewTest {
     void createsRenamesAndDeletesQuery() throws Exception {
         dialogs.textAnswers.add("eigene/fondsliste");
         fire("newLibraryQuery");
-        assertThat(view().current().ref()).isEqualTo("bibliothek:eigene/fondsliste");
-        assertThat(treeRefs()).contains("bibliothek:eigene/fondsliste");
+        assertThat(view().current().ref()).isEqualTo("library:eigene/fondsliste");
+        assertThat(treeRefs()).contains("library:eigene/fondsliste");
         set("lib-titleDe", "Fondsliste");
         set("lib-titleEn", "Fund list");
-        set("lib-source", "fondsdaten");
+        set("lib-source", "funddata");
         set("lib-sql", "SELECT fund_id, fund_name FROM fund ORDER BY fund_id");
         runTest();
         fire("adoptLibraryColumns");
@@ -218,10 +218,10 @@ class LibraryViewTest {
         assertThat(robot.lookup("#libraryBanner").queryAs(Label.class).getText()).contains("Beschreibung");
 
         // schon vorhandene ID wird abgelehnt
-        dialogs.textAnswers.add("fonds/stammdaten");
+        dialogs.textAnswers.add("funds/master-data");
         fire("renameLibraryQuery");
         assertThat(robot.lookup("#libraryBanner").queryAs(Label.class).getText())
-                .contains("bibliothek:fonds/stammdaten");
+                .contains("library:funds/master-data");
         assertThat(file).exists();
 
         dialogs.textAnswers.add("eigene/fonds-liste");
@@ -238,20 +238,20 @@ class LibraryViewTest {
 
     @Test
     void renamesReferencesAndRefusesToDeleteUsedQuery() throws Exception {
-        open("fonds/stammdaten");
-        dialogs.textAnswers.add("fonds/basis");
+        open("funds/master-data");
+        dialogs.textAnswers.add("fund/basis");
         fire("renameLibraryQuery");
-        assertThat(dialogs.questions).anyMatch(q -> q.startsWith("Abfrage umbenennen? | bibliothek:fonds/stammdaten "
+        assertThat(dialogs.questions).anyMatch(q -> q.startsWith("Abfrage umbenennen? | library:funds/master-data "
                 + "wird in 3 Präsentationen verwendet"));
-        assertThat(libDir.resolve("fonds/basis.sql")).exists();
-        assertThat(libDir.resolve("fonds/stammdaten.sql")).doesNotExist();
-        var bindings = workspace.loadPresentation("monatsreport-fonds").config().bindings();
-        assertThat(bindings.stream().filter(b -> b.shape().startsWith("txt_fond")).map(BindingConfig::libraryQuery))
-                .containsOnly("fonds/basis");
+        assertThat(libDir.resolve("fund/basis.sql")).exists();
+        assertThat(libDir.resolve("funds/master-data.sql")).doesNotExist();
+        var bindings = workspace.loadPresentation("monthly-report").config().bindings();
+        assertThat(bindings.stream().filter(b -> b.shape().startsWith("txt_fund")).map(BindingConfig::libraryQuery))
+                .containsOnly("fund/basis");
 
         fire("deleteLibraryQuery");
         assertThat(dialogs.questions).anyMatch(q -> q.startsWith("Abfrage wird noch verwendet"));
-        assertThat(libDir.resolve("fonds/basis.sql")).exists();
+        assertThat(libDir.resolve("fund/basis.sql")).exists();
     }
 
     @Test
@@ -262,10 +262,10 @@ class LibraryViewTest {
         @SuppressWarnings("unchecked")
         TableView<PresentationModel.Binding> bindings = robot.lookup("#bindingTable").queryAs(TableView.class);
         robot.interact(() -> bindings.getSelectionModel().select(bindings.getItems().stream()
-                .filter(b -> b.shape.equals("txt_fondsname")).findFirst().orElseThrow()));
+                .filter(b -> b.shape.equals("txt_fund_name")).findFirst().orElseThrow()));
         fire("binding-queryLibraryOpen");
         assertThat(robot.lookup("#nav-library").queryAs(ToggleButton.class).isSelected()).isTrue();
-        assertThat(view().current().ref()).isEqualTo("bibliothek:fonds/stammdaten");
+        assertThat(view().current().ref()).isEqualTo("library:funds/master-data");
 
         @SuppressWarnings("unchecked")
         ListView<Workspace.LibraryUsage> usages = robot.lookup("#libraryUsages").queryAs(ListView.class);
@@ -278,43 +278,43 @@ class LibraryViewTest {
         assertThat(robot.lookup("#nav-presentations").queryAs(ToggleButton.class).isSelected()).isTrue();
         @SuppressWarnings("unchecked")
         TableView<PresentationModel.Binding> after = robot.lookup("#bindingTable").queryAs(TableView.class);
-        assertThat(after.getSelectionModel().getSelectedItem().shape).isEqualTo("txt_fusszeile");
+        assertThat(after.getSelectionModel().getSelectedItem().shape).isEqualTo("txt_footer");
     }
 
     @Test
     void managesLibrariesAndCopiesFromReadOnlyLibrary() throws Exception {
         Path central = workspace.root().resolve("zentral");
-        Files.createDirectories(central.resolve("fonds"));
-        Files.writeString(central.resolve("fonds/waehrung.sql"), """
+        Files.createDirectories(central.resolve("fund"));
+        Files.writeString(central.resolve("fund/waehrung.sql"), """
                 -- @title.de  Fondswährung
                 -- @title.en  Fund currency
                 -- @desc.de   Währung eines Fonds.
                 -- @desc.en   Currency of a fund.
-                -- @source    fondsdaten
+                -- @source    funddata
                 -- @param fundId string Fonds-ID | Fund ID
                 SELECT currency FROM fund WHERE fund_id = :fundId
                 """);
         dialogs.librariesAnswer = c -> new LibrariesConfig(List.of(
                 new LibraryConfig("zentral", "zentral", true, "Zentrale Abfragen"), c.libraries().getFirst()));
         fire("manageLibraries");
-        assertThat(dialogs.questions).contains("Bibliotheken verwalten | [bibliothek]");
+        assertThat(dialogs.questions).contains("Bibliotheken verwalten | [library]");
         assertThat(workspace.loadLibraries().libraries()).extracting(LibraryConfig::id)
-                .containsExactly("zentral", "bibliothek");
-        assertThat(treeRefs()).hasSize(28).first().isEqualTo("zentral:fonds/waehrung");
+                .containsExactly("zentral", "library");
+        assertThat(treeRefs()).hasSize(28).first().isEqualTo("zentral:fund/waehrung");
 
-        open("fonds/waehrung");
+        open("fund/waehrung");
         assertThat(robot.lookup("#libraryReadOnly").query().isVisible()).isTrue();
         assertThat(field("lib-titleDe").isEditable()).isFalse();
         assertThat(robot.lookup("#renameLibraryQuery").queryButton().isDisabled()).isTrue();
         assertThat(robot.lookup("#deleteLibraryQuery").queryButton().isDisabled()).isTrue();
 
-        dialogs.textAnswers.add("fonds/waehrung");
+        dialogs.textAnswers.add("fund/waehrung");
         fire("duplicateLibraryQuery");
-        assertThat(view().current().ref()).isEqualTo("bibliothek:fonds/waehrung");
-        assertThat(libDir.resolve("fonds/waehrung.sql")).exists();
+        assertThat(view().current().ref()).isEqualTo("library:fund/waehrung");
+        assertThat(libDir.resolve("fund/waehrung.sql")).exists();
         assertThat(field("lib-titleDe").isEditable()).isTrue();
         // die zentrale Abfrage verdeckt die Kopie bei der kurzen Referenz
-        assertThat(workspace.loadDataSources().library().find("fonds/waehrung").query().library())
+        assertThat(workspace.loadDataSources().library().find("fund/waehrung").query().library())
                 .isEqualTo("zentral");
         librariesDialogScreenshot(robot, workspace, "");
     }
@@ -325,7 +325,7 @@ class LibraryViewTest {
         var window = robot.listTargetWindows().getFirst();
         var config = new LibrariesConfig(List.of(
                 new LibraryConfig("firma", "\\\\server\\ppt\\bibliothek", true, "Zentrale Abfragen"),
-                new LibraryConfig("bibliothek", "bibliothek", false, null)));
+                new LibraryConfig("library", "library", false, null)));
         javafx.scene.control.Dialog<LibrariesConfig>[] dialog = new javafx.scene.control.Dialog[1];
         robot.interact(() -> {
             dialog[0] = LibraryDialogs.librariesDialog(window, config, workspace.root());

@@ -356,7 +356,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
     }
 
     /**
-     * Vorbelegung eines Parameters: ein relatives Datum als Vorschlagswert (z. B. monatsende(-1)) gilt immer, damit
+     * Vorbelegung eines Parameters: ein relatives Datum als Vorschlagswert (z. B. endOfMonth(-1)) gilt immer, damit
      * es mit der Zeit mitläuft; sonst der zuletzt verwendete Wert, sonst der Vorschlagswert.
      */
     static String suggestion(ParameterType type, String last, String defaultValue) {
@@ -372,8 +372,8 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
             DatePicker picker = new DatePicker();
             picker.setConverter(new GermanDateConverter());
             picker.setPromptText(tr("TT.MM.JJJJ"));
-            picker.setTooltip(new Tooltip(tr("Datum als TT.MM.JJJJ oder relativ, z. B. monatsende(-1), "
-                    + "quartalsende(-1), heute")));
+            picker.setTooltip(new Tooltip(tr("Datum als TT.MM.JJJJ oder relativ, z. B. endOfMonth(-1), "
+                    + "endOfQuarter(-1), today")));
             picker.setValue(parseDate(last).orElse(defaultReportingDate(LocalDate.now())));
             picker.setId("param-" + name);
             picker.setMaxWidth(Double.MAX_VALUE);
@@ -396,7 +396,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         if (text == null || text.isBlank()) {
             return java.util.Optional.empty();
         }
-        // gemerkt als 31.10.2026 (ältere Versionen: 2026-10-31); Vorschlagswerte auch relativ (monatsende(-1))
+        // gemerkt als 31.10.2026 (ältere Versionen: 2026-10-31); Vorschlagswerte auch relativ (endOfMonth(-1))
         try {
             return java.util.Optional.of((LocalDate) ParameterType.DATE.parse(text));
         } catch (IllegalArgumentException e) {
@@ -404,7 +404,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         }
     }
 
-    /** Anzeigename eines Parameters: „stichtag“ → „Stichtag“, „fundId“ → „Fund Id“. */
+    /** Anzeigename eines Parameters: „asOfDate“ → „Stichtag“, „fundId“ → „Fund Id“. */
     static String label(String name) {
         String spaced = name.replaceAll("([a-zäöü])([A-ZÄÖÜ])", "$1 $2").replace('_', ' ');
         return Character.toUpperCase(spaced.charAt(0)) + spaced.substring(1);

@@ -59,8 +59,8 @@ Texte stehen im Code deutsch in `tr("…")` (`core/i18n/I18n`), die englischen T
 ./gradlew build                              # alles inkl. Tests, SpotBugs und Doku-Prüfung
 ./gradlew :ppt-updater-cli:shadowJar         # ausführbares JAR der Kommandozeile
 ./gradlew :ppt-updater-ui:run                # Oberfläche starten
-./gradlew :ppt-updater-core:exampleTemplate  # examples/Monatsreport_Template.pptx neu erzeugen
-./gradlew :ppt-updater-core:exampleWorkbook  # examples/beispiel-risiko.xlsx (Demo-Datenquelle risiko) neu erzeugen
+./gradlew :ppt-updater-core:exampleTemplate  # examples/MonthlyReport_Template.pptx neu erzeugen
+./gradlew :ppt-updater-core:exampleWorkbook  # examples/sample-risk.xlsx (Demo-Datenquelle risiko) neu erzeugen
 ./gradlew docs                               # Anwenderhandbuch (DE/EN) inkl. Screenshots neu erzeugen
 ./gradlew test jacocoTestReport              # Testabdeckung (build/reports/jacoco)
 ./gradlew dependencyUpdates                  # neuere Versionen der Abhängigkeiten anzeigen
@@ -112,7 +112,7 @@ Bibliotheken der Build-Plattform.
 
 Eigener Code steht unter der Apache License 2.0 (`LICENSE`, `NOTICE` im Wurzelordner). Beide Dateien gehen in die
 JARs (`META-INF/LICENSE`, `META-INF/NOTICE`) und als `PPT-Updater-LICENSE.txt` und `PPT-Updater-NOTICE.txt` in den
-Ordner `lizenzen` des Pakets (dort ist `NOTICE.txt` die Sammlung der Bibliotheken). Neue Bibliotheken brauchen eine Lizenz aus
+Ordner `licenses` des Pakets (dort ist `NOTICE.txt` die Sammlung der Bibliotheken). Neue Bibliotheken brauchen eine Lizenz aus
 `config/licenses/allowed-licenses.txt` (Prüfung `thirdPartyLicenses` in `build`); die Liste enthält nur Lizenzen, die
 sich mit Apache-2.0 und der Weitergabe als Binärpaket vertragen.
 

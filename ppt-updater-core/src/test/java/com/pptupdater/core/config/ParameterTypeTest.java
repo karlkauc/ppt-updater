@@ -22,6 +22,20 @@ class ParameterTypeTest {
     }
 
     @Test
+    void resolvesEnglishRelativeDates() {
+        LocalDate today = LocalDate.of(2026, 11, 18);
+        assertThat(ParameterType.DATE.parse("today", today)).isEqualTo(today);
+        assertThat(ParameterType.DATE.parse("today(-1)", today)).isEqualTo(LocalDate.of(2026, 11, 17));
+        assertThat(ParameterType.DATE.parse("endOfMonth(-1)", today)).isEqualTo(LocalDate.of(2026, 10, 31));
+        assertThat(ParameterType.DATE.parse(" endofmonth ( -2 ) ", today)).isEqualTo(LocalDate.of(2026, 9, 30));
+        assertThat(ParameterType.DATE.parse("startOfMonth(1)", today)).isEqualTo(LocalDate.of(2026, 12, 1));
+        assertThat(ParameterType.DATE.parse("endOfQuarter(-1)", today)).isEqualTo(LocalDate.of(2026, 9, 30));
+        assertThat(ParameterType.DATE.parse("endOfYear(-1)", today)).isEqualTo(LocalDate.of(2025, 12, 31));
+        assertThat(ParameterType.isRelativeDate("endOfMonth(-1)")).isTrue();
+    }
+
+    /** The German names remain valid aliases. */
+    @Test
     void resolvesRelativeDates() {
         LocalDate today = LocalDate.of(2026, 11, 18);
         assertThat(ParameterType.DATE.parse("heute", today)).isEqualTo(today);
@@ -39,7 +53,7 @@ class ParameterTypeTest {
                 .isEqualTo(LocalDate.of(2026, 2, 28));
         assertThat(ParameterType.isRelativeDate("monatsende(-1)")).isTrue();
         assertThat(ParameterType.isRelativeDate("31.10.2026")).isFalse();
-        assertThatThrownBy(() -> ParameterType.DATE.parse("morgen", today)).hasMessageContaining("monatsende(-1)");
+        assertThatThrownBy(() -> ParameterType.DATE.parse("morgen", today)).hasMessageContaining("endOfMonth(-1)");
     }
 
     @Test

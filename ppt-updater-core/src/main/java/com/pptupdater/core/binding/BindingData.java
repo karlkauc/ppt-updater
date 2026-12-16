@@ -8,10 +8,10 @@ import java.util.Optional;
 /**
  * Daten für ein Binding.
  *
- * @param parameters Laufparameter (z. B. stichtag als LocalDate)
+ * @param parameters Laufparameter (z. B. asOfDate als LocalDate)
  * @param result     Abfrageergebnis; {@code null}, wenn das Binding keine Abfrage hat
  * @param baseDir    Verzeichnis der Konfiguration, für relative Dateipfade (Bilder); kann {@code null} sein
- * @param colors     CI-Farben aus {@code farben.json} (leer, wenn keine definiert sind)
+ * @param colors     CI-Farben aus {@code colors.json} (leer, wenn keine definiert sind)
  */
 public record BindingData(Map<String, Object> parameters, QueryResult result, java.nio.file.Path baseDir,
                           ColorConfig colors) {

@@ -10,10 +10,10 @@ class JdbcUrlsTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "jdbc:postgresql://db:5432/fonds?ssl=true",
+            "jdbc:postgresql://db:5432/fund?ssl=true",
             "jdbc:oracle:thin:@//db:1521/FONDS",
             "jdbc:h2:mem:test;DB_CLOSE_DELAY=-1",
-            "jdbc:h2:mem:demo;INIT=RUNSCRIPT FROM 'examples/beispiel-datenbank.sql'",
+            "jdbc:h2:mem:demo;INIT=RUNSCRIPT FROM 'examples/sample-database.sql'",
             "jdbc:h2:mem:demo;INIT=RUNSCRIPT FROM 'C:\\Programme\\PPT Updater\\demo.sql'"})
     void acceptsUsualUrls(String url) {
         assertThat(JdbcUrls.check(url)).isEmpty();
@@ -21,7 +21,7 @@ class JdbcUrlsTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "jdbc:postgresql://db/fonds?user=a&password=geheim",
+            "jdbc:postgresql://db/fund?user=a&password=geheim",
             "jdbc:sqlserver://db;databaseName=x;Password=geheim",
             "jdbc:mysql://db/x?pwd=geheim",
             "jdbc:oracle:thin:leser/geheim@//db:1521/FONDS"})
@@ -50,16 +50,16 @@ class JdbcUrlsTest {
     void resolvesRelativeH2PathsAgainstConfigurationFolder() {
         java.nio.file.Path base = java.nio.file.Path.of("/daten/arbeitsverzeichnis");
         String abs = base.toAbsolutePath().normalize().toString().replace('\\', '/');
-        assertThat(JdbcUrls.resolveRelativeH2("jdbc:h2:file:./datenbank/fonds;ACCESS_MODE_DATA=r", base))
-                .isEqualTo("jdbc:h2:file:" + abs + "/datenbank/fonds;ACCESS_MODE_DATA=r");
+        assertThat(JdbcUrls.resolveRelativeH2("jdbc:h2:file:./datenbank/fund;ACCESS_MODE_DATA=r", base))
+                .isEqualTo("jdbc:h2:file:" + abs + "/datenbank/fund;ACCESS_MODE_DATA=r");
         assertThat(JdbcUrls.resolveRelativeH2("jdbc:h2:../gemeinsam/markt", base))
                 .isEqualTo("jdbc:h2:" + base.toAbsolutePath().normalize().getParent().toString().replace('\\', '/')
                         + "/gemeinsam/markt");
         assertThat(JdbcUrls.resolveRelativeH2("jdbc:h2:mem:demo;INIT=RUNSCRIPT FROM './daten.sql'", base))
                 .isEqualTo("jdbc:h2:mem:demo;INIT=RUNSCRIPT FROM '" + abs + "/daten.sql'");
         // unverändert: absolute Pfade, Pfade ohne ./ (relativ zum Arbeitsordner wie bisher), andere Datenbanken
-        for (String same : java.util.List.of("jdbc:h2:file:C:/Daten/fonds", "jdbc:h2:mem:x",
-                "jdbc:h2:mem:x;INIT=RUNSCRIPT FROM 'examples/beispiel-datenbank.sql'",
+        for (String same : java.util.List.of("jdbc:h2:file:C:/Daten/fund", "jdbc:h2:mem:x",
+                "jdbc:h2:mem:x;INIT=RUNSCRIPT FROM 'examples/sample-database.sql'",
                 "jdbc:postgresql://host/db?currentSchema=./x")) {
             assertThat(JdbcUrls.resolveRelativeH2(same, base)).isEqualTo(same);
         }

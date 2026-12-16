@@ -111,7 +111,7 @@ class BindingEditorFieldsTest {
 
     private PresentationConfig saved() throws Exception {
         robot.interact(() -> robot.lookup("#savePresentation").queryButton().fire());
-        return workspace.loadPresentation("monatsreport-fonds").config();
+        return workspace.loadPresentation("monthly-report").config();
     }
 
     private static BindingConfig binding(PresentationConfig config, String shape, BindingType type) {
@@ -122,23 +122,23 @@ class BindingEditorFieldsTest {
     @Test
     void showsExampleValuesAndOnlyTheFieldsOfTheType() {
         tab(1);
-        select("chart_risiko");
+        select("chart_risk");
         assertThat(robot.lookup("#binding-dataLabels").queryAs(ComboBox.class).getValue())
                 .isEqualTo(DataLabels.PERCENT);
         assertThat(robot.lookup("#binding-numberFormat").queryAs(TextField.class).getText()).isEqualTo("0 %");
         assertThat(robot.lookup("#binding-altText").queryAs(TextField.class).getText())
-                .isEqualTo("Risikoklassen per {stichtag}");
+                .isEqualTo("Risk classes as of {asOfDate}");
         assertThat(shown("binding-dataLabels")).isTrue();
         assertThat(shown("binding-sizeColumn")).isFalse();
 
-        select("txt_positionen");
+        select("txt_positions");
         assertThat(robot.lookup("#binding-textRows").queryAs(ComboBox.class).getValue())
                 .isEqualTo(TextRows.PARAGRAPHS);
         assertThat(robot.lookup("#binding-links").queryAs(TextArea.class).getText()).isEqualTo("position = info_url");
         assertThat(shown("binding-textRows")).isTrue();
         assertThat(shown("binding-dataLabels")).isFalse();
 
-        select("balken_quote");
+        select("bar_ratio");
         assertThat(robot.lookup("#binding-sizeColumn").queryAs(TextField.class).getText()).isEqualTo("invested");
         assertThat(robot.lookup("#binding-sizeMax").queryAs(TextField.class).getText()).isEqualTo("1");
         assertThat(shown("binding-sizeColumn")).isTrue();
@@ -149,15 +149,15 @@ class BindingEditorFieldsTest {
     @Test
     void savesTextShapeTableAndChartOptions() throws Exception {
         tab(1);
-        select("txt_positionen");
+        select("txt_positions");
         choose("binding-textTarget", TextTarget.NOTES);
         text("binding-links", "position = info_url\nweight = info_url");
-        select("ampel_status");
+        select("light_status");
         text("binding-link", "info_url");
-        select("balken_quote");
+        select("bar_ratio");
         text("binding-sizeMax", "100");
         choose("binding-sizeDirection", SizeConfig.Direction.HEIGHT);
-        select("tbl_kennzahlen");
+        select("tbl_key_figures");
         robot.interact(() -> ((CheckBox) node("binding-dynamicColumns")).setSelected(true));
         text("binding-mergeColumns", "label");
         robot.interact(() -> ((Spinner<?>) node("binding-footerRows")).getValueFactory().increment(1));
@@ -173,13 +173,13 @@ class BindingEditorFieldsTest {
         text("binding-categoryGroup", "jahr");
 
         PresentationConfig config = saved();
-        BindingConfig list = binding(config, "txt_positionen", BindingType.TEXT);
+        BindingConfig list = binding(config, "txt_positions", BindingType.TEXT);
         assertThat(list.target()).isEqualTo(TextTarget.NOTES);
         assertThat(list.links()).containsExactly(Map.entry("position", "info_url"), Map.entry("weight", "info_url"));
-        assertThat(binding(config, "ampel_status", BindingType.SHAPE).link()).isEqualTo("info_url");
-        assertThat(binding(config, "balken_quote", BindingType.SHAPE).size())
+        assertThat(binding(config, "light_status", BindingType.SHAPE).link()).isEqualTo("info_url");
+        assertThat(binding(config, "bar_ratio", BindingType.SHAPE).size())
                 .isEqualTo(new SizeConfig("invested", 100.0, SizeConfig.Direction.HEIGHT));
-        BindingConfig table = binding(config, "tbl_kennzahlen", BindingType.TABLE);
+        BindingConfig table = binding(config, "tbl_key_figures", BindingType.TABLE);
         assertThat(table.dynamicColumns()).isTrue();
         assertThat(table.mergeColumns()).containsExactly("label");
         assertThat(table.footerRows()).isEqualTo(1);
@@ -220,16 +220,16 @@ class BindingEditorFieldsTest {
     void addsSlideBindingWithMode() throws Exception {
         tab(1);
         robot.interact(() -> robot.lookup("#addBinding").queryButton().fire());
-        text("binding-shape", "chart_risiko");
+        text("binding-shape", "chart_risk");
         choose("binding-type", BindingType.SLIDE);
         assertThat(shown("binding-slideMode")).isTrue();
         choose("binding-slideMode", SlideMode.REPEAT);
         assertThat(robot.lookup("#slideModeHint").queryAs(javafx.scene.control.Label.class).getText())
                 .contains("je Ergebniszeile");
-        choose("binding-source", "risiko");
+        choose("binding-source", "risk");
         text("binding-query", "SELECT DISTINCT fund_id FROM risk_allocation");
 
-        BindingConfig slide = binding(saved(), "chart_risiko", BindingType.SLIDE);
+        BindingConfig slide = binding(saved(), "chart_risk", BindingType.SLIDE);
         assertThat(slide.mode()).isEqualTo(SlideMode.REPEAT);
     }
 
@@ -244,17 +244,17 @@ class BindingEditorFieldsTest {
         robot.interact(() -> robot.lookup("#pres-addSeriesColor").queryButton().fire());
         text("pres-series-key-2", "NAV");
         text("pres-series-color-2", "fonds-farbe");
-        // Auswahl enthält eigene und zentrale Farben (farben.json der Demo)
+        // Auswahl enthält eigene und zentrale Farben (colors.json der Demo)
         assertThat(((ComboBox<String>) node("pres-series-color-2")).getItems())
-                .contains("fonds-farbe", "akzent", "ci-blau");
+                .contains("fonds-farbe", "accent", "ci-blue");
         // Vorschau zeigt die zentrale Palette, solange keine eigene da ist
         assertThat(robot.lookup("#pres-paletteStrip").queryAs(javafx.scene.layout.HBox.class).getChildren())
                 .hasSize(5);
 
         var colors = saved().colors();
-        assertThat(colors.colors()).containsExactly(Map.entry("akzent", "2E86AB"), Map.entry("hinweis", "E07A2E"),
+        assertThat(colors.colors()).containsExactly(Map.entry("accent", "2E86AB"), Map.entry("note", "E07A2E"),
                 Map.entry("fonds-farbe", "112233"));
-        assertThat(colors.series()).containsExactly(Map.entry("Fonds", "akzent"), Map.entry("Peergroup", "hinweis"),
+        assertThat(colors.series()).containsExactly(Map.entry("Fund", "accent"), Map.entry("Peergroup", "note"),
                 Map.entry("NAV", "fonds-farbe"));
         assertThat(colors.palette()).isEmpty();
     }
@@ -263,12 +263,12 @@ class BindingEditorFieldsTest {
     void savesDocumentPropertiesProtectionAndAppendedSlides() throws Exception {
         tab(0);
         assertThat(robot.lookup("#doc-title").queryAs(TextField.class).getText())
-                .isEqualTo("Monatsreport {fundId} per {stichtag}");
+                .isEqualTo("Monthly Report {fundId} as of {asOfDate}");
         text("doc-status", "Entwurf");
-        text("doc-custom", "Stichtag = {stichtag}\nAbteilung = Reporting");
+        text("doc-custom", "Stichtag = {asOfDate}\nAbteilung = Reporting");
         robot.interact(() -> ((CheckBox) node("doc-markFinal")).setSelected(true));
         text("doc-passwordEnv", "PPT_REPORT_PASSWORD");
-        dialogs.fileAnswers.add(EXAMPLES.resolve("Monatsreport_Template.pptx"));
+        dialogs.fileAnswers.add(EXAMPLES.resolve("MonthlyReport_Template.pptx"));
         robot.interact(() -> robot.lookup("#addAppend").queryButton().fire());
         // Zeile 0 ist der Disclaimer der Demo
         text("append-slides-1", "1-2");
@@ -279,12 +279,12 @@ class BindingEditorFieldsTest {
         assertThat(config.markFinal()).isTrue();
         assertThat(config.protection().passwordEnv()).isEqualTo("PPT_REPORT_PASSWORD");
         assertThat(config.append()).hasSize(2).last().satisfies(a -> {
-            assertThat(a.file()).endsWith("Monatsreport_Template.pptx");
+            assertThat(a.file()).endsWith("MonthlyReport_Template.pptx");
             assertThat(a.slides()).isEqualTo("1-2");
         });
 
         robot.interact(() -> robot.lookup("#append-remove-1").queryButton().fire());
         assertThat(saved().append()).extracting(com.pptupdater.core.config.AppendConfig::file)
-                .containsExactly("../vorlagen/Disclaimer.pptx");
+                .containsExactly("../templates/Disclaimer.pptx");
     }
 }

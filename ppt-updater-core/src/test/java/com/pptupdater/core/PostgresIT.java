@@ -51,7 +51,7 @@ class PostgresIT {
     /** Beispieldaten (H2-Syntax, laut Kommentar auch für PostgreSQL) frisch einspielen. */
     @BeforeAll
     static void loadExampleData() throws Exception {
-        String script = Files.readString(EXAMPLES.resolve("beispiel-datenbank.sql"));
+        String script = Files.readString(EXAMPLES.resolve("sample-database.sql"));
         try (var con = DriverManager.getConnection(URL, USER, System.getenv("PPT_TEST_POSTGRES_PASSWORD"));
              var st = con.createStatement()) {
             st.execute("DROP SCHEMA public CASCADE");
@@ -75,7 +75,7 @@ class PostgresIT {
                     + " JOIN logo l ON l.fund_id = f.fund_id WHERE f.fund_id = :id ORDER BY k.sort_order",
                     Map.of("id", "F001"));
             List<Object> first = r.rows().getFirst();
-            assertThat(first.get(0)).isEqualTo("Global Equity Fonds");
+            assertThat(first.get(0)).isEqualTo("Global Equity Fund");
             assertThat(first.get(1)).isEqualTo(new BigDecimal("0.012300"));
             assertThat(first.get(2)).isEqualTo(LocalDate.of(2026, 10, 31));
             assertThat(first.get(3)).isEqualTo(true);
@@ -135,14 +135,14 @@ class PostgresIT {
 
     @Test
     void exampleRunsEndToEndOnPostgres() throws Exception {
-        var example = new ConfigLoader().loadPresentation(EXAMPLES.resolve("monatsreport.json"));
-        var sources = new DataSourcesConfig(List.of(config("fondsdaten"), config("risiko"),
-                config("renditen"), config("ziele")))
+        var example = new ConfigLoader().loadPresentation(EXAMPLES.resolve("monthly-report.json"));
+        var sources = new DataSourcesConfig(List.of(config("funddata"), config("risk"),
+                config("returns"), config("targets")))
                 .withLibrary(com.pptupdater.core.testsupport.ExampleLibrary.of());
         var updater = new PptUpdater(c -> new DataSources(c, d -> new JdbcConnector(d, System::getenv)),
                 java.time.Clock.systemDefaultZone());
 
-        var r = updater.run(new RunRequest(example, sources, Map.of("stichtag", "31.10.2026", "fundId", "F001"), out));
+        var r = updater.run(new RunRequest(example, sources, Map.of("asOfDate", "31.10.2026", "fundId", "F001"), out));
 
         assertThat(r.report().bindings()).extracting(b -> b.status()).doesNotContain(BindingStatus.ERROR);
         assertThat(r.report().checks()).extracting(k -> k.status()).containsOnly(BindingStatus.OK);

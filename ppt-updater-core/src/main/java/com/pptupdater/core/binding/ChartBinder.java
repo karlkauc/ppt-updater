@@ -40,10 +40,10 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
  *   <li>Lange Form ({@code mapping.seriesColumn}/{@code valueColumn}): eine Zeile je Kategorie und Reihe;
  *       die Reihen und ihre Namen kommen aus den Daten.</li>
  *   <li>Braucht es mehr Reihen als die Vorlage hat, werden Kopien der letzten Reihe angehängt (Farben aus der
- *       Palette in {@code farben.json}, sonst automatisch aus dem Design); überzählige Reihen der Vorlage werden
+ *       Palette in {@code colors.json}, sonst automatisch aus dem Design); überzählige Reihen der Vorlage werden
  *       entfernt.</li>
- *   <li>CI-Farben: feste Farbe je Reihenname ({@code seriesColors}, {@code farben.json → series}) und je Kategorie
- *       bei Charts mit einer Reihe ({@code categoryColors}, {@code farben.json → categories}).</li>
+ *   <li>CI-Farben: feste Farbe je Reihenname ({@code seriesColors}, {@code colors.json → series}) und je Kategorie
+ *       bei Charts mit einer Reihe ({@code categoryColors}, {@code colors.json → categories}).</li>
  *   <li>Die Daten stehen im Chart-Cache und in der eingebetteten Arbeitsmappe, damit
  *       „Daten bearbeiten“ in PowerPoint dieselben Werte zeigt. Die Zellen werden über die
  *       Bezüge der Vorlage gefunden (z. B. {@code Tabelle1!$B$2:$B$7}).</li>

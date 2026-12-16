@@ -34,8 +34,8 @@ class ParameterDefaultsTest {
 
     private Workspace workspace(Map<String, String> defaults) throws Exception {
         Workspace ws = DemoWorkspace.create(dir.resolve("Demo"));
-        PresentationConfig c = ws.loadPresentation("monatsreport-fonds").config();
-        ws.savePresentation("monatsreport-fonds", new PresentationConfig(c.name(), c.template(), c.output(),
+        PresentationConfig c = ws.loadPresentation("monthly-report").config();
+        ws.savePresentation("monthly-report", new PresentationConfig(c.name(), c.template(), c.output(),
                 c.parameters(), c.bindings(), c.series(), c.locale(), c.checks(), c.append(), c.properties(),
                 c.markFinal(), c.protection(), c.colors(), defaults));
         return ws;
@@ -43,19 +43,19 @@ class ParameterDefaultsTest {
 
     @Test
     void runFormUsesDefaults() throws Exception {
-        Workspace ws = workspace(Map.of("stichtag", "monatsende(-2)", "fundId", "F001"));
+        Workspace ws = workspace(Map.of("asOfDate", "endOfMonth(-2)", "fundId", "F001"));
         UiTestSupport.start(prefs, ws.root(), p -> { });
 
         assertThat(robot.lookup("#param-fundId").queryAs(TextField.class).getText()).isEqualTo("F001");
-        assertThat(robot.lookup("#param-stichtag").queryAs(DatePicker.class).getValue())
-                .isEqualTo(ParameterType.DATE.parse("monatsende(-2)", LocalDate.now()));
+        assertThat(robot.lookup("#param-asOfDate").queryAs(DatePicker.class).getValue())
+                .isEqualTo(ParameterType.DATE.parse("endOfMonth(-2)", LocalDate.now()));
     }
 
     @Test
     void lastValueWinsOverFixedDefaultButNotOverRelativeDate() {
         assertThat(RunView.suggestion(ParameterType.STRING, "F002", "F001")).isEqualTo("F002");
         assertThat(RunView.suggestion(ParameterType.STRING, null, "F001")).isEqualTo("F001");
-        assertThat(RunView.suggestion(ParameterType.DATE, "30.09.2026", "monatsende(-1)")).isEqualTo("monatsende(-1)");
+        assertThat(RunView.suggestion(ParameterType.DATE, "30.09.2026", "endOfMonth(-1)")).isEqualTo("endOfMonth(-1)");
         assertThat(RunView.suggestion(ParameterType.DATE, "30.09.2026", "31.12.2025")).isEqualTo("30.09.2026");
         assertThat(RunView.suggestion(ParameterType.DATE, null, null)).isNull();
     }
@@ -67,13 +67,13 @@ class ParameterDefaultsTest {
         robot.clickOn("#nav-presentations");
         WaitForAsyncUtils.waitForFxEvents();
         robot.interact(() -> robot.lookup(".tab-pane").queryAs(TabPane.class).getSelectionModel().select(0));
-        robot.interact(() -> robot.lookup("#param-default-0").queryAs(TextField.class).setText("monatsende(-1)"));
+        robot.interact(() -> robot.lookup("#param-default-0").queryAs(TextField.class).setText("endOfMonth(-1)"));
         robot.interact(() -> robot.lookup("#param-default-1").queryAs(TextField.class).setText("F001"));
         UiTestSupport.screenshot("presentations-parameter-defaults");
         robot.interact(() -> robot.lookup("#savePresentation").queryButton().fire());
 
-        assertThat(ws.loadPresentation("monatsreport-fonds").config().defaults())
-                .containsExactly(Map.entry("stichtag", "monatsende(-1)"), Map.entry("fundId", "F001"));
+        assertThat(ws.loadPresentation("monthly-report").config().defaults())
+                .containsExactly(Map.entry("asOfDate", "endOfMonth(-1)"), Map.entry("fundId", "F001"));
     }
 
     @Test

@@ -34,8 +34,8 @@ class DocxBindersTest {
     private static XWPFDocument document() {
         XWPFDocument doc = new XWPFDocument();
         XWPFParagraph p = doc.createParagraph();
-        p.createRun().setText("Stand {stich");
-        p.createRun().setText("tag");
+        p.createRun().setText("Stand {asOf");
+        p.createRun().setText("Date");
         var bold = p.createRun();
         bold.setBold(true);
         bold.setText("} – Ende");
@@ -85,7 +85,7 @@ class DocxBindersTest {
     @Test
     void replacesPlaceholderSplitAcrossRunsKeepingFirstRunFormat() throws Exception {
         try (XWPFDocument doc = document()) {
-            var result = new QueryResult(List.of("STICHTAG"), List.<List<Object>>of(List.of("31.10.2026")));
+            var result = new QueryResult(List.of("ASOFDATE"), List.<List<Object>>of(List.of("31.10.2026")));
             new DocxTextBinder().apply(DocxIndex.of(doc).find(DocxIndex.DOCUMENT),
                     binding(DocxIndex.DOCUMENT, BindingType.TEXT), new BindingData(Map.of(), result),
                     new ValueFormatter(), report);

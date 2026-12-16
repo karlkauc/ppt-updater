@@ -17,16 +17,16 @@ class ExampleDatabaseTest {
 
     @Test
     void committedDataMatchesGenerator() throws Exception {
-        String file = Files.readString(EXAMPLES.resolve("beispiel-datenbank.sql"), StandardCharsets.UTF_8);
+        String file = Files.readString(EXAMPLES.resolve("sample-database.sql"), StandardCharsets.UTF_8);
         assertThat(ExampleDatabase.section(file)).as(HINT).isEqualTo(ExampleDatabase.sql());
-        assertThat(Files.readString(EXAMPLES.resolve("beispiel-jahresrenditen.csv"), StandardCharsets.UTF_8))
+        assertThat(Files.readString(EXAMPLES.resolve("sample-annual-returns.csv"), StandardCharsets.UTF_8))
                 .as(HINT).isEqualTo(ExampleDatabase.csv());
     }
 
     @Test
     void dataIsConsistent() throws Exception {
         String url = "jdbc:h2:mem:" + UUID.randomUUID() + ";INIT=RUNSCRIPT FROM '"
-                + EXAMPLES.resolve("beispiel-datenbank.sql").toAbsolutePath().toString().replace('\\', '/') + "'";
+                + EXAMPLES.resolve("sample-database.sql").toAbsolutePath().toString().replace('\\', '/') + "'";
         try (var con = DriverManager.getConnection(url); var st = con.createStatement()) {
             // ein Jahr täglicher Kurse für die Wertentwicklung (rund 255 Handelstage)
             var rs = st.executeQuery("SELECT COUNT(*) FROM fund_performance WHERE fund_id = 'F001'"
@@ -44,7 +44,7 @@ class ExampleDatabaseTest {
             assertThat(rs.getInt(1)).isEqualTo(20);
             // Kennzahl seit Jahresbeginn = Performanceübersicht der Klasse A
             rs = st.executeQuery("SELECT k.value_ytd, r.r_ytd FROM fund_kpi k JOIN fund_period_return r"
-                    + " ON r.fund_id = k.fund_id AND r.share_class = 'A' WHERE k.label = 'Wertentwicklung'");
+                    + " ON r.fund_id = k.fund_id AND r.share_class = 'A' WHERE k.label = 'Performance'");
             while (rs.next()) {
                 assertThat(rs.getBigDecimal(1)).isEqualByComparingTo(rs.getBigDecimal(2));
             }

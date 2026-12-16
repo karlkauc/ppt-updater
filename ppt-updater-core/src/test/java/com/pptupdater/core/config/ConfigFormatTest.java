@@ -21,14 +21,14 @@ class ConfigFormatTest {
 
     @Test
     void filesWithoutVersionAreReadAsVersionOne() throws Exception {
-        Path file = dir.resolve("farben.json");
+        Path file = dir.resolve("colors.json");
         Files.writeString(file, "{ \"colors\" : { \"blau\" : \"2E86AB\" } }");
         assertThat(loader.loadColors(file).colors()).containsEntry("blau", "2E86AB");
     }
 
     @Test
     void newerVersionIsRejectedWithClearMessage() throws Exception {
-        Path file = dir.resolve("farben.json");
+        Path file = dir.resolve("colors.json");
         Files.writeString(file, "{ \"formatVersion\" : 2, \"colors\" : { } }");
         assertThatThrownBy(() -> loader.loadColors(file)).isInstanceOf(ConfigException.class)
                 .hasMessageContaining("neueren Version von PPT Updater").hasMessageContaining("Format 2")
@@ -37,7 +37,7 @@ class ConfigFormatTest {
 
     @Test
     void invalidVersionIsRejected() throws Exception {
-        Path file = dir.resolve("farben.json");
+        Path file = dir.resolve("colors.json");
         Files.writeString(file, "{ \"formatVersion\" : \"eins\" }");
         assertThatThrownBy(() -> loader.loadColors(file)).isInstanceOf(ConfigException.class)
                 .hasMessageContaining("Ungültige Formatversion 'eins'");
@@ -53,7 +53,7 @@ class ConfigFormatTest {
 
     @Test
     void savingWritesVersionFirstAndRoundTrips() throws Exception {
-        var original = loader.loadPresentation(EXAMPLES.resolve("monatsreport.json")).config();
+        var original = loader.loadPresentation(EXAMPLES.resolve("monthly-report.json")).config();
         Path file = dir.resolve("kopie.json");
         loader.savePresentation(original, file);
 
@@ -63,7 +63,7 @@ class ConfigFormatTest {
 
     @Test
     void exampleFilesCarryTheCurrentVersion() throws Exception {
-        for (String name : List.of("monatsreport.json", "datasources.json", "datasources-demo.json", "farben.json")) {
+        for (String name : List.of("monthly-report.json", "datasources.json", "datasources-demo.json", "colors.json")) {
             var tree = loader.mapper().readTree(EXAMPLES.resolve(name).toFile());
             assertThat(tree.get(ConfigFormat.FIELD).asInt()).as(name).isEqualTo(ConfigFormat.CURRENT);
         }

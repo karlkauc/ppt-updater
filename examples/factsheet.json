@@ -1,38 +1,39 @@
 {
   "formatVersion": 1,
-  "name": "Steckbrief Fonds (Word)",
+  "name": "Fund Summary (Word)",
   "template": "Factsheet_Template.docx",
-  "output": "Factsheet_{fundId}_{stichtag}.docx",
+  "output": "Factsheet_{fundId}_{asOfDate}.docx",
+  "locale": "en-US",
   "parameters": {
-    "stichtag": "date",
+    "asOfDate": "date",
     "fundId": "string"
   },
   "bindings": [
     {
       "shape": "document",
       "type": "text",
-      "libraryQuery": "fonds/stammdaten"
+      "libraryQuery": "funds/master-data"
     },
     {
-      "shape": "bm_waehrung",
+      "shape": "bm_currency",
       "type": "text",
-      "source": "fondsdaten",
+      "source": "funddata",
       "query": "SELECT currency FROM fund WHERE fund_id = :fundId"
     },
     {
-      "shape": "ctl_kommentar",
+      "shape": "ctl_comment",
       "type": "text",
-      "source": "fondsdaten",
-      "query": "SELECT value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :stichtag AND label = 'Wertentwicklung'",
+      "source": "funddata",
+      "query": "SELECT value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate AND label = 'Performance'",
       "rules": [
         "value_month < 0: color=C00000"
       ]
     },
     {
-      "shape": "tbl_kennzahlen",
+      "shape": "tbl_key_figures",
       "type": "table",
-      "source": "fondsdaten",
-      "query": "SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :stichtag ORDER BY sort_order",
+      "source": "funddata",
+      "query": "SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY sort_order",
       "columns": [
         "label",
         "value_month:0.00 %",
@@ -45,9 +46,9 @@
       ]
     },
     {
-      "shape": "tbl_positionen",
+      "shape": "tbl_positions",
       "type": "table",
-      "libraryQuery": "fonds/positionen",
+      "libraryQuery": "funds/positions",
       "columns": [
         "asset_class",
         "position",
@@ -65,8 +66,8 @@
     {
       "shape": "chart_performance",
       "type": "chart",
-      "source": "fondsdaten",
-      "query": "SELECT p.nav_date, p.nav / FIRST_VALUE(p.nav) OVER (ORDER BY p.nav_date) * 100 AS nav, p.benchmark / FIRST_VALUE(p.benchmark) OVER (ORDER BY p.nav_date) * 100 AS benchmark FROM fund_performance p JOIN fund_period_return r ON r.fund_id = p.fund_id AND r.as_of = :stichtag AND r.share_class = 'A' WHERE p.fund_id = :fundId AND p.nav_date >= r.from_1y AND p.nav_date <= :stichtag ORDER BY p.nav_date",
+      "source": "funddata",
+      "query": "SELECT p.nav_date, p.nav / FIRST_VALUE(p.nav) OVER (ORDER BY p.nav_date) * 100 AS nav, p.benchmark / FIRST_VALUE(p.benchmark) OVER (ORDER BY p.nav_date) * 100 AS benchmark FROM fund_performance p JOIN fund_period_return r ON r.fund_id = p.fund_id AND r.as_of = :asOfDate AND r.share_class = 'A' WHERE p.fund_id = :fundId AND p.nav_date >= r.from_1y AND p.nav_date <= :asOfDate ORDER BY p.nav_date",
       "mapping": {
         "category": "nav_date",
         "series": [
@@ -80,29 +81,29 @@
       }
     },
     {
-      "shape": "chart_risiko",
+      "shape": "chart_risk",
       "type": "chart",
-      "source": "risiko",
-      "libraryQuery": "risiko/risikoklassen",
+      "source": "risk",
+      "libraryQuery": "risk/risk-classes",
       "mapping": {
         "category": "risk_class",
         "series": [
           "share"
         ]
       },
-      "altText": "Risikoklassen per {stichtag}"
+      "altText": "Risk classes as of {asOfDate}"
     },
     {
       "shape": "img_logo",
       "type": "image",
-      "source": "fondsdaten",
+      "source": "funddata",
       "query": "SELECT logo FROM fund_share_class WHERE fund_id = :fundId AND share_class = 'A'",
       "altText": "Logo {fundId}"
     }
   ],
   "properties": {
-    "title": "Factsheet {fundId} per {stichtag}",
-    "author": "Fondsreporting",
+    "title": "Factsheet {fundId} as of {asOfDate}",
+    "author": "Fund Reporting",
     "category": "Factsheet"
   }
 }

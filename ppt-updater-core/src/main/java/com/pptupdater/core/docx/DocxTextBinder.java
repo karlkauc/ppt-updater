@@ -32,7 +32,7 @@ import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTR;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTText;
 
 /**
- * Text-Binding für Word. Platzhalter wie {@code {stichtag}} werden im Ziel ersetzt: im ganzen Dokument
+ * Text-Binding für Word. Platzhalter wie {@code {asOfDate}} werden im Ziel ersetzt: im ganzen Dokument
  * ({@value DocxIndex#DOCUMENT}: Haupttext, Kopf- und Fußzeilen, Textfelder), in einem Inhaltssteuerelement, einer
  * Textmarke, einer Tabelle oder im Titel eines Charts. Enthalten Inhaltssteuerelement oder Textmarke keinen
  * Platzhalter, wird ihr Text durch den ersten Wert der Abfrage ersetzt. Das ganze Dokument lässt Inhaltssteuerelemente

@@ -12,7 +12,7 @@ class SqlCompletionTest {
             new TableInfo("FUND", List.of("FUND_ID", "FUND_NAME", "CURRENCY")),
             new TableInfo("FUND_PERFORMANCE", List.of("FUND_ID", "NAV_DATE", "NAV")),
             new TableInfo("RISK_ALLOCATION", List.of("FUND_ID", "RISK_CLASS", "SHARE")));
-    private static final List<String> PARAMS = List.of("stichtag", "fundId");
+    private static final List<String> PARAMS = List.of("asOfDate", "fundId");
 
     /** Vorschläge an der Stelle von {@code |}. */
     private static List<String> at(String sqlWithCaret) {
@@ -53,8 +53,8 @@ class SqlCompletionTest {
 
     @Test
     void parametersAfterColon() {
-        assertThat(at("SELECT * FROM fund WHERE fund_id = :|")).containsExactly("fundId", "stichtag");
-        assertThat(at("SELECT * FROM fund WHERE d = :st|")).containsExactly("stichtag");
+        assertThat(at("SELECT * FROM fund WHERE fund_id = :|")).containsExactly("asOfDate", "fundId");
+        assertThat(at("SELECT * FROM fund WHERE d = :as|")).containsExactly("asOfDate");
         // Cast mit :: ist kein Parameter
         assertThat(at("SELECT x::d|")).contains("date");
     }

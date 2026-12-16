@@ -14,7 +14,15 @@ class DriverFolderTest {
 
     @Test
     void folderLiesBesidesDataSourcesFile() {
+        assertThat(DriverFolder.besides(dir.resolve("datasources.json"))).isEqualTo(dir.resolve("drivers"));
+    }
+
+    @Test
+    void formerGermanFolderIsUsedWhenThereIsNoEnglishOne() throws Exception {
+        Files.createDirectories(dir.resolve("treiber"));
         assertThat(DriverFolder.besides(dir.resolve("datasources.json"))).isEqualTo(dir.resolve("treiber"));
+        Files.createDirectories(dir.resolve("drivers"));
+        assertThat(DriverFolder.besides(dir.resolve("datasources.json"))).isEqualTo(dir.resolve("drivers"));
     }
 
     @Test

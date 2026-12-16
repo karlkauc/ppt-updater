@@ -22,7 +22,7 @@ import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraph;
 
 /**
- * Text-Binding (F8): ersetzt Platzhalter wie {@code {stichtag}} oder {@code {fund_name}}.
+ * Text-Binding (F8): ersetzt Platzhalter wie {@code {asOfDate}} oder {@code {fund_name}}.
  *
  * <p>Werte kommen aus der ersten Zeile des Abfrageergebnisses (Spaltenname, ohne Beachtung
  * der Groß-/Kleinschreibung) und aus den Laufparametern. Gibt es beides, gewinnt die Spalte.

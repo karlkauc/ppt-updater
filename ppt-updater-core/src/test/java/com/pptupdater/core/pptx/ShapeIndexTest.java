@@ -14,24 +14,24 @@ class ShapeIndexTest {
     void findsNamedShapesOnAllSlidesAndInGroups() throws Exception {
         try (var show = new XMLSlideShow()) {
             var slide1 = show.createSlide();
-            textBox(slide1, "txt_stichtag", "{stichtag}");
-            name(slide1.createTable(2, 2), "tbl_kennzahlen");
+            textBox(slide1, "txt_as_of_date", "{asOfDate}");
+            name(slide1.createTable(2, 2), "tbl_key_figures");
             var slide2 = show.createSlide();
             var group = name(slide2.createGroup(), "grp_footer");
-            name(group.createTextBox(), "txt_stichtag");
+            name(group.createTextBox(), "txt_as_of_date");
 
             try (var reread = TestDecks.roundTrip(show)) {
                 ShapeIndex index = ShapeIndex.of(reread);
 
-                assertThat(index.find("txt_stichtag")).extracting(NamedShape::slideNumber).containsExactly(1, 2);
-                assertThat(index.find("tbl_kennzahlen")).singleElement()
+                assertThat(index.find("txt_as_of_date")).extracting(NamedShape::slideNumber).containsExactly(1, 2);
+                assertThat(index.find("tbl_key_figures")).singleElement()
                         .extracting(NamedShape::kind).isEqualTo("Tabelle");
                 assertThat(index.find("grp_footer")).singleElement()
                         .extracting(NamedShape::kind).isEqualTo("Gruppe");
-                assertThat(index.find("txt_stichtag").getFirst().kind()).isEqualTo("Text");
+                assertThat(index.find("txt_as_of_date").getFirst().kind()).isEqualTo("Text");
                 assertThat(index.find("gibt_es_nicht")).isEmpty();
                 assertThat(index.all().keySet())
-                        .containsExactly("txt_stichtag", "tbl_kennzahlen", "grp_footer");
+                        .containsExactly("txt_as_of_date", "tbl_key_figures", "grp_footer");
             }
         }
     }
@@ -43,10 +43,10 @@ class ShapeIndexTest {
             textBox(slide, "txt_titel", "Titel");
             var master = show.getSlideMasters().getFirst();
             var box = name(master.createTextBox(), "txt_stand");
-            box.setText("Stand {stichtag}");
+            box.setText("Stand {asOfDate}");
             name(master.createTextBox(), "txt_titel").setText("im Master");
             var notes = show.getNotesSlide(slide);
-            name(notes.createTextBox(), "txt_notiz").setText("Quelle: {stichtag}");
+            name(notes.createTextBox(), "txt_notiz").setText("Quelle: {asOfDate}");
 
             try (var reread = TestDecks.roundTrip(show)) {
                 ShapeIndex index = ShapeIndex.of(reread);

@@ -32,22 +32,22 @@ tasks.processResources {
     }
 }
 
-// Erzeugt die Beispielvorlage examples/Monatsreport_Template.pptx
+// Erzeugt die Beispielvorlage examples/MonthlyReport_Template.pptx
 tasks.register<JavaExec>("exampleTemplate") {
     group = "examples"
-    description = "Erzeugt examples/Monatsreport_Template.pptx"
+    description = "Erzeugt examples/MonthlyReport_Template.pptx"
     classpath = sourceSets["test"].runtimeClasspath
     mainClass = "com.pptupdater.core.testsupport.ExampleTemplate"
-    args(rootDir.resolve("examples/Monatsreport_Template.pptx").absolutePath)
+    args(rootDir.resolve("examples/MonthlyReport_Template.pptx").absolutePath)
 }
 
-// Erzeugt die Excel-Vorlage examples/Risikobericht_Template.xlsx (Demo risikobericht.json)
+// Erzeugt die Excel-Vorlage examples/RiskReport_Template.xlsx (Demo risk-report.json)
 tasks.register<JavaExec>("exampleXlsxTemplate") {
     group = "examples"
-    description = "Erzeugt examples/Risikobericht_Template.xlsx"
+    description = "Erzeugt examples/RiskReport_Template.xlsx"
     classpath = sourceSets["test"].runtimeClasspath
     mainClass = "com.pptupdater.core.testsupport.ExampleXlsxTemplate"
-    args(rootDir.resolve("examples/Risikobericht_Template.xlsx").absolutePath)
+    args(rootDir.resolve("examples/RiskReport_Template.xlsx").absolutePath)
 }
 
 // Erzeugt die Word-Vorlage examples/Factsheet_Template.docx (Demo factsheet.json)
@@ -59,21 +59,21 @@ tasks.register<JavaExec>("exampleDocxTemplate") {
     args(rootDir.resolve("examples/Factsheet_Template.docx").absolutePath)
 }
 
-// Erzeugt die Beispiel-Arbeitsmappe examples/beispiel-risiko.xlsx (Datenquelle „risiko“ der Demo)
+// Erzeugt die Beispiel-Arbeitsmappe examples/sample-risk.xlsx (Datenquelle „risiko“ der Demo)
 tasks.register<JavaExec>("exampleWorkbook") {
     group = "examples"
-    description = "Erzeugt examples/beispiel-risiko.xlsx"
+    description = "Erzeugt examples/sample-risk.xlsx"
     classpath = sourceSets["test"].runtimeClasspath
     mainClass = "com.pptupdater.core.testsupport.ExampleWorkbook"
-    args(rootDir.resolve("examples/beispiel-risiko.xlsx").absolutePath)
+    args(rootDir.resolve("examples/sample-risk.xlsx").absolutePath)
 }
 
-// Erzeugt die Beispieldaten: den markierten Teil von examples/beispiel-datenbank.sql (tägliche Kurse und alles,
-// was daraus abgeleitet ist) und examples/beispiel-jahresrenditen.csv
+// Erzeugt die Beispieldaten: den markierten Teil von examples/sample-database.sql (tägliche Kurse und alles,
+// was daraus abgeleitet ist) und examples/sample-annual-returns.csv
 tasks.register<JavaExec>("exampleDatabase") {
     group = "examples"
-    description = "Erzeugt die Beispieldaten in examples/beispiel-datenbank.sql und beispiel-jahresrenditen.csv"
+    description = "Erzeugt die Beispieldaten in examples/sample-database.sql und sample-annual-returns.csv"
     classpath = sourceSets["test"].runtimeClasspath
     mainClass = "com.pptupdater.core.testsupport.ExampleDatabase"
-    args(rootDir.resolve("examples/beispiel-datenbank.sql").absolutePath)
+    args(rootDir.resolve("examples/sample-database.sql").absolutePath)
 }

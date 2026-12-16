@@ -18,7 +18,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class WorkspaceTest {
 
-    private static final Path TEMPLATE = Path.of("..", "examples", "Monatsreport_Template.pptx");
+    private static final Path TEMPLATE = Path.of("..", "examples", "MonthlyReport_Template.pptx");
 
     @TempDir
     Path dir;
@@ -38,6 +38,46 @@ class WorkspaceTest {
     }
 
     @Test
+    void newWorkspaceUsesEnglishNames() {
+        assertThat(ws.presentationsDir()).isEqualTo(ws.root().resolve("presentations"));
+        assertThat(ws.templatesDir()).isEqualTo(ws.root().resolve("templates"));
+        assertThat(ws.outputDir()).isEqualTo(ws.root().resolve("output"));
+        assertThat(ws.libraryDir()).isEqualTo(ws.root().resolve("library")).isDirectory();
+        assertThat(ws.colorsFile()).isEqualTo(ws.root().resolve("colors.json"));
+        assertThat(ws.librariesFile()).isEqualTo(ws.root().resolve("libraries.json"));
+    }
+
+    @Test
+    void olderWorkspaceWithGermanNamesKeepsWorking() throws Exception {
+        Path old = dir.resolve("alt");
+        for (String folder : List.of("praesentationen", "vorlagen", "ausgabe", "bibliothek/fund")) {
+            Files.createDirectories(old.resolve(folder));
+        }
+        Files.writeString(old.resolve("farben.json"), "{ \"colors\": { \"ci-blue\": \"003366\" } }");
+        Files.writeString(old.resolve("bibliothek/fund/name.sql"), """
+                -- @title.de Name
+                -- @title.en Name
+                SELECT 1 AS x
+                """);
+
+        Workspace legacy = Workspace.open(old);
+
+        assertThat(legacy.presentationsDir()).isEqualTo(legacy.root().resolve("praesentationen"));
+        assertThat(legacy.templatesDir()).isEqualTo(legacy.root().resolve("vorlagen"));
+        assertThat(legacy.outputDir()).isEqualTo(legacy.root().resolve("ausgabe"));
+        assertThat(legacy.libraryDir()).isEqualTo(legacy.root().resolve("bibliothek"));
+        try (var files = Files.list(old)) {
+            assertThat(files.map(f -> f.getFileName().toString()))
+                    .as("no English folders created next to the German ones")
+                    .doesNotContain("presentations", "templates", "output", "library");
+        }
+        var sources = legacy.loadDataSources();
+        assertThat(sources.colors().colors()).containsKey("ci-blue");
+        assertThat(sources.library().find("fund/name").found()).isTrue();
+        assertThat(sources.library().find("bibliothek:fund/name").found()).as("former library ID").isTrue();
+    }
+
+    @Test
     void dataSourcesRoundTripAndEmptyWhenMissing() throws Exception {
         assertThat(ws.loadDataSources().datasources()).isEmpty();
         var ds = new DataSourcesConfig(List.of(new DataSourceConfig("db", "Test", "jdbc:h2:mem:x", "sa", "PW", null)));
@@ -51,19 +91,19 @@ class WorkspaceTest {
 
     @Test
     void createsPresentationWithTemplateCopyAndDefaults() throws Exception {
-        String id = ws.createPresentation("Monatsreport Fonds Ö", TEMPLATE);
+        String id = ws.createPresentation("Monthly Report Ö", TEMPLATE);
 
-        assertThat(id).isEqualTo("monatsreport-fonds-oe");
+        assertThat(id).isEqualTo("monthly-report-oe");
         var p = ws.loadPresentation(id);
-        assertThat(p.config().name()).isEqualTo("Monatsreport Fonds Ö");
-        assertThat(p.config().template()).isEqualTo("../vorlagen/Monatsreport_Template.pptx");
-        assertThat(p.templatePath()).isEqualTo(ws.templatesDir().resolve("Monatsreport_Template.pptx"));
+        assertThat(p.config().name()).isEqualTo("Monthly Report Ö");
+        assertThat(p.config().template()).isEqualTo("../templates/MonthlyReport_Template.pptx");
+        assertThat(p.templatePath()).isEqualTo(ws.templatesDir().resolve("MonthlyReport_Template.pptx"));
         assertThat(p.templatePath()).hasSameBinaryContentAs(TEMPLATE);
-        assertThat(p.config().output()).isEqualTo("Monatsreport_Fonds_Ö_{stichtag}.pptx");
-        assertThat(p.config().parameters()).containsEntry("stichtag", ParameterType.DATE);
+        assertThat(p.config().output()).isEqualTo("Monthly_Report_Ö_{asOfDate}.pptx");
+        assertThat(p.config().parameters()).containsEntry("asOfDate", ParameterType.DATE);
 
-        assertThat(ws.createPresentation("Monatsreport Fonds Ö", TEMPLATE)).isEqualTo("monatsreport-fonds-oe-2");
-        assertThat(ws.templatesDir()).isDirectoryContaining("glob:**/Monatsreport_Template.pptx");
+        assertThat(ws.createPresentation("Monthly Report Ö", TEMPLATE)).isEqualTo("monthly-report-oe-2");
+        assertThat(ws.templatesDir()).isDirectoryContaining("glob:**/MonthlyReport_Template.pptx");
         try (var files = Files.list(ws.templatesDir())) {
             assertThat(files).as("gleiche Vorlage nur einmal kopiert").hasSize(1);
         }
@@ -72,8 +112,8 @@ class WorkspaceTest {
     @Test
     void differentTemplateWithSameNameGetsNewName() throws Exception {
         ws.importTemplate(TEMPLATE);
-        Path other = Files.write(dir.resolve("Monatsreport_Template.pptx"), new byte[] {1, 2, 3});
-        assertThat(ws.importTemplate(other).getFileName().toString()).isEqualTo("Monatsreport_Template_2.pptx");
+        Path other = Files.write(dir.resolve("MonthlyReport_Template.pptx"), new byte[] {1, 2, 3});
+        assertThat(ws.importTemplate(other).getFileName().toString()).isEqualTo("MonthlyReport_Template_2.pptx");
     }
 
     @Test
@@ -114,7 +154,7 @@ class WorkspaceTest {
 
         ws.deletePresentation(id);
         assertThat(ws.presentations()).extracting(PresentationEntry::id).containsExactly("kopie");
-        assertThat(ws.templatesDir().resolve("Monatsreport_Template.pptx")).as("Vorlage bleibt").exists();
+        assertThat(ws.templatesDir().resolve("MonthlyReport_Template.pptx")).as("Vorlage bleibt").exists();
     }
 
     @Test
@@ -146,58 +186,58 @@ class WorkspaceTest {
         for (String id : List.of(a, b, c)) {
             var config = ws.loadPresentation(id).config();
             ws.savePresentation(id, config.withBindings(List.of(
-                    new BindingConfig("txt_fondsname", BindingType.TEXT, "db", "SELECT 1", null, null, null, false),
-                    new BindingConfig("txt_fondsname", BindingType.SLIDE, "db", "SELECT 1", null, null, null, false),
-                    new BindingConfig("txt_stichtag", BindingType.TEXT, "db", "SELECT 1", null, null, null, false))));
+                    new BindingConfig("txt_fund_name", BindingType.TEXT, "db", "SELECT 1", null, null, null, false),
+                    new BindingConfig("txt_fund_name", BindingType.SLIDE, "db", "SELECT 1", null, null, null, false),
+                    new BindingConfig("txt_as_of_date", BindingType.TEXT, "db", "SELECT 1", null, null, null, false))));
         }
         Path template = ws.loadPresentation(a).templatePath();
         assertThat(ws.loadPresentation(b).templatePath()).isEqualTo(template);
         assertThat(ws.loadPresentation(c).templatePath()).isNotEqualTo(template);
 
-        assertThat(ws.shapeUsages(template, "txt_fondsname")).containsExactly("A", "B");
+        assertThat(ws.shapeUsages(template, "txt_fund_name")).containsExactly("A", "B");
         assertThat(ws.shapeUsages(template, "unbenutzt")).isEmpty();
 
-        assertThat(ws.renameShapeReferences(template, "txt_fondsname", "txt_fonds")).isEqualTo(2);
+        assertThat(ws.renameShapeReferences(template, "txt_fund_name", "txt_fonds")).isEqualTo(2);
         for (String id : List.of(a, b)) {
             assertThat(ws.loadPresentation(id).config().bindings()).extracting(BindingConfig::shape)
-                    .containsExactly("txt_fonds", "txt_fonds", "txt_stichtag");
+                    .containsExactly("txt_fonds", "txt_fonds", "txt_as_of_date");
         }
         assertThat(ws.loadPresentation(c).config().bindings()).extracting(BindingConfig::shape)
-                .containsExactly("txt_fondsname", "txt_fondsname", "txt_stichtag");
+                .containsExactly("txt_fund_name", "txt_fund_name", "txt_as_of_date");
     }
 
     @Test
     void findsLibraryUsagesAndRenamesLibraryReferences() throws Exception {
         Path libDir = ws.root().resolve(Workspace.LIBRARY_DIR);
-        Files.createDirectories(libDir.resolve("fonds"));
-        Files.writeString(libDir.resolve("fonds/name.sql"), """
+        Files.createDirectories(libDir.resolve("fund"));
+        Files.writeString(libDir.resolve("fund/name.sql"), """
                 -- @title.de Name
                 -- @title.en Name
-                -- @param fonds string ISIN | ISIN
-                SELECT name FROM fonds WHERE isin = :fonds
+                -- @param fund string ISIN | ISIN
+                SELECT name FROM fund WHERE isin = :fund
                 """);
         var library = ws.loadDataSources().library();
-        var query = library.find("fonds/name").query();
+        var query = library.find("fund/name").query();
         String a = ws.createPresentation("A", TEMPLATE);
         var c = ws.loadPresentation(a).config();
         ws.savePresentation(a, new PresentationConfig(c.name(), c.template(), c.output(), c.parameters(), List.of(
                 new BindingConfig("kurz", BindingType.TEXT, null, null, null, null, null, false)
-                        .withQuery(null, null, "fonds/name", java.util.Map.of("fonds", ":isin")),
+                        .withQuery(null, null, "fund/name", java.util.Map.of("fund", ":isin")),
                 new BindingConfig("voll", BindingType.TEXT, null, null, null, null, null, false)
-                        .withQuery(null, null, "bibliothek:fonds/name", null),
+                        .withQuery(null, null, "library:fund/name", null),
                 new BindingConfig("anders", BindingType.TEXT, "db", "SELECT 1", null, null, null, false))));
 
         assertThat(ws.libraryUsages(library, query)).extracting(Workspace.LibraryUsage::element)
                 .containsExactly("Binding 'kurz'", "Binding 'voll'");
 
-        assertThat(ws.renameLibraryReferences(library, query, "fonds/bezeichnung")).isEqualTo(1);
+        assertThat(ws.renameLibraryReferences(library, query, "fund/bezeichnung")).isEqualTo(1);
         var bindings = ws.loadPresentation(a).config().bindings();
         assertThat(bindings).extracting(BindingConfig::libraryQuery)
-                .containsExactly("fonds/bezeichnung", "fonds/bezeichnung", null);
-        assertThat(bindings.getFirst().arguments()).containsEntry("fonds", ":isin");
+                .containsExactly("fund/bezeichnung", "fund/bezeichnung", null);
+        assertThat(bindings.getFirst().arguments()).containsEntry("fund", ":isin");
 
         Workspace.deleteLibraryQuery(library.libraries().getFirst(), query);
-        assertThat(libDir.resolve("fonds")).doesNotExist();
+        assertThat(libDir.resolve("fund")).doesNotExist();
         assertThat(libDir).isDirectory();
     }
 

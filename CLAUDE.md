@@ -15,11 +15,11 @@ Repository: öffentlich auf GitHub, `git@github.com:karlkauc/ppt-updater.git` (A
 ./gradlew build                              # alles inkl. Tests und Doku-Prüfung
 ./gradlew :ppt-updater-core:test --tests '*ChartBinderTest*'   # einzelne Testklasse (--tests '*Klasse.methode')
 ./gradlew :ppt-updater-cli:shadowJar         # ausführbares JAR
-./gradlew :ppt-updater-core:exampleTemplate  # examples/Monatsreport_Template.pptx (14 Folien) + Disclaimer.pptx neu erzeugen
-./gradlew :ppt-updater-core:exampleXlsxTemplate  # examples/Risikobericht_Template.xlsx (Excel-Demo) neu erzeugen
+./gradlew :ppt-updater-core:exampleTemplate  # examples/MonthlyReport_Template.pptx (14 Folien) + Disclaimer.pptx neu erzeugen
+./gradlew :ppt-updater-core:exampleXlsxTemplate  # examples/RiskReport_Template.xlsx (Excel-Demo) neu erzeugen
 ./gradlew :ppt-updater-core:exampleDocxTemplate  # examples/Factsheet_Template.docx (Word-Demo) neu erzeugen
-./gradlew :ppt-updater-core:exampleWorkbook  # examples/beispiel-risiko.xlsx (Demo-Datenquelle risiko) neu erzeugen
-./gradlew :ppt-updater-core:exampleDatabase  # Beispieldaten (erzeugter Teil von beispiel-datenbank.sql, jahresrenditen.csv)
+./gradlew :ppt-updater-core:exampleWorkbook  # examples/sample-risk.xlsx (Demo-Datenquelle risiko) neu erzeugen
+./gradlew :ppt-updater-core:exampleDatabase  # Beispieldaten (erzeugter Teil von sample-database.sql, sample-annual-returns.csv)
 ./gradlew docs                               # Dokumentation (DE/EN) inkl. Screenshots neu erzeugen
 ./gradlew :ppt-updater-ui:packageApp         # Programmverzeichnis mit eingebautem Java (jpackage)
 ./gradlew :ppt-updater-ui:jlinkRuntime        # schlanke Java-Laufzeit (jlink, runtimeModules; -Pruntime=full = volle)
@@ -42,11 +42,14 @@ Unter macOS baut `packageApp` `PPT Updater.app` (Icon `ppt-updater.icns`, Paketv
 SpotBugs läuft in `build` und bricht bei neuen Funden ab; begründete Ausnahmen in `config/spotbugs/exclude.xml`.
 Lizenzen: `ThirdPartyLicensesTask` (buildSrc) liest die CycloneDX-SBOM, schreibt `THIRD-PARTY-LICENSES.html` und
 `licenses.json` (Ressource für Datei → Info) und bricht bei nicht freigegebener Lizenz ab (`config/licenses/allowed-licenses.txt`).
-Pakete enthalten den Ordner `lizenzen` (Lizenzliste, SBOM, `NOTICE.txt`, `bibliotheken/<jar>/`). `LegalFilesTask` (buildSrc)
+Pakete enthalten den Ordner `licenses` (Lizenzliste, SBOM, `NOTICE.txt`, `libraries/<jar>/`). `LegalFilesTask` (buildSrc)
 sammelt LICENSE/NOTICE der Bibliotheken; shadowJar/packageJar schließen die kollidierenden Originale aus
 (`isMergedLegalFile`) und legen die Sammlung unter `META-INF/third-party` ab. `securityCheck` ist Freigabe-Schritt, nicht Teil von `build`;
 Ausnahmen begründet und befristet in `config/dependency-check/suppressions.xml`.
-Java 25 und JavaFX 25 (LTS). Toolchain verlangt Temurin (foojay lädt es bei Bedarf); Liberica „full“ bringt eigenes
+Java 25 und JavaFX 25 (LTS), Gradle 9.9.4. Toolchain verlangt Temurin (foojay lädt es bei Bedarf); auch der
+Gradle-Daemon läuft auf Temurin 25 (`gradle/gradle-daemon-jvm.properties`, neu mit `./gradlew updateDaemonJvm
+--jvm-version=25 --jvm-vendor=adoptium`), unabhängig von `JAVA_HOME` (manche JDKs melden Versionen wie
+`25.0.5.0.3`, an denen der Kotlin-Compiler der Build-Skripte scheitert); Liberica „full“ bringt eigenes
 JavaFX mit und würde die JavaFX-Bibliotheken verdecken. `--enable-native-access=ALL-UNNAMED` (Manifest, Tests, jpackage).
 
 Version: nur in `gradle.properties` (`version=…`); `PptUpdater.VERSION` liest sie aus der erzeugten
@@ -73,7 +76,7 @@ Java 25, Gradle Wrapper, Versionen in `gradle/libs.versions.toml`, gemeinsame Ei
   Excel-Ziele (`XlsxIndex`, Reihenfolge): Excel-Tabelle → benannter Bereich (Arbeitsmappe) → Objektname der
   Zeichnung → Blatt. Tabellen fügen hinter der letzten Datenzeile ein; `XlsxRefs` zieht Formeln, Namen, bedingte
   Formatierung und Chart-Bezüge (`c:f`) nach. Farben in Excel nur als ARGB (`XlsxCells.color`), sonst „Reparatur“.
-  Beispiel `examples/risikobericht.json` + `Risikobericht_Template.xlsx` (`./gradlew :ppt-updater-core:exampleXlsxTemplate`);
+  Beispiel `examples/risk-report.json` + `RiskReport_Template.xlsx` (`./gradlew :ppt-updater-core:exampleXlsxTemplate`);
   Word-Ziele (`DocxIndex`): Tag eines Inhaltssteuerelements → Textmarke → Tabellen-Titel (`tblCaption`) → Name
   eines Bilds/Charts (`docPr`) → Titel → `document` (ganzes Dokument, ohne benannte Steuerelemente/Tabellen).
   `DocxText` ersetzt Platzhalter über Run-Grenzen direkt im XML; POI hält XWPF-Runs/-Zeilen zwischengespeichert,
@@ -160,7 +163,7 @@ Instanz nach den Tests stoppen.
 - Beispieldaten nicht von Hand ändern, sondern in `ExampleDatabase` (tägliche Kurse mit festem Startwert, alles
   Weitere daraus abgeleitet) bzw. `ExampleWorkbook`; Tests prüfen, dass eingecheckte Dateien zum Generator passen.
 - Beispiel-Dateien in `examples/` sind zugleich Testdaten (Ende-zu-Ende-Tests, Doku); Konfiguration, Vorlage,
-  `beispiel-datenbank.sql` und Doku müssen zusammenpassen.
+  `sample-database.sql` und Doku müssen zusammenpassen.
 - Nach jedem abgeschlossenen Schritt: Build grün, dann auf Freigabe des Nutzers committen.
 
 ## Stolperfallen (POI)

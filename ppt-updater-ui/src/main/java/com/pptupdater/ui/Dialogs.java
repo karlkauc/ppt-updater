@@ -60,10 +60,10 @@ public interface Dialogs {
     Optional<com.pptupdater.core.library.LibraryQuery> adoptLibraryQuery(LibraryAdoption adoption);
 
     /**
-     * „Bibliotheken verwalten“: Liste der Abfrage-Bibliotheken ({@code bibliotheken.json}) bearbeiten.
+     * „Bibliotheken verwalten“: Liste der Abfrage-Bibliotheken ({@code libraries.json}) bearbeiten.
      *
      * @param config  aktuelle Liste
-     * @param baseDir Ordner der {@code bibliotheken.json} (relative Pfade, Ordnerauswahl)
+     * @param baseDir Ordner der {@code libraries.json} (relative Pfade, Ordnerauswahl)
      * @return geänderte, fehlerfreie Liste; leer, wenn abgebrochen
      */
     Optional<com.pptupdater.core.library.LibrariesConfig> editLibraries(

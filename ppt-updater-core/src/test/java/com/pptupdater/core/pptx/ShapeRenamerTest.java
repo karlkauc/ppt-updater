@@ -25,13 +25,13 @@ class ShapeRenamerTest {
         Path file = dir.resolve(fileName);
         try (XMLSlideShow show = new XMLSlideShow(); OutputStream out = Files.newOutputStream(file)) {
             var slide1 = show.createSlide();
-            textBox(slide1, "txt_fuss", "{stichtag}");
+            textBox(slide1, "txt_fuss", "{asOfDate}");
             textBox(slide1, "Titel 1", "Eins");
             var group = slide1.createGroup();
             name(group, "grp_box");
             name(group.createTextBox(), "txt_in_gruppe");
             var slide2 = show.createSlide();
-            textBox(slide2, "txt_fuss", "{stichtag}");
+            textBox(slide2, "txt_fuss", "{asOfDate}");
             textBox(slide2, "Titel 1", "Zwei");
             show.write(out);
         }
@@ -62,13 +62,13 @@ class ShapeRenamerTest {
     void renamesAllOccurrencesAndShapesInGroups() throws Exception {
         Path file = deck("vorlage.pptx");
 
-        assertThat(ShapeRenamer.rename(file, 1, "txt_fuss", "txt_fusszeile", true).slides()).containsExactly(1, 2);
+        assertThat(ShapeRenamer.rename(file, 1, "txt_fuss", "txt_footer", true).slides()).containsExactly(1, 2);
         ShapeRenamer.rename(file, 1, "txt_in_gruppe", "txt_gruppe", false);
         ShapeRenamer.rename(file, 1, "grp_box", "grp_kasten", false);
 
-        assertThat(names(file, 1)).contains("txt_fusszeile", "txt_gruppe", "grp_kasten")
+        assertThat(names(file, 1)).contains("txt_footer", "txt_gruppe", "grp_kasten")
                 .doesNotContain("txt_fuss", "txt_in_gruppe", "grp_box");
-        assertThat(names(file, 2)).contains("txt_fusszeile");
+        assertThat(names(file, 2)).contains("txt_footer");
     }
 
     @Test

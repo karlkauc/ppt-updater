@@ -26,7 +26,7 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.feather.Feather;
 
 /**
- * Seite „Farben“: bearbeitet die CI-Farben in {@code farben.json} neben der {@code datasources.json} – benannte
+ * Seite „Farben“: bearbeitet die CI-Farben in {@code colors.json} neben der {@code datasources.json} – benannte
  * Farben, Palette für neue Chart-Reihen und feste Farben je Reihe und Kategorie.
  */
 final class ColorsView extends BorderPane implements Refreshable, PageActions, RibbonPage, UnsavedChanges {
@@ -72,7 +72,7 @@ final class ColorsView extends BorderPane implements Refreshable, PageActions, R
         saveButton.setId("saveColors");
         saveButton.disableProperty().bind(dirty.not());
         saveButton.setOnAction(e -> save());
-        RibbonGroup.tip(saveButton, tr("Speichern"), tr("Strg+S"), tr("CI-Farben in farben.json speichern."));
+        RibbonGroup.tip(saveButton, tr("Speichern"), tr("Strg+S"), tr("CI-Farben in colors.json speichern."));
         RibbonGroup.small(discardButton, tr("Verwerfen"), Feather.ROTATE_CCW);
         discardButton.setId("discardColors");
         discardButton.disableProperty().bind(dirty.not());
@@ -128,7 +128,7 @@ final class ColorsView extends BorderPane implements Refreshable, PageActions, R
         Label title = new Label(tr("CI-Farben"));
         Label intro = Ui.subtitle(tr("Farben des Corporate Designs für alle Präsentationen. Charts nutzen sie für "
                 + "neue Reihen (Palette) und für feste Farben je Reihe und Kategorie; Formatregeln von Tabellen "
-                + "können die Namen statt RRGGBB verwenden, z. B. color=ci-rot."));
+                + "können die Namen statt RRGGBB verwenden, z. B. color=ci-red."));
         Label unsaved = new Label(tr("Ungespeicherte Änderungen"));
         unsaved.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.WARNING);
         unsaved.visibleProperty().bind(dirty);
@@ -162,7 +162,7 @@ final class ColorsView extends BorderPane implements Refreshable, PageActions, R
             hideBanner();
         } catch (ConfigException e) {
             editor.setValue(ColorConfig.EMPTY);
-            showBanner(tr("farben.json fehlerhaft: %s", String.join("; ", e.problems())), Styles.DANGER);
+            showBanner(tr("colors.json fehlerhaft: %s", String.join("; ", e.problems())), Styles.DANGER);
         }
         dirty.set(false);
         detail.set(tr("%d Farben", editor.colorCount()));
@@ -184,7 +184,7 @@ final class ColorsView extends BorderPane implements Refreshable, PageActions, R
             return false;
         }
         if (FileStamps.changedSince(workspace.colorsFile(), loadedStamp)
-                && !FileStamps.confirmOverwrite(dialogs, tr("Die Datei farben.json"))) {
+                && !FileStamps.confirmOverwrite(dialogs, tr("Die Datei colors.json"))) {
             return false;
         }
         try {

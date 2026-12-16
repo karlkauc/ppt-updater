@@ -69,8 +69,10 @@ public final class PptUpdater {
     /** Version der App aus {@code version.properties} (beim Build aus gradle.properties erzeugt). */
     public static final String VERSION = loadVersion();
 
-    /** Endung der Protokolldatei neben der Ausgabe. */
-    public static final String REPORT_SUFFIX = ".protokoll.json";
+    /** Suffix of the run report next to the output. */
+    public static final String REPORT_SUFFIX = ".report.json";
+    /** Former German suffix of the run report; still listed in the run history. */
+    public static final String LEGACY_REPORT_SUFFIX = ".protokoll.json";
 
     private static final Logger LOG = LoggerFactory.getLogger(PptUpdater.class);
 
@@ -642,7 +644,9 @@ public final class PptUpdater {
         var core = properties.getCoreProperties();
         var p = config.properties();
         if (p != null) {
-            java.util.function.Function<String, String> fill = text -> fillText(text, null, parameters, formatter);
+            // wie die Bindings im Zahlenformat der Präsentation ('locale')
+            ValueFormatter local = new ValueFormatter(config.effectiveLocale());
+            java.util.function.Function<String, String> fill = text -> fillText(text, null, parameters, local);
             if (p.title() != null) {
                 core.setTitle(fill.apply(p.title()));
             }

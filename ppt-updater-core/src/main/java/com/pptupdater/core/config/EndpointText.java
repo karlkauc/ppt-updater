@@ -14,8 +14,8 @@ import java.util.Map;
  * und Zeilen mit {@code #} am Anfang werden übergangen.
  *
  * <pre>
- * kpis = /funds/:fundId/kpis?asOf=:stichtag | data.items
- * fonds = /funds
+ * kpis = /funds/:fundId/kpis?asOf=:asOfDate | data.items
+ * fund = /funds
  * </pre>
  */
 public final class EndpointText {
@@ -60,7 +60,7 @@ public final class EndpointText {
             }
             int eq = line.indexOf('=');
             if (eq < 0) {
-                problems.add(tr("Zeile %d: erwartet name = pfad, z. B. fonds = /funds", n + 1));
+                problems.add(tr("Zeile %d: erwartet name = pfad, z. B. fund = /funds", n + 1));
                 continue;
             }
             String name = line.substring(0, eq).strip();

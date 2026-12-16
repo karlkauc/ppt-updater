@@ -63,7 +63,7 @@ final class PasswordCommand implements Runnable {
         @Spec
         CommandSpec spec;
 
-        @Parameters(paramLabel = "<datenquelle>", description = "ID der Datenquelle, z. B. fondsdaten")
+        @Parameters(paramLabel = "<datenquelle>", description = "ID der Datenquelle, z. B. funddata")
         String id;
 
         @Option(names = "--user", paramLabel = "<benutzer>", description = "Benutzername zur Anzeige im Speicher")

@@ -24,7 +24,7 @@ import picocli.CommandLine.Spec;
 
 @Command(name = "test-connection", mixinStandardHelpOptions = true,
         description = "Prüft die Verbindung zu Datenquellen (alle oder die angegebenen).",
-        footer = {"", "Beispiel:", "  ppt-updater test-connection -d datasources.json fondsdaten"})
+        footer = {"", "Beispiel:", "  ppt-updater test-connection -d datasources.json funddata"})
 final class TestConnectionCommand implements Callable<Integer> {
 
     @Spec

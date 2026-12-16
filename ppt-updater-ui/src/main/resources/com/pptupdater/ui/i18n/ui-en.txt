@@ -374,8 +374,8 @@ en: Previous runs of this presentation; select one to see its result and run rep
 de: TT.MM.JJJJ
 en: DD.MM.YYYY
 
-de: Datum als TT.MM.JJJJ oder relativ, z. B. monatsende(-1), quartalsende(-1), heute
-en: Date as DD.MM.YYYY or relative, e.g. monatsende(-1), quartalsende(-1), heute
+de: Datum als TT.MM.JJJJ oder relativ, z. B. endOfMonth(-1), endOfQuarter(-1), today
+en: Date as DD.MM.YYYY or relative, e.g. endOfMonth(-1), endOfQuarter(-1), today
 
 de: Zahl, z. B. 1234,5
 en: Number, e.g. 1234,5
@@ -1112,11 +1112,11 @@ en: Problems:\n
 de: ungespeicherte Datenquellen
 en: unsaved data sources
 
-de: optional, „Reihenname = Farbe“ je Zeile, z. B.\nBenchmark = ci-grau
-en: optional, “series name = color” per line, e.g.\nBenchmark = ci-grau
+de: optional, „Reihenname = Farbe“ je Zeile, z. B.\nBenchmark = ci-gray
+en: optional, “series name = color” per line, e.g.\nBenchmark = ci-gray
 
-de: optional, „Kategorie = Farbe“ je Zeile (Charts mit einer Reihe), z. B.\nAktien = ci-blau
-en: optional, “category = color” per line (charts with one series), e.g.\nEquities = ci-blau
+de: optional, „Kategorie = Farbe“ je Zeile (Charts mit einer Reihe), z. B.\nAktien = ci-blue
+en: optional, “category = color” per line (charts with one series), e.g.\nEquities = ci-blue
 
 de: Reihenfarben
 en: Series colors
@@ -1139,8 +1139,8 @@ en: New Color
 de: Benannte CI-Farbe anlegen.
 en: Create a named CI color.
 
-de: CI-Farben in farben.json speichern.
-en: Save CI colors to farben.json.
+de: CI-Farben in colors.json speichern.
+en: Save CI colors to colors.json.
 
 de: Farben
 en: Colors
@@ -1148,8 +1148,8 @@ en: Colors
 de: CI-Farben
 en: CI Colors
 
-de: Farben des Corporate Designs für alle Präsentationen. Charts nutzen sie für neue Reihen (Palette) und für feste Farben je Reihe und Kategorie; Formatregeln von Tabellen können die Namen statt RRGGBB verwenden, z. B. color=ci-rot.
-en: Corporate design colors for all presentations. Charts use them for new series (palette) and for fixed colors per series and category; table formatting rules can use the names instead of RRGGBB, e.g. color=ci-rot.
+de: Farben des Corporate Designs für alle Präsentationen. Charts nutzen sie für neue Reihen (Palette) und für feste Farben je Reihe und Kategorie; Formatregeln von Tabellen können die Namen statt RRGGBB verwenden, z. B. color=ci-red.
+en: Corporate design colors for all presentations. Charts use them for new series (palette) and for fixed colors per series and category; table formatting rules can use the names instead of RRGGBB, e.g. color=ci-red.
 
 de: Name (Buchstaben, Ziffern, - und _) und Farbwert; die Namen gelten überall statt RRGGBB.
 en: Name (letters, digits, - and _) and color value; the names can be used anywhere instead of RRGGBB.
@@ -1202,14 +1202,14 @@ en: No palette: new series get the accent colors of the template's theme.
 de: %d Farben
 en: %d colors
 
-de: farben.json fehlerhaft: %s
-en: farben.json is invalid: %s
+de: colors.json fehlerhaft: %s
+en: colors.json is invalid: %s
 
 de: Eine Farbe hat keinen Namen.
 en: A color has no name.
 
-de: Die Datei farben.json
-en: The file farben.json
+de: Die Datei colors.json
+en: The file colors.json
 
 de: Strg+4
 en: Ctrl+4
@@ -1373,8 +1373,8 @@ en: Data labels
 de: Zahlenformat
 en: Number format
 
-de: Eigenschaften der erzeugten Datei (in PowerPoint unter Datei → Informationen), mit Platzhaltern wie {stichtag}; leer = wie in der Vorlage.
-en: Properties of the created file (in PowerPoint under File → Info), with placeholders like {stichtag}; empty = as in the template.
+de: Eigenschaften der erzeugten Datei (in PowerPoint unter Datei → Informationen), mit Platzhaltern wie {asOfDate}; leer = wie in der Vorlage.
+en: Properties of the created file (in PowerPoint under File → Info), with placeholders like {asOfDate}; empty = as in the template.
 
 de: Titel
 en: Title
@@ -1391,8 +1391,8 @@ en: Keywords
 de: Kategorie
 en: Category
 
-de: benutzerdefiniert, „Name = Wert“ je Zeile, z. B.\nStichtag = {stichtag}
-en: custom, “name = value” per line, e.g.\nStichtag = {stichtag}
+de: benutzerdefiniert, „Name = Wert“ je Zeile, z. B.\nStichtag = {asOfDate}
+en: custom, “name = value” per line, e.g.\nStichtag = {asOfDate}
 
 de: Eigene Eigenschaften
 en: Custom properties
@@ -1406,35 +1406,35 @@ en: optional: environment variable with the password, e.g. PPT_REPORT_PASSWORD
 de: Kennwortschutz
 en: Password protection
 
-de: Eigene oder geänderte Farben nur für diese Präsentation; ein Name aus farben.json wird hier übersteuert.
-en: Own or changed colors for this presentation only; a name from farben.json is overridden here.
+de: Eigene oder geänderte Farben nur für diese Präsentation; ein Name aus colors.json wird hier übersteuert.
+en: Own or changed colors for this presentation only; a name from colors.json is overridden here.
 
-de: Leer: die Palette aus farben.json. Eine eigene Palette ersetzt sie für diese Präsentation.
-en: Empty: the palette from farben.json. An own palette replaces it for this presentation.
+de: Leer: die Palette aus colors.json. Eine eigene Palette ersetzt sie für diese Präsentation.
+en: Empty: the palette from colors.json. An own palette replaces it for this presentation.
 
-de: Ergänzt bzw. übersteuert die festen Farben je Reihe aus farben.json.
-en: Adds to or overrides the fixed colors per series from farben.json.
+de: Ergänzt bzw. übersteuert die festen Farben je Reihe aus colors.json.
+en: Adds to or overrides the fixed colors per series from colors.json.
 
-de: Ergänzt bzw. übersteuert die festen Farben je Kategorie aus farben.json.
-en: Adds to or overrides the fixed colors per category from farben.json.
+de: Ergänzt bzw. übersteuert die festen Farben je Kategorie aus colors.json.
+en: Adds to or overrides the fixed colors per category from colors.json.
 
-de: Die CI-Farben aus farben.json gelten auch für diese Präsentation. Hier lassen sie sich ergänzen oder übersteuern; was leer bleibt, kommt aus farben.json. In Auswahllisten und Vorschau sind beide zusammen zu sehen.
-en: The CI colors from farben.json also apply to this presentation. Here they can be added to or overridden; whatever stays empty comes from farben.json. Selection lists and preview show both together.
+de: Die CI-Farben aus colors.json gelten auch für diese Präsentation. Hier lassen sie sich ergänzen oder übersteuern; was leer bleibt, kommt aus colors.json. In Auswahllisten und Vorschau sind beide zusammen zu sehen.
+en: The CI colors from colors.json also apply to this presentation. Here they can be added to or overridden; whatever stays empty comes from colors.json. Selection lists and preview show both together.
 
-de: Höchstens so viele Zeilen je Folie; weitere Zeilen kommen auf Kopien der Folie direkt dahinter. Platzhalter {seite} und {seiten} z. B. im Titel. 0 = alle Zeilen auf einer Folie.
-en: At most this many rows per slide; further rows go onto copies of the slide directly after it. Placeholders {seite} and {seiten}, e.g. in the title. 0 = all rows on one slide.
+de: Höchstens so viele Zeilen je Folie; weitere Zeilen kommen auf Kopien der Folie direkt dahinter. Platzhalter {page} und {pages} z. B. im Titel. 0 = alle Zeilen auf einer Folie.
+en: At most this many rows per slide; further rows go onto copies of the slide directly after it. Placeholders {page} and {pages}, e.g. in the title. 0 = all rows on one slide.
 
 de: Zeilen je Folie
 en: Rows per slide
 
-de: Parameter stehen in Abfragen als :name und in Texten als {name} zur Verfügung. Der Vorschlagswert füllt das Laufformular vor und gilt auf der Kommandozeile, wenn kein Wert angegeben ist; Datum auch relativ, z. B. monatsende(-1) oder jahresende(-1).
-en: Parameters are available in queries as :name and in texts as {name}. The default value pre-fills the run form and applies on the command line when no value is given; dates also relative, e.g. monatsende(-1) or jahresende(-1).
+de: Parameter stehen in Abfragen als :name und in Texten als {name} zur Verfügung. Der Vorschlagswert füllt das Laufformular vor und gilt auf der Kommandozeile, wenn kein Wert angegeben ist; Datum auch relativ, z. B. endOfMonth(-1) oder endOfYear(-1).
+en: Parameters are available in queries as :name and in texts as {name}. The default value pre-fills the run form and applies on the command line when no value is given; dates also relative, e.g. endOfMonth(-1) or endOfYear(-1).
 
 de: Vorschlagswert
 en: Default value
 
-de: Vorschlagswert, z. B. E77, 31.12.2025 oder relativ monatsende(-1), quartalsende(-1), jahresende(-1), heute
-en: Default value, e.g. E77, 31.12.2025 or relative monatsende(-1), quartalsende(-1), jahresende(-1), heute
+de: Vorschlagswert, z. B. E77, 31.12.2025 oder relativ endOfMonth(-1), endOfQuarter(-1), endOfYear(-1), today
+en: Default value, e.g. E77, 31.12.2025 or relative endOfMonth(-1), endOfQuarter(-1), endOfYear(-1), today
 
 de: Standard
 en: Default
@@ -1742,7 +1742,7 @@ en: Use
 de: Bibliothek '%s' ist nicht beschreibbar
 en: Library '%s' is not writable
 
-de: Ungültige ID '%s': Ordner und Name aus Buchstaben, Ziffern, _ und -, getrennt mit /, z. B. fonds/stammdaten
+de: Ungültige ID '%s': Ordner und Name aus Buchstaben, Ziffern, _ und -, getrennt mit /, z. B. funds/master-data
 en: Invalid ID '%s': folder and name made of letters, digits, _ and -, separated by /, e.g. funds/master-data
 
 de: Die Abfrage %s gibt es schon
@@ -1766,8 +1766,8 @@ en: No query matches the search.
 de: Abfrage in die Bibliothek übernehmen
 en: Add query to the library
 
-de: z. B. fonds/stammdaten
-en: e.g. fonds/stammdaten
+de: z. B. funds/master-data
+en: e.g. funds/master-data
 
 de: Schlagworte, durch Komma getrennt
 en: Tags, separated by commas
@@ -1826,8 +1826,8 @@ en: The query comes from the query library: described, with documented parameter
 de: Diese Abfrage mit Beschreibung in die Abfrage-Bibliothek übernehmen und sie von dort verwenden
 en: Add this query with a description to the query library and use it from there
 
-de: Abfrage der Bibliothek, z. B. fonds/stammdaten
-en: Library query, e.g. fonds/stammdaten
+de: Abfrage der Bibliothek, z. B. funds/master-data
+en: Library query, e.g. funds/master-data
 
 de: Abfrage aus der Bibliothek wählen (Suche in Titel und Beschreibung)
 en: Choose a query from the library (search in title and description)
@@ -1923,8 +1923,8 @@ en: Save the query to its .sql file.
 de: Abfrage mit den Testwerten ausführen und die ersten Zeilen zeigen.
 en: Run the query with the test values and show the first rows.
 
-de: Bibliotheken anlegen, ordnen und schreibschützen, z. B. eine zentrale Bibliothek auf dem Netzlaufwerk (bibliotheken.json).
-en: Add, order and write-protect libraries, e.g. a central library on a network share (bibliotheken.json).
+de: Bibliotheken anlegen, ordnen und schreibschützen, z. B. eine zentrale Bibliothek auf dem Netzlaufwerk (libraries.json).
+en: Add, order and write-protect libraries, e.g. a central library on a network share (libraries.json).
 
 de: Ordner der gewählten Bibliothek im Explorer öffnen.
 en: Open the folder of the selected library in Explorer.
@@ -1971,8 +1971,8 @@ en: Optional: describes the result columns for everyone who uses the query (tabl
 de: Noch nicht getestet
 en: Not tested yet
 
-de: Leere Testwerte: Standardwert des Parameters. Datumswerte auch relativ, z. B. monatsende(-1).
-en: Empty test values: default value of the parameter. Dates may be relative, e.g. monatsende(-1).
+de: Leere Testwerte: Standardwert des Parameters. Datumswerte auch relativ, z. B. endOfMonth(-1).
+en: Empty test values: default value of the parameter. Dates may be relative, e.g. endOfMonth(-1).
 
 de: Von keiner Präsentation verwendet.
 en: Not used by any presentation.
@@ -2016,8 +2016,8 @@ en: Saved. Notes:\n%s
 de: Alle Bibliotheken sind schreibgeschützt. Unter „Bibliotheken verwalten“ eine eigene Bibliothek anlegen.
 en: All libraries are read-only. Add your own library under “Manage Libraries”.
 
-de: ID in der Bibliothek „%s“ (Ordner/Name, z. B. fonds/stammdaten):
-en: ID in the library “%s” (folder/name, e.g. fonds/stammdaten):
+de: ID in der Bibliothek „%s“ (Ordner/Name, z. B. funds/master-data):
+en: ID in the library “%s” (folder/name, e.g. funds/master-data):
 
 de: Abfrage duplizieren
 en: Duplicate Query
@@ -2106,8 +2106,8 @@ en: Website
 de: Drittlizenzen
 en: Third-party licenses
 
-de: PPT Updater enthält %d Bibliotheken anderer Hersteller unter den genannten Lizenzen. Die Liste und die Stückliste (SBOM) liegen auch im Ordner „lizenzen“ des Programmverzeichnisses.
-en: PPT Updater includes %d third-party libraries under the licenses listed. The list and the software bill of materials (SBOM) are also in the folder “lizenzen” of the program directory.
+de: PPT Updater enthält %d Bibliotheken anderer Hersteller unter den genannten Lizenzen. Die Liste und die Stückliste (SBOM) liegen auch im Ordner „licenses“ des Programmverzeichnisses.
+en: PPT Updater includes %d third-party libraries under the licenses listed. The list and the software bill of materials (SBOM) are also in the folder “licenses” of the program directory.
 
 de: Shape in der Vorlage umbenennen; Bindings werden angepasst
 en: Rename the shape in the template; bindings are adjusted

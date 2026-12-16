@@ -33,18 +33,18 @@ class TemplatePreviewTest {
 
     @Test
     void excelShowsOneSheetPerPageWithTargets() throws Exception {
-        try (TemplatePreview p = TemplatePreview.open(EXAMPLES.resolve("Risikobericht_Template.xlsx"))) {
+        try (TemplatePreview p = TemplatePreview.open(EXAMPLES.resolve("RiskReport_Template.xlsx"))) {
             assertThat(p.pageCount()).isEqualTo(3);
-            assertThat(p.pageLabel(1)).isEqualTo("Blatt Bericht (1 von 3)");
+            assertThat(p.pageLabel(1)).isEqualTo("Blatt Report (1 von 3)");
             assertThat(p.canRename()).isFalse();
-            assertThat(names(p.shapes(1))).contains("tbl_kennzahlen", "kz_volatilitaet", "chart_performance",
-                    "chart_risiko", "img_logo");
-            assertThat(names(p.shapes(2))).containsExactly("positionen");
+            assertThat(names(p.shapes(1))).contains("tbl_key_figures", "kf_volatility", "chart_performance",
+                    "chart_risk", "img_logo");
+            assertThat(names(p.shapes(2))).containsExactly("positions");
             // Bereiche zuerst (größte Fläche), damit kleinere Ziele darüber anklickbar bleiben
             List<ShapeBox> boxes = p.shapes(1);
             assertThat(boxes.getFirst().width() * boxes.getFirst().height())
                     .isGreaterThanOrEqualTo(boxes.getLast().width() * boxes.getLast().height());
-            ShapeBox kz = boxes.stream().filter(b -> b.name().equals("kz_volatilitaet")).findFirst().orElseThrow();
+            ShapeBox kz = boxes.stream().filter(b -> b.name().equals("kf_volatility")).findFirst().orElseThrow();
             assertThat(kz.kind()).isEqualTo("Bereich");
             assertThat(kz.x()).isGreaterThan(28);
             BufferedImage image = p.render(1, 600);
@@ -60,13 +60,13 @@ class TemplatePreviewTest {
             assertThat(p.pageLabel(2)).isEqualTo("Seite 2 von 2");
             assertThat(p.pageSize(1).getWidth()).isBetween(590.0, 600.0);
             List<ShapeBox> first = p.shapes(1);
-            assertThat(names(first)).contains("ctl_kommentar", "bm_waehrung", "tbl_kennzahlen", "chart_performance",
+            assertThat(names(first)).contains("ctl_comment", "bm_currency", "tbl_key_figures", "chart_performance",
                     "img_logo").doesNotContain("document", "Kommentar");
-            assertThat(names(p.shapes(2))).contains("chart_risiko", "tbl_positionen");
-            ShapeBox bookmark = first.stream().filter(b -> b.name().equals("bm_waehrung")).findFirst().orElseThrow();
+            assertThat(names(p.shapes(2))).contains("chart_risk", "tbl_positions");
+            ShapeBox bookmark = first.stream().filter(b -> b.name().equals("bm_currency")).findFirst().orElseThrow();
             assertThat(bookmark.kind()).isEqualTo("Textmarke");
             assertThat(bookmark.width()).isLessThan(100);
-            ShapeBox table = first.stream().filter(b -> b.name().equals("tbl_kennzahlen")).findFirst().orElseThrow();
+            ShapeBox table = first.stream().filter(b -> b.name().equals("tbl_key_figures")).findFirst().orElseThrow();
             assertThat(table.y()).isGreaterThan(bookmark.y());
             assertThat(ink(p.render(1, 600))).isGreaterThan(0.02);
         }
@@ -74,7 +74,7 @@ class TemplatePreviewTest {
 
     @Test
     void powerPointKeepsSlidePreview() throws Exception {
-        try (TemplatePreview p = TemplatePreview.open(EXAMPLES.resolve("Monatsreport_Template.pptx"))) {
+        try (TemplatePreview p = TemplatePreview.open(EXAMPLES.resolve("MonthlyReport_Template.pptx"))) {
             assertThat(p).isInstanceOf(SlidePreview.class);
             assertThat(p.canRename()).isTrue();
             assertThat(p.pageLabel(1)).isEqualTo("Folie 1 von " + p.pageCount());

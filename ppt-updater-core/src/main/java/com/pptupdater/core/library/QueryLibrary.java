@@ -20,9 +20,9 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Die Abfrage-Bibliotheken: alle {@code .sql}-Dateien (rekursiv) in den Ordnern aus {@code bibliotheken.json}.
+ * Die Abfrage-Bibliotheken: alle {@code .sql}-Dateien (rekursiv) in den Ordnern aus {@code libraries.json}.
  *
- * <p>Referenzen lauten {@code bibliothek:ordner/name} oder kurz {@code ordner/name}; die Kurzform nimmt die erste
+ * <p>Referenzen lauten {@code library:ordner/name} oder kurz {@code ordner/name}; die Kurzform nimmt die erste
  * Bibliothek der Liste, die die Abfrage enthält. Fehlerhafte Dateien verhindern das Laden nicht; sie erscheinen in
  * {@link #problems()} und erst ein Binding, das sie nutzt, scheitert.
  */
@@ -118,8 +118,8 @@ public final class QueryLibrary {
     public List<String> problems() {
         List<String> problems = new ArrayList<>();
         for (Library l : libraries) {
-            // die Standard-Bibliothek ohne bibliotheken.json ist optional
-            if (!Files.isDirectory(l.dir()) && !LibrariesConfig.DEFAULT.libraries().contains(l.config())) {
+            // the default library without libraries.json is optional
+            if (!Files.isDirectory(l.dir()) && !LibrariesConfig.isDefault(l.config())) {
                 problems.add(tr("Bibliothek '%s': Ordner nicht gefunden: %s", l.id(), l.dir()));
             }
         }
@@ -131,7 +131,7 @@ public final class QueryLibrary {
         return problems;
     }
 
-    /** true, wenn die Referenz syntaktisch gültig ist ({@code [bibliothek:]ordner/name}). */
+    /** true, wenn die Referenz syntaktisch gültig ist ({@code [library:]ordner/name}). */
     public static boolean isValidRef(String ref) {
         return ref != null && REF.matcher(ref.strip()).matches() && !ref.contains("..");
     }
@@ -145,7 +145,7 @@ public final class QueryLibrary {
         if (!m.matches()) {
             throw new IllegalStateException(ref);
         }
-        String libraryId = m.group(1);
+        String libraryId = legacyAlias(m.group(1));
         String id = m.group(2);
         if (libraryId != null && library(libraryId).isEmpty()) {
             return new Lookup(null, List.of(tr("Bibliothek '%s' ist nicht definiert; vorhanden: %s", libraryId,
@@ -172,6 +172,15 @@ public final class QueryLibrary {
         List<LibraryQuery> shadowed = hits.subList(1, hits.size()).stream().filter(e -> e.query() != null)
                 .map(Entry::query).toList();
         return new Lookup(first.query(), List.of(), shadowed);
+    }
+
+    /** The former German ID of the default library ({@code bibliothek:…}) still refers to it. */
+    private String legacyAlias(String libraryId) {
+        if (LibrariesConfig.LEGACY_DIR.equals(libraryId) && library(libraryId).isEmpty()
+                && library(LibrariesConfig.DEFAULT_ID).isPresent()) {
+            return LibrariesConfig.DEFAULT_ID;
+        }
+        return libraryId;
     }
 
     /** Gleich, wenn dieselben Bibliotheken (ID, Ordner, Einstellungen) gemeint sind. */

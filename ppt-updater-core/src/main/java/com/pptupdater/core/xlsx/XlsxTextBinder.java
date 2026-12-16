@@ -33,7 +33,7 @@ import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraph;
 
 /**
- * Text-Binding für Excel: ersetzt Platzhalter wie {@code {stichtag}} in den Zellen eines Bereichs, einer Tabelle oder
+ * Text-Binding für Excel: ersetzt Platzhalter wie {@code {asOfDate}} in den Zellen eines Bereichs, einer Tabelle oder
  * eines ganzen Blatts (dort auch in Kopf- und Fußzeilen), in Textfeldern und in Chart-Titeln. Steht in einer Zelle nur
  * ein Platzhalter ohne Format, bekommt sie den Wert mit seinem Typ (Zahl, Datum), damit Formeln weiterrechnen. Eine
  * benannte Einzelzelle ohne Platzhalter erhält den ersten Wert der Abfrage.

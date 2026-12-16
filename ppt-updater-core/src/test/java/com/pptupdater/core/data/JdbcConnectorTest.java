@@ -80,9 +80,9 @@ class JdbcConnectorTest {
     void bindsDateAndRepeatedParameters() throws Exception {
         QueryResult r = connector.query("""
                 SELECT nav_date FROM fund_performance
-                WHERE fund_id = :fundId AND nav_date <= :stichtag AND fund_id <> 'x' || :fundId
+                WHERE fund_id = :fundId AND nav_date <= :asOfDate AND fund_id <> 'x' || :fundId
                 ORDER BY nav_date""",
-                Map.of("fundId", "F001", "stichtag", LocalDate.of(2026, 9, 30)));
+                Map.of("fundId", "F001", "asOfDate", LocalDate.of(2026, 9, 30)));
 
         assertThat(r.rows()).extracting(row -> row.getFirst())
                 .containsExactly(LocalDate.of(2026, 8, 31), LocalDate.of(2026, 9, 30));

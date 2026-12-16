@@ -7,7 +7,7 @@ Danke für dein Interesse an PPT Updater! Fehlermeldungen, Ideen und Pull Reques
 ## Fehler melden und Ideen
 
 - Über [Issues](../../issues) mit der passenden Vorlage. Bitte Version (*Datei → Info*), Betriebssystem, Schritte zum
-  Nachstellen und – wenn möglich – das Protokoll `<ausgabe>.protokoll.json` angeben.
+  Nachstellen und – wenn möglich – das Protokoll `<ausgabe>.report.json` angeben.
 - **Keine echten Daten, Präsentationen, Zugangsdaten oder Verbindungs-URLs** in Issues hochladen. Ein kleines
   Beispiel mit erfundenen Daten genügt, etwa auf Basis von `examples/`.
 - Sicherheitslücken nicht öffentlich melden, sondern wie in [SECURITY.md](SECURITY.md) beschrieben.
@@ -47,7 +47,7 @@ Mit einem Beitrag stimmst du zu, dass er unter der [Apache License 2.0](LICENSE)
 Thank you for your interest in PPT Updater! Bug reports, ideas and pull requests are welcome.
 
 - Report bugs and ideas via [Issues](../../issues). Include the version (*File → About*), operating system, steps
-  to reproduce and, if possible, the run log `<output>.protokoll.json`. **Never upload real data, presentations,
+  to reproduce and, if possible, the run log `<output>.report.json`. **Never upload real data, presentations,
   credentials or connection URLs** – a small example with made-up data is enough.
 - Report security issues privately as described in [SECURITY.md](SECURITY.md).
 - Build with JDK 25: `./gradlew build` must pass before a pull request. Architecture and release process:

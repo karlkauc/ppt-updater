@@ -133,9 +133,9 @@ abstract class ThirdPartyLicensesTask : DefaultTask() {
             |<p>${entries.size} Bestandteile / components. Lizenztexte der eingebauten Java-Laufzeit: Ordner
             |<code>legal</code> unter <code>runtime</code> im Programmverzeichnis / license texts of the built-in
             |Java runtime: folder <code>legal</code> under <code>runtime</code> in the program directory.
-            |NOTICE-Dateien der Bibliotheken: <a href="NOTICE.txt">NOTICE.txt</a>, ihre Lizenzdateien im Ordner
-            |<code>bibliotheken</code> / NOTICE files of the libraries: <a href="NOTICE.txt">NOTICE.txt</a>, their
-            |license files in the folder <code>bibliotheken</code>.
+            |NOTICE files of the libraries: <a href="NOTICE.txt">NOTICE.txt</a>, their license files in the folder
+            |<code>libraries</code> / NOTICE-Dateien der Bibliotheken: <a href="NOTICE.txt">NOTICE.txt</a>, ihre
+            |Lizenzdateien im Ordner <code>libraries</code>.
             |Stückliste (CycloneDX) / software bill of materials: <code>ppt-updater-sbom.cdx.json</code>.</p>
             |<table>
             |<tr><th>Bibliothek / Library</th><th>Version</th><th>Lizenz / License</th></tr>

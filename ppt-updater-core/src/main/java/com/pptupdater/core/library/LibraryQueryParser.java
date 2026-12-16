@@ -258,7 +258,7 @@ public final class LibraryQueryParser {
                                        List<String> problems) {
         Matcher m = PARAM.matcher(value);
         if (!m.matches()) {
-            problems.add(tr("Zeile %d: '@param' braucht Name und Typ, z. B. '@param stichtag date Stichtag | "
+            problems.add(tr("Zeile %d: '@param' braucht Name und Typ, z. B. '@param asOfDate date Stichtag | "
                     + "Reporting date'", line));
             return;
         }

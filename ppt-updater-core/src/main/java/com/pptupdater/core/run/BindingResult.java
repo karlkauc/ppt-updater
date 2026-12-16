@@ -18,7 +18,7 @@ import java.util.List;
  * @param messages   Hinweise, Warnungen bzw. Fehlermeldung
  * @param origins    Herkunft jedes eingesetzten Werts (Text-Bindings)
  * @param dataSha256 Prüfsumme des Abfrageergebnisses; belegt, mit welchem Datenstand gearbeitet wurde
- * @param libraryQuery Bibliotheks-Abfrage ({@code bibliothek:id}), falls die Abfrage aus der Bibliothek kam
+ * @param libraryQuery Bibliotheks-Abfrage ({@code library:id}), falls die Abfrage aus der Bibliothek kam
  * @param querySha256  Prüfsumme des SQL-Texts der Bibliotheks-Abfrage; belegt, welche Fassung lief
  */
 public record BindingResult(

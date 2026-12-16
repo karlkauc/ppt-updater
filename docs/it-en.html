@@ -89,8 +89,8 @@
 <h3 id="locations">Where things are</h3>
 <div class="table-wrap"><table>
   <tr><th>What</th><th>Location (Windows)</th><th>Content</th></tr>
-  <tr><td>Program</td><td><code>%LOCALAPPDATA%\PPT Updater</code> (installer, per user) or the unpacked folder (portable)</td><td>Programs, Java runtime, documentation (<code>docs</code>), third-party licenses and SBOM (<code>lizenzen</code>). Only read.</td></tr>
-  <tr><td>Workspace</td><td>freely chosen, local or network drive</td><td>Configuration (<code>datasources.json</code>, <code>farben.json</code>, <code>bibliotheken.json</code>, <code>praesentationen/</code>), templates, query library, created presentations and run reports (<code>ausgabe/</code>). See <a href="en.html#workspace">workspace</a>.</td></tr>
+  <tr><td>Program</td><td><code>%LOCALAPPDATA%\PPT Updater</code> (installer, per user) or the unpacked folder (portable)</td><td>Programs, Java runtime, documentation (<code>docs</code>), third-party licenses and SBOM (<code>licenses</code>). Only read.</td></tr>
+  <tr><td>Workspace</td><td>freely chosen, local or network drive</td><td>Configuration (<code>datasources.json</code>, <code>colors.json</code>, <code>libraries.json</code>, <code>presentations/</code>), templates, query library, created presentations and run reports (<code>output/</code>). See <a href="en.html#workspace">workspace</a>.</td></tr>
   <tr><td>Passwords</td><td>the user's Windows Credential Manager, entries “PPT Updater/&lt;id&gt;”</td><td>Passwords of the data sources, encrypted by Windows (DPAPI). Alternatively environment variables (<code>passwordEnv</code>).</td></tr>
   <tr><td>Settings</td><td>Registry <code>HKCU\Software\JavaSoft\Prefs\com\pptupdater\ui</code></td><td>Recently used workspaces, window size, theme, language. No passwords.</td></tr>
   <tr><td>Log</td><td><code>%LOCALAPPDATA%\PPT Updater\logs\ppt-updater.log</code></td><td>Activity of the user interface, error messages. Rotated at 5 MB, one previous file. Command line: only with <code>--log-file</code>.</td></tr>
@@ -132,7 +132,7 @@
   <text class="label" x="706" y="156">the app's only network connections</text>
 
   <rect class="box" x="690" y="210" width="290" height="160" rx="6"/>
-  <text class="title" x="706" y="236">Output (ausgabe/)</text>
+  <text class="title" x="706" y="236">Output (output/)</text>
   <text x="706" y="262">• Presentation .pptx, optionally</text>
   <text x="718" y="280">encrypted (AES-256)</text>
   <text x="706" y="306">• PDF via local LibreOffice</text>
@@ -153,10 +153,10 @@
 <h3 id="data">Data at a glance</h3>
 <div class="table-wrap"><table>
   <tr><th>Data</th><th>From → to</th><th>Stored</th><th>Retention</th><th>Access</th></tr>
-  <tr><td>Business data (figures, texts)</td><td>data source → memory → presentation</td><td>only in the created presentation and PDF; the app keeps no copy</td><td>like the presentation (business department's rules)</td><td>rights on <code>ausgabe/</code></td></tr>
+  <tr><td>Business data (figures, texts)</td><td>data source → memory → presentation</td><td>only in the created presentation and PDF; the app keeps no copy</td><td>like the presentation (business department's rules)</td><td>rights on <code>output/</code></td></tr>
   <tr><td>Templates, configuration, SQL</td><td>workspace → app</td><td>workspace (text or PowerPoint)</td><td>permanent, ideally under version control</td><td>read: all users; write: power users</td></tr>
   <tr><td>Data source passwords</td><td>Credential Manager or environment variable → driver</td><td>never in files, log or run report</td><td>until deleted (<code>ppt-updater password delete</code>)</td><td>only the Windows user concerned</td></tr>
-  <tr><td>Run report per run</td><td>app → <code>&lt;output&gt;.protokoll.json</code></td><td>next to the presentation</td><td>like the presentation</td><td>like <code>ausgabe/</code></td></tr>
+  <tr><td>Run report per run</td><td>app → <code>&lt;output&gt;.report.json</code></td><td>next to the presentation</td><td>like the presentation</td><td>like <code>output/</code></td></tr>
   <tr><td>Log of the user interface</td><td>app → user profile</td><td>two files of at most 5 MB</td><td>rotating</td><td>user, support on request</td></tr>
 </table></div>
 <p>The run report contains, per shape, the status, data source, SQL text or reference into the query library, row count, checksums of template, query and result, and the inserted texts (origin of each value). Table and chart contents are not in the run report, only their checksum. Details: <a href="en.html#report">run report</a>.</p>
@@ -194,7 +194,7 @@
   <tr><td>Passwords in configuration files or on the network drive</td><td>A <code>password</code> field and passwords in JDBC URLs are rejected. Passwords come from the Windows Credential Manager (per user) or from environment variables (<code>passwordEnv</code>). Driver error messages are cleaned of passwords (<code>***</code>).</td></tr>
   <tr><td>Changing data in the database</td><td>Read-only connections, auto-commit off, rollback at the end. Only single <code>SELECT</code>/<code>WITH</code> statements; writing or locking keywords are rejected before sending. Recommended: database user with read-only rights (<a href="en.html#administration">administration</a>).</td></tr>
   <tr><td>SQL injection through run parameters</td><td>Parameters are always passed as bound values, never inserted into the SQL text.</td></tr>
-  <tr><td>Code execution through JDBC URLs</td><td>JDBC URLs are checked; for H2 (demo only) <code>INIT</code> is only allowed as <code>RUNSCRIPT FROM</code> a local file. Additional drivers only from the <code>treiber</code> folder next to <code>datasources.json</code>.</td></tr>
+  <tr><td>Code execution through JDBC URLs</td><td>JDBC URLs are checked; for H2 (demo only) <code>INIT</code> is only allowed as <code>RUNSCRIPT FROM</code> a local file. Additional drivers only from the <code>drivers</code> folder next to <code>datasources.json</code>.</td></tr>
   <tr><td>Data leaks through REST APIs</td><td>Authentication only over <code>https</code>, no credentials in addresses, no redirects, only <code>GET</code>.</td></tr>
   <tr><td>Overloading databases</td><td>Time limit per query and for connecting (<code>queryTimeoutSeconds</code>), maximum rows (<code>maxRows</code>), at most <code>maxConnections</code> simultaneous connections per source.</td></tr>
   <tr><td>Half-written or damaged presentations</td><td>Atomic writing via a temporary file in the target folder. Binding errors are detected before anything is changed; the shape stays as in the template and the run report names the error.</td></tr>
@@ -206,9 +206,9 @@
 
 <h3 id="supply-chain">Supply chain</h3>
 <ul>
-  <li><strong>Software bill of materials (SBOM):</strong> every package contains <code>lizenzen/ppt-updater-sbom.cdx.json</code> (CycloneDX) with all shipped libraries including version, checksum and license. It can be imported into tools such as Dependency-Track.</li>
+  <li><strong>Software bill of materials (SBOM):</strong> every package contains <code>licenses/ppt-updater-sbom.cdx.json</code> (CycloneDX) with all shipped libraries including version, checksum and license. It can be imported into tools such as Dependency-Track.</li>
   <li><strong>Vulnerability scan:</strong> before every release OWASP Dependency-Check checks all libraries against the National Vulnerability Database. From CVSS 7 there is no release; consciously accepted findings are listed with reason and expiry date in <code>config/dependency-check/suppressions.xml</code>.</li>
-  <li><strong>Licenses:</strong> the build fails if a library has no license or one that is not approved. The list is shipped as <code>lizenzen/THIRD-PARTY-LICENSES.html</code> and shown under <em>File → Info</em> in the app (<a href="en.html#licenses">third-party licenses and SBOM</a>).</li>
+  <li><strong>Licenses:</strong> the build fails if a library has no license or one that is not approved. The list is shipped as <code>licenses/THIRD-PARTY-LICENSES.html</code> and shown under <em>File → Info</em> in the app (<a href="en.html#licenses">third-party licenses and SBOM</a>).</li>
   <li><strong>Static analysis:</strong> SpotBugs runs in every build and fails on new findings.</li>
   <li><strong>Source code and license:</strong> PPT Updater is open source under the Apache License 2.0; the source code can be fully reviewed and built yourself (<code>./gradlew build</code>). Security vulnerabilities are reported privately via the GitHub repository's “private vulnerability reporting” (<code>SECURITY.md</code>), not through public issues.</li>
   <li><strong>Library updates:</strong> regularly via <code>./gradlew dependencyUpdates</code>; Java and JavaFX in LTS version 25.</li>
@@ -237,10 +237,10 @@
 
 <h3 id="backup">Workspace and backup</h3>
 <ul>
-  <li>Back up the workspace: configuration, templates, query library and – depending on retention rules – <code>ausgabe/</code>. The program folder can be reinstalled at any time.</li>
+  <li>Back up the workspace: configuration, templates, query library and – depending on retention rules – <code>output/</code>. The program folder can be reinstalled at any time.</li>
   <li>Passwords are not backed up; store them again after restoring on a new computer.</li>
   <li>Configuration and SQL are text files: under version control (e.g. Git) changes can be compared and approved.</li>
-  <li>Rights: read for everyone who creates presentations; write on <code>ausgabe/</code> for the same people; write on configuration, templates and library only for power users.</li>
+  <li>Rights: read for everyone who creates presentations; write on <code>output/</code> for the same people; write on configuration, templates and library only for power users.</li>
 </ul>
 
 <h3 id="scheduled-runs">Scheduled runs and exit codes</h3>
@@ -281,9 +281,9 @@
   <tr><td>REST request reports HTTP 407 or works only without a proxy</td><td>The proxy requires authentication or the address is internal. Set <code>proxy</code> of the data source to a proxy without authentication or to <code>none</code>.</td></tr>
   <tr><td>Connection times out</td><td>Firewall or VPN; <code>test-connection</code> checks each source separately and names the error. Only raise <code>queryTimeoutSeconds</code> if the query really takes that long.</td></tr>
   <tr><td>“File was created with a newer version”</td><td>Another workstation has a newer app; update this workstation.</td></tr>
-  <tr><td>No JDBC driver for this URL</td><td>Put the driver JAR into the <code>treiber</code> folder next to <code>datasources.json</code>.</td></tr>
+  <tr><td>No JDBC driver for this URL</td><td>Put the driver JAR into the <code>drivers</code> folder next to <code>datasources.json</code>.</td></tr>
   <tr><td>PDF is not created</td><td>LibreOffice is missing or not in the default path: install it or set <code>PPT_UPDATER_SOFFICE</code>.</td></tr>
-  <tr><td>Output cannot be written</td><td>The file is open in PowerPoint, or write access to <code>ausgabe/</code> is missing.</td></tr>
+  <tr><td>Output cannot be written</td><td>The file is open in PowerPoint, or write access to <code>output/</code> is missing.</td></tr>
   <tr><td>SmartScreen warning on start</td><td>The package is unsigned; “More info → Run anyway”, or distribute a signed version.</td></tr>
 </table></div>
 <p>All messages of the app with cause and solution: <a href="en.html#messages">messages and troubleshooting</a>.</p>
@@ -313,9 +313,9 @@
 <h2 id="appendix">Appendix</h2>
 <div class="table-wrap"><table>
   <tr><th>Document</th><th>Location</th></tr>
-  <tr><td>Third-party licenses</td><td><code>lizenzen/THIRD-PARTY-LICENSES.html</code> in the program folder, <em>File → Info</em> in the app</td></tr>
-  <tr><td>Software bill of materials (SBOM, CycloneDX)</td><td><code>lizenzen/ppt-updater-sbom.cdx.json</code></td></tr>
-  <tr><td>NOTICE files and license texts of the libraries</td><td><code>lizenzen/NOTICE.txt</code>, <code>lizenzen/bibliotheken/&lt;library&gt;/</code></td></tr>
+  <tr><td>Third-party licenses</td><td><code>licenses/THIRD-PARTY-LICENSES.html</code> in the program folder, <em>File → Info</em> in the app</td></tr>
+  <tr><td>Software bill of materials (SBOM, CycloneDX)</td><td><code>licenses/ppt-updater-sbom.cdx.json</code></td></tr>
+  <tr><td>NOTICE files and license texts of the libraries</td><td><code>licenses/NOTICE.txt</code>, <code>licenses/libraries/&lt;library&gt;/</code></td></tr>
   <tr><td>Licenses of the Java runtime</td><td><code>runtime/legal</code> in the program folder</td></tr>
   <tr><td>Test evidence</td><td><code>docs/testnachweis-en.html</code> in the program folder (see <a href="#evidence-per-version">evidence per version</a>)</td></tr>
   <tr><td>Documentation</td><td><a href="en.html">en.html</a>, in the app via <em>Help</em> (<kbd>F1</kbd>)</td></tr>

@@ -19,4 +19,4 @@ labels: bug
 1.
 2.
 
-**Protokoll / Run log** (Auszug aus `<ausgabe>.protokoll.json` oder Meldung / excerpt or message):
+**Protokoll / Run log** (Auszug aus `<ausgabe>.report.json` oder Meldung / excerpt or message):

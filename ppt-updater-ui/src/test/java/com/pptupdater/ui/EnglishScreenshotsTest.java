@@ -275,7 +275,7 @@ class EnglishScreenshotsTest {
             var endpoints = robot.lookup("#ds-endpoints").queryAs(javafx.scene.control.TextArea.class);
             robot.interact(() -> {
                 base.setText("http://127.0.0.1:" + server.getAddress().getPort() + "/api");
-                endpoints.setText("funds = /funds | items\nkpis = /funds/:fundId/kpis?asOf=:stichtag | data");
+                endpoints.setText("funds = /funds | items\nkpis = /funds/:fundId/kpis?asOf=:asOfDate | data");
             });
             fire("testConnection");
             WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS,
@@ -292,13 +292,13 @@ class EnglishScreenshotsTest {
     @Test
     void runFormResultHistory() throws Exception {
         startDemo();
-        DatePicker date = robot.lookup("#param-stichtag").queryAs(DatePicker.class);
+        DatePicker date = robot.lookup("#param-asOfDate").queryAs(DatePicker.class);
         robot.interact(() -> date.getEditor().setText("31.10.2026"));
         set("param-fundId", "F001");
         UiTestSupport.screenshot("en-run-form");
         robot.clickOn("#runButton");
         waitFor("#resultStatus");
-        assertThat(label("resultFile").getText()).isEqualTo("Monatsreport_F001_2026-10-31.pptx");
+        assertThat(label("resultFile").getText()).isEqualTo("MonthlyReport_F001_2026-10-31.pptx");
 
         TableView<?> table = robot.lookup("#protocolTable").queryAs(TableView.class);
         robot.interact(() -> table.getSelectionModel().select(3));
@@ -310,7 +310,7 @@ class EnglishScreenshotsTest {
         WaitForAsyncUtils.waitFor(60, TimeUnit.SECONDS, () -> history.getItems().size() == 2);
         WaitForAsyncUtils.waitForFxEvents();
         robot.interact(() -> history.getSelectionModel().select(1));
-        assertThat(label("resultFile").getText()).isEqualTo("Monatsreport_F001_2026-10-31.pptx");
+        assertThat(label("resultFile").getText()).isEqualTo("MonthlyReport_F001_2026-10-31.pptx");
         var scroll = robot.lookup("#runScroll").queryAs(ScrollPane.class);
         robot.interact(() -> scroll.setVvalue(1));
         UiTestSupport.screenshot("en-run-history");
@@ -320,7 +320,7 @@ class EnglishScreenshotsTest {
     void runSeries() throws Exception {
         startDemo();
         var toggle = robot.lookup("#seriesToggle").queryAs(CheckBox.class);
-        DatePicker date = robot.lookup("#param-stichtag").queryAs(DatePicker.class);
+        DatePicker date = robot.lookup("#param-asOfDate").queryAs(DatePicker.class);
         robot.interact(() -> date.getEditor().setText("31.10.2026"));
         robot.interact(() -> toggle.setSelected(true));
         fire("runButton");
@@ -328,7 +328,7 @@ class EnglishScreenshotsTest {
         TableView<?> items = robot.lookup("#seriesTable").queryAs(TableView.class);
         assertThat(items.getItems()).hasSize(2);
         robot.interact(() -> items.getSelectionModel().select(1));
-        assertThat(label("resultFile").getText()).isEqualTo("Monatsreport_F002_2026-10-31.pptx");
+        assertThat(label("resultFile").getText()).isEqualTo("MonthlyReport_F002_2026-10-31.pptx");
         var scroll = robot.lookup("#runScroll").queryAs(ScrollPane.class);
         robot.interact(() -> scroll.setVvalue(0.25));
         UiTestSupport.screenshot("en-run-series");
@@ -365,10 +365,10 @@ class EnglishScreenshotsTest {
     @Test
     void presentationsGeneralAndShapes() throws Exception {
         startPresentations();
-        assertThat(label("editorTitle").getText()).isEqualTo("Monatsreport Fonds");
+        assertThat(label("editorTitle").getText()).isEqualTo("Fund Monthly Report");
         UiTestSupport.screenshot("en-presentations-general");
         tab(1);
-        selectBinding("tbl_kennzahlen");
+        selectBinding("tbl_key_figures");
         tab(2);
         WaitForAsyncUtils.waitForFxEvents();
         UiTestSupport.screenshot("en-presentations-shapes");
@@ -379,7 +379,7 @@ class EnglishScreenshotsTest {
         startPresentations();
         tab(1);
         selectBinding("chart_performance");
-        set("test-stichtag", "31.10.2026");
+        set("test-asOfDate", "31.10.2026");
         set("test-fundId", "F001");
         fire("testQuery");
         // ein Jahr tägliche Kurse: die Vorschau zeigt die ersten 50 Zeilen
@@ -394,8 +394,8 @@ class EnglishScreenshotsTest {
     void presentationsPreviewData() throws Exception {
         startPresentations();
         tab(1);
-        selectBinding("tbl_kennzahlen");
-        set("test-stichtag", "31.10.2026");
+        selectBinding("tbl_key_figures");
+        set("test-asOfDate", "31.10.2026");
         set("test-fundId", "F001");
         tab(3);
         String slide1 = tr("Folie %d von %d", 1, 19);
@@ -420,17 +420,17 @@ class EnglishScreenshotsTest {
         String slide1 = tr("Folie %d von %d", 1, 19);
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS, () -> previewLabel().equals(slide1));
         WaitForAsyncUtils.waitForFxEvents();
-        var hint = robot.lookup("#box-txt_hinweis").queryAs(javafx.scene.shape.Rectangle.class);
+        var hint = robot.lookup("#box-txt_note").queryAs(javafx.scene.shape.Rectangle.class);
         robot.interact(() -> hint.getOnMouseClicked().handle(null));
         fire("previewAction");
-        assertThat(bindings().getItems()).extracting(b -> b.shape).contains("txt_hinweis");
+        assertThat(bindings().getItems()).extracting(b -> b.shape).contains("txt_note");
 
         tab(3);
         fire("previewNext");
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS,
                 () -> previewLabel().equals(tr("Folie %d von %d", 2, 19)));
         WaitForAsyncUtils.waitForFxEvents();
-        var table = robot.lookup("#box-tbl_kennzahlen").queryAs(javafx.scene.shape.Rectangle.class);
+        var table = robot.lookup("#box-tbl_key_figures").queryAs(javafx.scene.shape.Rectangle.class);
         robot.interact(() -> table.getOnMouseClicked().handle(null));
         UiTestSupport.screenshot("en-presentations-preview");
     }
@@ -446,7 +446,7 @@ class EnglishScreenshotsTest {
         tab(3);
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS, () -> previewLabel().equals(tr("Seite %d von %d", 1, 2)));
         WaitForAsyncUtils.waitForFxEvents();
-        var control = robot.lookup("#box-ctl_kommentar").queryAs(javafx.scene.shape.Rectangle.class);
+        var control = robot.lookup("#box-ctl_comment").queryAs(javafx.scene.shape.Rectangle.class);
         robot.interact(() -> control.getOnMouseClicked().handle(null));
         UiTestSupport.screenshot("en-presentations-preview-word");
     }
@@ -501,7 +501,7 @@ class EnglishScreenshotsTest {
 
         // Abfrage aus Datei
         robot.interact(() -> q.setText("SELECT p.nav_date, p.nav\nFROM fund_performance p\nWHERE p.fund_id = :fundId"));
-        dialogs.fileAnswers.add(workspace.root().resolve("praesentationen/sql/performance.sql"));
+        dialogs.fileAnswers.add(workspace.root().resolve("presentations/sql/performance.sql"));
         robot.interact(() -> robot.lookup("#binding-queryModeFile").queryAs(ToggleButton.class).fire());
         scrollTo(robot.lookup("#binding-queryMode").query());
         UiTestSupport.screenshot("en-binding-query-file");
@@ -515,7 +515,7 @@ class EnglishScreenshotsTest {
         javafx.scene.control.Dialog<String>[] dialog = new javafx.scene.control.Dialog[1];
         robot.interact(() -> {
             dialog[0] = SqlEditorWindow.create(robot.listTargetWindows().getFirst(),
-                    tr("Abfrage bearbeiten – %s", "sql/performance.sql"), q.getText(), null, schema, "fondsdaten",
+                    tr("Abfrage bearbeiten – %s", "sql/performance.sql"), q.getText(), null, schema, "funddata",
                     new AppSettings(prefs));
             dialog[0].show();
         });
@@ -532,7 +532,7 @@ class EnglishScreenshotsTest {
         robot.clickOn("#nav-presentations");
         WaitForAsyncUtils.waitForFxEvents();
         tab(1);
-        selectBinding("chart_seit_beginn");
+        selectBinding("chart_since_inception");
         var split = robot.lookup("#bindingSplit").queryAs(javafx.scene.control.SplitPane.class);
         var list = (javafx.scene.layout.Region) split.getItems().getFirst();
         robot.interact(() -> {
@@ -551,7 +551,7 @@ class EnglishScreenshotsTest {
         UiTestSupport.start(prefs, workspace.root());
         robot.interact(() -> robot.lookup("#nav-library").queryAs(ToggleButton.class).fire());
         WaitForAsyncUtils.waitForFxEvents();
-        robot.interact(() -> robot.lookup(".library-view").queryAs(LibraryView.class).select("fonds/stammdaten"));
+        robot.interact(() -> robot.lookup(".library-view").queryAs(LibraryView.class).select("funds/master-data"));
         assertThat(robot.lookup("#lib-titleEn").queryAs(javafx.scene.control.TextField.class).getText())
                 .isEqualTo("Master data of a fund");
         UiTestSupport.screenshot("en-library");

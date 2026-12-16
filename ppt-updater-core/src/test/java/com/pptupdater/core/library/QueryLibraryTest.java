@@ -28,18 +28,18 @@ class QueryLibraryTest {
 
     @Test
     void findsShortAndQualifiedReferencesInListOrder() throws Exception {
-        write("firma/fonds/kurse.sql", "Firma");
-        write("lokal/fonds/kurse.sql", "Lokal");
-        write("firma/fonds/name.sql", "Name");
+        write("firma/fund/kurse.sql", "Firma");
+        write("lokal/fund/kurse.sql", "Lokal");
+        write("firma/fund/name.sql", "Name");
         QueryLibrary library = library();
 
-        var shortRef = library.find("fonds/kurse");
+        var shortRef = library.find("fund/kurse");
         assertThat(shortRef.query().title().de()).isEqualTo("Lokal");
-        assertThat(shortRef.shadowed()).extracting(LibraryQuery::ref).containsExactly("firma:fonds/kurse");
-        assertThat(library.find("firma:fonds/kurse").query().title().de()).isEqualTo("Firma");
-        assertThat(library.find("fonds/name").query().ref()).isEqualTo("firma:fonds/name");
+        assertThat(shortRef.shadowed()).extracting(LibraryQuery::ref).containsExactly("firma:fund/kurse");
+        assertThat(library.find("firma:fund/kurse").query().title().de()).isEqualTo("Firma");
+        assertThat(library.find("fund/name").query().ref()).isEqualTo("firma:fund/name");
         assertThat(library.all()).extracting(LibraryQuery::ref)
-                .containsExactly("lokal:fonds/kurse", "firma:fonds/kurse", "firma:fonds/name");
+                .containsExactly("lokal:fund/kurse", "firma:fund/kurse", "firma:fund/name");
         assertThat(library.library("firma").orElseThrow().readOnly()).isTrue();
     }
 

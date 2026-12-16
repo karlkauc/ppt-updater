@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * Dokumenteigenschaften der Ausgabe (Datei → Informationen in PowerPoint). Alle Texte dürfen Platzhalter wie
- * {@code {stichtag}} enthalten; leere Angaben übernehmen den Wert der Vorlage.
+ * {@code {asOfDate}} enthalten; leere Angaben übernehmen den Wert der Vorlage.
  *
  * @param title    Titel
  * @param subject  Thema
@@ -14,7 +14,7 @@ import java.util.Map;
  * @param keywords Stichwörter
  * @param category Kategorie
  * @param status   Status, z. B. „Entwurf“ oder „Final“
- * @param custom   benutzerdefinierte Eigenschaften (Name → Text), z. B. {@code "Stichtag": "{stichtag}"}
+ * @param custom   benutzerdefinierte Eigenschaften (Name → Text), z. B. {@code "Stichtag": "{asOfDate}"}
  */
 public record DocumentProperties(String title, String subject, String author, String keywords, String category,
                                  String status, Map<String, String> custom) {

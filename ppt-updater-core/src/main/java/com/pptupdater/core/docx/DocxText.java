@@ -18,7 +18,7 @@ import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTText;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.STShd;
 
 /**
- * Text in Word-Absätzen ({@code w:p}). Word verteilt einen Platzhalter wie {@code {stichtag}} oft auf mehrere Runs
+ * Text in Word-Absätzen ({@code w:p}). Word verteilt einen Platzhalter wie {@code {asOfDate}} oft auf mehrere Runs
  * (Rechtschreibprüfung, Bearbeitungsspuren); ersetzt wird deshalb über den zusammengesetzten Text aller Runs eines
  * Absatzes. Der eingesetzte Wert steht im Run, in dem der Platzhalter beginnt, und übernimmt dessen Formatierung.
  */

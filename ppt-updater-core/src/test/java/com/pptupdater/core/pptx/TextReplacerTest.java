@@ -21,12 +21,12 @@ class TextReplacerTest {
     }
 
     private static Optional<String> values(Placeholder p) {
-        return Optional.ofNullable(Map.of("stichtag", "31.10.2026", "fonds", "Global Equity").get(p.name()));
+        return Optional.ofNullable(Map.of("asOfDate", "31.10.2026", "fund", "Global Equity").get(p.name()));
     }
 
     @Test
     void replacesPlaceholderSplitAcrossRunsAndKeepsFormatOfFirstRun() {
-        XSLFTextBox box = textBox(show.createSlide(), "txt", "Stand: ", "{stich", "tag}", " (vorläufig)");
+        XSLFTextBox box = textBox(show.createSlide(), "txt", "Stand: ", "{asOf", "Date}", " (vorläufig)");
         var runs = box.getTextParagraphs().getFirst().getTextRuns();
         runs.get(1).setBold(true);
         runs.get(1).setFontSize(18.0);
@@ -45,34 +45,34 @@ class TextReplacerTest {
 
     @Test
     void replacesSeveralPlaceholdersInOneRun() {
-        XSLFTextBox box = textBox(show.createSlide(), "txt", "{fonds} per {stichtag}");
+        XSLFTextBox box = textBox(show.createSlide(), "txt", "{fund} per {asOfDate}");
         TextReplacer.replace(box, TextReplacerTest::values);
         assertThat(box.getText()).isEqualTo("Global Equity per 31.10.2026");
     }
 
     @Test
     void leavesUnresolvedPlaceholdersAndOrdinaryBracesUntouched() {
-        XSLFTextBox box = textBox(show.createSlide(), "txt", "{unbekannt} { stichtag } {1} {fonds}");
+        XSLFTextBox box = textBox(show.createSlide(), "txt", "{unbekannt} { asOfDate } {1} {fund}");
         var result = TextReplacer.replace(box, TextReplacerTest::values);
 
-        assertThat(box.getText()).isEqualTo("{unbekannt} { stichtag } {1} Global Equity");
+        assertThat(box.getText()).isEqualTo("{unbekannt} { asOfDate } {1} Global Equity");
         assertThat(result.found()).isEqualTo(2);
         assertThat(result.unresolved()).extracting(Placeholder::name).containsExactly("unbekannt");
     }
 
     @Test
     void parsesFormatInPlaceholder() {
-        XSLFTextBox box = textBox(show.createSlide(), "txt", "{stichtag:MMMM yyyy}");
+        XSLFTextBox box = textBox(show.createSlide(), "txt", "{asOfDate:MMMM yyyy}");
         assertThat(TextReplacer.find(box)).containsExactly(
-                new Placeholder("stichtag", "MMMM yyyy", "{stichtag:MMMM yyyy}"));
+                new Placeholder("asOfDate", "MMMM yyyy", "{asOfDate:MMMM yyyy}"));
     }
 
     @Test
     void lineBreaksAndFieldsSeparateSegmentsAndStayIntact() {
-        XSLFTextBox box = textBox(show.createSlide(), "txt", "{fonds}");
+        XSLFTextBox box = textBox(show.createSlide(), "txt", "{fund}");
         var paragraph = box.getTextParagraphs().getFirst();
         paragraph.addLineBreak();
-        paragraph.addNewTextRun().setText("{stichtag}");
+        paragraph.addNewTextRun().setText("{asOfDate}");
         var field = paragraph.getXmlObject().addNewFld();
         field.setId("{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}");
         field.setType("slidenum");
@@ -87,8 +87,8 @@ class TextReplacerTest {
 
     @Test
     void replacesInAllParagraphs() {
-        XSLFTextBox box = textBox(show.createSlide(), "txt", "{fonds}");
-        box.addNewTextParagraph().addNewTextRun().setText("Stichtag {stichtag}");
+        XSLFTextBox box = textBox(show.createSlide(), "txt", "{fund}");
+        box.addNewTextParagraph().addNewTextRun().setText("Stichtag {asOfDate}");
         TextReplacer.replace(box, TextReplacerTest::values);
         assertThat(box.getText()).isEqualTo("Global Equity\nStichtag 31.10.2026");
     }

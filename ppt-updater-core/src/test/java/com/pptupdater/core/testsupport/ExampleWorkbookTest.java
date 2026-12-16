@@ -25,10 +25,10 @@ class ExampleWorkbookTest {
         var config = new ConfigLoader().loadDataSources(EXAMPLES.resolve("datasources-demo.json"));
         QueryResult excel;
         try (DataSources sources = new DataSources(config)) {
-            excel = sources.query("risiko", QUERY, Map.of());
+            excel = sources.query("risk", QUERY, Map.of());
         }
         String url = "jdbc:h2:mem:" + UUID.randomUUID() + ";INIT=RUNSCRIPT FROM '"
-                + EXAMPLES.resolve("beispiel-datenbank.sql").toAbsolutePath().toString().replace('\\', '/') + "'";
+                + EXAMPLES.resolve("sample-database.sql").toAbsolutePath().toString().replace('\\', '/') + "'";
         List<List<Object>> database = new ArrayList<>();
         try (var con = DriverManager.getConnection(url); var rs = con.createStatement().executeQuery(QUERY)) {
             while (rs.next()) {
@@ -52,11 +52,11 @@ class ExampleWorkbookTest {
         String query = "SELECT fund_id, scenario, pnl FROM stress_scenario ORDER BY fund_id, sort_order";
         QueryResult excel;
         try (DataSources sources = new DataSources(config)) {
-            excel = sources.query("risiko", query, Map.of());
+            excel = sources.query("risk", query, Map.of());
         }
         assertThat(excel.rowCount()).isEqualTo(ExampleWorkbook.STRESS.size());
         String url = "jdbc:h2:mem:" + UUID.randomUUID() + ";INIT=RUNSCRIPT FROM '"
-                + EXAMPLES.resolve("beispiel-datenbank.sql").toAbsolutePath().toString().replace('\\', '/') + "'";
+                + EXAMPLES.resolve("sample-database.sql").toAbsolutePath().toString().replace('\\', '/') + "'";
         try (var con = DriverManager.getConnection(url); var rs = con.createStatement().executeQuery(query)) {
             for (int i = 0; rs.next(); i++) {
                 assertThat(excel.rows().get(i).get(1)).isEqualTo(rs.getString(2));
@@ -69,14 +69,14 @@ class ExampleWorkbookTest {
     void committedWorkbookMatchesGenerator() throws Exception {
         // über einen Stream lesen: mit einer Datei öffnet POI sie zum Schreiben und speichert sie beim Schließen neu
         try (var generated = ExampleWorkbook.create();
-             var in = java.nio.file.Files.newInputStream(EXAMPLES.resolve("beispiel-risiko.xlsx"));
+             var in = java.nio.file.Files.newInputStream(EXAMPLES.resolve("sample-risk.xlsx"));
              var committed = new org.apache.poi.xssf.usermodel.XSSFWorkbook(in)) {
             var formatter = new org.apache.poi.ss.usermodel.DataFormatter();
             List<String> expected = new ArrayList<>();
             List<String> actual = new ArrayList<>();
             generated.getSheetAt(0).forEach(r -> r.forEach(c -> expected.add(formatter.formatCellValue(c))));
             committed.getSheetAt(0).forEach(r -> r.forEach(c -> actual.add(formatter.formatCellValue(c))));
-            assertThat(actual).as("examples/beispiel-risiko.xlsx neu erzeugen: ./gradlew exampleWorkbook")
+            assertThat(actual).as("examples/sample-risk.xlsx neu erzeugen: ./gradlew exampleWorkbook")
                     .isEqualTo(expected);
             assertThat(committed.getSheetAt(0).getTables()).extracting(t -> t.getName())
                     .containsExactly(ExampleWorkbook.TABLE);

@@ -24,24 +24,24 @@ class PasswordCommandTest {
 
     @Test
     void setsShowsAndDeletesPassword() throws Exception {
-        assertThat(execute(store, "geheim\n", "password", "set", "fondsdaten", "--stdin", "--user", "report"))
+        assertThat(execute(store, "geheim\n", "password", "set", "funddata", "--stdin", "--user", "report"))
                 .isEqualTo(ExitCodes.OK);
-        assertThat(store.read("PPT Updater/fondsdaten")).contains("geheim");
-        assertThat(out.toString()).contains("Passwort für Datenquelle 'fondsdaten' gespeichert")
+        assertThat(store.read("PPT Updater/funddata")).contains("geheim");
+        assertThat(out.toString()).contains("Passwort für Datenquelle 'funddata' gespeichert")
                 .doesNotContain("geheim");
 
-        assertThat(execute(store, "", "password", "status", "fondsdaten", "risiko")).isEqualTo(ExitCodes.OK);
-        assertThat(out.toString()).contains("fondsdaten: gespeichert", "risiko: nicht gespeichert");
+        assertThat(execute(store, "", "password", "status", "funddata", "risk")).isEqualTo(ExitCodes.OK);
+        assertThat(out.toString()).contains("funddata: gespeichert", "risk: nicht gespeichert");
 
-        assertThat(execute(store, "", "password", "delete", "fondsdaten")).isEqualTo(ExitCodes.OK);
-        assertThat(store.read("PPT Updater/fondsdaten")).isEmpty();
+        assertThat(execute(store, "", "password", "delete", "funddata")).isEqualTo(ExitCodes.OK);
+        assertThat(store.read("PPT Updater/funddata")).isEmpty();
     }
 
     @Test
     void needsConsoleOrStdin() {
-        assertThat(execute(store, "", "password", "set", "fondsdaten")).isEqualTo(ExitCodes.NOT_RUN);
+        assertThat(execute(store, "", "password", "set", "funddata")).isEqualTo(ExitCodes.NOT_RUN);
         assertThat(err.toString()).contains("--stdin");
-        assertThat(execute(store, "", "password", "set", "fondsdaten", "--stdin")).isEqualTo(ExitCodes.NOT_RUN);
+        assertThat(execute(store, "", "password", "set", "funddata", "--stdin")).isEqualTo(ExitCodes.NOT_RUN);
         assertThat(err.toString()).contains("Kein Passwort auf der Standardeingabe");
     }
 

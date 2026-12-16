@@ -36,7 +36,7 @@ import org.junit.jupiter.api.io.TempDir;
 class ParallelQueriesTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");
-    private static final Map<String, String> PARAMS = Map.of("stichtag", "31.10.2026", "fundId", "F001");
+    private static final Map<String, String> PARAMS = Map.of("asOfDate", "31.10.2026", "fundId", "F001");
 
     @TempDir
     Path dir;
@@ -51,12 +51,12 @@ class ParallelQueriesTest {
     @BeforeEach
     void setUp() throws Exception {
         // H2-Datei (nicht im Speicher), damit mehrere Verbindungen dieselben Daten sehen
-        url = "jdbc:h2:file:" + dir.resolve("fonds").toAbsolutePath().toString().replace('\\', '/');
+        url = "jdbc:h2:file:" + dir.resolve("fund").toAbsolutePath().toString().replace('\\', '/');
         try (var con = DriverManager.getConnection(url, "sa", ""); var st = con.createStatement()) {
-            st.execute("RUNSCRIPT FROM '" + EXAMPLES.resolve("beispiel-datenbank.sql").toAbsolutePath().toString()
+            st.execute("RUNSCRIPT FROM '" + EXAMPLES.resolve("sample-database.sql").toAbsolutePath().toString()
                     .replace('\\', '/') + "'");
         }
-        example = new ConfigLoader().loadPresentation(EXAMPLES.resolve("monatsreport.json"));
+        example = new ConfigLoader().loadPresentation(EXAMPLES.resolve("monthly-report.json"));
     }
 
     /** Jede Abfrage dauert mindestens 150 ms (wie eine entfernte Datenbank); gezählt wird, wie viele gleichzeitig laufen. */
@@ -97,10 +97,10 @@ class ParallelQueriesTest {
         running.clear();
         maxRunning.clear();
         var config = new DataSourcesConfig(List.of(
-                new DataSourceConfig("fondsdaten", null, url, "sa", null, null, null, connections),
-                new DataSourceConfig("risiko", null, url, "sa", null, null, null, connections),
-                new DataSourceConfig("renditen", null, url, "sa", null, null, null, connections),
-                new DataSourceConfig("ziele", null, url, "sa", null, null, null, connections)))
+                new DataSourceConfig("funddata", null, url, "sa", null, null, null, connections),
+                new DataSourceConfig("risk", null, url, "sa", null, null, null, connections),
+                new DataSourceConfig("returns", null, url, "sa", null, null, null, connections),
+                new DataSourceConfig("targets", null, url, "sa", null, null, null, connections)))
                 .withLibrary(com.pptupdater.core.testsupport.ExampleLibrary.of());
         var updater = new PptUpdater(c -> new DataSources(c, this::slow),
                 Clock.fixed(Instant.parse("2026-11-18T08:00:00Z"), ZoneId.of("Europe/Vienna")));
@@ -130,12 +130,12 @@ class ParallelQueriesTest {
         assertThat(summary(parallel)).isEqualTo(summary(sequential));
         assertThat(parallel.report().status()).isEqualTo(sequential.report().status());
         // maxConnections 1: je Datenquelle nie mehr als eine Abfrage zugleich
-        assertThat(sequentialMax).containsOnlyKeys("fondsdaten", "risiko", "renditen", "ziele").allSatisfy((id, max) ->
+        assertThat(sequentialMax).containsOnlyKeys("funddata", "risk", "returns", "targets").allSatisfy((id, max) ->
                 assertThat(max).as("nacheinander, %s", id).isEqualTo(1));
-        // maxConnections 4: die Abfragen auf fondsdaten überlappen, aber höchstens 4 zugleich
-        assertThat(parallelMax.get("fondsdaten")).as("parallel, fondsdaten").isBetween(2, 4);
+        // maxConnections 4: die Abfragen auf funddata überlappen, aber höchstens 4 zugleich
+        assertThat(parallelMax.get("funddata")).as("parallel, funddata").isBetween(2, 4);
         assertThat(parallelMax.values()).allSatisfy(max -> assertThat(max).isLessThanOrEqualTo(4));
-        // ampel_status, balken_quote und txt_quote nutzen dieselbe Bibliotheks-Abfrage: sie läuft nur einmal
+        // light_status, bar_ratio und txt_ratio nutzen dieselbe Bibliotheks-Abfrage: sie läuft nur einmal
         assertThat(executed).filteredOn(q -> q.contains("FROM fund_status")).hasSize(1);
         assertThat(executed.size()).isLessThanOrEqualTo(sequentialQueries);
     }

@@ -42,7 +42,7 @@ import org.junit.jupiter.api.io.TempDir;
 class SlideStructureTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");
-    private static final Map<String, String> PARAMS = Map.of("stichtag", "31.10.2026", "fundId", "F001");
+    private static final Map<String, String> PARAMS = Map.of("asOfDate", "31.10.2026", "fundId", "F001");
 
     @TempDir
     Path out;
@@ -58,15 +58,15 @@ class SlideStructureTest {
         String url = "jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1";
         db = DriverManager.getConnection(url);
         try (var st = db.createStatement()) {
-            st.execute("RUNSCRIPT FROM '" + EXAMPLES.resolve("beispiel-datenbank.sql").toAbsolutePath().toString()
+            st.execute("RUNSCRIPT FROM '" + EXAMPLES.resolve("sample-database.sql").toAbsolutePath().toString()
                     .replace('\\', '/') + "'");
         }
         dataSources = new DataSourcesConfig(List.of(
-                new DataSourceConfig("fondsdaten", null, url, null, null, null),
-                new DataSourceConfig("risiko", null, url, null, null, null),
-                new DataSourceConfig("renditen", null, url, null, null, null),
-                new DataSourceConfig("ziele", null, url, null, null, null)));
-        example = new ConfigLoader().loadPresentation(EXAMPLES.resolve("monatsreport.json"));
+                new DataSourceConfig("funddata", null, url, null, null, null),
+                new DataSourceConfig("risk", null, url, null, null, null),
+                new DataSourceConfig("returns", null, url, null, null, null),
+                new DataSourceConfig("targets", null, url, null, null, null)));
+        example = new ConfigLoader().loadPresentation(EXAMPLES.resolve("monthly-report.json"));
     }
 
     @AfterEach
@@ -83,7 +83,7 @@ class SlideStructureTest {
     }
 
     private static BindingConfig slide(String shape, SlideMode mode, String query) {
-        return new BindingConfig(shape, BindingType.SLIDE, "risiko", query, null, null, null, false, null, null,
+        return new BindingConfig(shape, BindingType.SLIDE, "risk", query, null, null, null, false, null, null,
                 null, null, mode, null);
     }
 
@@ -94,7 +94,7 @@ class SlideStructureTest {
     }
 
     private static int slideCount() throws Exception {
-        try (var template = open(EXAMPLES.resolve("Monatsreport_Template.pptx"))) {
+        try (var template = open(EXAMPLES.resolve("MonthlyReport_Template.pptx"))) {
             return template.getSlides().size();
         }
     }
@@ -103,10 +103,10 @@ class SlideStructureTest {
     void repeatsSlidePerRowWithRowValuesAsParameters() throws Exception {
         List<BindingConfig> bindings = new ArrayList<>();
         // eine Risikofolie je Fonds mit Risikodaten; der Chart nutzt die Spalte fund_id der Zeile
-        bindings.add(slide("chart_risiko", SlideMode.REPEAT,
+        bindings.add(slide("chart_risk", SlideMode.REPEAT,
                 "SELECT DISTINCT fund_id FROM risk_allocation ORDER BY fund_id"));
-        bindings.add(new BindingConfig("chart_risiko", BindingType.CHART, "risiko",
-                "SELECT risk_class, share FROM risk_allocation WHERE fund_id = :fund_id AND as_of = :stichtag",
+        bindings.add(new BindingConfig("chart_risk", BindingType.CHART, "risk",
+                "SELECT risk_class, share FROM risk_allocation WHERE fund_id = :fund_id AND as_of = :asOfDate",
                 new ChartMapping("risk_class", List.of("share")), null, null, false));
 
         RunResult r = run(bindings, null);
@@ -119,7 +119,7 @@ class SlideStructureTest {
         assertThat(chartResults.get(1).rows()).isEqualTo(5);
         try (var output = open(r.output())) {
             assertThat(output.getSlides()).hasSize(slideCount() + 1);
-            var charts = ShapeIndex.of(output).find("chart_risiko");
+            var charts = ShapeIndex.of(output).find("chart_risk");
             assertThat(charts).hasSize(2);
             var first = ((XSLFGraphicFrame) charts.get(0).shape()).getChart();
             var second = ((XSLFGraphicFrame) charts.get(1).shape()).getChart();
@@ -133,7 +133,7 @@ class SlideStructureTest {
 
     @Test
     void repeatWithoutRowsRemovesSlide() throws Exception {
-        RunResult r = run(List.of(slide("chart_risiko", SlideMode.REPEAT,
+        RunResult r = run(List.of(slide("chart_risk", SlideMode.REPEAT,
                 "SELECT fund_id FROM risk_allocation WHERE share > 5")), null);
         try (var output = open(r.output())) {
             assertThat(output.getSlides()).hasSize(slideCount() - 1);
@@ -142,7 +142,7 @@ class SlideStructureTest {
 
     /** Tabellen-Binding mit Folgefolien (die Vorlagentabelle hat 2 Datenzeilen). */
     private static BindingConfig pagedTable(String query, int rowsPerSlide) {
-        return new BindingConfig("tbl_kennzahlen", BindingType.TABLE, "fondsdaten", query, null, null, null, false,
+        return new BindingConfig("tbl_key_figures", BindingType.TABLE, "funddata", query, null, null, null, false,
                 null, null, null, null, null, null, null, null, null, null, null, false, null, null, null, null, null,
                 rowsPerSlide);
     }
@@ -150,8 +150,8 @@ class SlideStructureTest {
     /** Beispielvorlage mit Titel „Kennzahlen ({seite}/{seiten})“ auf der Tabellenfolie. */
     private RunResult runPaged(String query, int rowsPerSlide) throws Exception {
         Path template = out.resolve("vorlage.pptx");
-        try (var show = open(EXAMPLES.resolve("Monatsreport_Template.pptx"))) {
-            var title = (org.apache.poi.xslf.usermodel.XSLFTextShape) ShapeIndex.of(show).find("titel").stream()
+        try (var show = open(EXAMPLES.resolve("MonthlyReport_Template.pptx"))) {
+            var title = (org.apache.poi.xslf.usermodel.XSLFTextShape) ShapeIndex.of(show).find("title").stream()
                     .filter(s -> s.slideNumber() == 2).findFirst().orElseThrow().shape();
             title.setText("Kennzahlen ({seite}/{seiten})");
             title.getTextParagraphs().getFirst().addLineBreak();     // Zeilenumbruch muss die Kopie überstehen
@@ -160,14 +160,14 @@ class SlideStructureTest {
         var c = example.config();
         var config = new PresentationConfig(c.name(), template.toString(), c.output(), c.parameters(), List.of(
                 pagedTable(query, rowsPerSlide),
-                new BindingConfig("titel", BindingType.TEXT, null, null, null, null, null, false)), null, null, null,
+                new BindingConfig("title", BindingType.TEXT, null, null, null, null, null, false)), null, null, null,
                 null);
         return updater.run(new RunRequest(new LoadedPresentation(config, example.configFile()), dataSources, PARAMS,
                 out));
     }
 
     private static List<String> titles(XMLSlideShow show) {
-        return ShapeIndex.of(show).find("titel").stream()
+        return ShapeIndex.of(show).find("title").stream()
                 .map(s -> ((org.apache.poi.xslf.usermodel.XSLFTextShape) s.shape()).getText()).toList();
     }
 
@@ -182,7 +182,7 @@ class SlideStructureTest {
         assertThat(table).extracting(b -> b.rows()).containsExactly(2, 2, 1);
         try (var output = open(r.output())) {
             assertThat(output.getSlides()).hasSize(slideCount() + 2);
-            var tables = ShapeIndex.of(output).find("tbl_kennzahlen");
+            var tables = ShapeIndex.of(output).find("tbl_key_figures");
             assertThat(tables).extracting(t -> t.slideNumber()).containsExactly(2, 3, 4);
             var last = (org.apache.poi.xslf.usermodel.XSLFTable) tables.get(2).shape();
             assertThat(last.getRows()).hasSize(2);
@@ -190,7 +190,7 @@ class SlideStructureTest {
             assertThat(((org.apache.poi.xslf.usermodel.XSLFTable) tables.get(1).shape()).getCell(1, 0).getText())
                     .isEqualTo("Zeile 3");
             assertThat(titles(output)).contains("Kennzahlen (1/3)\n", "Kennzahlen (2/3)\n", "Kennzahlen (3/3)\n");
-            for (var t : ShapeIndex.of(output).find("titel")) {
+            for (var t : ShapeIndex.of(output).find("title")) {
                 var xml = ((org.apache.poi.xslf.usermodel.XSLFTextShape) t.shape()).getXmlObject().xmlText();
                 assertThat(xml).as("Folie %d", t.slideNumber()).doesNotContainPattern("<a:r>(?:(?!</a:r>).)*?<a:rPr[^>]*/></a:r>");
             }
@@ -210,14 +210,14 @@ class SlideStructureTest {
     @Test
     void hidesAndMovesSlides() throws Exception {
         RunResult r = run(List.of(
-                slide("chart_risiko", SlideMode.HIDE, "SELECT COUNT(*) FROM risk_allocation WHERE share > 5"),
-                slide("tbl_kennzahlen", SlideMode.MOVE, "SELECT 1")), null);
+                slide("chart_risk", SlideMode.HIDE, "SELECT COUNT(*) FROM risk_allocation WHERE share > 5"),
+                slide("tbl_key_figures", SlideMode.MOVE, "SELECT 1")), null);
 
         assertThat(r.report().bindings()).allSatisfy(b -> assertThat(b.status()).isEqualTo(BindingStatus.OK));
         try (var output = open(r.output())) {
             var index = ShapeIndex.of(output);
-            assertThat(index.find("tbl_kennzahlen").getFirst().slideNumber()).isEqualTo(1);
-            var risk = (org.apache.poi.xslf.usermodel.XSLFSlide) index.find("chart_risiko").getFirst().shape().getSheet();
+            assertThat(index.find("tbl_key_figures").getFirst().slideNumber()).isEqualTo(1);
+            var risk = (org.apache.poi.xslf.usermodel.XSLFSlide) index.find("chart_risk").getFirst().shape().getSheet();
             assertThat(risk.isHidden()).isTrue();
             assertThat(output.getSlides()).hasSize(slideCount());
         }

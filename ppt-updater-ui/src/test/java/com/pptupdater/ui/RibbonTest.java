@@ -114,11 +114,11 @@ class RibbonTest {
         assertThat(robot.lookup("#statusText").queryAs(javafx.scene.control.Label.class).getText())
                 .isEqualTo("Ungespeicherte Änderungen");
         robot.clickOn("#qat-save");
-        assertThat(workspace.loadDataSources().find("fondsdaten").orElseThrow().description())
+        assertThat(workspace.loadDataSources().find("funddata").orElseThrow().description())
                 .isEqualTo("Über Schnellzugriff");
         assertThat(robot.lookup("#statusText").queryAs(javafx.scene.control.Label.class).getText())
                 .isEqualTo("Bereit");
         assertThat(robot.lookup("#statusDetail").queryAs(javafx.scene.control.Label.class).getText())
-                .isEqualTo("fondsdaten");
+                .isEqualTo("funddata");
     }
 }

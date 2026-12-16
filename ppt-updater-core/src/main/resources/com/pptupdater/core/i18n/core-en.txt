@@ -277,8 +277,8 @@ en: Rule '%s': color '%s' is neither a value like C00000 (RRGGBB) nor a color na
 de: Wert fehlt
 en: Value is missing
 
-de: '%s' ist kein gültiges Datum (erwartet 2026-10-31, 31.10.2026 oder z. B. monatsende(-1))
-en: '%s' is not a valid date (expected 2026-10-31, 31.10.2026 or e.g. monatsende(-1))
+de: '%s' ist kein gültiges Datum (erwartet 2026-10-31, 31.10.2026 oder z. B. endOfMonth(-1))
+en: '%s' is not a valid date (expected 2026-10-31, 31.10.2026 or e.g. endOfMonth(-1))
 
 de: '%s' ist keine gültige Zahl (erwartet z. B. 1234,5)
 en: '%s' is not a valid number (expected e.g. 1234.5)
@@ -1081,7 +1081,7 @@ en: Endpoint '%s'
 de: 'path' ist relativ zu 'rest.baseUrl' anzugeben
 en: 'path' must be relative to 'rest.baseUrl'
 
-de: Zeile %d: erwartet name = pfad, z. B. fonds = /funds
+de: Zeile %d: erwartet name = pfad, z. B. fund = /funds
 en: Line %d: expected name = path, e.g. funds = /funds
 
 de: Zeile %d: Name des Endpunkts fehlt
@@ -1173,8 +1173,8 @@ en: Description in one language only ('@desc.de', '@desc.en')
 de: Parameter '%s': Beschreibung fehlt auf Deutsch oder Englisch
 en: Parameter '%s': description is missing in German or English
 
-de: Zeile %d: '@param' braucht Name und Typ, z. B. '@param stichtag date Stichtag | Reporting date'
-en: Line %d: '@param' needs a name and a type, e.g. '@param stichtag date Stichtag | Reporting date'
+de: Zeile %d: '@param' braucht Name und Typ, z. B. '@param asOfDate date Stichtag | Reporting date'
+en: Line %d: '@param' needs a name and a type, e.g. '@param asOfDate date Stichtag | Reporting date'
 
 de: Zeile %d: ungültiger Parametername '%s'
 en: Line %d: invalid parameter name '%s'

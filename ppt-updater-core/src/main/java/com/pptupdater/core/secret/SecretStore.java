@@ -10,7 +10,7 @@ import java.util.Optional;
  */
 public interface SecretStore {
 
-    /** Präfix der Einträge, z. B. „PPT Updater/fondsdaten“. */
+    /** Präfix der Einträge, z. B. „PPT Updater/funddata“. */
     String PREFIX = "PPT Updater/";
 
     /** Name des Eintrags für eine Datenquelle. */

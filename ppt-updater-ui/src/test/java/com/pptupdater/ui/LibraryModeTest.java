@@ -82,7 +82,7 @@ class LibraryModeTest {
 
     private BindingConfig saved(String shape) throws Exception {
         robot.interact(() -> robot.lookup("#savePresentation").queryButton().fire());
-        return workspace.loadPresentation("monatsreport-fonds").config().bindings().stream()
+        return workspace.loadPresentation("monthly-report").config().bindings().stream()
                 .filter(b -> b.shape().equals(shape)).findFirst().orElseThrow();
     }
 
@@ -99,26 +99,26 @@ class LibraryModeTest {
 
     @Test
     void showsLibraryQueryWithArgumentsAndTestsIt() throws Exception {
-        selectBinding("chart_seit_beginn");
+        selectBinding("chart_since_inception");
         assertThat(toggle("binding-queryModeLibrary").isSelected()).isTrue();
-        assertThat(text("binding-queryLibrary")).isEqualTo("wertentwicklung/seit-auflage");
+        assertThat(text("binding-queryLibrary")).isEqualTo("performance/since-inception");
         SqlEditor q = robot.lookup("#binding-query").queryAs(SqlEditor.class);
         assertThat(q.isEditable()).isFalse();
         assertThat(q.getText()).startsWith("SELECT nav_date, nav, benchmark FROM fund_performance");
         assertThat(robot.lookup("#binding-queryLibraryInfo").queryAs(Label.class).getText())
                 .startsWith("Wertentwicklung seit Auflage – Täglicher Anteilswert")
-                .contains("Datenquelle der Bibliothek: fondsdaten");
-        assertThat(argument("fonds").getEditor().getText()).isEqualTo(":fundId");
-        assertThat(argument("bis").getEditor().getText()).isEqualTo(":stichtag");
+                .contains("Datenquelle der Bibliothek: funddata");
+        assertThat(argument("fund").getEditor().getText()).isEqualTo(":fundId");
+        assertThat(argument("until").getEditor().getText()).isEqualTo(":asOfDate");
         // nur Parameter passenden Typs zur Auswahl
-        assertThat(argument("bis").getItems()).containsExactly(":stichtag");
+        assertThat(argument("until").getItems()).containsExactly(":asOfDate");
         assertThat(robot.lookup("#binding-queryToLibrary").queryButton().isVisible()).isFalse();
         // Datenquelle aus der Bibliothek in der Tabelle
-        assertThat(bindings().getItems().stream().filter(b -> b.shape.equals("chart_seit_beginn")).findFirst()
+        assertThat(bindings().getItems().stream().filter(b -> b.shape.equals("chart_since_inception")).findFirst()
                 .orElseThrow().source).isNull();
 
         robot.interact(() -> {
-            robot.lookup("#test-stichtag").queryAs(TextField.class).setText("31.10.2026");
+            robot.lookup("#test-asOfDate").queryAs(TextField.class).setText("31.10.2026");
             robot.lookup("#test-fundId").queryAs(TextField.class).setText("F001");
         });
         fire("testQuery");
@@ -145,40 +145,40 @@ class LibraryModeTest {
 
         // feste Werte statt Parameter; leer = gleichnamiger Parameter bzw. Standardwert
         robot.interact(() -> {
-            argument("fonds").getEditor().setText("F002");
-            argument("bis").getEditor().setText("");
+            argument("fund").getEditor().setText("F002");
+            argument("until").getEditor().setText("");
         });
-        assertThat(argument("bis").getPromptText()).isEqualTo("Wert oder :Parameter angeben");
-        assertThat(argument("bis").getPseudoClassStates()).anyMatch(p -> p.getPseudoClassName().equals("danger"));
-        var config = saved("chart_seit_beginn");
-        assertThat(config.libraryQuery()).isEqualTo("wertentwicklung/seit-auflage");
-        assertThat(config.arguments()).containsExactly(Map.entry("fonds", "F002"));
+        assertThat(argument("until").getPromptText()).isEqualTo("Wert oder :Parameter angeben");
+        assertThat(argument("until").getPseudoClassStates()).anyMatch(p -> p.getPseudoClassName().equals("danger"));
+        var config = saved("chart_since_inception");
+        assertThat(config.libraryQuery()).isEqualTo("performance/since-inception");
+        assertThat(config.arguments()).containsExactly(Map.entry("fund", "F002"));
     }
 
     @Test
     @SuppressWarnings("unchecked")
     void offersDescribedColumnsWithoutTestAndHintsAtUnknownOnes() throws Exception {
-        selectBinding("tbl_positionen");
+        selectBinding("tbl_positions");
         // @column der Bibliotheks-Abfrage: Spalten stehen ohne „Abfrage testen“ zur Auswahl
         assertThat(robot.lookup("#binding-columns-fromQuery").queryButton().isDisabled()).isFalse();
         ComboBox<String> first = robot.lookup("#binding-columns-name-0").queryAs(ComboBox.class);
         assertThat(first.getItems()).contains("asset_class", "position", "isin", "weight", "market_value", "esg");
         // ein Binding ohne Bibliotheks-Abfrage übernimmt die Vorschläge nicht
-        selectBinding("tbl_kennzahlen");
+        selectBinding("tbl_key_figures");
         assertThat(robot.lookup("#binding-columns-fromQuery").queryButton().isDisabled()).isTrue();
 
-        selectBinding("tbl_positionen");
+        selectBinding("tbl_positions");
         robot.interact(() -> robot.lookup("#binding-columns-name-2").queryAs(ComboBox.class).setValue("isni"));
         fire("checkPresentation");
         assertThat(robot.lookup("#presentationBanner").queryAs(Label.class).getText())
                 .startsWith("Keine Probleme gefunden. Hinweise:")
-                .contains("Binding 'tbl_positionen': Spalte 'isni' ist in der Bibliotheks-Abfrage "
-                        + "'bibliothek:fonds/positionen' nicht beschrieben");
+                .contains("Binding 'tbl_positions': Spalte 'isni' ist in der Bibliotheks-Abfrage "
+                        + "'library:funds/positions' nicht beschrieben");
     }
 
     @Test
     void picksQueryFromLibraryAndKeepsInlineQuery() throws Exception {
-        selectBinding("tbl_kennzahlen");
+        selectBinding("tbl_key_figures");
         SqlEditor q = robot.lookup("#binding-query").queryAs(SqlEditor.class);
         String inline = q.getText();
 
@@ -187,10 +187,10 @@ class LibraryModeTest {
         assertThat(toggle("binding-queryModeInline").isSelected()).isTrue();
         assertThat(dialogs.questions).contains("Abfrage aus der Bibliothek wählen | ");
 
-        dialogs.libraryAnswers.add("fonds/kennzahlen");
+        dialogs.libraryAnswers.add("funds/key-figures");
         robot.interact(toggle("binding-queryModeLibrary")::fire);
         assertThat(toggle("binding-queryModeLibrary").isSelected()).isTrue();
-        assertThat(text("binding-queryLibrary")).isEqualTo("fonds/kennzahlen");
+        assertThat(text("binding-queryLibrary")).isEqualTo("funds/key-figures");
         assertThat(argument("fundId").getPromptText()).isEqualTo("automatisch: :fundId");
         assertThat(q.getText()).contains("FROM fund_kpi");
 
@@ -199,18 +199,18 @@ class LibraryModeTest {
         assertThat(q.getText()).isEqualTo(inline);
         assertThat(q.isEditable()).isTrue();
         robot.interact(toggle("binding-queryModeLibrary")::fire);
-        assertThat(text("binding-queryLibrary")).isEqualTo("fonds/kennzahlen");
+        assertThat(text("binding-queryLibrary")).isEqualTo("funds/key-figures");
 
-        var config = saved("tbl_kennzahlen");
-        assertThat(config.libraryQuery()).isEqualTo("fonds/kennzahlen");
+        var config = saved("tbl_key_figures");
+        assertThat(config.libraryQuery()).isEqualTo("funds/key-figures");
         assertThat(config.query()).isNull();
         assertThat(config.arguments()).isEmpty();
 
         // andere Abfrage wählen; „Abfrage hier“ übernimmt dann deren SQL zum Anpassen
-        selectBinding("tbl_kennzahlen");
-        dialogs.libraryAnswers.add("bibliothek:fonds/stammdaten");
+        selectBinding("tbl_key_figures");
+        dialogs.libraryAnswers.add("library:funds/master-data");
         fire("binding-queryLibraryPick");
-        assertThat(text("binding-queryLibrary")).isEqualTo("fonds/stammdaten");
+        assertThat(text("binding-queryLibrary")).isEqualTo("funds/master-data");
         robot.interact(toggle("binding-queryModeInline")::fire);
         assertThat(q.getText()).startsWith("SELECT fund_name");
 
@@ -224,13 +224,13 @@ class LibraryModeTest {
 
     @Test
     void adoptsInlineQueryIntoLibrary() throws Exception {
-        selectBinding("tbl_kennzahlen");
+        selectBinding("tbl_key_figures");
         assertThat(robot.lookup("#binding-queryToLibrary").queryButton().isVisible()).isTrue();
 
         // abgebrochen: nichts passiert
         fire("binding-queryToLibrary");
-        assertThat(dialogs.questions).contains("In Bibliothek übernehmen | bibliothek:tbl_kennzahlen "
-                + "[fundId STRING, stichtag DATE]");
+        assertThat(dialogs.questions).contains("In Bibliothek übernehmen | library:tbl_key_figures "
+                + "[fundId STRING, asOfDate DATE]");
         assertThat(toggle("binding-queryModeInline").isSelected()).isTrue();
 
         // ohne Titel: der Dialog meldet es
@@ -239,10 +239,10 @@ class LibraryModeTest {
         assertThat(dialogs.adoptProblems).contains("'@title.de' fehlt (Titel auf Deutsch)");
 
         // vorhandene ID wird abgelehnt
-        dialogs.adoptAnswer = d -> new LibraryQuery(d.library(), "fonds/kennzahlen", null,
+        dialogs.adoptAnswer = d -> new LibraryQuery(d.library(), "funds/key-figures", null,
                 new LocalizedText("Kennzahlen", "Key figures"), null, d.source(), null, d.parameters(), null, d.sql());
         fire("binding-queryToLibrary");
-        assertThat(dialogs.adoptProblems).containsExactly("Die Abfrage bibliothek:fonds/kennzahlen gibt es schon");
+        assertThat(dialogs.adoptProblems).containsExactly("Die Abfrage library:funds/key-figures gibt es schon");
 
         dialogs.adoptAnswer = d -> new LibraryQuery(d.library(), "eigene/kennzahlen", null,
                 new LocalizedText("Kennzahlen (Tabelle)", "Key figures (table)"),
@@ -250,21 +250,21 @@ class LibraryModeTest {
                 List.of("kennzahlen"), d.parameters(), null, d.sql());
         fire("binding-queryToLibrary");
         assertThat(dialogs.adoptProblems).isEmpty();
-        Path file = workspace.root().resolve("bibliothek/eigene/kennzahlen.sql");
+        Path file = workspace.root().resolve("library/eigene/kennzahlen.sql");
         assertThat(file).exists();
         assertThat(Files.readString(file)).startsWith("-- @title.de  Kennzahlen (Tabelle)\n")
-                .contains("-- @source    fondsdaten", "-- @param  fundId    string",
+                .contains("-- @source    funddata", "-- @param  fundId    string",
                         "SELECT label, value_month, value_ytd FROM fund_kpi");
         assertThat(toggle("binding-queryModeLibrary").isSelected()).isTrue();
         assertThat(text("binding-queryLibrary")).isEqualTo("eigene/kennzahlen");
         assertThat(robot.lookup("#binding-queryLibraryInfo").queryAs(Label.class).getText())
                 .startsWith("Kennzahlen (Tabelle) – Für die Kennzahlentabelle");
 
-        var config = saved("tbl_kennzahlen");
+        var config = saved("tbl_key_figures");
         assertThat(config.libraryQuery()).isEqualTo("eigene/kennzahlen");
         assertThat(config.query()).isNull();
         assertThat(new com.pptupdater.core.config.ConfigValidator().validate(
-                workspace.loadPresentation("monatsreport-fonds").config(), workspace.loadDataSources())).isEmpty();
+                workspace.loadPresentation("monthly-report").config(), workspace.loadDataSources())).isEmpty();
     }
 
     @Test
@@ -279,31 +279,31 @@ class LibraryModeTest {
         var window = robot.listTargetWindows().getFirst();
         javafx.scene.control.Dialog<LibraryQuery>[] dialog = new javafx.scene.control.Dialog[1];
         robot.interact(() -> {
-            dialog[0] = LibraryDialogs.pickDialog(window, library.all(), library.find("fonds/kennzahlen").query());
+            dialog[0] = LibraryDialogs.pickDialog(window, library.all(), library.find("funds/key-figures").query());
             dialog[0].show();
         });
         WaitForAsyncUtils.waitForFxEvents();
         var scene = dialog[0].getDialogPane().getScene();
         var list = (javafx.scene.control.ListView<LibraryQuery>) scene.lookup("#libraryPickerList");
         assertThat(list.getItems()).hasSize(27);
-        assertThat(list.getSelectionModel().getSelectedItem().id()).isEqualTo("fonds/kennzahlen");
+        assertThat(list.getSelectionModel().getSelectedItem().id()).isEqualTo("funds/key-figures");
         UiTestSupport.screenshot(prefix + "library-picker", scene);
         // Suche über Titel, Beschreibung und Schlagworte (beide Sprachen)
         robot.interact(() -> ((TextField) scene.lookup("#libraryPickerSearch")).setText("chart anleihen"));
-        assertThat(list.getItems()).extracting(LibraryQuery::id).containsExactly("anleihen/aufteilung");
+        assertThat(list.getItems()).extracting(LibraryQuery::id).containsExactly("bonds/breakdown");
         robot.interact(() -> dialog[0].close());
 
-        var sql = "SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :stichtag";
-        var draft = new LibraryQuery("bibliothek", "eigene/kennzahlen", null,
+        var sql = "SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate";
+        var draft = new LibraryQuery("library", "eigene/kennzahlen", null,
                 new LocalizedText("Kennzahlen (Tabelle)", "Key figures (table)"),
                 new LocalizedText("Kennzahlen zum Stichtag für die Tabelle im Monatsreport.",
-                        "Key figures as of the reporting date for the monthly report table."), "fondsdaten",
+                        "Key figures as of the reporting date for the monthly report table."), "funddata",
                 List.of("kennzahlen"), List.of(
                 new com.pptupdater.core.library.LibraryParameter("fundId",
                         com.pptupdater.core.config.ParameterType.STRING, null, new LocalizedText("Fonds-ID", "Fund ID")),
-                new com.pptupdater.core.library.LibraryParameter("stichtag",
+                new com.pptupdater.core.library.LibraryParameter("asOfDate",
                         com.pptupdater.core.config.ParameterType.DATE, null, LocalizedText.EMPTY)), null, sql);
-        var adoption = new LibraryAdoption(draft, List.of("bibliothek"), library);
+        var adoption = new LibraryAdoption(draft, List.of("library"), library);
         robot.interact(() -> {
             dialog[0] = LibraryDialogs.adoptDialog(window, adoption);
             dialog[0].show();
@@ -312,15 +312,15 @@ class LibraryModeTest {
         var adoptScene = dialog[0].getDialogPane().getScene();
         UiTestSupport.screenshot(prefix + "library-adopt", adoptScene);
         // vorhandene ID: der Dialog bleibt offen und nennt den Grund
-        robot.interact(() -> ((TextField) adoptScene.lookup("#adoptId")).setText("fonds/kennzahlen"));
+        robot.interact(() -> ((TextField) adoptScene.lookup("#adoptId")).setText("funds/key-figures"));
         var ok = dialog[0].getDialogPane().getButtonTypes().getFirst();
         robot.interact(() -> ((javafx.scene.control.Button) dialog[0].getDialogPane().lookupButton(ok)).fire());
         assertThat(dialog[0].isShowing()).isTrue();
-        assertThat(((Label) adoptScene.lookup("#adoptProblems")).getText()).contains("bibliothek:fonds/kennzahlen");
+        assertThat(((Label) adoptScene.lookup("#adoptProblems")).getText()).contains("library:funds/key-figures");
         robot.interact(() -> ((TextField) adoptScene.lookup("#adoptId")).setText("eigene/kennzahlen"));
         robot.interact(() -> ((javafx.scene.control.Button) dialog[0].getDialogPane().lookupButton(ok)).fire());
         assertThat(dialog[0].isShowing()).isFalse();
-        assertThat(dialog[0].getResult().file()).isEqualTo(workspace.root().resolve("bibliothek/eigene/kennzahlen.sql"));
+        assertThat(dialog[0].getResult().file()).isEqualTo(workspace.root().resolve("library/eigene/kennzahlen.sql"));
         assertThat(dialog[0].getResult().parameters().get(1).description().isEmpty()).isTrue();
     }
 }

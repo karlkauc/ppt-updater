@@ -11,6 +11,7 @@ public final class ExampleLibrary {
     }
 
     public static QueryLibrary of() {
-        return QueryLibrary.of(LibrariesConfig.DEFAULT, Path.of("..", "examples").toAbsolutePath().normalize());
+        Path examples = Path.of("..", "examples").toAbsolutePath().normalize();
+        return QueryLibrary.of(LibrariesConfig.defaultFor(examples), examples);
     }
 }

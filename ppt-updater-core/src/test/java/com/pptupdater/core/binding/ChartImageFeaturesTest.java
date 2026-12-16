@@ -214,7 +214,7 @@ class ChartImageFeaturesTest {
         cat.unsetStrRef();
         cat.addNewMultiLvlStrRef().setF("Sheet0!$A$2:$B$3");
         applyChart(chartBinding(new ChartMapping("monat", List.of("wert"), null, null, null, "jahr"), null, null,
-                null), result(List.of("JAHR", "MONAT", "WERT"), new Object[] {2025, "Dez", 1},
+                null), result(List.of("JAHR", "MONAT", "WERT"), new Object[] {2025, "Dec", 1},
                 new Object[] {2026, "Jan", 2}, new Object[] {2026, "Feb", 3}));
 
         reload();
@@ -264,13 +264,13 @@ class ChartImageFeaturesTest {
     @Test
     void fillsBubbleChartWithSizes() throws Exception {
         var series = new LinkedHashMap<String, Double[]>();
-        series.put("Rendite", new Double[] {1.0, 2.0});
+        series.put("Return", new Double[] {1.0, 2.0});
         chart(show, show.createSlide(), "chart", ChartTypes.SCATTER, new Double[] {1.0, 2.0}, series);
         reload();
         replaceGroup("""
                 <c:bubbleChart xmlns:c="%s"><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/>                <c:tx><c:strRef><c:f>Sheet0!$B$1</c:f></c:strRef></c:tx><c:invertIfNegative val="0"/>                <c:xVal><c:numRef><c:f>Sheet0!$A$2:$A$3</c:f></c:numRef></c:xVal>                <c:yVal><c:numRef><c:f>Sheet0!$B$2:$B$3</c:f></c:numRef></c:yVal>                <c:bubbleSize><c:numRef><c:f>Sheet0!$C$2:$C$3</c:f></c:numRef></c:bubbleSize>                <c:bubble3D val="0"/></c:ser><c:bubbleScale val="100"/><c:showNegBubbles val="0"/>                <c:axId val="AX1"/><c:axId val="AX2"/></c:bubbleChart>""".formatted(C));
-        applyChart(chartBinding(new ChartMapping("risiko", List.of("rendite"), null, null, "volumen", null), null,
-                null, null), result(List.of("RISIKO", "RENDITE", "VOLUMEN"), new Object[] {0.1, 0.05, 120},
+        applyChart(chartBinding(new ChartMapping("risk", List.of("rendite"), null, null, "volumen", null), null,
+                null, null), result(List.of("RISK", "RENDITE", "VOLUMEN"), new Object[] {0.1, 0.05, 120},
                 new Object[] {0.2, 0.08, 300}, new Object[] {0.15, 0.06, 80}));
 
         reload();
@@ -285,7 +285,7 @@ class ChartImageFeaturesTest {
     @Test
     void fillsStockChart() throws Exception {
         var series = new LinkedHashMap<String, Double[]>();
-        series.put("Hoch", new Double[] {3.0, 4.0});
+        series.put("High", new Double[] {3.0, 4.0});
         series.put("Tief", new Double[] {1.0, 2.0});
         series.put("Schluss", new Double[] {2.0, 3.0});
         chart(show, show.createSlide(), "chart", ChartTypes.LINE, new String[] {"A", "B"}, series);

@@ -43,7 +43,7 @@ import org.junit.jupiter.api.io.TempDir;
 class LibraryRunTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");
-    private static final Map<String, String> PARAMS = Map.of("stichtag", "31.10.2026", "fundId", "F001");
+    private static final Map<String, String> PARAMS = Map.of("asOfDate", "31.10.2026", "fundId", "F001");
 
     @TempDir
     Path dir;
@@ -54,41 +54,41 @@ class LibraryRunTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        url = "jdbc:h2:file:" + dir.resolve("fonds").toAbsolutePath().toString().replace('\\', '/');
+        url = "jdbc:h2:file:" + dir.resolve("fund").toAbsolutePath().toString().replace('\\', '/');
         try (var con = DriverManager.getConnection(url, "sa", ""); var st = con.createStatement()) {
-            st.execute("RUNSCRIPT FROM '" + EXAMPLES.resolve("beispiel-datenbank.sql").toAbsolutePath().toString()
+            st.execute("RUNSCRIPT FROM '" + EXAMPLES.resolve("sample-database.sql").toAbsolutePath().toString()
                     .replace('\\', '/') + "'");
         }
-        example = new ConfigLoader().loadPresentation(EXAMPLES.resolve("monatsreport.json"));
+        example = new ConfigLoader().loadPresentation(EXAMPLES.resolve("monthly-report.json"));
         Path library = Files.createDirectories(dir.resolve("test-bibliothek"));
-        // eigene Parameternamen (fonds) wie in einer zentral gepflegten Bibliothek
+        // eigene Parameternamen (fund) wie in einer zentral gepflegten Bibliothek
         Files.writeString(library.resolve("stammdaten.sql"), """
                 -- @title.de  Stammdaten eines Fonds
                 -- @title.en  Master data of a fund
-                -- @source    fondsdaten
-                -- @param fonds string Fonds-ID | Fund ID
-                SELECT fund_name, currency FROM fund WHERE fund_id = :fonds
+                -- @source    funddata
+                -- @param fund string Fonds-ID | Fund ID
+                SELECT fund_name, currency FROM fund WHERE fund_id = :fund
                 """);
         Files.writeString(library.resolve("aufteilung.sql"), """
                 -- @title.de  Aufteilung der Anleihen
                 -- @title.en  Bond breakdown
                 -- @param fundId    string
-                -- @param stichtag  date
+                -- @param asOfDate  date
                 -- @param dimension string = rating  rating, laufzeit, waehrung
                 SELECT bucket, share FROM fund_bond_breakdown
-                 WHERE fund_id = :fundId AND as_of = :stichtag AND dimension = :dimension ORDER BY sort_order
+                 WHERE fund_id = :fundId AND as_of = :asOfDate AND dimension = :dimension ORDER BY sort_order
                 """);
     }
 
     private DataSourcesConfig dataSources() {
         return new DataSourcesConfig(List.of(
-                new DataSourceConfig("fondsdaten", null, url, "sa", null, null, null, 1),
-                new DataSourceConfig("risiko", null, url, "sa", null, null, null, 1),
-                new DataSourceConfig("renditen", null, url, "sa", null, null, null, 1),
-                new DataSourceConfig("ziele", null, url, "sa", null, null, null, 1)))
+                new DataSourceConfig("funddata", null, url, "sa", null, null, null, 1),
+                new DataSourceConfig("risk", null, url, "sa", null, null, null, 1),
+                new DataSourceConfig("returns", null, url, "sa", null, null, null, 1),
+                new DataSourceConfig("targets", null, url, "sa", null, null, null, 1)))
                 .withLibrary(QueryLibrary.of(new LibrariesConfig(List.of(
                         new LibraryConfig("test", dir.resolve("test-bibliothek").toString(), false, null),
-                        new LibraryConfig("bibliothek", EXAMPLES.toAbsolutePath().resolve("bibliothek").toString(),
+                        new LibraryConfig("library", EXAMPLES.toAbsolutePath().resolve("library").toString(),
                                 true, null))), dir));
     }
 
@@ -122,12 +122,12 @@ class LibraryRunTest {
 
     private LoadedPresentation withLibrary() {
         List<BindingConfig> bindings = example.config().bindings().stream().map(b -> switch (b.shape()) {
-            case "txt_fondsname", "txt_fusszeile" -> b.withSource(null)
-                    .withQuery(null, null, "stammdaten", Map.of("fonds", ":fundId"));
-            case "chart_anleihen_rating" -> b.withSource("fondsdaten")
+            case "txt_fund_name", "txt_footer" -> b.withSource(null)
+                    .withQuery(null, null, "stammdaten", Map.of("fund", ":fundId"));
+            case "chart_bond_rating" -> b.withSource("funddata")
                     .withQuery(null, null, "test:aufteilung", Map.of());
-            case "chart_anleihen_laufzeit" -> b.withSource("fondsdaten").withQuery(null, null, "aufteilung",
-                    Map.of("dimension", "laufzeit"));
+            case "chart_bond_maturity" -> b.withSource("funddata").withQuery(null, null, "aufteilung",
+                    Map.of("dimension", "maturity"));
             default -> b;
         }).toList();
         return new LoadedPresentation(example.config().withBindings(bindings), example.configFile());
@@ -147,13 +147,13 @@ class LibraryRunTest {
         RunResult library = run(withLibrary(), dir.resolve("test-lauf"));
 
         assertThat(summary(library)).isEqualTo(summary(example));
-        BindingResult name = result(library, "txt_fondsname");
+        BindingResult name = result(library, "txt_fund_name");
         assertThat(name.libraryQuery()).isEqualTo("test:stammdaten");
         assertThat(name.querySha256()).hasSize(64);
-        assertThat(name.source()).isEqualTo("fondsdaten");
-        assertThat(result(example, "txt_fondsname").libraryQuery()).isEqualTo("bibliothek:fonds/stammdaten");
-        assertThat(result(example, "chart_waehrungen").libraryQuery()).isNull();
-        // txt_fondsname und txt_fusszeile nutzen dieselbe Bibliotheks-Abfrage: sie läuft nur einmal, auch auf den
+        assertThat(name.source()).isEqualTo("funddata");
+        assertThat(result(example, "txt_fund_name").libraryQuery()).isEqualTo("library:funds/master-data");
+        assertThat(result(example, "chart_currencies").libraryQuery()).isNull();
+        // txt_fund_name und txt_footer nutzen dieselbe Bibliotheks-Abfrage: sie läuft nur einmal, auch auf den
         // vervielfältigten Folien (Bibliotheks-Abfragen bekommen nur ihre eigenen Parameter)
         assertThat(executed).filteredOn(q -> q.contains("FROM fund WHERE")).hasSize(1);
         assertThat(executed).hasSize(exampleQueries);
@@ -171,9 +171,9 @@ class LibraryRunTest {
         assertThat(library.problems()).isEmpty();
         assertThat(library.all()).hasSizeGreaterThanOrEqualTo(20);
         var date = java.time.LocalDate.of(2026, 10, 31);
-        Map<String, Object> base = Map.of("fundId", "F001", "fonds", "F001", "stichtag", date, "bis", date,
+        Map<String, Object> base = Map.of("fundId", "F001", "fund", "F001", "asOfDate", date, "until", date,
                 "share_class", "A");
-        var connector = new JdbcConnector(new DataSourceConfig("fondsdaten", null, url, "sa", null, null, null, 1),
+        var connector = new JdbcConnector(new DataSourceConfig("funddata", null, url, "sa", null, null, null, 1),
                 name -> null);
         try (connector) {
             for (var q : library.all()) {
@@ -184,13 +184,13 @@ class LibraryRunTest {
                         .containsExactlyElementsOf(q.columns().stream().map(c -> c.name().toLowerCase()).toList());
             }
         }
-        var top = library.find("bestand/groesste-positionen").query();
-        assertThat(runQuery(top, Map.of("anzahl", "3"), base, date).rowCount()).isEqualTo(3);
+        var top = library.find("holdings/top-positions").query();
+        assertThat(runQuery(top, Map.of("count", "3"), base, date).rowCount()).isEqualTo(3);
     }
 
     private QueryResult runQuery(com.pptupdater.core.library.LibraryQuery q, Map<String, String> arguments,
                                   Map<String, Object> base, java.time.LocalDate date) throws QueryException {
-        try (var c = new JdbcConnector(new DataSourceConfig("fondsdaten", null, url, "sa", null, null, null, 1),
+        try (var c = new JdbcConnector(new DataSourceConfig("funddata", null, url, "sa", null, null, null, 1),
                 name -> null)) {
             return c.query(q.sql(), QueryArguments.resolve(q, arguments, base, date));
         }
@@ -199,23 +199,23 @@ class LibraryRunTest {
     @Test
     void validatorReportsLibraryProblems() {
         List<BindingConfig> bindings = example.config().bindings().stream().map(b -> switch (b.shape()) {
-            case "txt_fondsname" -> b.withSource(null).withQuery(null, null, "fonds/fehlt", Map.of());
-            case "txt_fusszeile" -> b.withSource(null).withQuery(null, null, "stammdaten", Map.of());
-            case "chart_anleihen_rating" -> b.withSource(null).withQuery(null, null, "aufteilung",
+            case "txt_fund_name" -> b.withSource(null).withQuery(null, null, "fund/fehlt", Map.of());
+            case "txt_footer" -> b.withSource(null).withQuery(null, null, "stammdaten", Map.of());
+            case "chart_bond_rating" -> b.withSource(null).withQuery(null, null, "aufteilung",
                     Map.of("dimension", ":gibtsnicht"));
-            case "chart_anleihen_laufzeit" -> b.withSource("fondsdaten").withQuery("SELECT 1", null, "aufteilung",
+            case "chart_bond_maturity" -> b.withSource("funddata").withQuery("SELECT 1", null, "aufteilung",
                     Map.of());
-            case "chart_sektoren" -> b.withQuery(b.query(), null, null, Map.of("x", "1"));
+            case "chart_sectors" -> b.withQuery(b.query(), null, null, Map.of("x", "1"));
             default -> b;
         }).toList();
         // die Beispiel-Präsentation vervielfältigt Folien: fehlende Parameter prüft dann erst der Lauf
         var presentation = example.config().withBindings(bindings);
         assertThat(new ConfigValidator().validate(presentation, dataSources())).containsExactly(
-                "Binding 'txt_fondsname': Abfrage 'fonds/fehlt' nicht in der Bibliothek gefunden",
-                "Binding 'chart_sektoren': 'arguments' gilt nur mit 'libraryQuery'",
-                "Binding 'chart_anleihen_rating': 'source' fehlt (die Bibliotheks-Abfrage 'aufteilung' hat kein"
+                "Binding 'txt_fund_name': Abfrage 'fund/fehlt' nicht in der Bibliothek gefunden",
+                "Binding 'chart_sectors': 'arguments' gilt nur mit 'libraryQuery'",
+                "Binding 'chart_bond_rating': 'source' fehlt (die Bibliotheks-Abfrage 'aufteilung' hat kein"
                         + " '@source')",
-                "Binding 'chart_anleihen_laufzeit': 'libraryQuery' schließt 'query' und 'queryFile' aus");
+                "Binding 'chart_bond_maturity': 'libraryQuery' schließt 'query' und 'queryFile' aus");
     }
 
     @Test
@@ -225,29 +225,29 @@ class LibraryRunTest {
         assertThat(validator.hints(example.config(), exampleSources)).isEmpty();
 
         List<BindingConfig> bindings = example.config().bindings().stream().map(b -> switch (b.shape()) {
-            case "tbl_positionen" -> new BindingConfig(b.shape(), b.type(), b.source(), null, null,
+            case "tbl_positions" -> new BindingConfig(b.shape(), b.type(), b.source(), null, null,
                     List.of("security_name", "gewicht:0.0 %"), null, false)
                     .withQuery(null, null, b.libraryQuery(), b.arguments());
-            case "chart_seit_beginn" -> new BindingConfig(b.shape(), b.type(), b.source(), null,
+            case "chart_since_inception" -> new BindingConfig(b.shape(), b.type(), b.source(), null,
                     new com.pptupdater.core.config.ChartMapping("NAV_DATE:MMM yy", List.of("nav", "Benchmark2"), null, null),
                     null, null, false).withQuery(null, null, b.libraryQuery(), b.arguments());
             default -> b;
         }).toList();
         assertThat(validator.hints(example.config().withBindings(bindings), exampleSources)).hasSize(3)
-                .anySatisfy(h -> assertThat(h).startsWith("Binding 'tbl_positionen': Spalte 'security_name' ist in "
-                        + "der Bibliotheks-Abfrage 'bibliothek:fonds/positionen' nicht beschrieben (@column: "))
+                .anySatisfy(h -> assertThat(h).startsWith("Binding 'tbl_positions': Spalte 'security_name' ist in "
+                        + "der Bibliotheks-Abfrage 'library:funds/positions' nicht beschrieben (@column: "))
                 .anySatisfy(h -> assertThat(h).contains("'gewicht'"))
-                .anySatisfy(h -> assertThat(h).startsWith("Binding 'chart_seit_beginn': Spalte 'Benchmark2'"));
+                .anySatisfy(h -> assertThat(h).startsWith("Binding 'chart_since_inception': Spalte 'Benchmark2'"));
     }
 
     @Test
     void runStopsBeforeWritingWhenLibraryQueryIsMissing() {
-        List<BindingConfig> bindings = example.config().bindings().stream().map(b -> b.shape().equals("txt_fondsname")
-                ? b.withQuery(null, null, "fonds/fehlt", Map.of()) : b).toList();
+        List<BindingConfig> bindings = example.config().bindings().stream().map(b -> b.shape().equals("txt_fund_name")
+                ? b.withQuery(null, null, "fund/fehlt", Map.of()) : b).toList();
         var presentation = new LoadedPresentation(example.config().withBindings(bindings), example.configFile());
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> run(presentation, dir.resolve("x")))
                 .isInstanceOf(RunException.class)
-                .hasMessageContaining("Abfrage 'fonds/fehlt' nicht in der Bibliothek gefunden");
+                .hasMessageContaining("Abfrage 'fund/fehlt' nicht in der Bibliothek gefunden");
         assertThat(dir.resolve("x")).doesNotExist();
     }
 }

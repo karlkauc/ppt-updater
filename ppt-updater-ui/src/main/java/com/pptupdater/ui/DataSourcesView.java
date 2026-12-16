@@ -547,7 +547,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         url.setId("ds-url");
         user.setId("ds-user");
         passwordEnv.setId("ds-passwordEnv");
-        passwordEnv.setPromptText(tr("z. B. %s", "PPT_FONDSDATEN_PASSWORD"));
+        passwordEnv.setPromptText(tr("z. B. %s", "PPT_FUNDDATA_PASSWORD"));
         timeout.setId("ds-timeout");
         timeout.setPromptText(tr("Standard: %s", DataSourceConfig.DEFAULT_QUERY_TIMEOUT_SECONDS));
         timeout.setTextFormatter(new TextFormatter<String>(c -> c.getControlNewText().matches("\\d{0,5}") ? c : null));
@@ -682,7 +682,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         endpoints.getStyleClass().add("monospace");
         endpoints.setPrefRowCount(5);
         endpoints.setMinHeight(120);
-        endpoints.setPromptText("kpis = /funds/:fundId/kpis?asOf=:stichtag | data.items\nfonds = /funds");
+        endpoints.setPromptText("kpis = /funds/:fundId/kpis?asOf=:asOfDate | data.items\nfund = /funds");
         endpoints.textProperty().addListener((obs, old, value) -> formChanged());
         endpointsStatus.setId("endpointsStatus");
         endpointsStatus.setWrapText(true);

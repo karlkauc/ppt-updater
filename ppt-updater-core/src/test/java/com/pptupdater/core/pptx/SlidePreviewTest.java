@@ -17,7 +17,7 @@ class SlidePreviewTest {
 
     @Test
     void rendersExampleTemplateAndListsShapes() throws Exception {
-        try (var preview = SlidePreview.open(Path.of("..", "examples", "Monatsreport_Template.pptx"))) {
+        try (var preview = SlidePreview.open(Path.of("..", "examples", "MonthlyReport_Template.pptx"))) {
             assertThat(preview.slideCount()).isEqualTo(19);
             var image = preview.render(1, 960);
             assertThat(image.getWidth()).isEqualTo(960);
@@ -27,7 +27,7 @@ class SlidePreviewTest {
 
             var slide2 = preview.shapes(2);
             assertThat(slide2).extracting(SlidePreview.ShapeBox::name)
-                    .containsExactly("titel", "tbl_kennzahlen", "txt_kommentar", "txt_fusszeile");
+                    .containsExactly("title", "tbl_key_figures", "txt_comment", "txt_footer");
             var table = slide2.get(1);
             assertThat(table.kind()).isEqualTo("Tabelle");
             assertThat(table.x()).isCloseTo(60, within(0.5));

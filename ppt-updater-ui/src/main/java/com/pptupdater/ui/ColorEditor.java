@@ -27,7 +27,7 @@ import org.kordamp.ikonli.feather.Feather;
 
 /**
  * Editor für CI-Farben (benannte Farben, Palette, feste Farben je Reihe und Kategorie), genutzt von der Seite
- * „Farben“ ({@code farben.json}) und vom Reiter „Farben“ einer Präsentation. Geerbte Farben (z. B. die zentralen
+ * „Farben“ ({@code colors.json}) und vom Reiter „Farben“ einer Präsentation. Geerbte Farben (z. B. die zentralen
  * für eine Präsentation) stehen in den Auswahllisten und färben die Vorschau, werden aber nicht bearbeitet.
  */
 final class ColorEditor extends VBox {

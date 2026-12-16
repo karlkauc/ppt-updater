@@ -4,5 +4,5 @@
   <rect x="35" y="34" width="10" height="28" fill="#FFFFFF"/>
   <rect x="50" y="24" width="10" height="38" fill="#FFFFFF"/>
   <text x="76" y="36" font-family="Calibri, Arial, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">Euro</text>
-  <text x="76" y="60" font-family="Calibri, Arial, sans-serif" font-size="20" fill="#E3F1EC">Renten Fonds</text>
+  <text x="76" y="60" font-family="Calibri, Arial, sans-serif" font-size="20" fill="#E3F1EC">Bond Fund</text>
 </svg>

@@ -86,7 +86,7 @@ public record RestSource(String baseUrl, Auth auth, String authHeader, Map<Strin
      * Ein Endpunkt.
      *
      * @param path     Pfad relativ zu {@code baseUrl}, mit Parametern als {@code :name}, z. B.
-     *                 {@code /funds/:fundId/kpis?asOf=:stichtag}
+     *                 {@code /funds/:fundId/kpis?asOf=:asOfDate}
      * @param rowsPath Weg zu den Zeilen in der Antwort, durch Punkte getrennt, z. B. {@code data.items}; ohne Angabe
      *                 die ganze Antwort
      */

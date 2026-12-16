@@ -18,8 +18,8 @@ import java.util.List;
  * @param rules      nur für Tabellen: bedingte Formatierung je Zelle, z. B. {@code "value_month < 0: color=C00000"}
  *                   (siehe {@link StyleRule})
  * @param queryFile  statt {@code query}: Datei mit der Abfrage, relativ zur Konfiguration (z. B. {@code sql/kpi.sql})
- * @param seriesColors   nur für Charts: Farbe je Reihenname (Farbname aus {@code farben.json} oder RRGGBB); ergänzt
- *                       und übersteuert {@code series} aus {@code farben.json}
+ * @param seriesColors   nur für Charts: Farbe je Reihenname (Farbname aus {@code colors.json} oder RRGGBB); ergänzt
+ *                       und übersteuert {@code series} aus {@code colors.json}
  * @param categoryColors nur für Charts: Farbe je Kategorie (Datenpunkte bei Charts mit einer Reihe)
  * @param mode           nur für Folien: {@code remove} (Standard), {@code hide}, {@code repeat} oder {@code move}
  * @param target         nur für Texte: {@code shape} (Standard) oder {@code notes} (Sprechernotizen der Folie)

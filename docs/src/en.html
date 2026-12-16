@@ -136,21 +136,21 @@
   The result is <code>ppt-updater-cli/build/libs/ppt-updater-<!--@version-->-all.jar</code>. On Windows use <code>gradlew.bat</code>.</li>
   <li>Run the demo (also from the project directory, because the demo database loads its script relative to it):
 <pre class="command"><code>java -jar ppt-updater-cli/build/libs/ppt-updater-<!--@version-->-all.jar run \
-     -c examples/monatsreport.json -d examples/datasources-demo.json \
-     -p stichtag=31.10.2026 -p fundId=F001</code></pre>
+     -c examples/monthly-report.json -d examples/datasources-demo.json \
+     -p asOfDate=31.10.2026 -p fundId=F001</code></pre>
 <!--@snippet run-->
   </li>
-  <li>Open the result: <code>examples/Monatsreport_F001_2026-10-31.pptx</code>. The run report <code>Monatsreport_F001_2026-10-31.protokoll.json</code> is written next to it.</li>
+  <li>Open the result: <code>examples/MonthlyReport_F001_2026-10-31.pptx</code>. The run report <code>MonthlyReport_F001_2026-10-31.report.json</code> is written next to it.</li>
 </ol>
 
-<p>The warnings for <code>tbl_kennzahlen</code>, <code>tbl_performance</code> and <code>tbl_jahresrenditen</code> are intended: the template has fewer data rows than the query returns (for fund F002 they match and the run ends without a warning). The table is extended, and the layout should be checked briefly. Several report lines for one binding belong to continuation slides and to slides that are repeated per share class.</p>
+<p>The warnings for <code>tbl_key_figures</code>, <code>tbl_performance</code> and <code>tbl_annual_returns</code> are intended: the template has fewer data rows than the query returns (for fund F002 they match and the run ends without a warning). The table is extended, and the layout should be checked briefly. Several report lines for one binding belong to continuation slides and to slides that are repeated per share class.</p>
 
 <h3 id="before-after">Before and after</h3>
 <p>Left: the template with placeholders and sample data. Right: the result of the run. The result has more slides than the template (continuation slides, one slide per share class, appendix), so slide numbers differ from slide 14 on. The small grey text at the bottom of many slides names the features shown. Click an image to open it at full size.</p>
 
 <div class="shots">
-  <figure><p class="label">Template · slide 1</p><a href="images/template-1.png"><img src="images/template-1.png" alt="Template slide 1: title with placeholders {fund_name}, {currency} and {stichtag}" loading="lazy"></a></figure>
-  <figure><p class="label">Result · slide 1</p><a href="images/result-1.png"><img src="images/result-1.png" alt="Result slide 1: Global Equity Fonds (EUR), Monatsreport per 31. Oktober 2026" loading="lazy"></a></figure>
+  <figure><p class="label">Template · slide 1</p><a href="images/template-1.png"><img src="images/template-1.png" alt="Template slide 1: title with placeholders {fund_name}, {currency} and {asOfDate}" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 1</p><a href="images/result-1.png"><img src="images/result-1.png" alt="Result slide 1: Global Equity Fund (EUR), Monthly report as of October 31, 2026" loading="lazy"></a></figure>
   <p class="shot-caption">Text bindings: placeholders in the title and in the footer are replaced by values from the query and the run parameters.</p>
   <figure><p class="label">Template · slide 2</p><a href="images/template-2.png"><img src="images/template-2.png" alt="Template slide 2: KPI table with two data rows" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 2</p><a href="images/result-2.png"><img src="images/result-2.png" alt="Result slide 2: table with four KPIs as percentages, negative values red" loading="lazy"></a></figure>
@@ -166,7 +166,7 @@
   <p class="shot-caption">Performance contribution: two tables from the same database table (sorted, <code>FETCH FIRST 5 ROWS ONLY</code>) and bars with the sum per asset class (<code>GROUP BY</code>).</p>
   <figure><p class="label">Template · slide 6</p><a href="images/template-6.png"><img src="images/template-6.png" alt="Template slide 6: line chart with one series and combo chart of columns and line" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 6</p><a href="images/result-6.png"><img src="images/result-6.png" alt="Result slide 6: three lines fund, benchmark and peer group; fund flow columns with volume on the right axis" loading="lazy"></a></figure>
-  <p class="shot-caption">Long form (<code>seriesColumn</code>, <code>valueColumn</code>): benchmark and peer group come from the data, colours from <code>farben.json</code> and the presentation’s colours (<code>colors</code>). Combo chart with a secondary axis; the speaker notes receive current figures (<code>target: notes</code>).</p>
+  <p class="shot-caption">Long form (<code>seriesColumn</code>, <code>valueColumn</code>): benchmark and peer group come from the data, colours from <code>colors.json</code> and the presentation’s colours (<code>colors</code>). Combo chart with a secondary axis; the speaker notes receive current figures (<code>target: notes</code>).</p>
   <figure><p class="label">Template · slide 7</p><a href="images/template-7.png"><img src="images/template-7.png" alt="Template slide 7: columns with year and month as categories and stacked area with two share classes" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 7</p><a href="images/result-7.png"><img src="images/result-7.png" alt="Result slide 7: twelve monthly returns below the years 2025 and 2026, stacked area with three share classes" loading="lazy"></a></figure>
   <p class="shot-caption">Two-level categories (<code>categoryGroup</code>) with an axis from the data. The third share class is added by the run and gets the next palette colour.</p>
@@ -175,7 +175,7 @@
   <p class="shot-caption">Stock chart (high, low, close) with an axis from the data and padding relative to the value (<code>paddingOf: value</code>); scatter chart with numbers as X values.</p>
   <figure><p class="label">Template · slide 9</p><a href="images/template-9.png"><img src="images/template-9.png" alt="Template slide 9: doughnut chart with three asset classes and bar chart with three sectors" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 9</p><a href="images/result-9.png"><img src="images/result-9.png" alt="Result slide 9: doughnut with four asset classes in CI colours, bars with nine sectors against benchmark" loading="lazy"></a></figure>
-  <p class="shot-caption">Doughnut and bars: colours per asset class from <code>farben.json</code> (<code>categories</code>) and per binding (<code>categoryColors</code>, <code>seriesColors</code>), data labels (<code>dataLabels</code>, <code>numberFormat</code>), value axis from the data starting at 0.</p>
+  <p class="shot-caption">Doughnut and bars: colours per asset class from <code>colors.json</code> (<code>categories</code>) and per binding (<code>categoryColors</code>, <code>seriesColors</code>), data labels (<code>dataLabels</code>, <code>numberFormat</code>), value axis from the data starting at 0.</p>
   <figure><p class="label">Template · slide 10</p><a href="images/template-10.png"><img src="images/template-10.png" alt="Template slide 10: 100 % stacked columns with two series" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 10</p><a href="images/result-10.png"><img src="images/result-10.png" alt="Result slide 10: twelve months with six asset classes, stacked to 100 %" loading="lazy"></a></figure>
   <p class="shot-caption">Asset classes over time: 100 % stacked columns in long form, one series per asset class from the data.</p>
@@ -189,10 +189,10 @@
   <figure><p class="label">Result · slide 13</p><a href="images/result-13.png"><img src="images/result-13.png" alt="Result slide 13: twelve equity positions, asset class merged, totals row, title page 1 of 3" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 14 (continuation)</p><a href="images/result-14.png"><img src="images/result-14.png" alt="Result slide 14: twelve more positions" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 15 (continuation)</p><a href="images/result-15.png"><img src="images/result-15.png" alt="Result slide 15: bonds, commodities and cash" loading="lazy"></a></figure>
-  <p class="shot-caption">Holdings with merged cells (<code>mergeColumns</code>), totals row (<code>footerRows</code>), rules for a cell and a whole row (<code>row</code> using the hidden column <code>esg</code>) and at most twelve rows per slide (<code>rowsPerSlide</code>, title with <code>{seite}</code>/<code>{seiten}</code>).</p>
+  <p class="shot-caption">Holdings with merged cells (<code>mergeColumns</code>), totals row (<code>footerRows</code>), rules for a cell and a whole row (<code>row</code> using the hidden column <code>esg</code>) and at most twelve rows per slide (<code>rowsPerSlide</code>, title with <code>{page}</code>/<code>{pages}</code>).</p>
   <figure><p class="label">Template · slide 14</p><a href="images/template-14.png"><img src="images/template-14.png" alt="Template slide 14: pie with three risk classes and stress table" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 16</p><a href="images/result-16.png"><img src="images/result-16.png" alt="Result slide 16: six risk classes and eight stress scenarios" loading="lazy"></a></figure>
-  <p class="shot-caption">Risk classes and stress scenarios come from two Excel tables of the same workbook (data source <code>risiko</code>); colours per risk class from <code>farben.json</code>.</p>
+  <p class="shot-caption">Risk classes and stress scenarios come from two Excel tables of the same workbook (data source <code>risk</code>); colours per risk class from <code>colors.json</code>.</p>
   <figure><p class="label">Template · slide 15</p><a href="images/template-15.png"><img src="images/template-15.png" alt="Template slide 15: bubble chart with three bubbles and radar chart with two series" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 17</p><a href="images/result-17.png"><img src="images/result-17.png" alt="Result slide 17: seven peer group bubbles, radar with profile of fund and benchmark" loading="lazy"></a></figure>
   <p class="shot-caption">Bubble chart: X from <code>category</code>, Y from <code>series</code>, size from <code>mapping.size</code>. Radar chart with its own colour for the series “Fonds” (<code>seriesColors</code>).</p>
@@ -201,18 +201,18 @@
   <p class="shot-caption">Slide only when needed (<code>slide</code>, default <code>remove</code>): it stays because the drawdown exceeds 5 %; for fund F002 it is removed.</p>
   <figure><p class="label">Template · slide 17</p><a href="images/template-17.png"><img src="images/template-17.png" alt="Template slide 17: table with three columns share class, year, year" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 19</p><a href="images/result-19.png"><img src="images/result-19.png" alt="Result slide 19: table with five columns for the years 2022 to 2025, negative values red" loading="lazy"></a></figure>
-  <p class="shot-caption">Columns from the result (<code>dynamicColumns</code>) from a CSV file (data source <code>renditen</code>); the header row shows the column names of the query.</p>
+  <p class="shot-caption">Columns from the result (<code>dynamicColumns</code>) from a CSV file (data source <code>returns</code>); the header row shows the column names of the query.</p>
   <figure><p class="label">Template · slide 18</p><a href="images/template-18.png"><img src="images/template-18.png" alt="Template slide 18: placeholders for share class, logo, return, target, factsheet button and hedging badge" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 20</p><a href="images/result-20.png"><img src="images/result-20.png" alt="Result slide 20: share class A with fund logo, return green, target 6.0 %" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 21 (copy)</p><a href="images/result-21.png"><img src="images/result-21.png" alt="Result slide 21: share class I" loading="lazy"></a></figure>
-  <figure><p class="label">Result · slide 22 (copy)</p><a href="images/result-22.png"><img src="images/result-22.png" alt="Result slide 22: share class USD hedged with badge Währungsgesichert" loading="lazy"></a></figure>
-  <p class="shot-caption">One slide per share class (<code>slide</code> with <code>mode: repeat</code>); the columns of the row are parameters of the other bindings. Logo as SVG (<code>image</code>), target from fixed values (data source <code>ziele</code> of type <code>inline</code>), text green or red by rule, link on the button (<code>link</code>) and “Währungsgesichert” only for hedged classes (rule <code>hidden</code>).</p>
+  <figure><p class="label">Result · slide 22 (copy)</p><a href="images/result-22.png"><img src="images/result-22.png" alt="Result slide 22: share class USD hedged with badge Currency hedged" loading="lazy"></a></figure>
+  <p class="shot-caption">One slide per share class (<code>slide</code> with <code>mode: repeat</code>); the columns of the row are parameters of the other bindings. Logo as SVG (<code>image</code>), target from fixed values (data source <code>targets</code> of type <code>inline</code>), text green or red by rule, link on the button (<code>link</code>) and “Currency hedged” only for hedged classes (rule <code>hidden</code>).</p>
   <figure><p class="label">Template · slide 19</p><a href="images/template-19.png"><img src="images/template-19.png" alt="Template slide 19: transactions table with one data row" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 23</p><a href="images/result-23.png"><img src="images/result-23.png" alt="Result slide 23: twelve transactions, sales red, title page 1 of 3" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 24 (continuation)</p><a href="images/result-24.png"><img src="images/result-24.png" alt="Result slide 24: twelve more transactions" loading="lazy"></a></figure>
   <figure><p class="label">Result · slide 25 (continuation)</p><a href="images/result-25.png"><img src="images/result-25.png" alt="Result slide 25: last transactions" loading="lazy"></a></figure>
   <p class="shot-caption">Appendix: transactions of the last three months across several slides (<code>rowsPerSlide</code>), sales with a negative amount in red.</p>
-  <figure><p class="label">Result · slide 26 (appendix)</p><a href="images/result-26.png"><img src="images/result-26.png" alt="Result slide 26: appended slide Wichtige Hinweise" loading="lazy"></a></figure>
+  <figure><p class="label">Result · slide 26 (appendix)</p><a href="images/result-26.png"><img src="images/result-26.png" alt="Result slide 26: appended slide Important information" loading="lazy"></a></figure>
   <p class="shot-caption">Appended from <code>Disclaimer.pptx</code> (<code>append</code>).</p>
 </div>
 
@@ -235,13 +235,15 @@
 <div class="table-wrap"><table>
   <tr><th>Content</th><th>Meaning</th></tr>
   <tr><td><code>datasources.json</code></td><td>Shared <a href="#datasources">data sources</a> of all presentations.</td></tr>
-  <tr><td><code>praesentationen/</code></td><td>One <a href="#presentation">configuration</a> per presentation.</td></tr>
-  <tr><td><code>vorlagen/</code></td><td>Copies of the PowerPoint templates.</td></tr>
-  <tr><td><code>ausgabe/</code></td><td>Generated presentations and run reports.</td></tr>
-  <tr><td><code>bibliothek/</code></td><td>Default <a href="#query-library">query library</a>: reusable SQL queries as <code>.sql</code> files.</td></tr>
-  <tr><td><code>bibliotheken.json</code></td><td>Optional: further or other <a href="#query-library">query libraries</a>, e.g. a central one on a network drive.</td></tr>
+  <tr><td><code>presentations/</code></td><td>One <a href="#presentation">configuration</a> per presentation.</td></tr>
+  <tr><td><code>templates/</code></td><td>Copies of the PowerPoint templates.</td></tr>
+  <tr><td><code>output/</code></td><td>Generated presentations and run reports.</td></tr>
+  <tr><td><code>library/</code></td><td>Default <a href="#query-library">query library</a>: reusable SQL queries as <code>.sql</code> files.</td></tr>
+  <tr><td><code>libraries.json</code></td><td>Optional: further or other <a href="#query-library">query libraries</a>, e.g. a central one on a network drive.</td></tr>
+  <tr><td><code>colors.json</code></td><td>Optional: <a href="#ci-colors">corporate colors</a> for charts and format rules.</td></tr>
 </table></div>
-<p>On first start the app shows a start screen as in Office: <strong>Open workspace</strong> selects an existing or empty folder, <strong>Try the demo</strong> creates a ready-to-run example in an empty folder, with template, the presentation “Monatsreport Fonds”, a sample database and an Excel workbook as a second data source. Below, under <em>Recent</em>, the most recently used workspaces (up to five) can be opened directly. Later, <em>File → Open</em> (<kbd>Ctrl</kbd>+<kbd>O</kbd>) switches to another workspace and <em>File → Close</em> returns to the start screen.</p>
+<p>Older workspaces with the former German names (<code>praesentationen/</code>, <code>vorlagen/</code>, <code>ausgabe/</code>, <code>bibliothek/</code>, <code>farben.json</code>, <code>bibliotheken.json</code>, <code>treiber/</code>) keep working: if only the German name exists, it is used; new folders and files always get the English name. Likewise the run history still lists older reports <code>*.protokoll.json</code>.</p>
+<p>On first start the app shows a start screen as in Office: <strong>Open workspace</strong> selects an existing or empty folder, <strong>Try the demo</strong> creates a ready-to-run example in an empty folder, with template, the presentation “Fund Monthly Report”, a sample database and an Excel workbook as a second data source. Below, under <em>Recent</em>, the most recently used workspaces (up to five) can be opened directly. Later, <em>File → Open</em> (<kbd>Ctrl</kbd>+<kbd>O</kbd>) switches to another workspace and <em>File → Close</em> returns to the start screen.</p>
 <figure class="ui-shot"><a href="images/ui-en-welcome-recent.png"><img src="images/ui-en-welcome-recent.png" alt="Start screen: open a workspace, try the demo and recently used workspaces" loading="lazy"></a><figcaption>Start screen with recently used workspaces.</figcaption></figure>
 
 <h3 id="ui-ribbon">Ribbon and operation</h3>
@@ -267,13 +269,13 @@
   <li>Set the run parameters: dates via the calendar or as <code>31.10.2026</code>, text in the input field. The app suggests the values used last or the presentation's <a href="#defaults">default values</a>; a new reporting date without a default value defaults to the last day of the previous month. The demo suggests the reporting date of its sample data (31.10.2026) and the fund F001; when the demo is created again, the app forgets the values last used for the demo presentation so that these suggestions apply.</li>
   <li>Click <strong>Create presentation</strong> in the form or the ribbon, or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. The run happens in the background; the progress shows the current binding, the status bar “Creating …”. <strong>Cancel</strong> stops the run and cancels a running query; no presentation is written then (in a series run, presentations already created are kept).</li>
 </ol>
-<figure class="ui-shot"><a href="images/ui-en-run-form.png"><img src="images/ui-en-run-form.png" alt="Run page: presentation Monatsreport Fonds with reporting date 31.10.2026 and fund F001" loading="lazy"></a><figcaption>Select a presentation and set the run parameters.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-en-run-form.png"><img src="images/ui-en-run-form.png" alt="Run page: presentation Fund Monthly Report with reporting date 31.10.2026 and fund F001" loading="lazy"></a><figcaption>Select a presentation and set the run parameters.</figcaption></figure>
 <p>Afterwards the app shows the result in the colour of the <a href="#report">overall status</a>, with start time, parameters and buttons to open the presentation and the folder. If there are warnings or errors, the message bar lists the full messages of the affected shapes (up to ten; the rest are in the report). The same commands are in the ribbon group <em>Result</em>. <strong>Excel report</strong> saves the run report as an Excel file (suggested next to the presentation) and opens it. <strong>PDF</strong> also saves the presentation as a PDF next to it and opens it; this needs an installed LibreOffice (see <a href="#pdf">PDF</a>). Below, the report lists every binding; clicking a row shows all messages, the data source and the query.</p>
 <figure class="ui-shot"><a href="images/ui-en-run-result.png"><img src="images/ui-en-run-result.png" alt="Result: presentation created with one warning, followed by the report per binding" loading="lazy"></a><figcaption>Result with report; the table with a warning is selected.</figcaption></figure>
 <p>If a parameter is missing or the configuration is invalid, a red message with all problems appears instead of the result; no file is created. <strong>Copy error text</strong> (or right-click the message, <em>Copy</em>) puts the heading and messages on the clipboard, e.g. for a support request.</p>
 <p><strong>Series run:</strong> if a <a href="#series">series run</a> is set up for the presentation, the switch <em>Series run: one presentation per …</em> appears below the parameters. When switched on, the series parameter is greyed out, the button reads <em>Create series</em>, and the progress shows value and binding. Afterwards a table lists all runs of the series with status and file; selecting a row shows the result and report of that run.</p>
 <figure class="ui-shot"><a href="images/ui-en-run-series.png"><img src="images/ui-en-run-series.png" alt="Series created: two presentations for F001 and F002, below them result and report of F002" loading="lazy"></a><figcaption>Series run over all funds with a result per run.</figcaption></figure>
-<p>At the bottom is the <strong>History</strong>: all earlier runs of the presentation from the <code>ausgabe/</code> folder, newest first, with time, file, parameters and status. Selecting a run shows its result and report; older reports can be exported to Excel this way as well. A double-click opens the presentation.</p>
+<p>At the bottom is the <strong>History</strong>: all earlier runs of the presentation from the <code>output/</code> folder, newest first, with time, file, parameters and status. Selecting a run shows its result and report; older reports can be exported to Excel this way as well. A double-click opens the presentation.</p>
 <figure class="ui-shot"><a href="images/ui-en-run-history.png"><img src="images/ui-en-run-history.png" alt="Report of a run and below it the history with two runs for F002 and F001" loading="lazy"></a><figcaption>Report and history of earlier runs.</figcaption></figure>
 
 <h3 id="ui-datasources">Setting up data sources</h3>
@@ -288,7 +290,7 @@
   <li><strong>Renaming an ID:</strong> saving updates the references in all presentations; a stored password moves along. Deleting a data source removes its stored password.</li>
   <li><strong>Deleting</strong> a data source that is in use asks for confirmation and names the affected presentations.</li>
 </ul>
-<figure class="ui-shot"><a href="images/ui-en-datasources.png"><img src="images/ui-en-datasources.png" alt="Data sources: list with fondsdaten and risiko, form with JDBC URL and a successful connection test" loading="lazy"></a><figcaption>Editing a data source and testing the connection.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-en-datasources.png"><img src="images/ui-en-datasources.png" alt="Data sources: list with funddata and risiko, form with JDBC URL and a successful connection test" loading="lazy"></a><figcaption>Editing a data source and testing the connection.</figcaption></figure>
 <p><strong>Fixed values</strong> are entered as text in the field below: one line <code>[name]</code> per table, followed by the column names and the rows, values separated by <code>;</code>. Numbers may use a decimal comma or point (no thousands separators). Text in quotation marks stays text, e.g. <code>"007"</code>. Errors such as a row with too few values appear right below the field. <em>Test connection</em> loads the values and reports the number of tables.</p>
 <figure class="ui-shot"><a href="images/ui-en-datasources-inline.png"><img src="images/ui-en-datasources-inline.png" alt="Data source of type Fixed values: table targets with columns fund, target and as_of, connection test successful" loading="lazy"></a><figcaption>Data source with fixed values.</figcaption></figure>
 <p><strong>Excel and CSV files:</strong> <em>Browse …</em> chooses the file; if it is inside the workspace, the path is stored relative to it, so the workspace can be copied. For CSV, delimiter, character set, decimal separator and table name can be set; empty means automatic. <em>Test connection</em> reads the file and reports the number of tables.</p>
@@ -297,7 +299,7 @@
 <figure class="ui-shot"><a href="images/ui-en-datasources-rest.png"><img src="images/ui-en-datasources-rest.png" alt="Data source of type REST interface: address, two endpoints funds and kpis, no authentication" loading="lazy"></a><figcaption>Data source from a REST interface.</figcaption></figure>
 
 <h3 id="ui-colors">Maintaining CI colors</h3>
-<p>The <em>Colors</em> page (<kbd>Ctrl</kbd>+<kbd>4</kbd>) edits the <a href="#ci-colors">CI colors</a> in the workspace's <code>farben.json</code>. If the file does not exist, <em>Save</em> creates it.</p>
+<p>The <em>Colors</em> page (<kbd>Ctrl</kbd>+<kbd>4</kbd>) edits the <a href="#ci-colors">CI colors</a> in the workspace's <code>colors.json</code>. If the file does not exist, <em>Save</em> creates it.</p>
 <ul>
   <li><strong>Colors:</strong> name and color value per row; the color picker on the left and the <code>RRGGBB</code> field stay in sync. <em>New Color</em> (<kbd>Ctrl</kbd>+<kbd>N</kbd>) adds a row, the arrows change the order. When a color is renamed, the palette and the assignments follow.</li>
   <li><strong>Palette for new series:</strong> order of the colors for series added during the run; the preview is shown above. If empty, all colors apply in their order.</li>
@@ -310,27 +312,27 @@
 <p>The <em>Library</em> page (<kbd>Ctrl</kbd>+<kbd>5</kbd>) shows the queries of the <a href="#query-library">query library</a>: on the left as a tree of libraries, folders and queries (title in the language of the user interface, next to it the file name), on the right the selected query. The search field (<kbd>Ctrl</kbd>+<kbd>F</kbd>) filters by ID, title, description and tags in both languages. Read-only libraries (<code>readOnly</code>) show a lock; their queries can be viewed, tested and duplicated but not changed. Invalid files are listed below the tree.</p>
 <ul>
   <li><strong>Description:</strong> title and description in German and English, default data source (<code>@source</code>, empty = every binding specifies one) and tags.</li>
-  <li><strong>Query and parameters:</strong> the SQL with highlighting and auto-completion. Every <code>:name</code> in the SQL immediately appears as a parameter with type (suggested from the name, e.g. <em>Date</em> for <code>stichtag</code>), default value and description in both languages; when it disappears from the SQL, the parameter disappears too.</li>
+  <li><strong>Query and parameters:</strong> the SQL with highlighting and auto-completion. Every <code>:name</code> in the SQL immediately appears as a parameter with type (suggested from the name, e.g. <em>Date</em> for <code>asOfDate</code>), default value and description in both languages; when it disappears from the SQL, the parameter disappears too.</li>
   <li><strong>Result columns</strong> (<code>@column</code>, optional): name, type and description per column. <em>Columns from test result</em> adds the columns of the last test with a type based on their first value.</li>
-  <li><strong>Test Query</strong> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>): runs the query with the test values and shows the first 50 rows. Empty test values use the default value; dates may be relative (<code>monatsende(-1)</code>).</li>
+  <li><strong>Test Query</strong> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>): runs the query with the test values and shows the first 50 rows. Empty test values use the default value; dates may be relative (<code>endOfMonth(-1)</code>).</li>
   <li><strong>Used in:</strong> all bindings, checks and series runs that use the query, also via the short reference. Double-click or <kbd>Enter</kbd> opens the presentation at the binding.</li>
 </ul>
 <p>In the ribbon: <em>New Query</em> (<kbd>Ctrl</kbd>+<kbd>N</kbd>) asks for the ID (folder/name) in the selected library, suggested in the selected folder. <em>Save</em> (<kbd>Ctrl</kbd>+<kbd>S</kbd>) checks the query as when loading (title, parameters matching the SQL, read-only SQL) and writes the <code>.sql</code> file with its header; a note points out a missing description. If someone else changed the file since it was loaded, the app asks before overwriting. <em>Duplicate</em> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) creates a copy – from a read-only library into the first writable one, to adapt a central query. <em>Rename</em> (<kbd>F2</kbd>) changes the ID or moves the query to another folder and switches all presentations that use it to the new ID. <em>Delete</em> (<kbd>Del</kbd>) is only possible once no presentation uses the query.</p>
-<p><em>Manage Libraries</em> edits <code>bibliotheken.json</code>: per library the ID, folder (relative to the workspace or absolute, also <code>\\server\share</code>), read-only and description. The order determines which library applies to short references. Missing folders of writable libraries are created. <em>Open folder</em> shows the folder of the selected library in Explorer.</p>
+<p><em>Manage Libraries</em> edits <code>libraries.json</code>: per library the ID, folder (relative to the workspace or absolute, also <code>\\server\share</code>), read-only and description. The order determines which library applies to short references. Missing folders of writable libraries are created. <em>Open folder</em> shows the folder of the selected library in Explorer.</p>
 <p>In a presentation’s query editor, <em>Open in Library</em> (mode <a href="#ui-presentations">“From library”</a>) jumps straight to the query used.</p>
-<figure class="ui-shot"><a href="images/ui-en-library.png"><img src="images/ui-en-library.png" alt="Library page: on the left the tree with library, folders and queries, on the right title and description in German and English, data source, tags and SQL" loading="lazy"></a><figcaption>Query <code>fonds/stammdaten</code> of the demo library.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-en-library.png"><img src="images/ui-en-library.png" alt="Library page: on the left the tree with library, folders and queries, on the right title and description in German and English, data source, tags and SQL" loading="lazy"></a><figcaption>Query <code>funds/master-data</code> of the demo library.</figcaption></figure>
 <figure class="ui-shot"><a href="images/ui-en-library-manage.png"><img src="images/ui-en-library-manage.png" alt="Manage Libraries dialog with a read-only library on a network share and the local library" loading="lazy"></a><figcaption>Manage Libraries: central read-only library before the local one.</figcaption></figure>
 
 <h3 id="ui-presentations">Setting up presentations</h3>
-<p>The page <em>Presentations</em> is the power user’s workspace. All presentations are listed on the left; the commands are in the ribbon on the <em>Presentations</em> tab and in the list’s context menu. <em>New Presentation</em> (<kbd>Ctrl</kbd>+<kbd>N</kbd>) asks for the PowerPoint template and a name and copies the template to <code>vorlagen/</code>. Alternatively, drag a PPTX file from the Explorer onto the list. Duplicate (<kbd>Ctrl</kbd>+<kbd>D</kbd>) creates a copy, delete (<kbd>Del</kbd>) removes only the configuration (template and generated files remain).</p>
+<p>The page <em>Presentations</em> is the power user’s workspace. All presentations are listed on the left; the commands are in the ribbon on the <em>Presentations</em> tab and in the list’s context menu. <em>New Presentation</em> (<kbd>Ctrl</kbd>+<kbd>N</kbd>) asks for the PowerPoint template and a name and copies the template to <code>templates/</code>. Alternatively, drag a PPTX file from the Explorer onto the list. Duplicate (<kbd>Ctrl</kbd>+<kbd>D</kbd>) creates a copy, delete (<kbd>Del</kbd>) removes only the configuration (template and generated files remain).</p>
 <p>On the right there are five tabs. Changes are written only with <strong>Save</strong> (<em>Discard</em> returns to the saved state); <strong>Check</strong> shows the same problems as a run (missing data source, unknown parameter, shape not in the template …). A long list can be scrolled in the message bar. An incomplete presentation is saved as well; the message then lists what is still missing for a run. After saving, the selected binding, the filter of the binding list and the last edited input field including the cursor are kept, so you can continue right away.</p>
 <p><strong>Undo and redo</strong> (ribbon group <em>Save</em>, or <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>) apply to all changes in the editor: typing is combined into one step after a short pause; adding, removing and moving bindings, parameters and checks are separate steps. The history is kept after saving and starts anew when switching presentations.</p>
 <p><strong>Shared workspace:</strong> if someone else (or a second window) has changed the presentation or <code>datasources.json</code> since it was loaded, the app asks before saving whether to overwrite those changes. <em>Cancel</em> followed by <em>Discard</em> loads the new state.</p>
 
 <h4>General</h4>
 <p>Name, template (<em>Replace Template …</em> replaces it), pattern for the output file with an example file name, <em>Number format</em> (<a href="#locale">locale</a>, empty = de-DE) and the <a href="#parameters">run parameters</a> of type <em>Date</em>, <em>Text</em> or <em>Number</em>. Below, the <a href="#series">series run</a> is set up: parameter, data source and value query or fixed values; <em>Determine Values</em> shows in advance which values the series will run for. At the bottom are the <a href="#checks">checks</a>: name, data source, query and whether the check prevents the run. The value query and the checks have the same <em>Inline</em> / <em>From file</em> / <em>From library</em> switch, file selection, library selection with parameter mapping, auto-completion and large editor as the bindings.</p>
-<figure class="ui-shot"><a href="images/ui-en-presentations-series.png"><img src="images/ui-en-presentations-series.png" alt="Series run section: parameter fundId, data source fondsdaten, value query and resolved values F001, F002" loading="lazy"></a><figcaption>Setting up a series run and checking its values.</figcaption></figure>
-<figure class="ui-shot"><a href="images/ui-en-presentations-general.png"><img src="images/ui-en-presentations-general.png" alt="General tab: name, template, output file with example, run parameters stichtag and fundId" loading="lazy"></a><figcaption>General settings and run parameters.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-en-presentations-series.png"><img src="images/ui-en-presentations-series.png" alt="Series run section: parameter fundId, data source funddata, value query and resolved values F001, F002" loading="lazy"></a><figcaption>Setting up a series run and checking its values.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-en-presentations-general.png"><img src="images/ui-en-presentations-general.png" alt="General tab: name, template, output file with example, run parameters asOfDate and fundId" loading="lazy"></a><figcaption>General settings and run parameters.</figcaption></figure>
 
 <h4>Bindings</h4>
 <p>The table lists all bindings in execution order (changeable with the arrows or by dragging a row), the slide(s) of their shape and whether the shape exists in the template. While this tab is open, the commands are also on the <em>Binding Tools</em> ribbon tab. The selected binding is edited below; drag the divider between table and editor to see more rows when there are many bindings.</p>
@@ -338,11 +340,11 @@
 <ul>
   <li>Choose the <strong>Shape</strong> from the template’s list or type it; <strong>Type</strong> text, table, chart, slide or image; <strong>Maintained manually (never overwrite)</strong> excludes the shape from filling.</li>
   <li><strong>Data source</strong> from the list and the <strong>Query (SQL)</strong> with parameters as <code>:name</code>. The switch above the query field shows where the query comes from: <em>Inline</em> (stored in the configuration), <em>From file</em> (its own <code>.sql</code> file, <a href="#bindings"><code>queryFile</code></a>) or <em>From library</em> (see below); the active option is highlighted in colour. Switching to <em>From file</em> moves an existing query into a new file (save dialog, suggested <code>sql/&lt;shape&gt;.sql</code>); without a query you choose an existing file. In file mode, <em>Browse …</em> picks another file and <em>New file …</em> creates a new one with the current query; the path is always stored and shown relative to the presentation configuration so the workspace can be moved. The query field then shows the file’s contents; it can be edited there, and saving the presentation writes the file (a missing file is created). Switching back to <em>Inline</em> takes over the file’s contents as the query; the file stays where it is.</li>
-  <li><strong>From library:</strong> uses a query from the <a href="#query-library">query library</a> (<code>libraryQuery</code>). <em>Choose …</em> opens the list of all queries with title, data source, parameters and description in the current language; the search finds words in ID, title, description (both languages) and tags. The ID can also be typed. Below are the query’s title, description and data source and the <strong>parameter mapping</strong> (<code>arguments</code>): one field per parameter of the library query that takes a run parameter of matching type (<code>:name</code>, offered for selection) or a fixed value. Left empty, the run parameter of the same name or the query’s default value applies – the grey placeholder shows which; a parameter that would get no value is marked red. The SQL is shown read-only and maintained in the library. A data source in the binding takes precedence over the library’s; otherwise the table shows “fondsdaten (library)”. <em>Test Query</em> uses the mapping with the test values. If the query describes its result columns (<code>@column</code>), they are available right away in the column choices of tables and charts, without testing; <em>Check</em> and saving list columns that are not described there as notes. Switching back to <em>Inline</em> restores the previous own query or – if there was none – a copy of the library SQL to adapt. <em>Open in Library</em> shows the query on the <a href="#ui-library">Library</a> page to edit or test it.</li>
-  <li><strong>Add to Library …</strong> (below an inline or file query) turns the query into a library query: in the dialog you choose the library (only writable ones, without <code>readOnly</code>) and the ID (e.g. <code>fonds/kennzahlen</code>, suggested from the shape name) and add title and description in German and English, tags, and type and description of the parameters. The parameters come from the <code>:name</code> in the SQL, their types from the presentation’s run parameters; the binding’s data source becomes <code>@source</code>. If the ID already exists or a title is missing, the dialog states the reason and stays open. The file is written immediately; the binding then uses the new query (saved with the presentation). This way existing presentations can be moved to the library step by step.</li>
-  <li><strong>Editing SQL:</strong> The query fields highlight SQL in colour (keywords, parameters such as <code>:stichtag</code>, strings, numbers, comments) and show line numbers. The grip at the bottom right makes the field taller; the height is remembered. <kbd>Ctrl</kbd>+<kbd>Space</kbd> opens <strong>auto-completion</strong>, and it appears by itself after <code>.</code> and <code>:</code>: columns of the tables in <code>FROM</code>/<code>JOIN</code> (after <code>alias.</code> only that table’s columns), tables of the data source (first right after <code>FROM</code>/<code>JOIN</code>), keywords and, after <code>:</code>, the run parameters. <kbd>↑</kbd>/<kbd>↓</kbd> select, <kbd>Enter</kbd> or <kbd>Tab</kbd> accept, <kbd>Esc</kbd> closes. The tables are loaded in the background on first use. In addition, <kbd>Enter</kbd> keeps the indentation of the previous line, <kbd>Tab</kbd>/<kbd>Shift</kbd>+<kbd>Tab</kbd> indent and outdent, and <kbd>Ctrl</kbd>+<kbd>/</kbd> comments the selected lines out or back in.</li>
+  <li><strong>From library:</strong> uses a query from the <a href="#query-library">query library</a> (<code>libraryQuery</code>). <em>Choose …</em> opens the list of all queries with title, data source, parameters and description in the current language; the search finds words in ID, title, description (both languages) and tags. The ID can also be typed. Below are the query’s title, description and data source and the <strong>parameter mapping</strong> (<code>arguments</code>): one field per parameter of the library query that takes a run parameter of matching type (<code>:name</code>, offered for selection) or a fixed value. Left empty, the run parameter of the same name or the query’s default value applies – the grey placeholder shows which; a parameter that would get no value is marked red. The SQL is shown read-only and maintained in the library. A data source in the binding takes precedence over the library’s; otherwise the table shows “funddata (library)”. <em>Test Query</em> uses the mapping with the test values. If the query describes its result columns (<code>@column</code>), they are available right away in the column choices of tables and charts, without testing; <em>Check</em> and saving list columns that are not described there as notes. Switching back to <em>Inline</em> restores the previous own query or – if there was none – a copy of the library SQL to adapt. <em>Open in Library</em> shows the query on the <a href="#ui-library">Library</a> page to edit or test it.</li>
+  <li><strong>Add to Library …</strong> (below an inline or file query) turns the query into a library query: in the dialog you choose the library (only writable ones, without <code>readOnly</code>) and the ID (e.g. <code>funds/key-figures</code>, suggested from the shape name) and add title and description in German and English, tags, and type and description of the parameters. The parameters come from the <code>:name</code> in the SQL, their types from the presentation’s run parameters; the binding’s data source becomes <code>@source</code>. If the ID already exists or a title is missing, the dialog states the reason and stays open. The file is written immediately; the binding then uses the new query (saved with the presentation). This way existing presentations can be moved to the library step by step.</li>
+  <li><strong>Editing SQL:</strong> The query fields highlight SQL in colour (keywords, parameters such as <code>:asOfDate</code>, strings, numbers, comments) and show line numbers. The grip at the bottom right makes the field taller; the height is remembered. <kbd>Ctrl</kbd>+<kbd>Space</kbd> opens <strong>auto-completion</strong>, and it appears by itself after <code>.</code> and <code>:</code>: columns of the tables in <code>FROM</code>/<code>JOIN</code> (after <code>alias.</code> only that table’s columns), tables of the data source (first right after <code>FROM</code>/<code>JOIN</code>), keywords and, after <code>:</code>, the run parameters. <kbd>↑</kbd>/<kbd>↓</kbd> select, <kbd>Enter</kbd> or <kbd>Tab</kbd> accept, <kbd>Esc</kbd> closes. The tables are loaded in the background on first use. In addition, <kbd>Enter</kbd> keeps the indentation of the previous line, <kbd>Tab</kbd>/<kbd>Shift</kbd>+<kbd>Tab</kbd> indent and outdent, and <kbd>Ctrl</kbd>+<kbd>/</kbd> comments the selected lines out or back in.</li>
   <li><strong>Large editor:</strong> The ⤢ button to the right above the query field (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> in the field) opens the query in a separate, resizable window, with the tables and columns of the data source next to it. <em>Apply</em> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>) writes the text back, <em>Cancel</em> discards it. The window size and divider are remembered.</li>
-  <li>For tables: <strong>Columns</strong> as a list: choose the column from the result of “Test query”, a format from presets such as number, percent or date (or your own), “empty as “-””, next to it the example value of the first row; order with ↑/↓, <em>Take all from query</em> fills the list in one step. Columns missing in the result are marked red, <strong>Template header rows</strong> and <strong>Formatting rules</strong> (one <a href="#rules">formatting rule</a> per line). For charts: <strong>Category column</strong> and <strong>Series columns</strong> (also as a list, in the chart’s order) or, for the <a href="#chart">long form</a>, <strong>Series name column</strong> and <strong>Value column</strong>, plus <strong>Series colors</strong> and <strong>Category colors</strong> (“name = color” per line, see <a href="#ci-colors">CI colors</a>); below them, the color names from <code>farben.json</code> are listed.</li>
+  <li>For tables: <strong>Columns</strong> as a list: choose the column from the result of “Test query”, a format from presets such as number, percent or date (or your own), “empty as “-””, next to it the example value of the first row; order with ↑/↓, <em>Take all from query</em> fills the list in one step. Columns missing in the result are marked red, <strong>Template header rows</strong> and <strong>Formatting rules</strong> (one <a href="#rules">formatting rule</a> per line). For charts: <strong>Category column</strong> and <strong>Series columns</strong> (also as a list, in the chart’s order) or, for the <a href="#chart">long form</a>, <strong>Series name column</strong> and <strong>Value column</strong>, plus <strong>Series colors</strong> and <strong>Category colors</strong> (“name = color” per line, see <a href="#ci-colors">CI colors</a>); below them, the color names from <code>colors.json</code> are listed.</li>
   <li><strong>Test Query</strong> runs the query with the test values and shows the first 50 rows; only that many rows are read, even if the query would return more. If columns expected by the binding are missing, this is shown next to the row count. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> starts the test as well.</li>
   <li><strong>Unsaved data sources:</strong> if the <em>Data Sources</em> page has valid changes that are not saved yet (e.g. a new data source or a changed JDBC URL), <em>Test Query</em>, the table list, <em>Determine Values</em> and the preview with data use them; the result then says “unsaved data sources”. This way a connection can be tried out before it is saved. <em>Check</em> and the run always use the saved <code>datasources.json</code>. A renamed entry finds its stored password only after saving.</li>
   <li><strong>Column</strong> next to the fields for columns, category and series offers the columns of the last test query, which avoids typos.</li>
@@ -350,7 +352,7 @@
 </ul>
 <figure class="ui-shot"><a href="images/ui-en-presentations-bindings.png"><img src="images/ui-en-presentations-bindings.png" alt="Bindings tab: chart binding with query, category and series columns and a data preview with twelve rows" loading="lazy"></a><figcaption>Editing a chart binding and testing the query with a data preview.</figcaption></figure>
 <figure class="ui-shot"><a href="images/ui-en-binding-query-file.png"><img src="images/ui-en-binding-query-file.png" alt="Binding query with the active switch “From file”, path sql/performance.sql, Browse and New file buttons, hint and the file’s contents with line numbers" loading="lazy"></a><figcaption>Switch “Inline” / “From file” / “From library”, here with a relative path.</figcaption></figure>
-<figure class="ui-shot"><a href="images/ui-en-binding-library.png"><img src="images/ui-en-binding-library.png" alt="Binding query in “From library” mode: reference wertentwicklung/seit-auflage, title and description, mapping :fonds = :fundId and :bis = :stichtag, below the read-only SQL" loading="lazy"></a><figcaption>Library query with parameter mapping.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-en-binding-library.png"><img src="images/ui-en-binding-library.png" alt="Binding query in “From library” mode: reference performance/since-inception, title and description, mapping :fonds = :fundId and :bis = :asOfDate, below the read-only SQL" loading="lazy"></a><figcaption>Library query with parameter mapping.</figcaption></figure>
 <figure class="ui-shot"><a href="images/ui-en-library-picker.png"><img src="images/ui-en-library-picker.png" alt="Dialog Choose a query from the library: search field and list with title, reference, data source, parameters and description per query" loading="lazy"></a><figcaption>Choose a query from the library.</figcaption></figure>
 <figure class="ui-shot"><a href="images/ui-en-library-adopt.png"><img src="images/ui-en-library-adopt.png" alt="Dialog Add query to the library: library, ID, title and description in German and English, tags, parameters with type and description" loading="lazy"></a><figcaption>Add a query to the library.</figcaption></figure>
 <figure class="ui-shot"><a href="images/ui-en-sql-completion.png"><img src="images/ui-en-sql-completion.png" alt="Auto-completion after p.: columns fund_id, nav_date, nav and benchmark of table fund_performance" loading="lazy"></a><figcaption>Auto-completion: after <code>p.</code> only the columns of <code>fund_performance</code>.</figcaption></figure>
@@ -361,14 +363,14 @@
 <figure class="ui-shot"><a href="images/ui-en-presentations-shapes.png"><img src="images/ui-en-presentations-shapes.png" alt="Template shapes tab: named shapes with kind, slide and binding" loading="lazy"></a><figcaption>Named shapes of the template and their bindings.</figcaption></figure>
 <h4 id="slide-preview">Slide Preview</h4>
 <p>Shows the template’s slides with all named shapes: <span class="status ok">green</span> bound, dashed blue not yet bound, grey maintained manually. The arrows switch slides. Clicking a shape shows its name, kind and binding; <strong>Open Binding</strong> or <strong>Create Binding</strong> goes straight to the editor. The app renders the preview itself (Apache POI); it is meant for mapping shapes, not pixel-perfect, and charts appear only as an area.</p>
-<figure class="ui-shot"><a href="images/ui-en-presentations-preview.png"><img src="images/ui-en-presentations-preview.png" alt="Slide preview: slide 2 with outlined shapes, the bound table tbl_kennzahlen selected" loading="lazy"></a><figcaption>Slide preview with clickable shapes.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-en-presentations-preview.png"><img src="images/ui-en-presentations-preview.png" alt="Slide preview: slide 2 with outlined shapes, the bound table tbl_key_figures selected" loading="lazy"></a><figcaption>Slide preview with clickable shapes.</figcaption></figure>
 <p id="rename-shape"><strong>Rename</strong> gives the selected shape a new name directly in the template, without PowerPoint’s Selection Pane. Unsaved changes to the presentation are saved first. If the name is not bound, only the shape on this slide changes (e.g. one of the many “Title 1”). If a binding fills the name – also in another presentation with the same template –, all occurrences on all slides are renamed after a confirmation and the bindings of these presentations are adjusted. A name that already exists on the same slide is rejected; on other slides it is allowed (the binding then applies to all of them). If the template is open in PowerPoint, it stays unchanged: close it first. Nothing can be renamed in the <em>With Data</em> preview.</p>
 <p><strong>With Data</strong> performs a dry run with the test values from the <em>Bindings</em> tab (empty test values: suggested values) and shows the result instead of the template, including unsaved changes. Nothing is saved in the output folder. Above the slide, the values used and the overall status are shown; clicking again returns to the template.</p>
 <figure class="ui-shot"><a href="images/ui-en-presentations-preview-data.png"><img src="images/ui-en-presentations-preview-data.png" alt="Slide preview with data: key figures table with four rows, negative values in red" loading="lazy"></a><figcaption>Preview of a dry run with real data.</figcaption></figure>
 <p>For <strong>Excel and Word templates</strong> the preview is simplified: for <a href="#excel">Excel</a> one sheet per page with cell values, fill colours, pictures and chart areas (at most 60 rows and 26 columns), for <a href="#word">Word</a> the pages of the document with paragraphs, tables, pictures, chart areas and header and footer. The targets are outlined – Excel tables, named ranges and objects, or content controls, bookmarks, tables, pictures and charts; <code>document</code> and whole sheets are not. The app estimates fonts and page breaks, so they may differ from Excel or Word. Renaming is only possible in Excel or Word themselves; <em>With Data</em> works as for PowerPoint.</p>
-<figure class="ui-shot"><a href="images/ui-en-presentations-preview-word.png"><img src="images/ui-en-presentations-preview-word.png" alt="Preview of a Word template: page 1 with logo, title, bookmark and the selected content control ctl_kommentar" loading="lazy"></a><figcaption>Preview of a Word template.</figcaption></figure>
+<figure class="ui-shot"><a href="images/ui-en-presentations-preview-word.png"><img src="images/ui-en-presentations-preview-word.png" alt="Preview of a Word template: page 1 with logo, title, bookmark and the selected content control ctl_comment" loading="lazy"></a><figcaption>Preview of a Word template.</figcaption></figure>
 <h4 id="presentation-colors">Colors</h4>
-<p>The <em>Colors</em> tab sets <a href="#ci-colors">CI colors</a> for this presentation only: own named colors, an own palette and fixed colors per series or category. They add to the central <code>farben.json</code> or override it for the same name; whatever stays empty still comes from <code>farben.json</code>. Selection lists and preview show central and own colors together, as do the color names below the color fields of a chart binding.</p>
+<p>The <em>Colors</em> tab sets <a href="#ci-colors">CI colors</a> for this presentation only: own named colors, an own palette and fixed colors per series or category. They add to the central <code>colors.json</code> or override it for the same name; whatever stays empty still comes from <code>colors.json</code>. Selection lists and preview show central and own colors together, as do the color names below the color fields of a chart binding.</p>
 <p>With unsaved changes, the app asks before switching the presentation or the workspace and before closing whether to save them (see <a href="#ui-ribbon">operation</a>).</p>
 
 
@@ -418,15 +420,15 @@
 <p>A prefix per kind has proven useful:</p>
 <div class="table-wrap"><table>
   <tr><th>Prefix</th><th>Kind</th><th>Example</th></tr>
-  <tr><td><code>txt_</code></td><td>Text box or shape with text</td><td><code>txt_stichtag</code>, <code>txt_fondsname</code></td></tr>
-  <tr><td><code>tbl_</code></td><td>Table</td><td><code>tbl_kennzahlen</code></td></tr>
+  <tr><td><code>txt_</code></td><td>Text box or shape with text</td><td><code>txt_as_of_date</code>, <code>txt_fund_name</code></td></tr>
+  <tr><td><code>tbl_</code></td><td>Table</td><td><code>tbl_key_figures</code></td></tr>
   <tr><td><code>chart_</code></td><td>Chart</td><td><code>chart_performance</code></td></tr>
 </table></div>
 
 <ul>
-  <li><strong>Same name on several slides:</strong> allowed and useful, e.g. a footer <code>txt_fusszeile</code> on every slide. The binding fills all occurrences.</li>
+  <li><strong>Same name on several slides:</strong> allowed and useful, e.g. a footer <code>txt_footer</code> on every slide. The binding fills all occurrences.</li>
   <li><strong>Groups:</strong> shapes inside groups are found.</li>
-  <li><strong>Text:</strong> type placeholders such as <code>{stichtag}</code> directly into the text. The inserted value takes over the formatting of the placeholder (font, colour, bold).</li>
+  <li><strong>Text:</strong> type placeholders such as <code>{asOfDate}</code> directly into the text. The inserted value takes over the formatting of the placeholder (font, colour, bold).</li>
   <li><strong>Tables:</strong> create the header row(s) and at least one data row, formatted the way all data rows should look.</li>
   <li><strong>Charts:</strong> insert a regular PowerPoint chart with any sample data and style it. The number and order of data series should match the binding. If values can be negative, set the category axis labels to <em>Format Axis → Labels → Label Position: Low</em> so they sit at the bottom edge rather than inside the negative columns.</li>
 </ul>
@@ -435,7 +437,7 @@
 
 <!-- ================================================================== -->
 <h2 id="excel">Excel templates</h2>
-<p>Instead of a PowerPoint template, an Excel workbook (<code>.xlsx</code>, as a template <code>.xltx</code>) can be filled as well, and likewise a <a href="#word">Word document</a>. The format follows from the extension of <code>template</code>; <code>output</code> must then end in <code>.xlsx</code>. Parameters, checks, series runs, the query library, document properties, encryption, PDF and the report work as with PowerPoint. Example: <code>examples/risikobericht.json</code> with <code>Risikobericht_Template.xlsx</code>; the demo of the user interface contains it as “Risikobericht Fonds (Excel)”.</p>
+<p>Instead of a PowerPoint template, an Excel workbook (<code>.xlsx</code>, as a template <code>.xltx</code>) can be filled as well, and likewise a <a href="#word">Word document</a>. The format follows from the extension of <code>template</code>; <code>output</code> must then end in <code>.xlsx</code>. Parameters, checks, series runs, the query library, document properties, encryption, PDF and the report work as with PowerPoint. Example: <code>examples/risk-report.json</code> with <code>RiskReport_Template.xlsx</code>; the demo of the user interface contains it as “Fund Risk Report (Excel)”.</p>
 
 <h3 id="excel-ziele">Naming targets</h3>
 <p>For Excel, <code>shape</code> names a <strong>target</strong>. The app looks in this order:</p>
@@ -447,7 +449,7 @@
   <tr><td>Sheet</td><td>Name of the worksheet</td><td><code>text</code></td></tr>
 </table></div>
 <p>The binding types <code>slide</code> and <code>shape</code>, <code>rowsPerSlide</code>, <code>append</code>, <code>target: notes</code> and <code>rows: paragraphs</code> exist for PowerPoint only; <a href="#cmd-validate">validation</a> reports them before the run.</p>
-<pre class="command"><code>ppt-updater shapes -c risikobericht.json</code></pre>
+<pre class="command"><code>ppt-updater shapes -c risk-report.json</code></pre>
 <!--@snippet shapes-excel-->
 
 <h3 id="excel-text">Text in cells</h3>
@@ -475,7 +477,7 @@
 
 <!-- ================================================================== -->
 <h2 id="word">Word templates</h2>
-<p>Word documents (<code>.docx</code>, as a template <code>.dotx</code>) are filled the same way; <code>output</code> then ends in <code>.docx</code>. Example: <code>examples/factsheet.json</code> with <code>Factsheet_Template.docx</code>, in the demo of the user interface “Steckbrief Fonds (Word)”.</p>
+<p>Word documents (<code>.docx</code>, as a template <code>.dotx</code>) are filled the same way; <code>output</code> then ends in <code>.docx</code>. Example: <code>examples/factsheet.json</code> with <code>Factsheet_Template.docx</code>, in the demo of the user interface “Fund Summary (Word)”.</p>
 
 <h3 id="word-ziele">Naming targets</h3>
 <div class="table-wrap"><table>
@@ -500,7 +502,7 @@
 
 <h3 id="word-tabelle">Tables, charts and pictures</h3>
 <ul>
-  <li><strong>Tables</strong> as with PowerPoint: <code>headerRows</code> (default 1) and <code>footerRows</code> stay, the last data row is the format template, missing rows are inserted as copies, surplus rows removed. <code>columns</code> with formats, <code>rules</code> (cell shading for <code>fill</code>), <code>mergeColumns</code> (vertically merged cells) and totals in the footer (<code>{anzahl}</code>, <code>{column:format}</code>) work the same. A header row with “Repeat as header row” appears on every page.</li>
+  <li><strong>Tables</strong> as with PowerPoint: <code>headerRows</code> (default 1) and <code>footerRows</code> stay, the last data row is the format template, missing rows are inserted as copies, surplus rows removed. <code>columns</code> with formats, <code>rules</code> (cell shading for <code>fill</code>), <code>mergeColumns</code> (vertically merged cells) and totals in the footer (<code>{count}</code>, <code>{column:format}</code>) work the same. A header row with “Repeat as header row” appears on every page.</li>
   <li><strong>Charts</strong> as with PowerPoint; the data lives in the embedded workbook of the chart.</li>
   <li><strong>Pictures</strong> keep their aspect ratio and are fitted into the frame of the template; SVG as a PNG preview.</li>
 </ul>
@@ -509,13 +511,13 @@
 <h2 id="tutorial">Tutorial: setting up your own presentation</h2>
 <p>From your own PowerPoint file to the first automatic run, in the user interface and without editing JSON by hand. Example: a quarterly report with reporting date, fund name, key figures table and chart.</p>
 <ol>
-  <li><strong>Prepare the template.</strong> In PowerPoint, name the shapes in the Selection Pane (<kbd>Alt</kbd>+<kbd>F10</kbd>), e.g. <code>txt_titel</code>, <code>tbl_kennzahlen</code>, <code>chart_wertentwicklung</code>. Write a placeholder into the title: “Quarterly report {fund_name} as of {stichtag:d. MMMM yyyy}”. Create the table with a header row and one formatted data row, the chart with sample data and the desired look. See <a href="#template">preparing a template</a>.</li>
-  <li><strong>Create a data source.</strong> Page <em>Data Sources</em> → <em>New Data Source</em>, ID e.g. <code>fondsdaten</code>, insert and adjust the JDBC URL via <em>Template</em>, enter the user, <em>Store Password …</em>, <em>Test Connection</em>, <em>Save</em>. Ideally have a database account with read-only privileges created (see <a href="#administration">administration</a>).</li>
-  <li><strong>Create the presentation.</strong> Page <em>Presentations</em> → <em>New Presentation</em> (or drag the PPTX file onto the list), give it a name. On the <em>General</em> tab, check the run parameter <code>stichtag</code> (type date) and add e.g. <code>fundId</code> (text); adjust the output file pattern, e.g. <code>Quartalsbericht_{fundId}_{stichtag:yyyyMM}.pptx</code>.</li>
+  <li><strong>Prepare the template.</strong> In PowerPoint, name the shapes in the Selection Pane (<kbd>Alt</kbd>+<kbd>F10</kbd>), e.g. <code>txt_titel</code>, <code>tbl_key_figures</code>, <code>chart_wertentwicklung</code>. Write a placeholder into the title: “Quarterly report {fund_name} as of {asOfDate:d. MMMM yyyy}”. Create the table with a header row and one formatted data row, the chart with sample data and the desired look. See <a href="#template">preparing a template</a>.</li>
+  <li><strong>Create a data source.</strong> Page <em>Data Sources</em> → <em>New Data Source</em>, ID e.g. <code>funddata</code>, insert and adjust the JDBC URL via <em>Template</em>, enter the user, <em>Store Password …</em>, <em>Test Connection</em>, <em>Save</em>. Ideally have a database account with read-only privileges created (see <a href="#administration">administration</a>).</li>
+  <li><strong>Create the presentation.</strong> Page <em>Presentations</em> → <em>New Presentation</em> (or drag the PPTX file onto the list), give it a name. On the <em>General</em> tab, check the run parameter <code>asOfDate</code> (type date) and add e.g. <code>fundId</code> (text); adjust the output file pattern, e.g. <code>Quartalsbericht_{fundId}_{asOfDate:yyyyMM}.pptx</code>.</li>
   <li><strong>Create bindings.</strong> On the <em>Slide Preview</em> tab, click a shape and choose <em>Create Binding</em> – the type matches the kind of shape. Choose the data source and write the query; <em>Tables and columns of the data source</em> helps with the names. Enter test values and <em>Test Query</em> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>); then take over columns and series via the <em>Column</em> menu.</li>
   <li><strong>Check and look.</strong> <em>Check</em> shows what is still missing for a run. In the <em>Slide Preview</em>, <em>With Data</em> shows the result of a dry run. Add formatting rules (e.g. negative values in red) and <a href="#checks">checks</a> (e.g. “key figures for the reporting date present”). <em>Save</em>.</li>
   <li><strong>Create.</strong> Page <em>Home</em>: choose the presentation, set the parameters, <em>Create presentation</em>. Check warnings in the report, open the result, save it as PDF if needed.</li>
-  <li><strong>Automate.</strong> Check the run on the command line with <code>validate --queries</code> and then set it up in the Task Scheduler with <code>stichtag=quartalsende(-1)</code> (see <a href="#scheduler">scheduled runs</a>). A <a href="#series">series run</a> creates one report per fund.</li>
+  <li><strong>Automate.</strong> Check the run on the command line with <code>validate --queries</code> and then set it up in the Task Scheduler with <code>asOfDate=endOfQuarter(-1)</code> (see <a href="#scheduler">scheduled runs</a>). A <a href="#series">series run</a> creates one report per fund.</li>
 </ol>
 <div class="callout"><strong>Tip</strong><p>If something goes wrong, the report helps: every row names the shape, the query and the cause; <a href="#messages">messages and troubleshooting</a> explains the most common ones.</p></div>
 
@@ -531,7 +533,7 @@
 <p>Unknown fields are an error, so typos such as <code>querry</code> are caught immediately. The message names line, column and the allowed fields.</p>
 
 <h3 id="datasources">Data sources</h3>
-<p>All presentations share the same data sources. Relational databases are supported via JDBC (type <code>jdbc</code>, the default); drivers for <strong>PostgreSQL</strong> and <strong>Oracle</strong> are included, plus <strong>H2</strong> for the demo. In addition, <a href="#files">Excel and CSV files</a> (type <code>excel</code> or <code>csv</code>), <a href="#rest">REST interfaces</a> with JSON responses (type <code>rest</code>) and <a href="#fixed-values">fixed values</a> directly in the configuration (type <code>inline</code>) can be used. All kinds are queried the same way: with SQL and parameters such as <code>:stichtag</code>.</p>
+<p>All presentations share the same data sources. Relational databases are supported via JDBC (type <code>jdbc</code>, the default); drivers for <strong>PostgreSQL</strong> and <strong>Oracle</strong> are included, plus <strong>H2</strong> for the demo. In addition, <a href="#files">Excel and CSV files</a> (type <code>excel</code> or <code>csv</code>), <a href="#rest">REST interfaces</a> with JSON responses (type <code>rest</code>) and <a href="#fixed-values">fixed values</a> directly in the configuration (type <code>inline</code>) can be used. All kinds are queried the same way: with SQL and parameters such as <code>:asOfDate</code>.</p>
 <!--@file datasources.json-->
 
 <div class="table-wrap"><table>
@@ -539,7 +541,7 @@
   <tr><td><code>id</code></td><td>yes</td><td>Unique ID that bindings refer to via <code>source</code>.</td></tr>
   <tr><td><code>description</code></td><td>no</td><td>Description for humans.</td></tr>
   <tr><td><code>type</code></td><td>no</td><td>Kind of data source: <code>jdbc</code> (default) for a database, <code>excel</code> or <code>csv</code> for a <a href="#files">file</a>, <code>rest</code> for a <a href="#rest">REST interface</a>, or <code>inline</code> for <a href="#fixed-values">fixed values</a>. In the UI: <em>Type</em>.</td></tr>
-  <tr><td><code>jdbcUrl</code></td><td>for <code>jdbc</code></td><td>JDBC URL, e.g. <code>jdbc:postgresql://host:5432/db</code>, <code>jdbc:oracle:thin:@//host:1521/SERVICE</code>, <code>jdbc:sqlserver://host:1433;databaseName=db;encrypt=true</code> or <code>jdbc:mariadb://host:3306/db</code> (also for MySQL). Drivers for other databases (e.g. DB2) go as JAR files into the folder <code>treiber</code> next to <code>datasources.json</code>; they are loaded at start. A password in the URL (<code>password=</code>, <code>user/password@</code>) is rejected. H2 files may be given relative to <code>datasources.json</code>, starting with <code>./</code> or <code>../</code>, e.g. <code>jdbc:h2:file:./datenbank/fonds</code>; likewise <code>RUNSCRIPT FROM './daten.sql'</code>. This way, the workspace including its database can be copied to another computer.</td></tr>
+  <tr><td><code>jdbcUrl</code></td><td>for <code>jdbc</code></td><td>JDBC URL, e.g. <code>jdbc:postgresql://host:5432/db</code>, <code>jdbc:oracle:thin:@//host:1521/SERVICE</code>, <code>jdbc:sqlserver://host:1433;databaseName=db;encrypt=true</code> or <code>jdbc:mariadb://host:3306/db</code> (also for MySQL). Drivers for other databases (e.g. DB2) go as JAR files into the folder <code>drivers</code> next to <code>datasources.json</code>; they are loaded at start. A password in the URL (<code>password=</code>, <code>user/password@</code>) is rejected. H2 files may be given relative to <code>datasources.json</code>, starting with <code>./</code> or <code>../</code>, e.g. <code>jdbc:h2:file:./datenbank/fund</code>; likewise <code>RUNSCRIPT FROM './daten.sql'</code>. This way, the workspace including its database can be copied to another computer.</td></tr>
   <tr><td><code>user</code></td><td>no</td><td>User name (database or REST authentication <code>basic</code>).</td></tr>
   <tr><td><code>passwordEnv</code></td><td>no</td><td>Name of the <strong>environment variable</strong> that holds the password. The password itself is never stored in the file; a <code>password</code> field is rejected.</td></tr>
   <tr><td><code>queryTimeoutSeconds</code></td><td>no</td><td>Maximum duration of a query and of establishing the connection, in seconds. Default: 60.</td></tr>
@@ -560,7 +562,7 @@ SELECT SUM(volume) AS total FROM volume</code></pre>
 <ul>
   <li>Every sheet is a table named after the sheet. The first non-empty row holds the column names, the data starts below; empty rows are skipped. The table may start anywhere on the sheet, e.g. at B2.</li>
   <li>Every <strong>Excel table</strong> (“Format as Table”) is an additional table with its own name, without the totals row. If it has the same name as a sheet, the Excel table wins. Excel tables are the safest choice when a sheet contains headings or notes besides the data.</li>
-  <li>Every <strong>named range</strong> of the workbook (<em>Formulas → Name Manager</em>, scope “Workbook”) is also a table with its name: first row = column names, the data below. Whole columns such as <code>$A:$C</code> are read up to the last used row. A name for a <strong>single cell</strong> (e.g. <code>Stichtag</code>) yields one row with the column <code>VALUE</code>: <code>SELECT value FROM stichtag</code>. For equal names: Excel table before named range before sheet. Skipped (noted in the log) are names scoped to one sheet, constants, multiple ranges, references to <code>#REF!</code> and dynamic names from formulas such as <code>OFFSET</code>; use an Excel table for growing ranges.</li>
+  <li>Every <strong>named range</strong> of the workbook (<em>Formulas → Name Manager</em>, scope “Workbook”) is also a table with its name: first row = column names, the data below. Whole columns such as <code>$A:$C</code> are read up to the last used row. A name for a <strong>single cell</strong> (e.g. <code>Stichtag</code>) yields one row with the column <code>VALUE</code>: <code>SELECT value FROM asOfDate</code>. For equal names: Excel table before named range before sheet. Skipped (noted in the log) are names scoped to one sheet, constants, multiple ranges, references to <code>#REF!</code> and dynamic names from formulas such as <code>OFFSET</code>; use an Excel table for growing ranges.</li>
   <li>Numbers, dates, texts and booleans keep their type. For formulas, the value Excel last saved applies; the app does not recalculate.</li>
 </ul>
 <p><strong>CSV</strong>: one table, first line = column names, fields optionally in quotation marks. Numbers such as <code>1.234,5</code>, whole numbers and dates such as <code>31.12.2026</code> or <code>2026-12-31</code> are recognized, everything else is text. Settings in <code>file</code>:</p>
@@ -582,7 +584,7 @@ SELECT SUM(volume) AS total FROM volume</code></pre>
     "baseUrl": "https://intranet.example/api/v1",
     "auth": "bearer",
     "endpoints": {
-      "kpis":  { "path": "/funds/:fundId/kpis?asOf=:stichtag", "rowsPath": "data.items" },
+      "kpis":  { "path": "/funds/:fundId/kpis?asOf=:asOfDate", "rowsPath": "data.items" },
       "funds": { "path": "/funds" }
     }
   },
@@ -608,13 +610,13 @@ SELECT SUM(volume) AS total FROM volume</code></pre>
 <p>If you prefer to address files directly in SQL, e.g. many CSV files at once or Parquet files from a data lake, <a href="https://duckdb.org/">DuckDB</a> can be used as an ordinary JDBC data source. The driver is not shipped (about 80 MB) but added when needed:</p>
 <ol>
   <li>Download the JAR file <code>duckdb_jdbc-&lt;version&gt;.jar</code> from <a href="https://central.sonatype.com/artifact/org.duckdb/duckdb_jdbc">Maven Central</a>. It contains the native parts for Windows, Linux and macOS.</li>
-  <li>Put the file into the folder <code>treiber</code> next to <code>datasources.json</code> and restart the app.</li>
+  <li>Put the file into the folder <code>drivers</code> next to <code>datasources.json</code> and restart the app.</li>
   <li>Create a data source of type <code>jdbc</code>:</li>
 </ol>
 <pre class="code"><code>{ "id": "duckdb", "jdbcUrl": "jdbc:duckdb:;autoinstall_known_extensions=false;autoload_known_extensions=false" }</code></pre>
 <pre class="code"><code>SELECT fund, SUM(volume) AS volume
 FROM read_csv('C:/Data/Exports/*.csv')
-WHERE as_of = :stichtag
+WHERE as_of = :asOfDate
 GROUP BY fund
 
 SELECT * FROM read_parquet('C:/Data/kpis.parquet') WHERE fund_id = :fundId</code></pre>
@@ -651,33 +653,33 @@ SELECT * FROM read_parquet('C:/Data/kpis.parquet') WHERE fund_id = :fundId</code
   <li><strong>No password</strong>, e.g. with Windows authentication at the database or in the demo.</li>
 </ol>
 <p>Setting an environment variable, e.g. on Windows (PowerShell) or Linux:</p>
-<pre class="code"><code>$env:PPT_FONDSDATEN_PASSWORD = "…"      # PowerShell
-export PPT_FONDSDATEN_PASSWORD="…"      # Linux/macOS</code></pre>
+<pre class="code"><code>$env:PPT_FUNDDATA_PASSWORD = "…"      # PowerShell
+export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
 
 <details>
   <summary>Demo data sources (<code>examples/datasources-demo.json</code>)</summary>
 <!--@file datasources-demo.json-->
-  <p>The demo uses two kinds of data sources: <code>fondsdaten</code> is an in-memory H2 database into which H2 loads the script <code>examples/beispiel-datenbank.sql</code> when connecting. <code>risiko</code> is the Excel workbook <code>examples/beispiel-risiko.xlsx</code>, an export of a risk system: there is a heading above the data, so the pie chart and the check query the Excel table <code>risk_allocation</code>, not the sheet (see <a href="#files">Excel and CSV files</a>).</p>
+  <p>The demo uses two kinds of data sources: <code>funddata</code> is an in-memory H2 database into which H2 loads the script <code>examples/sample-database.sql</code> when connecting. <code>risk</code> is the Excel workbook <code>examples/sample-risk.xlsx</code>, an export of a risk system: there is a heading above the data, so the pie chart and the check query the Excel table <code>risk_allocation</code>, not the sheet (see <a href="#files">Excel and CSV files</a>).</p>
 </details>
 
 <h3 id="presentation">Presentation</h3>
-<p>One file per presentation describes the template, output file, run parameters and bindings. The complete example from <code>examples/monatsreport.json</code>:</p>
-<!--@file monatsreport.json-->
+<p>One file per presentation describes the template, output file, run parameters and bindings. The complete example from <code>examples/monthly-report.json</code>:</p>
+<!--@file monthly-report.json-->
 
 <div class="table-wrap"><table>
   <tr><th>Field</th><th>Required</th><th>Meaning</th></tr>
   <tr><td><code>name</code></td><td>yes</td><td>Display name, shown in the report.</td></tr>
   <tr><td><code>template</code></td><td>yes</td><td>Path to the template (<code>.pptx</code> or design template <code>.potx</code>), relative to the configuration file or absolute. A <code>.potx</code> results in a normal presentation.</td></tr>
-  <tr><td><code>output</code></td><td>yes</td><td>Pattern for the output file name with placeholders, e.g. <code>Monatsreport_{fundId}_{stichtag}.pptx</code>. Dates appear as <code>2026-10-31</code> so that files sort correctly; a format is possible (<code>{stichtag:yyyyMM}</code>). Characters not allowed in Windows file names are replaced by <code>_</code>. Must end in <code>.pptx</code>.</td></tr>
+  <tr><td><code>output</code></td><td>yes</td><td>Pattern for the output file name with placeholders, e.g. <code>MonthlyReport_{fundId}_{asOfDate}.pptx</code>. Dates appear as <code>2026-10-31</code> so that files sort correctly; a format is possible (<code>{asOfDate:yyyyMM}</code>). Characters not allowed in Windows file names are replaced by <code>_</code>. Must end in <code>.pptx</code>.</td></tr>
   <tr><td><code>parameters</code></td><td>no</td><td>Run parameters with type, see <a href="#parameters">run parameters</a>.</td></tr>
-  <tr><td><code>defaults</code></td><td>no</td><td>Default values of the run parameters (name → value, also relative like <code>monatsende(-1)</code>), see <a href="#defaults">default values</a>.</td></tr>
+  <tr><td><code>defaults</code></td><td>no</td><td>Default values of the run parameters (name → value, also relative like <code>endOfMonth(-1)</code>), see <a href="#defaults">default values</a>.</td></tr>
   <tr><td><code>bindings</code></td><td>no</td><td>List of <a href="#bindings">bindings</a>.</td></tr>
   <tr><td><code>series</code></td><td>no</td><td><a href="#series">Series run</a>: one presentation per value of a parameter.</td></tr>
   <tr><td><code>locale</code></td><td>no</td><td>Language and country for number and date formats, e.g. <code>de-AT</code> or <code>en-GB</code> (see <a href="#locale">locale</a>). Default: <code>de-DE</code>.</td></tr>
   <tr><td><code>checks</code></td><td>no</td><td><a href="#checks">Checks</a> that run before the bindings.</td></tr>
-  <tr><td><code>properties</code></td><td>no</td><td>Document properties of the output with placeholders: <code>{ "title": "Monatsreport {fundId}", "author": "Reporting", "subject", "keywords", "category", "status", "custom": { "Stichtag": "{stichtag}" } }</code>. They appear in PowerPoint under File → Info and can be evaluated e.g. in SharePoint or a DMS.</td></tr>
+  <tr><td><code>properties</code></td><td>no</td><td>Document properties of the output with placeholders: <code>{ "title": "Monatsreport {fundId}", "author": "Reporting", "subject", "keywords", "category", "status", "custom": { "Stichtag": "{asOfDate}" } }</code>. They appear in PowerPoint under File → Info and can be evaluated e.g. in SharePoint or a DMS.</td></tr>
   <tr><td><code>markFinal</code></td><td>no</td><td><code>true</code>: mark the output as final; PowerPoint opens it read-only with the note “Marked as Final” (status “Final”).</td></tr>
-  <tr><td><code>colors</code></td><td>no</td><td>Own <a href="#ci-colors">CI colors</a> of the presentation, same structure as <code>farben.json</code> (<code>colors</code>, <code>palette</code>, <code>series</code>, <code>categories</code>). They add to or override the central colors.</td></tr>
+  <tr><td><code>colors</code></td><td>no</td><td>Own <a href="#ci-colors">CI colors</a> of the presentation, same structure as <code>colors.json</code> (<code>colors</code>, <code>palette</code>, <code>series</code>, <code>categories</code>). They add to or override the central colors.</td></tr>
   <tr><td><code>protection</code></td><td>no</td><td>Password protection of the output: <code>{ "passwordEnv": "PPT_REPORT_PASSWORD" }</code>. The password comes from the environment variable, never from the configuration; if it is missing, the run stops. Encryption works like “Encrypt with Password” in PowerPoint (AES-256). A PDF is created beforehand from the unencrypted version and is not protected.</td></tr>
   <tr><td><code>append</code></td><td>no</td><td>Slides from other files appended at the end: <code>[{ "file": "anhang/disclaimer.pptx", "slides": "1-2" }]</code> (path relative to the configuration; <code>slides</code> like <code>1-3,5</code>, empty = all). See <a href="#slide">Slide</a>.</td></tr>
 </table></div>
@@ -686,23 +688,24 @@ export PPT_FONDSDATEN_PASSWORD="…"      # Linux/macOS</code></pre>
 <p>Parameters are supplied for every run (e.g. reporting date and fund). They are available in all queries as <code>:name</code> and in all texts as <code>{name}</code>.</p>
 <div class="table-wrap"><table>
   <tr><th>Type</th><th>Input</th><th>Note</th></tr>
-  <tr><td><code>date</code></td><td><code>2026-10-31</code>, <code>31.10.2026</code> or relative, e.g. <code>monatsende(-1)</code></td><td>Invalid dates such as <code>31.02.2026</code> are rejected. Bound as an SQL date in queries.</td></tr>
+  <tr><td><code>date</code></td><td><code>2026-10-31</code>, <code>31.10.2026</code> or relative, e.g. <code>endOfMonth(-1)</code></td><td>Invalid dates such as <code>31.02.2026</code> are rejected. Bound as an SQL date in queries.</td></tr>
   <tr><td><code>string</code></td><td>any text</td><td>Leading and trailing spaces are removed.</td></tr>
   <tr><td><code>number</code></td><td><code>1234,5</code>, <code>1.234,5</code> or <code>1234.5</code></td><td>A dot followed by three digits is a thousands separator (<code>1.234</code> = 1234). Bound as a decimal number in queries.</td></tr>
 </table></div>
 <p id="relative-dates"><strong>Relative dates</strong> are computed from today's date when the run starts, so <a href="#scheduler">scheduled runs</a> need no fixed date. The keywords are German. The number in brackets shifts by days (<code>heute</code>, today) or by months, quarters or years; without brackets it is 0. Examples for a run on 18.11.2026:</p>
 <div class="table-wrap"><table>
   <tr><th>Input</th><th>Meaning</th><th>Result</th></tr>
-  <tr><td><code>heute</code>, <code>heute(-1)</code></td><td>today, yesterday</td><td>18.11.2026, 17.11.2026</td></tr>
-  <tr><td><code>monatsanfang</code>, <code>monatsanfang(-1)</code></td><td>first day of the month or of the previous month</td><td>01.11.2026, 01.10.2026</td></tr>
-  <tr><td><code>monatsende(-1)</code></td><td>last day of the previous month (usual reporting date)</td><td>31.10.2026</td></tr>
-  <tr><td><code>quartalsende(-1)</code></td><td>last day of the previous quarter</td><td>30.09.2026</td></tr>
-  <tr><td><code>jahresende(-1)</code></td><td>last day of the previous year</td><td>31.12.2025</td></tr>
+  <tr><td><code>today</code>, <code>today(-1)</code></td><td>today, yesterday</td><td>18.11.2026, 17.11.2026</td></tr>
+  <tr><td><code>startOfMonth</code>, <code>startOfMonth(-1)</code></td><td>first day of the month or of the previous month</td><td>01.11.2026, 01.10.2026</td></tr>
+  <tr><td><code>endOfMonth(-1)</code></td><td>last day of the previous month (usual reporting date)</td><td>31.10.2026</td></tr>
+  <tr><td><code>endOfQuarter(-1)</code></td><td>last day of the previous quarter</td><td>30.09.2026</td></tr>
+  <tr><td><code>endOfYear(-1)</code></td><td>last day of the previous year</td><td>31.12.2025</td></tr>
 </table></div>
-<p>The report shows input and result, e.g. <code>monatsende(-1) = 31.10.2026</code>. In the user interface, relative dates can also be typed into the date field; they are converted to the date right away.</p>
-<p id="defaults"><strong>Default values:</strong> under <code>defaults</code>, each parameter can have a default value, written like the input. It applies to the run when no value is given (command line, scheduler, series run) and pre-fills the run form of the UI. There the last used value wins otherwise, but a relative date such as <code>monatsende(-1)</code> always wins so that it moves with time. In the editor, the default value is next to the parameter’s name and type.</p>
-<pre class="code"><code>"parameters": { "stichtag": "date", "periode_von": "date", "fonds": "string" },
-"defaults":   { "stichtag": "monatsende(-1)", "periode_von": "jahresende(-1)", "fonds": "E77" }</code></pre>
+<p>Case does not matter. The former German names <code>heute</code>, <code>monatsanfang</code>, <code>monatsende</code>, <code>quartalsende</code> and <code>jahresende</code> are still accepted.</p>
+<p>The report shows input and result, e.g. <code>endOfMonth(-1) = 31.10.2026</code>. In the user interface, relative dates can also be typed into the date field; they are converted to the date right away.</p>
+<p id="defaults"><strong>Default values:</strong> under <code>defaults</code>, each parameter can have a default value, written like the input. It applies to the run when no value is given (command line, scheduler, series run) and pre-fills the run form of the UI. There the last used value wins otherwise, but a relative date such as <code>endOfMonth(-1)</code> always wins so that it moves with time. In the editor, the default value is next to the parameter’s name and type.</p>
+<pre class="code"><code>"parameters": { "asOfDate": "date", "periode_von": "date", "fund": "string" },
+"defaults":   { "asOfDate": "endOfMonth(-1)", "periode_von": "endOfYear(-1)", "fund": "E77" }</code></pre>
 
 <h3 id="checks">Checks</h3>
 <p>Checks validate the data before a presentation is created, e.g. “risk allocation adds up to 100 %” or “key figures for the reporting date are loaded”. Each check is a query that returns <strong>findings</strong>: every result row is a finding; without rows the check passes. Checks run before the bindings, with the same run parameters.</p>
@@ -717,13 +720,13 @@ export PPT_FONDSDATEN_PASSWORD="…"      # Linux/macOS</code></pre>
 <pre class="code"><code>"checks": [
   {
     "name": "Risikoallokation ergibt 100 %",
-    "source": "risiko",
-    "query": "SELECT SUM(share) AS summe FROM risk_allocation WHERE fund_id = :fundId AND as_of = :stichtag HAVING ABS(SUM(share) - 1) &gt; 0.0001"
+    "source": "risk",
+    "query": "SELECT SUM(share) AS summe FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001"
   },
   {
     "name": "Kennzahlen zum Stichtag vorhanden",
-    "source": "fondsdaten",
-    "query": "SELECT :fundId AS fonds WHERE NOT EXISTS (SELECT 1 FROM fund_kpi WHERE fund_id = :fundId AND as_of = :stichtag)",
+    "source": "funddata",
+    "query": "SELECT :fundId AS fund WHERE NOT EXISTS (SELECT 1 FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate)",
     "blocking": true
   }
 ]</code></pre>
@@ -733,15 +736,15 @@ export PPT_FONDSDATEN_PASSWORD="…"      # Linux/macOS</code></pre>
 <p>A series run creates one presentation per value of a run parameter from one template in a single pass, e.g. one deck per fund. Each value is a separate run with its own presentation and report; if one value fails, the others continue.</p>
 <pre class="code"><code>"series": {
   "parameter": "fundId",
-  "source": "fondsdaten",
+  "source": "funddata",
   "query": "SELECT fund_id FROM fund ORDER BY fund_id"
 }</code></pre>
 <div class="table-wrap"><table>
   <tr><th>Field</th><th>Meaning</th></tr>
   <tr><td><code>parameter</code></td><td>Run parameter to iterate over. It must appear in the output file pattern (e.g. <code>{fundId}</code>), otherwise the presentations would overwrite each other.</td></tr>
   <tr><td><code>source</code></td><td>Data source of the value query.</td></tr>
-  <tr><td><code>query</code></td><td>Query whose first column provides the values (duplicates and empty values are dropped, the order is kept). It may use other run parameters such as <code>:stichtag</code>, but not the series parameter itself.</td></tr>
-  <tr><td><code>queryFile</code></td><td>Instead of <code>query</code>: file containing the value query, relative to the presentation configuration, e.g. <code>"sql/fonds.sql"</code> (UTF-8). If it is missing, <em>Check</em> and <code>validate</code> report it before the run.</td></tr>
+  <tr><td><code>query</code></td><td>Query whose first column provides the values (duplicates and empty values are dropped, the order is kept). It may use other run parameters such as <code>:asOfDate</code>, but not the series parameter itself.</td></tr>
+  <tr><td><code>queryFile</code></td><td>Instead of <code>query</code>: file containing the value query, relative to the presentation configuration, e.g. <code>"sql/fund.sql"</code> (UTF-8). If it is missing, <em>Check</em> and <code>validate</code> report it before the run.</td></tr>
   <tr><td><code>libraryQuery</code></td><td>Instead of <code>query</code>: value query from the <a href="#query-library">query library</a>. Its parameters come from the other run parameters.</td></tr>
   <tr><td><code>arguments</code></td><td>Only with <code>libraryQuery</code>: parameter mapping, as for <a href="#library-usage">bindings</a>.</td></tr>
   <tr><td><code>values</code></td><td>Alternative to the query: a fixed list of values, e.g. <code>["F001", "F002"]</code>.</td></tr>
@@ -758,16 +761,16 @@ export PPT_FONDSDATEN_PASSWORD="…"      # Linux/macOS</code></pre>
 --            zum Stichtag, in der Reihenfolge des Factsheets.
 -- @desc.en   Monthly and year-to-date key figures (volatility, Sharpe ratio, max. drawdown …)
 --            as of the reporting date, in factsheet order.
--- @source    fondsdaten
+-- @source    funddata
 -- @tags      kennzahlen, factsheet
 -- @param  fundId    string  Fonds-ID | Fund ID
--- @param  stichtag  date    Stichtag | Reporting date
+-- @param  asOfDate  date    Stichtag | Reporting date
 -- @column label     string  Kennzahl | Key figure
 -- @column value_ytd number  Wert seit Jahresbeginn | Year-to-date value
 
 SELECT label, value_month, value_ytd
   FROM fund_kpi
- WHERE fund_id = :fundId AND as_of = :stichtag
+ WHERE fund_id = :fundId AND as_of = :asOfDate
  ORDER BY sort_order</code></pre>
 <div class="table-wrap"><table>
   <tr><th>Key</th><th>Required</th><th>Meaning</th></tr>
@@ -775,14 +778,14 @@ SELECT label, value_month, value_ytd
   <tr><td><code>@desc.de</code>, <code>@desc.en</code></td><td>no</td><td>What the query returns, what it is meant for, special cases. Further comment lines without <code>@</code> directly below continue the description. <code>library check</code> warns if a language is missing.</td></tr>
   <tr><td><code>@source</code></td><td>no</td><td>Default data source (ID from <code>datasources.json</code>). A binding with its own <code>source</code> overrides it.</td></tr>
   <tr><td><code>@tags</code></td><td>no</td><td>Keywords separated by commas; for searching.</td></tr>
-  <tr><td><code>@param</code></td><td>per parameter</td><td><code>name type [= default] Beschreibung | Description</code>. Type as for <a href="#parameters">run parameters</a>: <code>date</code>, <code>string</code> or <code>number</code>. The default value is optional and read like an input, e.g. <code>= 5</code> or <code>= monatsende(-1)</code>; values with spaces in quotes. Every <code>:name</code> in the SQL needs a <code>@param</code> and vice versa.</td></tr>
+  <tr><td><code>@param</code></td><td>per parameter</td><td><code>name type [= default] Beschreibung | Description</code>. Type as for <a href="#parameters">run parameters</a>: <code>date</code>, <code>string</code> or <code>number</code>. The default value is optional and read like an input, e.g. <code>= 5</code> or <code>= endOfMonth(-1)</code>; values with spaces in quotes. Every <code>:name</code> in the SQL needs a <code>@param</code> and vice versa.</td></tr>
   <tr><td><code>@column</code></td><td>no</td><td><code>name type Beschreibung | Description</code>: columns of the result, as information for everyone using the query. The user interface offers them in the column choices of tables and charts without running the query; if a binding names a column missing here, the check (<code>validate</code>, <em>Check</em>) reports a note.</td></tr>
 </table></div>
 <p>The header ends at the first line that does not start with <code>--</code>; a blank line separates it from the query. Unknown keys are an error. The query follows the same rules as everywhere: only <code>SELECT</code> or <code>WITH</code>, parameters as <code>:name</code>.</p>
-<p><strong>The ID of a query</strong> is its path in the library without <code>.sql</code>, separated by <code>/</code>: <code>bibliothek/fonds/kennzahlen.sql</code> has the ID <code>fonds/kennzahlen</code>. Renaming or moving the file therefore changes the ID.</p>
-<p><strong>Example library:</strong> <code>examples/bibliothek</code> contains 27 queries on the example database (data source <code>fondsdaten</code>, H2 in the demo), organised in <code>fonds/</code> (master data, share classes, one share class, status light, net flows, volume, profile, peer group), <code>bestand/</code> (holdings, asset classes, sectors, transactions), <code>wertentwicklung/</code> (since inception, one year, periods, monthly returns, comparison, price range, contributions), <code>anleihen/</code> and <code>risiko/</code> (risk classes, stress tests). Almost all take <code>fundId</code> and <code>stichtag</code>; <code>bestand/groesste-positionen</code> also has the optional parameter <code>anzahl</code> (default 10). The demo of the user interface copies them into its working folder; they are a good starting point for your own queries.</p>
+<p><strong>The ID of a query</strong> is its path in the library without <code>.sql</code>, separated by <code>/</code>: <code>library/funds/key-figures.sql</code> has the ID <code>funds/key-figures</code>. Renaming or moving the file therefore changes the ID.</p>
+<p><strong>Example library:</strong> <code>examples/bibliothek</code> contains 27 queries on the example database (data source <code>funddata</code>, H2 in the demo), organised in <code>fund/</code> (master data, share classes, one share class, status light, net flows, volume, profile, peer group), <code>bestand/</code> (holdings, asset classes, sectors, transactions), <code>wertentwicklung/</code> (since inception, one year, periods, monthly returns, comparison, price range, contributions), <code>anleihen/</code> and <code>risiko/</code> (risk classes, stress tests). Almost all take <code>fundId</code> and <code>asOfDate</code>; <code>holdings/top-positions</code> also has the optional parameter <code>anzahl</code> (default 10). The demo of the user interface copies them into its working folder; they are a good starting point for your own queries.</p>
 
-<p id="libraries"><strong>Several libraries:</strong> by default there is one library, the folder <code>bibliothek</code> next to <code>datasources.json</code>. Further ones – e.g. a central company library on a network drive and a personal one – are listed in <code>bibliotheken.json</code> next to <code>datasources.json</code>:</p>
+<p id="libraries"><strong>Several libraries:</strong> by default there is one library, the folder <code>library</code> next to <code>datasources.json</code>. Further ones – e.g. a central company library on a network drive and a personal one – are listed in <code>libraries.json</code> next to <code>datasources.json</code>:</p>
 <pre class="code"><code>{
   "libraries": [
     { "id": "lokal", "path": "bibliothek" },
@@ -792,32 +795,32 @@ SELECT label, value_month, value_ytd
 }</code></pre>
 <div class="table-wrap"><table>
   <tr><th>Field</th><th>Required</th><th>Meaning</th></tr>
-  <tr><td><code>id</code></td><td>yes</td><td>Short name of the library (letters, digits, <code>-</code>, <code>_</code>), part of fully qualified references such as <code>firma:fonds/kennzahlen</code>.</td></tr>
-  <tr><td><code>path</code></td><td>yes</td><td>Folder; relative to <code>bibliotheken.json</code> or absolute, also as a UNC path. <code>%NAME%</code> and <code>${NAME}</code> are replaced by environment variables.</td></tr>
+  <tr><td><code>id</code></td><td>yes</td><td>Short name of the library (letters, digits, <code>-</code>, <code>_</code>), part of fully qualified references such as <code>firma:funds/key-figures</code>.</td></tr>
+  <tr><td><code>path</code></td><td>yes</td><td>Folder; relative to <code>libraries.json</code> or absolute, also as a UNC path. <code>%NAME%</code> and <code>${NAME}</code> are replaced by environment variables.</td></tr>
   <tr><td><code>readOnly</code></td><td>no</td><td><code>true</code>: cannot be edited in the user interface, e.g. for a centrally maintained library. File permissions on the network drive apply in addition.</td></tr>
   <tr><td><code>description</code></td><td>no</td><td>Description for humans.</td></tr>
 </table></div>
-<p>A short reference (<code>fonds/kennzahlen</code>) takes the first library in the list that contains the query. A personal library listed before the central one can therefore deliberately replace individual queries; <code>library check</code> lists such shadowed queries. A fully qualified reference (<code>firma:fonds/kennzahlen</code>) always takes exactly that library.</p>
+<p>A short reference (<code>funds/key-figures</code>) takes the first library in the list that contains the query. A personal library listed before the central one can therefore deliberately replace individual queries; <code>library check</code> lists such shadowed queries. A fully qualified reference (<code>firma:funds/key-figures</code>) always takes exactly that library.</p>
 
 <p id="library-usage"><strong>Using library queries:</strong> a binding (likewise a <a href="#checks">check</a> or the <a href="#series">series run</a>) refers to the query with <code>libraryQuery</code> instead of <code>query</code>. Parameters are mapped as follows, in this order:</p>
 <ol>
-  <li>entry in <code>arguments</code>: <code>":name"</code> takes the run parameter <code>name</code> of the presentation, any other text is a fixed value in the parameter’s type (e.g. <code>"rating"</code>, <code>"5"</code>, <code>"monatsende(-1)"</code>);</li>
+  <li>entry in <code>arguments</code>: <code>":name"</code> takes the run parameter <code>name</code> of the presentation, any other text is a fixed value in the parameter’s type (e.g. <code>"rating"</code>, <code>"5"</code>, <code>"endOfMonth(-1)"</code>);</li>
   <li>otherwise a run parameter of the presentation with the same name;</li>
   <li>otherwise the default value from <code>@param</code>.</li>
 </ol>
-<pre class="code"><code>{ "shape": "txt_fondsname", "type": "text", "libraryQuery": "fonds/stammdaten" },
-{ "shape": "chart_seit_beginn", "type": "chart", "libraryQuery": "wertentwicklung/seit-auflage",
-  "arguments": { "fonds": ":fundId", "bis": ":stichtag" },
+<pre class="code"><code>{ "shape": "txt_fund_name", "type": "text", "libraryQuery": "funds/master-data" },
+{ "shape": "chart_since_inception", "type": "chart", "libraryQuery": "performance/since-inception",
+  "arguments": { "fund": ":fundId", "bis": ":asOfDate" },
   "mapping": { "category": "nav_date", "series": ["nav", "benchmark"] } },
-{ "shape": "chart_anleihen_rating", "type": "chart", "libraryQuery": "anleihen/aufteilung",
+{ "shape": "chart_bond_rating", "type": "chart", "libraryQuery": "bonds/breakdown",
   "arguments": { "dimension": "rating" },
   "mapping": { "category": "bucket", "series": ["share"] } }</code></pre>
 <p><em>Check</em> and <code>validate</code> report missing or faulty library queries, parameters without a value and types that do not match (e.g. a <code>string</code> parameter for a <code>date</code> parameter of the library) before the run. With multiplied slides (<code>repeat</code>), the run checks the mapping, because the columns of the row become additional parameters.</p>
 <p>At run time a library query receives only its own parameters. If several bindings use the same query with the same values, it runs only once – also on multiplied slides.</p>
-<p><strong>In the example</strong> (<code>monatsreport.json</code>) most bindings take their data from the example library. <code>ampel_status</code>, <code>balken_quote</code> and <code>txt_quote</code>, for instance, all use <code>fonds/status</code>, which therefore runs only once. On the slides per share class, <code>fonds/anteilsklassen</code> supplies the rows to multiply, and <code>fonds/anteilsklasse</code> receives <code>share_class</code> from the respective row. Queries specific to one binding stay in the binding, such as the top/flop holdings of the performance contributions, the slide rule <code>txt_warnung</code>, the checks and the values of the series run; <code>tbl_kennzahlen</code> and <code>chart_performance</code> deliberately show direct queries. <code>chart_risiko</code> and <code>tbl_stress</code> read the library query from the risk system with their own <code>source</code>.</p>
+<p><strong>In the example</strong> (<code>monthly-report.json</code>) most bindings take their data from the example library. <code>light_status</code>, <code>bar_ratio</code> and <code>txt_ratio</code>, for instance, all use <code>funds/status</code>, which therefore runs only once. On the slides per share class, <code>funds/share-classes</code> supplies the rows to multiply, and <code>funds/share-class</code> receives <code>share_class</code> from the respective row. Queries specific to one binding stay in the binding, such as the top/flop holdings of the performance contributions, the slide rule <code>txt_warning</code>, the checks and the values of the series run; <code>tbl_key_figures</code> and <code>chart_performance</code> deliberately show direct queries. <code>chart_risk</code> and <code>tbl_stress</code> read the library query from the risk system with their own <code>source</code>.</p>
 
 <h3 id="format-version">Format version and updates</h3>
-<p>Every configuration file (<code>datasources.json</code>, <code>farben.json</code>, <code>bibliotheken.json</code>, the presentations in <code>praesentationen/</code>) starts with <code>formatVersion</code>. The user interface writes the field itself when saving; there is no need to maintain it by hand. The <a href="#report">report</a> carries a <code>formatVersion</code> as well.</p>
+<p>Every configuration file (<code>datasources.json</code>, <code>colors.json</code>, <code>libraries.json</code>, the presentations in <code>presentations/</code>) starts with <code>formatVersion</code>. The user interface writes the field itself when saving; there is no need to maintain it by hand. The <a href="#report">report</a> carries a <code>formatVersion</code> as well.</p>
 <ul>
   <li><strong>Without the field:</strong> files from versions before its introduction count as format 1 and are read unchanged. The field is added the next time the file is saved.</li>
   <li><strong>Older format:</strong> if a later version changes the file format, it converts older files itself when reading them; saving writes the new format. Back up the working directory before an update.</li>
@@ -825,7 +828,7 @@ SELECT label, value_month, value_ytd
 </ul>
 <pre><code>{
   "formatVersion": 1,
-  "name": "Monatsreport Fonds",
+  "name": "Fund Monthly Report",
   ...
 }</code></pre>
 
@@ -841,14 +844,14 @@ SELECT label, value_month, value_ytd
   <tr><td><code>source</code></td><td>all</td><td>ID of the data source. Omit for text bindings without a query.</td></tr>
   <tr><td><code>query</code></td><td>all</td><td>SQL query. Only <code>SELECT</code> or <code>WITH</code>. Parameters as <code>:name</code>; they are bound safely and never inserted into the SQL text.</td></tr>
   <tr><td><code>queryFile</code></td><td>all</td><td>Instead of <code>query</code>: file containing the query, relative to the presentation configuration, e.g. <code>"sql/kennzahlen.sql"</code> (UTF-8). Long queries can thus be maintained in an SQL editor and compared in version control. The report contains the query text.</td></tr>
-  <tr><td><code>libraryQuery</code></td><td>all</td><td>Instead of <code>query</code>/<code>queryFile</code>: query from the <a href="#query-library">query library</a>, e.g. <code>"fonds/stammdaten"</code> or fully qualified <code>"firma:fonds/stammdaten"</code>. <code>source</code> may then be omitted if the library query names a data source.</td></tr>
-  <tr><td><code>arguments</code></td><td>all</td><td>Only with <code>libraryQuery</code>: values for the parameters of the library query, e.g. <code>{ "fonds": ":fundId", "dimension": "rating" }</code>; see <a href="#library-usage">Using library queries</a>.</td></tr>
+  <tr><td><code>libraryQuery</code></td><td>all</td><td>Instead of <code>query</code>/<code>queryFile</code>: query from the <a href="#query-library">query library</a>, e.g. <code>"funds/master-data"</code> or fully qualified <code>"firma:funds/master-data"</code>. <code>source</code> may then be omitted if the library query names a data source.</td></tr>
+  <tr><td><code>arguments</code></td><td>all</td><td>Only with <code>libraryQuery</code>: values for the parameters of the library query, e.g. <code>{ "fund": ":fundId", "dimension": "rating" }</code>; see <a href="#library-usage">Using library queries</a>.</td></tr>
   <tr><td><code>mapping</code></td><td>chart</td><td><code>category</code>: column with the categories; <code>series</code>: columns with the data series. Alternatively the long form with <code>seriesColumn</code> (column with the series name) and <code>valueColumn</code> (column with the value), see <a href="#chart">Chart</a>. Plus <code>size</code> (bubble size for bubble charts) and <code>categoryGroup</code> (outer category level).</td></tr>
   <tr><td><code>columns</code></td><td>table</td><td>Columns in order, optionally with a format (<code>"value_ytd:#,##0.00 %"</code>). Empty: all columns of the result.</td></tr>
   <tr><td><code>headerRows</code></td><td>table</td><td>Number of header rows of the template that are kept. Default: 1.</td></tr>
   <tr><td><code>rules</code></td><td>table</td><td>Conditional formatting of single cells, e.g. <code>"value_month &lt; 0: color=C00000"</code>, see <a href="#rules">formatting rules</a>.</td></tr>
-  <tr><td><code>seriesColors</code></td><td>chart</td><td>Color per series name (color name or <code>RRGGBB</code>), e.g. <code>{ "Benchmark": "ci-grau" }</code>; see <a href="#ci-colors">CI colors</a>.</td></tr>
-  <tr><td><code>categoryColors</code></td><td>chart</td><td>Color per category for charts with one series, e.g. <code>{ "Equities": "ci-blau" }</code>; see <a href="#ci-colors">CI colors</a>.</td></tr>
+  <tr><td><code>seriesColors</code></td><td>chart</td><td>Color per series name (color name or <code>RRGGBB</code>), e.g. <code>{ "Benchmark": "ci-gray" }</code>; see <a href="#ci-colors">CI colors</a>.</td></tr>
+  <tr><td><code>categoryColors</code></td><td>chart</td><td>Color per category for charts with one series, e.g. <code>{ "Equities": "ci-blue" }</code>; see <a href="#ci-colors">CI colors</a>.</td></tr>
   <tr><td><code>mode</code></td><td>slide</td><td><code>remove</code> (default), <code>hide</code>, <code>repeat</code> or <code>move</code>; see <a href="#slide">Slide</a>.</td></tr>
   <tr><td><code>target</code></td><td>text</td><td><code>shape</code> (default) or <code>notes</code>: replace placeholders in the speaker notes of the slide.</td></tr>
   <tr><td><code>rows</code></td><td>text</td><td><code>first</code> (default: first row) or <code>paragraphs</code>: each paragraph with a column placeholder is repeated per result row (list).</td></tr>
@@ -859,7 +862,7 @@ SELECT label, value_month, value_ytd
   <tr><td><code>dynamicColumns</code></td><td>table</td><td><code>true</code>: add or remove columns according to the result, header row from the column names.</td></tr>
   <tr><td><code>mergeColumns</code></td><td>table</td><td>Columns in which equal values below each other are merged into one cell, e.g. <code>["asset_class"]</code>.</td></tr>
   <tr><td><code>footerRows</code></td><td>table</td><td>Last rows of the template that stay at the bottom as footer rows (e.g. total); <code>{column}</code> in them is the column sum.</td></tr>
-  <tr><td><code>rowsPerSlide</code></td><td>table</td><td>At most this many rows per slide; further rows on copies of the slide (following slides) with <code>{seite}</code>/<code>{seiten}</code>. In the UI: <em>Rows per slide</em>.</td></tr>
+  <tr><td><code>rowsPerSlide</code></td><td>table</td><td>At most this many rows per slide; further rows on copies of the slide (following slides) with <code>{page}</code>/<code>{pages}</code>. In the UI: <em>Rows per slide</em>.</td></tr>
   <tr><td><code>axis</code></td><td>chart</td><td>Value axis: <code>scale</code> (<code>template</code>, <code>fixed</code>, <code>auto</code>, <code>data</code>), <code>min</code>, <code>max</code>, <code>majorUnit</code>, <code>format</code>, with <code>data</code> also <code>padding</code>, <code>paddingOf</code>, <code>includeZero</code> (see <a href="#skalierung">Value axis scaling</a>); missing values stay as in the template.</td></tr>
   <tr><td><code>dataLabels</code></td><td>chart</td><td>Data labels: <code>value</code>, <code>percent</code>, <code>category</code> (category and value) or <code>none</code>; without it as in the template.</td></tr>
   <tr><td><code>numberFormat</code></td><td>chart</td><td>Number format of the values and labels in Excel format, e.g. <code>#,##0.0</code> or <code>0.0 %</code>.</td></tr>
@@ -867,14 +870,14 @@ SELECT label, value_month, value_ytd
 </table></div>
 
 <h3 id="text">Text</h3>
-<p>Replaces placeholders in a text box, in all cells of a table or in the title and axis titles of a chart. A placeholder is <code>{name}</code> or, with a format, <code>{name:format}</code>, e.g. <code>{stichtag:d. MMMM yyyy}</code> → “31. Oktober 2026”. After <code>|</code> follows the text for empty values: <code>{rendite_pa:0.00%|-}</code> writes “-” when the value is missing. This also applies to column formats of tables (<code>"duration:0.00|-"</code>).</p>
+<p>Replaces placeholders in a text box, in all cells of a table or in the title and axis titles of a chart. A placeholder is <code>{name}</code> or, with a format, <code>{name:format}</code>, e.g. <code>{asOfDate:d. MMMM yyyy}</code> → “31. Oktober 2026”. After <code>|</code> follows the text for empty values: <code>{rendite_pa:0.00%|-}</code> writes “-” when the value is missing. This also applies to column formats of tables (<code>"duration:0.00|-"</code>).</p>
 <ul>
   <li><strong>Where values come from:</strong> first a column of the <em>first result row</em> (case-insensitive), otherwise a run parameter. If both exist, the column wins.</li>
   <li><strong>Without a query:</strong> omit <code>source</code> and <code>query</code>; only run parameters are available then.</li>
-  <li><strong>Several rows as a list:</strong> with <code>"rows": "paragraphs"</code>, each paragraph containing a placeholder with a query column is repeated per result row – with the template's bullets and indentation. Other paragraphs (e.g. a heading with <code>{stichtag}</code>) stay once. Without rows, the paragraphs are dropped.</li>
+  <li><strong>Several rows as a list:</strong> with <code>"rows": "paragraphs"</code>, each paragraph containing a placeholder with a query column is repeated per result row – with the template's bullets and indentation. Other paragraphs (e.g. a heading with <code>{asOfDate}</code>) stay once. Without rows, the paragraphs are dropped.</li>
   <li><strong>Line breaks:</strong> if a value contains line breaks, they become line breaks in the text.</li>
   <li><strong>Links:</strong> <code>"links": { "fund_name": "factsheet_url" }</code> links the inserted value to the address from the column of the same row.</li>
-  <li><strong>Rules:</strong> <code>rules</code> as for tables color the whole text box based on the first row, e.g. <code>"perf &lt; 0: color=ci-rot"</code>; <code>fill</code> colors the shape.</li>
+  <li><strong>Rules:</strong> <code>rules</code> as for tables color the whole text box based on the first row, e.g. <code>"perf &lt; 0: color=ci-red"</code>; <code>fill</code> colors the shape.</li>
   <li><strong>Speaker notes:</strong> with <code>"target": "notes"</code>, the binding replaces the placeholders in the notes of the slide(s) the shape is on instead of in the shape itself – e.g. talking points with current figures.</li>
   <li><strong>SmartArt:</strong> placeholders in SmartArt graphics are replaced as well – in the data model and in the stored drawing, so the change stays visible even when PowerPoint rearranges the graphic.</li>
   <li><strong>Formatting:</strong> the value takes over the formatting of the text run in which the placeholder starts. Placeholders that PowerPoint has internally split into several runs are recognised as well.</li>
@@ -882,12 +885,12 @@ SELECT label, value_month, value_ytd
   <li>A placeholder without a value stays visible and produces a warning.</li>
 </ul>
 <pre class="code"><code>{
-  "shape": "txt_fondsname",
+  "shape": "txt_fund_name",
   "type": "text",
-  "source": "fondsdaten",
+  "source": "funddata",
   "query": "SELECT fund_name, currency FROM fund WHERE fund_id = :fundId"
 }</code></pre>
-<p>Text in the template: <code>{fund_name} ({currency})</code> → result: “Global Equity Fonds (EUR)”.</p>
+<p>Text in the template: <code>{fund_name} ({currency})</code> → result: “Global Equity Fund (EUR)”.</p>
 
 <h3 id="table">Table</h3>
 <p>Writes the query result row by row into a table.</p>
@@ -897,17 +900,17 @@ SELECT label, value_month, value_ytd
   <li><strong>More result rows</strong> than data rows in the template: the last data row is copied including its formatting. <strong>Fewer:</strong> surplus rows are removed. Both produce a warning because the layout should be checked. The height of the table frame is adjusted.</li>
   <li>A different number of columns produces a warning; surplus columns are not written, missing cells stay empty.</li>
   <li>At least one data row must exist below the header rows as a formatting template.</li>
-  <li><strong>Footer rows:</strong> <code>"footerRows": 1</code> keeps the last template row (e.g. “Total”) below the data. Placeholders in it: <code>{column}</code> is the column sum over all rows, <code>{count}</code> the number of rows, plus the run parameters; formats like <code>{value_month:#,##0.00 %}</code> apply.</li>
+  <li><strong>Footer rows:</strong> <code>"footerRows": 1</code> keeps the last template row (e.g. “Total”) below the data. Placeholders in it: <code>{column}</code> is the column sum over all rows, <code>{count}</code> the number of rows (formerly <code>{anzahl}</code>, still accepted), plus the run parameters; formats like <code>{value_month:#,##0.00 %}</code> apply.</li>
   <li><strong>Columns from the result:</strong> <code>"dynamicColumns": true</code> creates as many columns as the result has (copy of the last column, the total width stays) and writes the column names into the (last) header row – useful for funds or months as columns.</li>
   <li><strong>Merging cells:</strong> <code>"mergeColumns": ["asset_class"]</code> merges equal values below each other into one cell (groups as in Excel).</li>
   <li><strong>Whole rows by a column that is not shown:</strong> a rule with <code>row</code> may test any column of the query result, even one that is not in the table, e.g. <code>"ebene = 0: bold, row"</code> for main and sub rows.</li>
-  <li><strong>Following slides:</strong> <code>"rowsPerSlide": 28</code> writes at most 28 rows onto the slide; further rows go onto copies of the slide directly after it (header and footer rows of the table and all other shapes are copied too). The query runs once. On each of these slides the parameters <code>{seite}</code> (page) and <code>{seiten}</code> (pages) are available, e.g. for the title “Transactions ({seite}/{seiten})” (title as a text binding without query). The template table should have as many data rows as <code>rowsPerSlide</code>; a different row count gives no warning here.</li>
+  <li><strong>Following slides:</strong> <code>"rowsPerSlide": 28</code> writes at most 28 rows onto the slide; further rows go onto copies of the slide directly after it (header and footer rows of the table and all other shapes are copied too). The query runs once. On each of these slides the parameters <code>{page}</code> and <code>{pages}</code> are available (the former names <code>{seite}</code>/<code>{seiten}</code> still work), e.g. for the title “Transactions ({page}/{pages})” (title as a text binding without query). The template table should have as many data rows as <code>rowsPerSlide</code>; a different row count gives no warning here.</li>
 </ul>
 <pre class="code"><code>{
-  "shape": "tbl_kennzahlen",
+  "shape": "tbl_key_figures",
   "type": "table",
-  "source": "fondsdaten",
-  "query": "SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :stichtag ORDER BY sort_order",
+  "source": "funddata",
+  "query": "SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY sort_order",
   "columns": ["label", "value_month:#,##0.00 %", "value_ytd:#,##0.00 %"],
   "headerRows": 1,
   "rules": ["value_month &lt; 0: color=C00000", "value_ytd &lt; 0: color=C00000"]
@@ -918,12 +921,12 @@ SELECT label, value_month, value_ytd
 <ul>
   <li><strong>Column:</strong> a column of the query result that is shown in the table. Its cell is formatted.</li>
   <li><strong>Comparison:</strong> <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>=</code>, <code>!=</code> (also <code>&lt;&gt;</code>). Numbers are compared as numbers (<code>0,05</code> or <code>0.05</code>), everything else as text ignoring case; text may be quoted with <code>'…'</code>. The value from the database is compared, not the formatted text (so <code>0.05</code> for 5 % with a percent format). Empty values never match.</li>
-  <li><strong>Formats:</strong> <code>color=RRGGBB</code> (font colour), <code>fill=RRGGBB</code> (cell background), <code>bold</code>, <code>italic</code>, <code>row</code> (whole row instead of only the cell). If several rules match, the later one wins for colours. Instead of <code>RRGGBB</code>, a color name from <a href="#ci-colors"><code>farben.json</code></a> works too, e.g. <code>color=ci-rot</code>.</li>
+  <li><strong>Formats:</strong> <code>color=RRGGBB</code> (font colour), <code>fill=RRGGBB</code> (cell background), <code>bold</code>, <code>italic</code>, <code>row</code> (whole row instead of only the cell). If several rules match, the later one wins for colours. Instead of <code>RRGGBB</code>, a color name from <a href="#ci-colors"><code>colors.json</code></a> works too, e.g. <code>color=ci-red</code>.</li>
 </ul>
 <pre class="code"><code>"rules": [
   "value_month &lt; 0: color=C00000",
-  "risk_class = 'Hoch': fill=FFC7CE, color=9C0006, bold",
-  "risk_class = 'Mittel': fill=FFEB9C"
+  "risk_class = 'High': fill=FFC7CE, color=9C0006, bold",
+  "risk_class = 'Medium': fill=FFEB9C"
 ]</code></pre>
 
 <h3 id="chart">Chart</h3>
@@ -945,8 +948,8 @@ SELECT label, value_month, value_ytd
 <pre class="code"><code>{
   "shape": "chart_performance",
   "type": "chart",
-  "source": "fondsdaten",
-  "query": "SELECT nav_date, nav, benchmark FROM fund_performance WHERE fund_id = :fundId AND nav_date &lt;= :stichtag ORDER BY nav_date",
+  "source": "funddata",
+  "query": "SELECT nav_date, nav, benchmark FROM fund_performance WHERE fund_id = :fundId AND nav_date &lt;= :asOfDate ORDER BY nav_date",
   "mapping": { "category": "nav_date", "series": ["nav", "benchmark"] },
   "axis": { "scale": "data", "format": "0" }
 }</code></pre>
@@ -971,10 +974,10 @@ SELECT label, value_month, value_ytd
 
 <p><strong>Long form:</strong> if the query returns one row per category and series (e.g. month, fund, value), use <code>seriesColumn</code> and <code>valueColumn</code> instead of <code>series</code>. The series are then created from the data, in the order of their first occurrence, and are named after the values in <code>seriesColumn</code>. The template needs only one series as a formatting template; missing series are added, surplus ones removed without a warning. A missing combination of category and series leaves a gap; a duplicate one makes the binding fail.</p>
 <pre class="code"><code>{
-  "shape": "chart_vergleich",
+  "shape": "chart_comparison",
   "type": "chart",
-  "source": "fondsdaten",
-  "query": "SELECT nav_date, fund_id, nav FROM fund_performance WHERE nav_date &lt;= :stichtag ORDER BY nav_date, fund_id",
+  "source": "funddata",
+  "query": "SELECT nav_date, fund_id, nav FROM fund_performance WHERE nav_date &lt;= :asOfDate ORDER BY nav_date, fund_id",
   "mapping": { "category": "nav_date", "seriesColumn": "fund_id", "valueColumn": "nav" }
 }</code></pre>
 
@@ -983,7 +986,7 @@ SELECT label, value_month, value_ytd
 <pre class="code"><code>WITH beitrag AS (
   SELECT asset_class AS kategorie, SUM(contribution) AS betrag
   FROM fund_contribution
-  WHERE fund_id = :fundId AND as_of = :stichtag
+  WHERE fund_id = :fundId AND as_of = :asOfDate
   GROUP BY asset_class
 ), schritte AS (
   SELECT kategorie, betrag,
@@ -1004,16 +1007,16 @@ ORDER BY reihenfolge</code></pre>
 <pre class="code"><code>"mapping": { "category": "kategorie", "series": ["basis", "zuwachs", "rueckgang"] }</code></pre>
 <p>The formula for <code>basis</code> assumes that the running total does not fall below zero; if the waterfall crosses the zero line, drop the base series or choose a different chart. <code>LEAST</code>, <code>GREATEST</code> and window functions (<code>OVER</code>) exist in PostgreSQL, Oracle, H2 and MariaDB/MySQL; on SQL Server write <code>CASE WHEN … THEN … ELSE … END</code> instead.</p>
 <h4 id="ci-colors">CI colors</h4>
-<p>So that charts show the corporate design colors even when series come from the data, there is the file <code>farben.json</code> next to <code>datasources.json</code> (in the workspace of the user interface, or next to the file given with <code>-d</code>). It applies to all presentations and can be edited on the <a href="#ui-colors">Colors</a> page:</p>
-<!--@file farben.json-->
+<p>So that charts show the corporate design colors even when series come from the data, there is the file <code>colors.json</code> next to <code>datasources.json</code> (in the workspace of the user interface, or next to the file given with <code>-d</code>). It applies to all presentations and can be edited on the <a href="#ui-colors">Colors</a> page:</p>
+<!--@file colors.json-->
 <ul>
-  <li><code>colors</code>: named colors as <code>RRGGBB</code>. The names (letters, digits, <code>-</code>, <code>_</code>) can be used anywhere instead of a color value, also in <a href="#rules">formatting rules</a> (<code>color=ci-rot</code>).</li>
-  <li><code>palette</code>: colors for series added during the run, by their position in the chart (the third series gets the third color). Without a palette, all <code>colors</code> apply in their order; without <code>farben.json</code>, PowerPoint uses the accent colors of the template's theme.</li>
+  <li><code>colors</code>: named colors as <code>RRGGBB</code>. The names (letters, digits, <code>-</code>, <code>_</code>) can be used anywhere instead of a color value, also in <a href="#rules">formatting rules</a> (<code>color=ci-red</code>).</li>
+  <li><code>palette</code>: colors for series added during the run, by their position in the chart (the third series gets the third color). Without a palette, all <code>colors</code> apply in their order; without <code>colors.json</code>, PowerPoint uses the accent colors of the template's theme.</li>
   <li><code>series</code>: fixed color per series name, in every chart and every presentation; e.g. the benchmark always stays grey, and in the <a href="#chart">long form</a> the same fund has the same color everywhere. Also applies to series already colored in the template.</li>
   <li><code>categories</code>: fixed color per category for charts with one series (pie, doughnut, bar), e.g. per asset or risk class, regardless of order and number.</li>
 </ul>
-<p><strong>Per presentation</strong>, the settings under <code>colors</code> of the presentation (<a href="#presentation-colors">Colors</a> tab) add to or override <code>farben.json</code>: named colors and fixed colors per series or category are merged (for the same name the presentation wins), an own palette replaces the central one. Precedence is thus: binding, then presentation, then <code>farben.json</code>.</p>
-<p>Per chart binding, <code>seriesColors</code> and <code>categoryColors</code> add to or override the settings from <code>farben.json</code>, e.g. <code>"seriesColors": { "F001": "ci-blau", "Benchmark": "8C8C8C" }</code>. Series and category names are compared case-insensitively. Series without an entry keep the formatting of the template. For line, scatter and radar charts the line (and marker) is colored, otherwise the fill; line width and dash style stay. The run report says how many series and data points were colored. An unknown color name makes the binding fail; <code>validate</code> and <em>Check</em> report it beforehand.</p>
+<p><strong>Per presentation</strong>, the settings under <code>colors</code> of the presentation (<a href="#presentation-colors">Colors</a> tab) add to or override <code>colors.json</code>: named colors and fixed colors per series or category are merged (for the same name the presentation wins), an own palette replaces the central one. Precedence is thus: binding, then presentation, then <code>colors.json</code>.</p>
+<p>Per chart binding, <code>seriesColors</code> and <code>categoryColors</code> add to or override the settings from <code>colors.json</code>, e.g. <code>"seriesColors": { "F001": "ci-blue", "Benchmark": "8C8C8C" }</code>. Series and category names are compared case-insensitively. Series without an entry keep the formatting of the template. For line, scatter and radar charts the line (and marker) is colored, otherwise the fill; line width and dash style stay. The run report says how many series and data points were colored. An unknown color name makes the binding fail; <code>validate</code> and <em>Check</em> report it beforehand.</p>
 
 <h3 id="slide">Slide (remove, hide, repeat, move)</h3>
 <p>A <code>slide</code> binding decides about the slide the shape is on (for several shapes with the same name, about all those slides). <code>mode</code> defines what happens:</p>
@@ -1023,36 +1026,36 @@ ORDER BY reihenfolge</code></pre>
   <li><code>repeat</code>: one slide per result row, one after the other – e.g. one slide per fund or region. The first row applies to the slide itself, each further row creates a copy (with charts, tables, images and notes); without rows the slide is removed. On each copy, the columns of its row are available to the other bindings on this slide as placeholders <code>{column}</code> and query parameters <code>:column</code> (name as in the query or in lower case); run parameters with the same name take precedence. The report lists such bindings once per copy.</li>
   <li><code>move</code>: the first value is the slide's new position (1 = first slide), e.g. to bring a slide forward depending on the fund. Moving happens after removing.</li>
 </ul>
-<pre class="code"><code>{ "shape": "chart_risiko", "type": "slide", "mode": "repeat", "source": "risiko",
-  "query": "SELECT DISTINCT fund_id FROM risk_allocation WHERE as_of = :stichtag ORDER BY fund_id" },
-{ "shape": "chart_risiko", "type": "chart", "source": "risiko",
-  "query": "SELECT risk_class, share FROM risk_allocation WHERE fund_id = :fund_id AND as_of = :stichtag",
+<pre class="code"><code>{ "shape": "chart_risk", "type": "slide", "mode": "repeat", "source": "risk",
+  "query": "SELECT DISTINCT fund_id FROM risk_allocation WHERE as_of = :asOfDate ORDER BY fund_id" },
+{ "shape": "chart_risk", "type": "chart", "source": "risk",
+  "query": "SELECT risk_class, share FROM risk_allocation WHERE fund_id = :fund_id AND as_of = :asOfDate",
   "mapping": { "category": "risk_class", "series": ["share"] } }</code></pre>
 <p>With <code>repeat</code>, <code>validate</code> checks unknown <code>:parameters</code> in queries only during the run, because the row columns are only known then.</p>
 <p><strong>Appending slides:</strong> <code>append</code> in the presentation appends slides from other files at the end, e.g. a centrally maintained disclaimer. The layout is looked up by name in the template's slide master, otherwise the first layout is used. In the user interface: <em>Presentations</em> page, <em>General</em> tab, <em>Append slides</em>.</p>
 <p>Example for <code>remove</code>:</p>
 <pre class="code"><code>{
-  "shape": "chart_risiko",
+  "shape": "chart_risk",
   "type": "slide",
-  "source": "risiko",
-  "query": "SELECT COUNT(*) FROM risk_allocation WHERE fund_id = :fundId AND as_of = :stichtag"
+  "source": "risk",
+  "query": "SELECT COUNT(*) FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate"
 }</code></pre>
 <p>Typically a shape that is on the slide anyway (here the chart, which also has its own <code>chart</code> binding), or a dedicated invisible marker shape.</p>
 
-<p><strong>Slide master, layouts and notes:</strong> if the shape name exists on no slide, the app also searches the slide master, the layouts and the notes pages. This way, e.g. a text box “Stand {stichtag}” in the master is filled once for all slides, or a source note in the notes. A shape on a slide always takes precedence.</p>
+<p><strong>Slide master, layouts and notes:</strong> if the shape name exists on no slide, the app also searches the slide master, the layouts and the notes pages. This way, e.g. a text box “Stand {asOfDate}” in the master is filled once for all slides, or a source note in the notes. A shape on a slide always takes precedence.</p>
 
 <h3 id="shape-binding">Shape</h3>
 <p>A <code>shape</code> binding changes a shape (rectangle, circle, arrow, text box, group) based on the first result row or the run parameters – without touching its text:</p>
 <ul>
-  <li><strong>Rules</strong> (<code>rules</code>) as for tables, plus <code>line=RRGGBB</code> (outline) and <code>hidden</code> (hide), e.g. a traffic light: <code>"status = 'rot': fill=ci-rot"</code>, <code>"status = 'grün': fill=ci-gruen"</code>.</li>
+  <li><strong>Rules</strong> (<code>rules</code>) as for tables, plus <code>line=RRGGBB</code> (outline) and <code>hidden</code> (hide), e.g. a traffic light: <code>"status = 'red': fill=ci-red"</code>, <code>"status = 'green': fill=ci-green"</code>.</li>
   <li><strong>Size</strong> (<code>size</code>): width (left stays) or height (bottom stays) in proportion to the value; the template shows the full size at <code>max</code> (default 1). This creates progress bars or simple bar graphics.</li>
   <li><strong>Link</strong> (<code>link</code>): column with an address opened by clicking the shape.</li>
 </ul>
-<pre class="code"><code>{ "shape": "balken_quote", "type": "shape", "source": "fondsdaten",
+<pre class="code"><code>{ "shape": "bar_ratio", "type": "shape", "source": "funddata",
   "query": "SELECT quote, status, factsheet_url FROM fund_status WHERE fund_id = :fundId",
   "size": { "column": "quote", "max": 1 }, "link": "factsheet_url",
-  "rules": ["status = 'rot': fill=ci-rot", "status = 'grün': fill=ci-gruen"] }</code></pre>
-<p>For all types, <code>altText</code> sets the shape's alternative text (screen readers, accessibility), e.g. <code>"Risk classes {fund_name} as of {stichtag}"</code>.</p>
+  "rules": ["status = 'red': fill=ci-red", "status = 'green': fill=ci-green"] }</code></pre>
+<p>For all types, <code>altText</code> sets the shape's alternative text (screen readers, accessibility), e.g. <code>"Risk classes {fund_name} as of {asOfDate}"</code>.</p>
 
 <h3 id="image">Image</h3>
 <p>Replaces an image of the template, e.g. the fund’s logo or an externally created graphic. The first value of the first result row is either</p>
@@ -1064,7 +1067,7 @@ ORDER BY reihenfolge</code></pre>
 <pre class="code"><code>{
   "shape": "img_logo",
   "type": "image",
-  "source": "fondsdaten",
+  "source": "funddata",
   "query": "SELECT 'logos/' || fund_id || '.png' FROM fund WHERE fund_id = :fundId"
 }</code></pre>
 
@@ -1099,7 +1102,7 @@ ORDER BY reihenfolge</code></pre>
   <tr><td><code>yyyyMM</code></td><td>2026-10-31</td><td>202610</td></tr>
 </table></div>
 <p>Number formats follow Java’s <code>DecimalFormat</code> (<code>#</code> optional digit, <code>0</code> required digit, <code>,</code> grouping, <code>.</code> decimal separator, <code>%</code> multiplies by 100); the output uses German separators. Date formats follow <code>DateTimeFormatter</code> with German month names.</p>
-<p id="locale"><strong>Locale:</strong> the presentation field <code>locale</code> (e.g. <code>"locale": "en-GB"</code>, <code>de-AT</code>, <code>de-CH</code>) changes decimal and grouping separators, month names and yes/no for all bindings of that presentation. German-speaking countries write dates as <code>31.10.2026</code>, others in the country's usual format (en-GB: <code>31 Oct 2026</code>, <code>1,234.50</code>, <code>Yes</code>/<code>No</code>). Without it, <code>de-DE</code> applies. File names and run parameters are not affected.</p>
+<p id="locale"><strong>Locale:</strong> the presentation field <code>locale</code> (e.g. <code>"locale": "en-GB"</code>, <code>de-AT</code>, <code>de-CH</code>) changes decimal and grouping separators, month names and yes/no for all bindings and the document properties of that presentation. German-speaking countries write dates as <code>31.10.2026</code>, others in the country's usual format (en-GB: <code>31 Oct 2026</code>, <code>1,234.50</code>, <code>Yes</code>/<code>No</code>). Without it, <code>de-DE</code> applies. File names and run parameters are not affected.</p>
 
 <!-- ================================================================== -->
 <h2 id="run">A run in detail</h2>
@@ -1126,7 +1129,7 @@ ORDER BY reihenfolge</code></pre>
   <li><code>--param</code>: run parameter as <code>name=value</code>, once per parameter.</li>
   <li><code>--output-dir</code>: target directory; default is the configuration’s directory.</li>
   <li><code>--json</code>: print the report as JSON to standard output, e.g. for further processing.</li>
-  <li><code>--excel</code>: also save the report as an Excel file <code>&lt;output&gt;.protokoll.xlsx</code> next to the output.</li>
+  <li><code>--excel</code>: also save the report as an Excel file <code>&lt;output&gt;.report.xlsx</code> next to the output.</li>
   <li id="pdf"><code>--pdf</code>: also save the presentation as a PDF <code>&lt;output&gt;.pdf</code>, in a series run one per value. This uses <strong>LibreOffice</strong> (free; PowerPoint is not needed). The app looks for it in <code>C:\Program Files\LibreOffice</code> and on the <code>PATH</code>; another location is given in the environment variable <code>PPT_UPDATER_SOFFICE</code> (path to <code>soffice.exe</code>). If the PDF fails, the presentation is kept, the message goes to the error output and the exit code is at least 1. Removed slides (<a href="#slide"><code>slide</code></a>) are missing from the PDF as well.</li>
   <li><code>--series</code>: <a href="#series">series run</a> with the configured values; the series parameter is not given. One line per value with status and file is printed; the exit code is the worst of the series.</li>
   <li><code>--series-values</code>: series run with your own values instead of the configured ones, e.g. <code>--series-values F001,F002</code>.</li>
@@ -1136,22 +1139,22 @@ ORDER BY reihenfolge</code></pre>
   <li><code>--lang</code>: language of output, messages, help and run report: <code>de</code> or <code>en</code>. Without it, the environment variable <code>PPT_UPDATER_LANG</code> applies, otherwise the system language (German if Windows is set to German, otherwise English). Works for all commands, e.g. <code>ppt-updater --lang en run …</code> or <code>ppt-updater run --lang en …</code>. For scheduled runs, set it explicitly so that the log and report do not depend on the language settings of the service account.</li>
 </ul>
 <p>Invalid input is rejected before the run:</p>
-<pre class="command"><code>ppt-updater run -c monatsreport.json -p stichtag=31.13.2026</code></pre>
+<pre class="command"><code>ppt-updater run -c monthly-report.json -p asOfDate=31.13.2026</code></pre>
 <!--@snippet run-invalid-->
 
 <h3 id="cmd-validate">validate – check a configuration</h3>
 <p>Checks the configuration, the data sources and whether every bound shape exists in the template. Without <code>--queries</code> it does not run any queries. Under <em>Notes</em> it lists findings that do not prevent a run, e.g. columns of a binding that the <a href="#query-library">library query</a> does not describe in <code>@column</code>.</p>
 <!--@snippet help-validate-->
-<pre class="command"><code>ppt-updater validate -c monatsreport.json</code></pre>
+<pre class="command"><code>ppt-updater validate -c monthly-report.json</code></pre>
 <!--@snippet validate-->
 <p><code>--queries</code> additionally performs a <strong>dry run</strong>: all queries and bindings run as with <code>run</code>, but neither presentation nor report is written. The run parameters are given with <code>--param</code>. The exit code is the same as for a real run (0, 1 or 2; 3 if no run is possible).</p>
-<pre class="command"><code>ppt-updater validate -c monatsreport.json --queries -p stichtag=31.10.2026 -p fundId=F001</code></pre>
+<pre class="command"><code>ppt-updater validate -c monthly-report.json --queries -p asOfDate=31.10.2026 -p fundId=F001</code></pre>
 <!--@snippet validate-queries-->
 
 <h3 id="cmd-shapes">shapes – list the shapes of a template</h3>
 <p>Lists all named shapes with slide and kind, for Excel and Word templates the targets with their location (<a href="#excel-ziele">Excel</a>, <a href="#word-ziele">Word</a>). With <code>--config</code>, the last column shows how a shape is bound (<code>-</code> = not bound). With <code>--template</code>, a template without configuration is enough.</p>
 <!--@snippet help-shapes-->
-<pre class="command"><code>ppt-updater shapes -c monatsreport.json</code></pre>
+<pre class="command"><code>ppt-updater shapes -c monthly-report.json</code></pre>
 <!--@snippet shapes-->
 
 <h3 id="cmd-test-connection">test-connection – check connections</h3>
@@ -1161,29 +1164,29 @@ ORDER BY reihenfolge</code></pre>
 <!--@snippet test-connection-->
 
 <h3 id="cmd-library">library – show and check the query library</h3>
-<p>Shows the <a href="#query-library">query library</a> without opening a database. All subcommands need the data source file with <code>--datasources</code>; the libraries are next to it (<code>bibliotheken.json</code> or the folder <code>bibliothek</code>). Titles and descriptions appear in the selected language (<code>--lang</code>).</p>
+<p>Shows the <a href="#query-library">query library</a> without opening a database. All subcommands need the data source file with <code>--datasources</code>; the libraries are next to it (<code>libraries.json</code> or the folder <code>library</code>). Titles and descriptions appear in the selected language (<code>--lang</code>).</p>
 <!--@snippet help-library-->
 <div class="table-wrap"><table>
   <tr><th>Subcommand</th><th>Meaning</th></tr>
   <tr><td><code>list</code></td><td>All queries with title and parameters. <code>--tag</code> shows only queries with this tag, <code>--search</code> only those whose ID, title, description or tags contain the text.</td></tr>
   <tr><td><code>show &lt;query&gt;</code></td><td>One query with description, file, data source, parameters, columns and SQL.</td></tr>
   <tr><td><code>check</code></td><td>Checks all files: errors in the header or SQL, unknown data sources (<code>@source</code>); notes for missing translations and for queries shadowed by one with the same ID in an earlier library. Exit code 0 without findings, 1 with notes, 3 with errors – suitable as a check before changes to a central library are released.</td></tr>
-  <tr><td><code>usages &lt;query&gt;</code></td><td>Which presentations (bindings, checks, series run) use the query; useful before changing or deleting it. Searches the folder <code>praesentationen</code> next to the data source file or the folder given with <code>--presentations</code>.</td></tr>
+  <tr><td><code>usages &lt;query&gt;</code></td><td>Which presentations (bindings, checks, series run) use the query; useful before changing or deleting it. Searches the folder <code>presentations</code> next to the data source file or the folder given with <code>--presentations</code>.</td></tr>
 </table></div>
 <pre class="command"><code>ppt-updater library list -d datasources.json</code></pre>
 <!--@snippet library-list-->
-<pre class="command"><code>ppt-updater library show -d datasources.json fonds/kennzahlen</code></pre>
+<pre class="command"><code>ppt-updater library show -d datasources.json funds/key-figures</code></pre>
 <!--@snippet library-show-->
 <pre class="command"><code>ppt-updater library check -d datasources.json</code></pre>
 <!--@snippet library-check-->
 
 <h3 id="cmd-password">password – store passwords</h3>
 <p>Manages the data source passwords in the Windows Credential Manager (see <a href="#passwords">passwords</a>). The password is never displayed.</p>
-<pre class="code"><code>ppt-updater password set fondsdaten              # hidden input, twice
-ppt-updater password set fondsdaten --user report_reader
-echo %PASSWORD% | ppt-updater password set fondsdaten --stdin   # for scripts
-ppt-updater password status fondsdaten risiko    # stored / not stored
-ppt-updater password delete fondsdaten</code></pre>
+<pre class="code"><code>ppt-updater password set funddata              # hidden input, twice
+ppt-updater password set funddata --user report_reader
+echo %PASSWORD% | ppt-updater password set funddata --stdin   # for scripts
+ppt-updater password status funddata risiko    # stored / not stored
+ppt-updater password delete funddata</code></pre>
 <p>The entries belong to the Windows user running the command. For scheduled runs under a service account, store them under that account. On systems without a credential store (e.g. Linux) the command says so and refers to <code>passwordEnv</code>.</p>
 
 <h3 id="exit-codes">Exit codes</h3>
@@ -1199,7 +1202,7 @@ ppt-updater password delete fondsdaten</code></pre>
 
 <!-- ================================================================== -->
 <h2 id="report">Run report</h2>
-<p>Every run writes a file <code>&lt;output&gt;.protokoll.json</code> next to the output. It makes every figure traceable to its query.</p>
+<p>Every run writes a file <code>&lt;output&gt;.report.json</code> next to the output. It makes every figure traceable to its query.</p>
 <div class="table-wrap"><table>
   <tr><th>Status</th><th>Meaning</th></tr>
   <tr><td><span class="status ok">OK</span> (<code>OK</code>)</td><td>Filled without issues.</td></tr>
@@ -1208,7 +1211,7 @@ ppt-updater password delete fondsdaten</code></pre>
   <tr><td><span class="status skip">Skipped</span> (<code>SKIPPED</code>)</td><td>Maintained manually, intentionally not filled.</td></tr>
 </table></div>
 <p><strong>Excel export:</strong> <em>Excel report</em> in the user interface or <code>run --excel</code> produces the same report as an Excel file: header data at the top (status, start, duration, parameters, output, template with checksum), below one row per binding with coloured status, slides, data source, rows, duration, messages and query – with filters and a frozen header row, for sharing and archiving.</p>
-<p><strong>Origin of every value:</strong> for text bindings, the report lists under <code>origins</code> every inserted value with its origin, e.g. <code>{fund_name} = Global Equity Fonds ← Column FUND_NAME, row 1</code> or <code>← Parameter stichtag</code>. Every binding with a query gets a checksum of the query result under <code>dataSha256</code>: identical data gives the same checksum, so it can be shown later which data state a presentation was created from. Both also appear in the detail view of a report row in the user interface and in the Excel report. The results of the <a href="#checks">checks</a> are under <code>checks</code>. If the query comes from the <a href="#query-library">query library</a>, <code>libraryQuery</code> names the query (<code>library:id</code>) and <code>querySha256</code> holds a checksum of its SQL text; this documents which version of a shared query ran.</p>
+<p><strong>Origin of every value:</strong> for text bindings, the report lists under <code>origins</code> every inserted value with its origin, e.g. <code>{fund_name} = Global Equity Fund ← Column FUND_NAME, row 1</code> or <code>← Parameter asOfDate</code>. Every binding with a query gets a checksum of the query result under <code>dataSha256</code>: identical data gives the same checksum, so it can be shown later which data state a presentation was created from. Both also appear in the detail view of a report row in the user interface and in the Excel report. The results of the <a href="#checks">checks</a> are under <code>checks</code>. If the query comes from the <a href="#query-library">query library</a>, <code>libraryQuery</code> names the query (<code>library:id</code>) and <code>querySha256</code> holds a checksum of its SQL text; this documents which version of a shared query ran.</p>
 <p><strong>Who and where:</strong> <code>user</code> names the signed-in user who started the run (on Windows including the domain, e.g. <code>COMPANY\jdoe</code>), <code>host</code> the computer. Both also appear in the run view, the history and the Excel report. The user name is personal data: keep and delete reports like the generated presentations. For scheduled runs this is the account the task runs under.</p>
 <p>The overall status is the worst status of all bindings and checks. Contents of the report from the quick start:</p>
 <!--@snippet report-json-->
@@ -1219,7 +1222,7 @@ ppt-updater password delete fondsdaten</code></pre>
   <tr><th>Message</th><th>Meaning, cause and solution</th></tr>
   <tr><td>Shape '…' not found in the template</td><td>Shape not found. Check the name in the Selection Pane; if only the case differs, the app suggests the correct name. <code>shapes</code> lists all names.</td></tr>
   <tr><td>Environment variable … with the password for data source '…' is not set</td><td>The password environment variable is not set. Set it before starting (see <a href="#datasources">data sources</a>).</td></tr>
-  <tr><td>No JDBC driver found for this URL</td><td>No JDBC driver for this URL. Check <code>jdbcUrl</code>; PostgreSQL, Oracle, SQL Server, MariaDB/MySQL and H2 are included. Put other drivers into the folder <code>treiber</code> next to <code>datasources.json</code>.</td></tr>
+  <tr><td>No JDBC driver found for this URL</td><td>No JDBC driver for this URL. Check <code>jdbcUrl</code>; PostgreSQL, Oracle, SQL Server, MariaDB/MySQL and H2 are included. Put other drivers into the folder <code>drivers</code> next to <code>datasources.json</code>.</td></tr>
   <tr><td>Rule '…': column '…' is not shown in the table</td><td>A <a href="#rules">formatting rule</a> refers to a column that is not in <code>columns</code>.</td></tr>
   <tr><td>Category '…' and series '…' occur more than once</td><td>Long form of a chart: the query returns the same combination twice; aggregate it in the query (e.g. <code>GROUP BY</code>).</td></tr>
   <tr><td>PDF not created: LibreOffice not found</td><td>Install LibreOffice or give the path to <code>soffice.exe</code> in <code>PPT_UPDATER_SOFFICE</code>.</td></tr>
@@ -1283,21 +1286,21 @@ ppt-updater password delete fondsdaten</code></pre>
 <h3 id="scheduler">Scheduled runs</h3>
 <p>With the <a href="#cli">command line</a>, presentations can be created on a schedule, e.g. with the Windows Task Scheduler on the first of every month at 6 am:</p>
 <pre class="code"><code>schtasks /Create /TN "PPT Updater Monatsreport" /SC MONTHLY /D 1 /ST 06:00 ^
-  /TR "\"%LOCALAPPDATA%\PPT Updater\ppt-updater.exe\" run -c \"S:\Berichte\praesentationen\monatsreport-fonds.json\" -d \"S:\Berichte\datasources.json\" -p stichtag=monatsende(-1) -p fundId=F001 --excel --log-file \"S:\Berichte\ppt-updater.log\""</code></pre>
-<p>With <code>stichtag=monatsende(-1)</code> every run computes the last day of the previous month itself (see <a href="#parameters">relative dates</a>); the report shows the resolved value, e.g. <code>monatsende(-1) = 31.10.2026</code>. <code>--log-file</code> appends the log of each run with date and time to the file. Before setting up the task, <a href="#cmd-test-connection"><code>test-connection</code></a> checks the connections and <a href="#cmd-validate"><code>validate --queries</code></a> the whole run, without writing anything.</p>
+  /TR "\"%LOCALAPPDATA%\PPT Updater\ppt-updater.exe\" run -c \"S:\Berichte\presentations\monthly-report.json\" -d \"S:\Berichte\datasources.json\" -p asOfDate=endOfMonth(-1) -p fundId=F001 --excel --log-file \"S:\Berichte\ppt-updater.log\""</code></pre>
+<p>With <code>asOfDate=endOfMonth(-1)</code> every run computes the last day of the previous month itself (see <a href="#parameters">relative dates</a>); the report shows the resolved value, e.g. <code>endOfMonth(-1) = 31.10.2026</code>. <code>--log-file</code> appends the log of each run with date and time to the file. Before setting up the task, <a href="#cmd-test-connection"><code>test-connection</code></a> checks the connections and <a href="#cmd-validate"><code>validate --queries</code></a> the whole run, without writing anything.</p>
 <p>The <a href="#exit-codes">exit code</a> shows the result (0 OK, 1 warnings, 2 binding errors, 3 no run); the Task Scheduler shows it as “Last Run Result”. Store passwords for scheduled runs under the account the task runs as.</p>
 <p id="on-failure"><strong>Notification on failure:</strong> the app does not send messages itself. A small script that the Task Scheduler starts instead of <code>ppt-updater.exe</code> evaluates the exit code and, for example, leaves a note in the team folder that everyone sees. Instead of the file, any other command can be used there, such as an entry in the event log (<code>eventcreate</code>, needs administrator rights the first time) or a script for the notification channel common in your organisation:</p>
 <pre class="code"><code>@echo off
-rem monatsreport.bat – started by the Task Scheduler
+rem monthly-report.bat – started by the Task Scheduler
 set LOG=S:\Berichte\ppt-updater.log
-"%LOCALAPPDATA%\PPT Updater\ppt-updater.exe" run -c "S:\Berichte\praesentationen\monatsreport-fonds.json" ^
-  -d "S:\Berichte\datasources.json" -p stichtag=monatsende(-1) -p fundId=F001 --log-file "%LOG%"
+"%LOCALAPPDATA%\PPT Updater\ppt-updater.exe" run -c "S:\Berichte\presentations\monthly-report.json" ^
+  -d "S:\Berichte\datasources.json" -p asOfDate=endOfMonth(-1) -p fundId=F001 --log-file "%LOG%"
 set RC=%ERRORLEVEL%
 rem 0 = OK, 1 = warnings: nothing to do (write "LSS 1" to report warnings too)
 if %RC% LSS 2 exit /b %RC%
 echo %DATE% %TIME% Monthly report failed, exit code %RC%, details in %LOG%&gt;&gt; "S:\Berichte\FAILED.txt"
 exit /b %RC%</code></pre>
-<p>The script passes the exit code on, so the Task Scheduler still shows it as “Last Run Result”. In the task, enter <code>/TR "S:\Berichte\monatsreport.bat"</code>. Avoid parentheses in messages inside <code>if (…)</code> blocks; that is why the script above exits early with <code>exit /b</code> on success and the message sits outside a block.</p>
+<p>The script passes the exit code on, so the Task Scheduler still shows it as “Last Run Result”. In the task, enter <code>/TR "S:\Berichte\monthly-report.bat"</code>. Avoid parentheses in messages inside <code>if (…)</code> blocks; that is why the script above exits early with <code>exit /b</code> on success and the message sits outside a block.</p>
 
 <!-- ================================================================== -->
 <h2 id="administration">Administration</h2>
@@ -1312,24 +1315,24 @@ exit /b %RC%</code></pre>
 <h3>Database access</h3>
 <p>Create a separate account with <strong>read-only privileges</strong> on the required tables or views for each data source, e.g. on PostgreSQL:</p>
 <pre class="code"><code>CREATE ROLE ppt_leser LOGIN PASSWORD '…';
-GRANT CONNECT ON DATABASE fonds TO ppt_leser;
+GRANT CONNECT ON DATABASE fund TO ppt_leser;
 GRANT USAGE ON SCHEMA reporting TO ppt_leser;
 GRANT SELECT ON ALL TABLES IN SCHEMA reporting TO ppt_leser;
 ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
 <p>On Oracle accordingly <code>CREATE USER …; GRANT CREATE SESSION …; GRANT SELECT ON … TO …</code>, on SQL Server the role <code>db_datareader</code>. Views for the reports decouple the presentations from changes to the data model.</p>
 <h3>Workspace and permissions</h3>
 <ul>
-  <li>The workspace (<code>datasources.json</code>, <code>praesentationen/</code>, <code>vorlagen/</code>, <code>ausgabe/</code>) can be on a network drive; whoever sets up presentations needs write access, whoever only creates them needs write access to <code>ausgabe/</code>.</li>
+  <li>The workspace (<code>datasources.json</code>, <code>presentations/</code>, <code>templates/</code>, <code>output/</code>) can be on a network drive; whoever sets up presentations needs write access, whoever only creates them needs write access to <code>output/</code>.</li>
   <li>Passwords are stored per Windows user in the Credential Manager; for scheduled runs under a service account, run <code>ppt-updater password set &lt;id&gt;</code> once under that account.</li>
-  <li>Additional JDBC drivers (e.g. DB2 or <a href="#duckdb">DuckDB</a>) go as JAR files into the folder <code>treiber</code> next to <code>datasources.json</code>.</li>
-  <li>Maintain CI colors centrally in <code>farben.json</code> next to <code>datasources.json</code> (see <a href="#ci-colors">CI colors</a>); the demo creates an example.</li>
-  <li><strong>Shared query library:</strong> register a central <a href="#query-library">query library</a> on a network drive in <code>bibliotheken.json</code> (<a href="#ui-library">Library</a> page, <em>Manage Libraries</em>), with <code>"readOnly": true</code> for everyone who only uses it. Only those who maintain queries get write access to the folder. Before releasing a change, <a href="#cmd-library"><code>library check</code></a> checks all files and <code>library usages</code> shows the affected presentations. Every run records the reference and checksum of the query used.</li>
+  <li>Additional JDBC drivers (e.g. DB2 or <a href="#duckdb">DuckDB</a>) go as JAR files into the folder <code>drivers</code> next to <code>datasources.json</code>.</li>
+  <li>Maintain CI colors centrally in <code>colors.json</code> next to <code>datasources.json</code> (see <a href="#ci-colors">CI colors</a>); the demo creates an example.</li>
+  <li><strong>Shared query library:</strong> register a central <a href="#query-library">query library</a> on a network drive in <code>libraries.json</code> (<a href="#ui-library">Library</a> page, <em>Manage Libraries</em>), with <code>"readOnly": true</code> for everyone who only uses it. Only those who maintain queries get write access to the folder. Before releasing a change, <a href="#cmd-library"><code>library check</code></a> checks all files and <code>library usages</code> shows the affected presentations. Every run records the reference and checksum of the query used.</li>
   <li>Configuration and SQL files are text: they can be kept in version control (e.g. Git), compared and approved under the four-eyes principle.</li>
 </ul>
 <h3 id="licenses">Third-party licenses and SBOM</h3>
 <ul>
-  <li>PPT Updater itself is open source under the Apache License 2.0. The license text and notices are in the folder <code>lizenzen</code> as <code>PPT-Updater-LICENSE.txt</code> and <code>PPT-Updater-NOTICE.txt</code>, and in the JAR files as <code>META-INF/LICENSE</code> and <code>META-INF/NOTICE</code>. Bundled libraries keep their own licenses; the Oracle JDBC driver is under the <em>Oracle Free Use Terms and Conditions</em> (free to use and redistribute, but not open source).</li>
-  <li>The folder <code>lizenzen</code> in the program directory contains <code>THIRD-PARTY-LICENSES.html</code> (all bundled libraries with version and license) and <code>ppt-updater-sbom.cdx.json</code>, a software bill of materials (SBOM) in CycloneDX format for vulnerability and license management tools. The user interface shows the same list under <em>File → Info</em>. <code>NOTICE.txt</code> combines the NOTICE files of all libraries (required by the Apache License 2.0); the subfolder <code>bibliotheken</code> contains the original license and NOTICE files of each library. The same files are in the JAR files under <code>META-INF/third-party</code>. The license texts of the built-in Java runtime are in the folder <code>legal</code> under <code>runtime</code>.</li>
+  <li>PPT Updater itself is open source under the Apache License 2.0. The license text and notices are in the folder <code>licenses</code> as <code>PPT-Updater-LICENSE.txt</code> and <code>PPT-Updater-NOTICE.txt</code>, and in the JAR files as <code>META-INF/LICENSE</code> and <code>META-INF/NOTICE</code>. Bundled libraries keep their own licenses; the Oracle JDBC driver is under the <em>Oracle Free Use Terms and Conditions</em> (free to use and redistribute, but not open source).</li>
+  <li>The folder <code>licenses</code> in the program directory contains <code>THIRD-PARTY-LICENSES.html</code> (all bundled libraries with version and license) and <code>ppt-updater-sbom.cdx.json</code>, a software bill of materials (SBOM) in CycloneDX format for vulnerability and license management tools. The user interface shows the same list under <em>File → Info</em>. <code>NOTICE.txt</code> combines the NOTICE files of all libraries (required by the Apache License 2.0); the subfolder <code>bibliotheken</code> contains the original license and NOTICE files of each library. The same files are in the JAR files under <code>META-INF/third-party</code>. The license texts of the built-in Java runtime are in the folder <code>legal</code> under <code>runtime</code>.</li>
   <li>Before release, every version is checked with OWASP Dependency-Check against the National Vulnerability Database (NVD). Known vulnerabilities with CVSS 7 or higher block the release; findings accepted on purpose are listed with a reason in <code>config/dependency-check/suppressions.xml</code> in the source code. The build also fails as soon as a library has a license that has not been approved.</li>
 </ul>
 
@@ -1353,7 +1356,7 @@ ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
   <li>Charts: colors per data point (<code>categories</code>) only for charts with one series; gradients and patterns of the template are replaced by a solid color for colored series.</li>
   <li>Images: the PNG preview of SVG images only shows what Batik can render (e.g. no web fonts).</li>
   <li>PDF via LibreOffice: details of the rendering (fonts, effects) may differ from PowerPoint.</li>
-  <li>English: keywords of relative dates (<code>monatsende</code> …), folder and file names (<code>ausgabe</code>, <code>.protokoll.json</code>) and log messages stay German.</li>
+  <li>Log messages are German, regardless of the user interface language.</li>
   <li>Tables: when rows are added, the last data row is copied. A totals row at the end of the table would be copied as well.</li>
   <li>Tested with templates generated by the app itself and with templates created in PowerPoint (2010, Mac) containing text, images, master and layouts. Charts and tables from current PowerPoint versions have not yet been checked with real files.</li>
   <li>Excel and Word templates: the preview in the user interface is simplified (page breaks estimated). Excel: charts write their data into the cells below the references of the template (these are overwritten); pivot tables and formulas in other workbooks are not adjusted.</li>
@@ -1375,25 +1378,25 @@ ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
   <li><strong>Demo shows every feature:</strong> 14 slides with all chart types (doughnut, bar, combo with secondary axis, multi-level categories, area, bubble, radar, stock, scatter), tables with merged cells, totals row, continuation slides and columns from the data, slides per share class with logo and link, CSV and fixed values as data sources, appendix.</li>
   <li><strong>Missing query file</strong> is reported by the check also in presentations with repeated slides (<code>repeat</code>), not only during the run.</li>
   <li><strong>Robustness and security:</strong> stricter read-only check, checked JDBC URLs, row limit <code>maxRows</code>, time limit for establishing connections, cancellable runs.</li>
-  <li><strong>Operation:</strong> relative reporting dates (<code>monatsende(-1)</code>), number parameter type, <code>validate --queries</code>, <code>test-connection</code>, <code>--log-file</code>, <code>--lang</code>.</li>
+  <li><strong>Operation:</strong> relative reporting dates (<code>endOfMonth(-1)</code>), number parameter type, <code>validate --queries</code>, <code>test-connection</code>, <code>--log-file</code>, <code>--lang</code>.</li>
   <li><strong>Test Query</strong> with unsaved changes to the data sources.</li>
   <li><strong>Charts with an external workbook</strong> (e.g. on SharePoint) get an embedded workbook with the new values; before, the run failed with several such charts.</li>
   <li><strong>Slide copies</strong> (following slides, slide per row) keep line breaks and fields; slide numbers are also correct in the PDF.</li>
-  <li><strong>Output name</strong> with a format, e.g. <code>{stichtag:yyyyMM}</code>, is no longer rejected by the check.</li>
+  <li><strong>Output name</strong> with a format, e.g. <code>{asOfDate:yyyyMM}</code>, is no longer rejected by the check.</li>
   <li><strong>Queries in parallel</strong> over several connections per data source (<code>maxConnections</code>, default 4); identical queries only once.</li>
   <li><strong>Columns in the binding editor as a list</strong> with format presets, example value and order instead of free text.</li>
-  <li><strong>Relative H2 paths</strong> (<code>jdbc:h2:file:./datenbank/fonds</code>) are relative to <code>datasources.json</code>; workspaces with a database can thus be copied.</li>
+  <li><strong>Relative H2 paths</strong> (<code>jdbc:h2:file:./datenbank/fund</code>) are relative to <code>datasources.json</code>; workspaces with a database can thus be copied.</li>
   <li><strong>Open presentation</strong> and open folder use PowerPoint and Explorer on Windows instead of the browser.</li>
   <li><strong>Building the Windows program yourself</strong> with <code>bauen-windows.bat</code> or <code>packageWindows</code>; portable ZIP also locally (<code>packagePortable</code>).</li>
-  <li><strong>Default values for run parameters</strong> (<code>defaults</code>, in the editor next to the parameter), also relative like <code>monatsende(-1)</code>.</li>
+  <li><strong>Default values for run parameters</strong> (<code>defaults</code>, in the editor next to the parameter), also relative like <code>endOfMonth(-1)</code>.</li>
   <li><strong>Text for empty values</strong> in formats: <code>{value:0.00%|-}</code>.</li>
-  <li><strong>Following slides for long tables</strong> (<code>rowsPerSlide</code>, <em>Rows per slide</em>) with <code>{seite}</code>/<code>{seiten}</code>.</li>
-  <li><strong>CI colors per presentation</strong> (<code>colors</code>, <em>Colors</em> tab), adding to or overriding <code>farben.json</code>.</li>
+  <li><strong>Following slides for long tables</strong> (<code>rowsPerSlide</code>, <em>Rows per slide</em>) with <code>{page}</code>/<code>{pages}</code>.</li>
+  <li><strong>CI colors per presentation</strong> (<code>colors</code>, <em>Colors</em> tab), adding to or overriding <code>colors.json</code>.</li>
   <li><strong>Slides:</strong> repeat per data row (<code>repeat</code>), hide (<code>hide</code>), move (<code>move</code>), append slides from other files (<code>append</code>), placeholders in speaker notes (<code>target: notes</code>).</li>
   <li><strong>Texts, shapes, tables:</strong> list per row, links and line breaks from data, rules for texts, new type <code>shape</code> (traffic light, hide, progress bar, link), alternative text, tables with footer rows, columns from the result and merged cells.</li>
   <li><strong>Document and output:</strong> document properties with placeholders, mark as final, password protection (<code>protection</code>, <code>--password-env</code>), design templates (<code>.potx</code>), placeholders in SmartArt.</li>
   <li><strong>Charts and images:</strong> value axis, data labels and number format, bubble, stock and surface charts, multi-level categories; images as TIFF, SVG, EMF and WMF, image as a shape fill, old images are removed from the file.</li>
-  <li><strong>CI colors</strong> (<code>farben.json</code>): palette for new chart series, fixed colors per series and category, color names in formatting rules; own <em>Colors</em> page for editing.</li>
+  <li><strong>CI colors</strong> (<code>colors.json</code>): palette for new chart series, fixed colors per series and category, color names in formatting rules; own <em>Colors</em> page for editing.</li>
   <li><strong>Appearance:</strong> app icon and documentation in the PowerPoint look of the user interface (title bar, sidebar like the File view, the app’s colors, light and dark).</li>
   <li><strong>Features:</strong> PDF export, formatting rules for tables, removing slides (<code>slide</code>), images (<code>image</code>), charts with added series and long form, locale, placeholders in table cells, chart titles, master and notes, drivers for SQL Server and MariaDB/MySQL.</li>
   <li><strong>Traceability:</strong> checks, origin of every value and data checksum in the report, queries in <code>.sql</code> files.</li>
@@ -1425,8 +1428,8 @@ ALTER ROLE ppt_leser SET default_transaction_read_only = on;</code></pre>
 ./gradlew :ppt-updater-ui:shadowJar      # user interface as JAR
 ./gradlew :ppt-updater-ui:run            # start the user interface
 ./gradlew :ppt-updater-core:exampleTemplate   # regenerate the example template
-./gradlew :ppt-updater-core:exampleWorkbook   # regenerate the demo Excel workbook (beispiel-risiko.xlsx)
-./gradlew :ppt-updater-core:exampleDatabase   # regenerate the demo data (beispiel-datenbank.sql, jahresrenditen.csv)
+./gradlew :ppt-updater-core:exampleWorkbook   # regenerate the demo Excel workbook (sample-risk.xlsx)
+./gradlew :ppt-updater-core:exampleDatabase   # regenerate the demo data (sample-database.sql, sample-annual-returns.csv)
 ./gradlew docs                           # regenerate this documentation
 ./gradlew :ppt-updater-ui:packageApp     # program folder with bundled Java
 ./gradlew :ppt-updater-ui:jlinkRuntime   # only the slim Java runtime (build/jlink/runtime)

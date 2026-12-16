@@ -7,7 +7,7 @@ import com.pptupdater.core.config.ParameterType;
  *
  * @param name         Name wie im SQL ({@code :name})
  * @param type         Typ des Werts
- * @param defaultValue Standardwert in der Eingabesyntax des Typs (z. B. {@code monatsende(-1)}); {@code null} = keiner
+ * @param defaultValue Standardwert in der Eingabesyntax des Typs (z. B. {@code endOfMonth(-1)}); {@code null} = keiner
  * @param description  Beschreibung auf Deutsch und Englisch
  */
 public record LibraryParameter(String name, ParameterType type, String defaultValue, LocalizedText description) {

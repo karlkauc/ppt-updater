@@ -28,14 +28,14 @@ import org.testfx.util.WaitForAsyncUtils;
 class PresentationsViewTest {
 
     private static final Path EXAMPLES = Path.of(System.getProperty("examples.dir", "../examples"));
-    /** Bindings und Folien der Demo-Präsentation (examples/monatsreport.json, Vorlage mit 19 Folien). */
+    /** Bindings und Folien der Demo-Präsentation (examples/monthly-report.json, Vorlage mit 19 Folien). */
     private static final int DEMO_BINDINGS = demoBindings();
     private static final String FIRST_SLIDE = "Folie 1 von 19";
     private static final String RESULT_FIRST_SLIDE = "Folie 1 von 26";
 
     private static int demoBindings() {
         try {
-            return new com.pptupdater.core.config.ConfigLoader().loadPresentation(EXAMPLES.resolve("monatsreport.json"))
+            return new com.pptupdater.core.config.ConfigLoader().loadPresentation(EXAMPLES.resolve("monthly-report.json"))
                     .config().bindings().size();
         } catch (com.pptupdater.core.config.ConfigException e) {
             throw new IllegalStateException(e);
@@ -124,19 +124,19 @@ class PresentationsViewTest {
 
     @Test
     void showsDemoPresentationWithBindingsAndShapes() throws Exception {
-        assertThat(robot.lookup("#editorTitle").queryAs(Label.class).getText()).isEqualTo("Monatsreport Fonds");
+        assertThat(robot.lookup("#editorTitle").queryAs(Label.class).getText()).isEqualTo("Fund Monthly Report");
         assertThat(robot.lookup("#pres-output").queryAs(TextField.class).getText())
-                .isEqualTo("Monatsreport_{fundId}_{stichtag}.pptx");
+                .isEqualTo("MonthlyReport_{fundId}_{asOfDate}.pptx");
         assertThat(robot.lookup("#pres-template").queryAs(Label.class).getText())
-                .isEqualTo("Monatsreport_Template.pptx");
+                .isEqualTo("MonthlyReport_Template.pptx");
         UiTestSupport.screenshot("presentations-general");
 
         tab(1);
-        assertThat(bindings().getItems()).extracting(b -> b.shape).startsWith("txt_stichtag", "txt_fondsname",
-                "txt_fusszeile", "tbl_kennzahlen", "chart_performance", "chart_risiko", "txt_positionen", "ampel_status", "balken_quote",
-                "txt_quote", "txt_kommentar").contains("chart_kurs", "tbl_positionen", "img_logo")
+        assertThat(bindings().getItems()).extracting(b -> b.shape).startsWith("txt_as_of_date", "txt_fund_name",
+                "txt_footer", "tbl_key_figures", "chart_performance", "chart_risk", "txt_positions", "light_status", "bar_ratio",
+                "txt_ratio", "txt_comment").contains("chart_price", "tbl_positions", "img_logo")
                 .hasSize(DEMO_BINDINGS);
-        selectBinding("tbl_kennzahlen");
+        selectBinding("tbl_key_figures");
         assertThat(robot.lookup("#binding-columns").queryAs(ColumnListEditor.class).value())
                 .containsExactly("label", "value_month:#,##0.00 %", "value_ytd:#,##0.00 %");
         assertThat(robot.lookup("#binding-columns-format-1").queryAs(ComboBox.class).getEditor().getText())
@@ -146,7 +146,7 @@ class PresentationsViewTest {
         assertThat(robot.lookup("#binding-category").query().getParent().getParent().isVisible()).isFalse();
 
         tab(2);
-        assertThat(shapes().getItems()).extracting(ShapeInfo::name).contains("txt_hinweis", "chart_risiko");
+        assertThat(shapes().getItems()).extracting(ShapeInfo::name).contains("txt_note", "chart_risk");
         UiTestSupport.screenshot("presentations-shapes");
     }
 
@@ -154,7 +154,7 @@ class PresentationsViewTest {
     void testsQueryWithPreview() throws Exception {
         tab(1);
         selectBinding("chart_performance");
-        set("test-stichtag", "31.10.2026");
+        set("test-asOfDate", "31.10.2026");
         set("test-fundId", "F001");
         fire("testQuery");
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS,
@@ -183,8 +183,8 @@ class PresentationsViewTest {
     @Test
     void columnListWithFormatsExamplesAndOrder() throws Exception {
         tab(1);
-        selectBinding("tbl_kennzahlen");
-        set("test-stichtag", "31.10.2026");
+        selectBinding("tbl_key_figures");
+        set("test-asOfDate", "31.10.2026");
         set("test-fundId", "F001");
         fire("testQuery");
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS,
@@ -209,19 +209,19 @@ class PresentationsViewTest {
         scrollTo(columns, 120);
         UiTestSupport.screenshot("presentations-columns");
         robot.clickOn("#savePresentation");
-        assertThat(workspace.loadPresentation("monatsreport-fonds").config().bindings().get(3).columns())
+        assertThat(workspace.loadPresentation("monthly-report").config().bindings().get(3).columns())
                 .containsExactly("label", "value_ytd:0.0%|-", "value_month:#,##0.00 %");
     }
 
     @Test
     void editsAndSavesBinding() throws Exception {
         tab(1);
-        selectBinding("tbl_kennzahlen");
+        selectBinding("tbl_key_figures");
         set("binding-columns", "label\nvalue_ytd:#,##0.0 %");
         robot.clickOn("#savePresentation");
 
         assertThat(UiTestSupport.toasts(robot)).anyMatch(t -> t.startsWith("Gespeichert. Die Präsentation ist bereit"));
-        var saved = workspace.loadPresentation("monatsreport-fonds").config().bindings().get(3);
+        var saved = workspace.loadPresentation("monthly-report").config().bindings().get(3);
         assertThat(saved.columns()).containsExactly("label", "value_ytd:#,##0.0 %");
         assertThat(saved.headerRows()).isEqualTo(1);
         assertThat(saved.rules()).as("Formatregeln aus dem Beispiel bleiben erhalten")
@@ -231,7 +231,7 @@ class PresentationsViewTest {
     @Test
     void saveKeepsSelectedBindingAndFocusInQuery() throws Exception {
         tab(1);
-        selectBinding("tbl_kennzahlen");
+        selectBinding("tbl_key_figures");
         SqlEditor q = robot.lookup("#binding-query").queryAs(SqlEditor.class);
         robot.interact(q::requestFocus);
         set("binding-query", "SELECT 1 AS eins");
@@ -239,9 +239,9 @@ class PresentationsViewTest {
         robot.clickOn("#savePresentation");
         WaitForAsyncUtils.waitForFxEvents();
 
-        assertThat(workspace.loadPresentation("monatsreport-fonds").config().bindings().get(3).query())
+        assertThat(workspace.loadPresentation("monthly-report").config().bindings().get(3).query())
                 .isEqualTo("SELECT 1 AS eins");
-        assertThat(bindings().getSelectionModel().getSelectedItem().shape).isEqualTo("tbl_kennzahlen");
+        assertThat(bindings().getSelectionModel().getSelectedItem().shape).isEqualTo("tbl_key_figures");
         assertThat(q.getScene().getFocusOwner()).as("Fokus wieder im SQL-Feld").isSameAs(q.area());
         assertThat(q.getCaretPosition()).isEqualTo(7);
     }
@@ -249,21 +249,21 @@ class PresentationsViewTest {
     @Test
     void saveKeepsBindingFilter() throws Exception {
         tab(1);
-        set("bindingFilter", "kennzahlen");
-        selectBinding("tbl_kennzahlen");
+        set("bindingFilter", "key_figures");
+        selectBinding("tbl_key_figures");
         set("binding-columns", "label\nvalue_ytd:#,##0.0 %");
         fire("savePresentation");
         WaitForAsyncUtils.waitForFxEvents();
 
-        assertThat(robot.lookup("#bindingFilter").queryAs(TextField.class).getText()).isEqualTo("kennzahlen");
-        assertThat(bindings().getSelectionModel().getSelectedItem().shape).isEqualTo("tbl_kennzahlen");
+        assertThat(robot.lookup("#bindingFilter").queryAs(TextField.class).getText()).isEqualTo("key_figures");
+        assertThat(bindings().getSelectionModel().getSelectedItem().shape).isEqualTo("tbl_key_figures");
     }
 
     @Test
     void slidePreviewWithDataShowsResultOfDryRun() throws Exception {
         tab(1);
-        selectBinding("tbl_kennzahlen");
-        set("test-stichtag", "31.10.2026");
+        selectBinding("tbl_key_figures");
+        set("test-asOfDate", "31.10.2026");
         set("test-fundId", "F001");
         tab(3);
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS, () -> previewLabel().equals(FIRST_SLIDE));
@@ -273,7 +273,7 @@ class PresentationsViewTest {
         WaitForAsyncUtils.waitFor(60, TimeUnit.SECONDS, () -> info.getText().startsWith("Mit Daten"));
         // Ergebnis hat mehr Folien als die Vorlage (Folgefolie, Folie je Anteilsklasse, Anhang)
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS, () -> previewLabel().equals(RESULT_FIRST_SLIDE));
-        assertThat(info.getText()).isEqualTo("Mit Daten: stichtag = 31.10.2026, fundId = F001 · Warnung");
+        assertThat(info.getText()).isEqualTo("Mit Daten: asOfDate = 31.10.2026, fundId = F001 · Warnung");
         assertThat(java.nio.file.Files.list(workspace.outputDir()).toList()).as("nichts im Ausgabeordner").isEmpty();
         robot.interact(() -> robot.lookup("#previewNext").queryButton().fire());
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS, () -> previewLabel().equals("Folie 2 von 26"));
@@ -288,9 +288,9 @@ class PresentationsViewTest {
         ListView<com.pptupdater.core.workspace.PresentationEntry> list =
                 robot.lookup("#presentationEditorList").queryAs(ListView.class);
         String[][] cases = {
-            {"(Excel)", "Blatt Bericht (1 von 3)", "tbl_kennzahlen", "Tabelle", "Blatt Positionen (2 von 3)",
+            {"(Excel)", "Blatt Report (1 von 3)", "tbl_key_figures", "Tabelle", "Blatt Positions (2 von 3)",
                 "presentations-preview-excel"},
-            {"(Word)", "Seite 1 von 2", "ctl_kommentar", "Text", "Seite 2 von 2", "presentations-preview-word"}};
+            {"(Word)", "Seite 1 von 2", "ctl_comment", "Text", "Seite 2 von 2", "presentations-preview-word"}};
         for (String[] c : cases) {
             robot.interact(() -> list.getSelectionModel().select(list.getItems().stream()
                     .filter(e -> e.displayName().endsWith(c[0])).findFirst().orElseThrow()));
@@ -312,7 +312,7 @@ class PresentationsViewTest {
     void sqlFieldHighlightsAndCtrlEnterTestsWithoutNewLine() throws Exception {
         tab(1);
         selectBinding("chart_performance");
-        set("test-stichtag", "31.10.2026");
+        set("test-asOfDate", "31.10.2026");
         set("test-fundId", "F001");
         SqlEditor q = robot.lookup("#binding-query").queryAs(SqlEditor.class);
         String before = q.getText();
@@ -329,7 +329,7 @@ class PresentationsViewTest {
     void offersColumnsOfTestedQueryAndTablesOfDataSource() throws Exception {
         tab(1);
         selectBinding("chart_performance");
-        set("test-stichtag", "31.10.2026");
+        set("test-asOfDate", "31.10.2026");
         set("test-fundId", "F001");
         // Strg+Enter im Reiter Bindings testet die Abfrage
         robot.push(javafx.scene.input.KeyCode.SHORTCUT, javafx.scene.input.KeyCode.ENTER);
@@ -344,7 +344,7 @@ class PresentationsViewTest {
         assertThat(series.value()).containsExactly("nav_date", "nav", "benchmark");
         robot.interact(() -> robot.lookup("#binding-series-remove-0").queryButton().fire());
         assertThat(series.value()).containsExactly("nav", "benchmark");
-        assertThat(robot.lookup("#binding-series-example-0").queryAs(Label.class).getText()).isEqualTo("= 100,00");
+        assertThat(robot.lookup("#binding-series-example-0").queryAs(Label.class).getText()).isEqualTo("= 100.00");
 
         var browser = robot.lookup("#tableBrowser").queryAs(javafx.scene.control.TitledPane.class);
         robot.interact(() -> browser.setExpanded(true));
@@ -384,7 +384,7 @@ class PresentationsViewTest {
 
         set("binding-query", "SELECT 1 AS eins");
         robot.interact(() -> robot.lookup("#savePresentation").queryButton().fire());
-        Path file = workspace.root().resolve("praesentationen/sql/performance.sql");
+        Path file = workspace.root().resolve("presentations/sql/performance.sql");
         assertThat(file).hasContent("SELECT 1 AS eins");
 
         // erneut bearbeiten und verwerfen: Datei bleibt, Feld zeigt wieder den gespeicherten Stand
@@ -414,7 +414,7 @@ class PresentationsViewTest {
         assertThat(file.getParent().isVisible()).isFalse();
 
         // „Abfrage aus Datei“: die Abfrage wird in eine neue Datei übernommen, Pfad relativ zur Konfiguration
-        Path presentations = workspace.root().resolve("praesentationen");
+        Path presentations = workspace.root().resolve("presentations");
         dialogs.fileAnswers.add(presentations.resolve("sql/perf.sql"));
         robot.interact(fileMode::fire);
         assertThat(fileMode.isSelected()).isTrue();
@@ -427,7 +427,7 @@ class PresentationsViewTest {
         UiTestSupport.screenshot("binding-query-file");
         robot.interact(() -> robot.lookup("#savePresentation").queryButton().fire());
         assertThat(presentations.resolve("sql/perf.sql")).hasContent(inline);
-        var saved = workspace.loadPresentation("monatsreport-fonds").config().bindings().stream()
+        var saved = workspace.loadPresentation("monthly-report").config().bindings().stream()
                 .filter(b -> b.shape().equals("chart_performance")).findFirst().orElseThrow();
         assertThat(saved.queryFile()).isEqualTo("sql/perf.sql");
         assertThat(saved.query()).isNull();
@@ -472,10 +472,10 @@ class PresentationsViewTest {
         assertThat(robot.lookup("#series-info").queryAs(Label.class).getText()).isEqualTo("1 Wert(e): F002");
         robot.interact(() -> robot.lookup("#savePresentation").queryButton().fire());
 
-        Path presentations = workspace.root().resolve("praesentationen");
+        Path presentations = workspace.root().resolve("presentations");
         assertThat(presentations.resolve("sql/pruefung.sql")).hasContent("SELECT 1 AS befund");
         assertThat(presentations.resolve("sql/serie.sql")).hasContent("SELECT fund_id FROM fund WHERE fund_id = 'F002'");
-        var config = workspace.loadPresentation("monatsreport-fonds").config();
+        var config = workspace.loadPresentation("monthly-report").config();
         assertThat(config.checks().getFirst().queryFile()).isEqualTo("sql/pruefung.sql");
         assertThat(config.checks().getFirst().query()).isNull();
         assertThat(config.series().queryFile()).isEqualTo("sql/serie.sql");
@@ -516,7 +516,7 @@ class PresentationsViewTest {
         javafx.scene.control.Dialog<String>[] dialog = new javafx.scene.control.Dialog[1];
         robot.interact(() -> {
             dialog[0] = SqlEditorWindow.create(robot.listTargetWindows().getFirst(), "Abfrage bearbeiten",
-                    "SELECT fund_id\nFROM fund", null, schema, "fondsdaten", new AppSettings(prefs));
+                    "SELECT fund_id\nFROM fund", null, schema, "funddata", new AppSettings(prefs));
             dialog[0].show();
         });
         WaitForAsyncUtils.waitForFxEvents();
@@ -538,20 +538,20 @@ class PresentationsViewTest {
 
     @Test
     void undoAndRedoChangesOutsideTextFields() throws Exception {
-        set("pres-output", "Bericht_{stichtag}.pptx");
+        set("pres-output", "Bericht_{asOfDate}.pptx");
         tab(1);
-        selectBinding("txt_kommentar");
+        selectBinding("txt_comment");
         robot.interact(() -> robot.lookup("#removeBinding").queryButton().fire());
         assertThat(bindings().getItems()).hasSize(DEMO_BINDINGS - 1);
         robot.interact(() -> robot.lookup("#bindingTable").query().requestFocus());
 
         robot.push(javafx.scene.input.KeyCode.SHORTCUT, javafx.scene.input.KeyCode.Z);
         assertThat(bindings().getItems()).hasSize(DEMO_BINDINGS);
-        assertThat(robot.lookup("#pres-output").queryAs(TextField.class).getText()).isEqualTo("Bericht_{stichtag}.pptx");
+        assertThat(robot.lookup("#pres-output").queryAs(TextField.class).getText()).isEqualTo("Bericht_{asOfDate}.pptx");
 
         robot.interact(() -> robot.lookup("#ribbonUndo").queryButton().fire());
         assertThat(robot.lookup("#pres-output").queryAs(TextField.class).getText())
-                .isEqualTo("Monatsreport_{fundId}_{stichtag}.pptx");
+                .isEqualTo("MonthlyReport_{fundId}_{asOfDate}.pptx");
         assertThat(robot.lookup("#savePresentation").queryButton().isDisabled()).as("wie gespeichert").isTrue();
         assertThat(robot.lookup("#ribbonUndo").queryButton().isDisabled()).isTrue();
 
@@ -574,64 +574,64 @@ class PresentationsViewTest {
         tab(1);
         assertThat(robot.lookup("#bindingTable").queryAs(TableView.class).getRowFactory()).isNotNull();
         robot.interact(() -> assertThat(view().moveBinding(10, 0)).isTrue());
-        assertThat(bindings().getItems()).extracting(b -> b.shape).startsWith("txt_kommentar", "txt_stichtag");
+        assertThat(bindings().getItems()).extracting(b -> b.shape).startsWith("txt_comment", "txt_as_of_date");
         assertThat(bindings().getSelectionModel().getSelectedIndex()).isZero();
         robot.interact(() -> robot.lookup("#savePresentation").queryButton().fire());
-        assertThat(workspace.loadPresentation("monatsreport-fonds").config().bindings().getFirst().shape())
-                .isEqualTo("txt_kommentar");
+        assertThat(workspace.loadPresentation("monthly-report").config().bindings().getFirst().shape())
+                .isEqualTo("txt_comment");
 
         dialogs.textAnswers.add("Aus Datei");
-        robot.interact(() -> view().createFrom(java.util.Optional.of(EXAMPLES.resolve("Monatsreport_Template.pptx"))));
+        robot.interact(() -> view().createFrom(java.util.Optional.of(EXAMPLES.resolve("MonthlyReport_Template.pptx"))));
         assertThat(robot.lookup("#editorTitle").queryAs(Label.class).getText()).isEqualTo("Aus Datei");
     }
 
     @Test
     void asksBeforeOverwritingChangesMadeElsewhere() throws Exception {
-        var file = workspace.presentationFile("monatsreport-fonds");
+        var file = workspace.presentationFile("monthly-report");
         java.nio.file.Files.setLastModifiedTime(file, java.nio.file.attribute.FileTime.fromMillis(
                 java.nio.file.Files.getLastModifiedTime(file).toMillis() + 60_000));
-        set("pres-output", "Geaendert_{stichtag}.pptx");
+        set("pres-output", "Geaendert_{asOfDate}.pptx");
 
         dialogs.confirmAnswer = false;
         robot.interact(() -> robot.lookup("#savePresentation").queryButton().fire());
-        assertThat(dialogs.questions).anyMatch(q -> q.startsWith("Die Präsentation „Monatsreport Fonds“ wurde"
+        assertThat(dialogs.questions).anyMatch(q -> q.startsWith("Die Präsentation „Fund Monthly Report“ wurde"
                 + " inzwischen geändert"));
-        assertThat(workspace.loadPresentation("monatsreport-fonds").config().output())
-                .isEqualTo("Monatsreport_{fundId}_{stichtag}.pptx");
+        assertThat(workspace.loadPresentation("monthly-report").config().output())
+                .isEqualTo("MonthlyReport_{fundId}_{asOfDate}.pptx");
         assertThat(robot.lookup("#savePresentation").queryButton().isDisabled()).as("weiter ungespeichert").isFalse();
 
         dialogs.confirmAnswer = true;
         robot.interact(() -> robot.lookup("#savePresentation").queryButton().fire());
-        assertThat(workspace.loadPresentation("monatsreport-fonds").config().output())
-                .isEqualTo("Geaendert_{stichtag}.pptx");
+        assertThat(workspace.loadPresentation("monthly-report").config().output())
+                .isEqualTo("Geaendert_{asOfDate}.pptx");
     }
 
     @Test
     void keepsAndEditsChecks() throws Exception {
         assertThat(robot.lookup("#check-name-0").queryAs(TextField.class).getText())
-                .isEqualTo("Risikoallokation ergibt 100 %");
+                .isEqualTo("Risk allocation adds up to 100 %");
         robot.interact(() -> robot.lookup("#addCheck").queryButton().fire());
         set("check-name-2", "Fondsname vorhanden");
         @SuppressWarnings("unchecked")
         ComboBox<String> src = robot.lookup("#check-source-2").queryAs(ComboBox.class);
-        robot.interact(() -> src.setValue("fondsdaten"));
+        robot.interact(() -> src.setValue("funddata"));
         set("check-query-2", "SELECT fund_id FROM fund WHERE fund_name IS NULL");
         robot.interact(() -> robot.lookup("#check-blocking-2").queryAs(javafx.scene.control.CheckBox.class)
                 .setSelected(true));
         robot.clickOn("#savePresentation");
 
-        var checks = workspace.loadPresentation("monatsreport-fonds").config().checks();
+        var checks = workspace.loadPresentation("monthly-report").config().checks();
         assertThat(checks).extracting(com.pptupdater.core.config.CheckConfig::name).containsExactly(
-                "Risikoallokation ergibt 100 %", "Kennzahlen zum Stichtag vorhanden", "Fondsname vorhanden");
+                "Risk allocation adds up to 100 %", "Key figures available for the reporting date", "Fondsname vorhanden");
         assertThat(checks.get(1).blocking()).isTrue();
         assertThat(checks.get(2)).isEqualTo(new com.pptupdater.core.config.CheckConfig("Fondsname vorhanden",
-                "fondsdaten", "SELECT fund_id FROM fund WHERE fund_name IS NULL", null, true));
+                "funddata", "SELECT fund_id FROM fund WHERE fund_name IS NULL", null, true));
     }
 
     @Test
     void editsRulesAndLongChartMapping() throws Exception {
         tab(1);
-        selectBinding("tbl_kennzahlen");
+        selectBinding("tbl_key_figures");
         assertThat(robot.lookup("#binding-rules").queryAs(javafx.scene.control.TextArea.class).getText())
                 .isEqualTo("value_month < 0: color=C00000\nvalue_ytd < 0: color=C00000");
         set("binding-rules", "value_ytd < 0: fill=FFC7CE, bold");
@@ -641,7 +641,7 @@ class PresentationsViewTest {
         set("binding-valueColumn", "nav");
         robot.clickOn("#savePresentation");
 
-        var saved = workspace.loadPresentation("monatsreport-fonds").config().bindings();
+        var saved = workspace.loadPresentation("monthly-report").config().bindings();
         assertThat(saved.get(3).rules()).containsExactly("value_ytd < 0: fill=FFC7CE, bold");
         assertThat(saved.get(4).mapping()).isEqualTo(new com.pptupdater.core.config.ChartMapping(
                 "nav_date", List.of(), "fund_id", "nav"));
@@ -649,22 +649,22 @@ class PresentationsViewTest {
 
     @Test
     void createsPresentationFromTemplateAndBindsShape() throws Exception {
-        dialogs.fileAnswers.add(EXAMPLES.resolve("Monatsreport_Template.pptx"));
+        dialogs.fileAnswers.add(EXAMPLES.resolve("MonthlyReport_Template.pptx"));
         dialogs.textAnswers.add("Quartalsbericht");
         robot.clickOn("#addPresentation");
 
         assertThat(robot.lookup("#editorTitle").queryAs(Label.class).getText()).isEqualTo("Quartalsbericht");
         assertThat(robot.lookup("#presentationEditorList").queryAs(ListView.class).getItems().size()).isEqualTo(4);
         assertThat(robot.lookup("#pres-output").queryAs(TextField.class).getText())
-                .isEqualTo("Quartalsbericht_{stichtag}.pptx");
+                .isEqualTo("Quartalsbericht_{asOfDate}.pptx");
         assertThat(robot.lookup("#outputPreview").queryAs(Label.class).getText()).startsWith("Beispiel: Quartalsbericht_");
 
         tab(2);
         robot.interact(() -> shapes().getSelectionModel().select(shapes().getItems().stream()
-                .filter(s -> s.name().equals("txt_stichtag")).findFirst().orElseThrow()));
+                .filter(s -> s.name().equals("txt_as_of_date")).findFirst().orElseThrow()));
         robot.clickOn("#bindShape");
         assertThat(bindings().getItems()).singleElement().satisfies(b -> {
-            assertThat(b.shape).isEqualTo("txt_stichtag");
+            assertThat(b.shape).isEqualTo("txt_as_of_date");
             assertThat(b.type).isEqualTo(BindingType.TEXT);
         });
         robot.clickOn("#savePresentation");
@@ -696,43 +696,43 @@ class PresentationsViewTest {
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(robot.lookup("#presentationBannerScroll").queryAs(javafx.scene.control.ScrollPane.class)
                 .getHeight()).isLessThanOrEqualTo(222);
-        assertThat(workspace.loadPresentation("monatsreport-fonds").config().bindings()).hasSize(DEMO_BINDINGS + 1);
+        assertThat(workspace.loadPresentation("monthly-report").config().bindings()).hasSize(DEMO_BINDINGS + 1);
     }
 
     @Test
     void filtersBindingsAndKeepsOrderAndUndo() throws Exception {
         tab(1);
         set("bindingFilter", "chart_r");
-        assertThat(bindings().getItems()).extracting(b -> b.shape).containsExactly("chart_risiko",
-                "chart_risiko_rendite");
+        assertThat(bindings().getItems()).extracting(b -> b.shape).containsExactly("chart_risk",
+                "chart_risk_return");
         assertThat(robot.lookup("#bindingFilterCount").queryAs(Label.class).getText())
                 .isEqualTo("2 von " + DEMO_BINDINGS);
         // Umsortieren nur ohne Filter
-        selectBinding("chart_risiko");
+        selectBinding("chart_risk");
         assertThat(robot.lookup("#moveBindingUp").queryButton().isDisabled()).isTrue();
         assertThat(robot.lookup("#bindingReorderHint").query().isVisible()).isTrue();
 
         // mehrere Wörter: alle müssen vorkommen (Shape, Bibliotheks-Abfrage)
-        set("bindingFilter", "STATUS fonds/");
+        set("bindingFilter", "STATUS funds/");
         assertThat(bindings().getItems()).extracting(b -> b.shape)
-                .containsExactly("ampel_status", "balken_quote", "txt_quote");
+                .containsExactly("light_status", "bar_ratio", "txt_ratio");
         // Foliennummer aus der Spalte „Folie“
         set("bindingFilter", "");
         String slide = (String) bindings().getColumns().getFirst().getCellData(
-                bindings().getItems().stream().filter(b -> b.shape.equals("chart_risiko")).findFirst().orElseThrow());
+                bindings().getItems().stream().filter(b -> b.shape.equals("chart_risk")).findFirst().orElseThrow());
         assertThat(slide).isNotEmpty();
         set("bindingFilter", "folie " + slide.split(", ")[0]);
-        assertThat(bindings().getItems()).extracting(b -> b.shape).contains("chart_risiko");
+        assertThat(bindings().getItems()).extracting(b -> b.shape).contains("chart_risk");
         UiTestSupport.screenshot("presentations-bindings-filter");
 
         // Entfernen und Rückgängig mit gesetztem Filter
-        set("bindingFilter", "risiko/risikoklassen");
-        selectBinding("chart_risiko");
+        set("bindingFilter", "risk/risk-classes");
+        selectBinding("chart_risk");
         robot.interact(() -> robot.lookup("#removeBinding").queryButton().fire());
         assertThat(bindings().getItems()).isEmpty();
         robot.interact(() -> robot.lookup("#ribbonUndo").queryButton().fire());
-        assertThat(bindings().getItems()).extracting(b -> b.shape).containsExactly("chart_risiko");
-        assertThat(bindings().getSelectionModel().getSelectedItem().shape).isEqualTo("chart_risiko");
+        assertThat(bindings().getItems()).extracting(b -> b.shape).containsExactly("chart_risk");
+        assertThat(bindings().getSelectionModel().getSelectedItem().shape).isEqualTo("chart_risk");
 
         // Esc leert den Filter
         robot.interact(() -> robot.lookup("#bindingFilter").query().requestFocus());
@@ -748,7 +748,7 @@ class PresentationsViewTest {
         assertThat(robot.lookup("#bindingFilter").query().isFocused()).isTrue();
 
         // Neues Binding leert den Filter, damit es sichtbar ist
-        set("bindingFilter", "risiko");
+        set("bindingFilter", "risk");
         fire("addBinding");
         assertThat(robot.lookup("#bindingFilter").queryAs(TextField.class).getText()).isEmpty();
         assertThat(bindings().getItems()).hasSize(DEMO_BINDINGS + 1);
@@ -760,16 +760,16 @@ class PresentationsViewTest {
         robot.clickOn("#addParameter");
         set("param-name-2", "region");
         robot.clickOn("#savePresentation");
-        assertThat(workspace.loadPresentation("monatsreport-fonds").config().parameters().keySet())
-                .containsExactly("stichtag", "fundId", "region");
+        assertThat(workspace.loadPresentation("monthly-report").config().parameters().keySet())
+                .containsExactly("asOfDate", "fundId", "region");
 
         tab(1);
-        selectBinding("txt_kommentar");
+        selectBinding("txt_comment");
         robot.clickOn("#moveBindingUp");
         robot.clickOn("#savePresentation");
-        var order = workspace.loadPresentation("monatsreport-fonds").config().bindings().stream()
+        var order = workspace.loadPresentation("monthly-report").config().bindings().stream()
                 .map(b -> b.shape()).toList();
-        assertThat(order.subList(9, 11)).containsExactly("txt_kommentar", "txt_quote");
+        assertThat(order.subList(9, 11)).containsExactly("txt_comment", "txt_ratio");
     }
 
     @Test
@@ -779,7 +779,7 @@ class PresentationsViewTest {
         @SuppressWarnings("unchecked")
         ComboBox<String> parameter = robot.lookup("#series-parameter").queryAs(ComboBox.class);
         assertThat(parameter.getValue()).isEqualTo("fundId");
-        assertThat(parameter.getItems()).containsExactly("stichtag", "fundId");
+        assertThat(parameter.getItems()).containsExactly("asOfDate", "fundId");
         assertThat(robot.lookup("#series-query").queryAs(SqlEditor.class).getText())
                 .isEqualTo("SELECT fund_id FROM fund ORDER BY fund_id");
 
@@ -793,14 +793,14 @@ class PresentationsViewTest {
 
         robot.interact(() -> enabled.setSelected(false));
         robot.clickOn("#savePresentation");
-        assertThat(workspace.loadPresentation("monatsreport-fonds").config().series()).isNull();
+        assertThat(workspace.loadPresentation("monthly-report").config().series()).isNull();
 
         robot.interact(() -> enabled.setSelected(true));
         robot.interact(() -> parameter.setValue("fundId"));
         set("series-values", "F002\nF001");
         robot.clickOn("#savePresentation");
         // nach dem Speichern ohne Serie sind Abfrage und Datenquelle geleert: nur feste Werte, das ist gültig
-        var series = workspace.loadPresentation("monatsreport-fonds").config().series();
+        var series = workspace.loadPresentation("monthly-report").config().series();
         assertThat(series.values()).containsExactly("F002", "F001");
         assertThat(series.query()).isNull();
         assertThat(UiTestSupport.toasts(robot)).anyMatch(t -> t.startsWith("Gespeichert. Die Präsentation ist bereit"));
@@ -819,38 +819,38 @@ class PresentationsViewTest {
         tab(3);
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS, () -> previewLabel().equals(FIRST_SLIDE));
         WaitForAsyncUtils.waitForFxEvents();
-        assertThat(box("txt_fondsname").getStyleClass()).contains("shape-bound");
-        assertThat(box("txt_hinweis").getStyleClass()).contains("shape-unbound");
+        assertThat(box("txt_fund_name").getStyleClass()).contains("shape-bound");
+        assertThat(box("txt_note").getStyleClass()).contains("shape-unbound");
 
-        robot.interact(() -> box("txt_hinweis").getOnMouseClicked().handle(null));
+        robot.interact(() -> box("txt_note").getOnMouseClicked().handle(null));
         assertThat(robot.lookup("#previewShapeInfo").queryAs(Label.class).getText())
-                .isEqualTo("txt_hinweis · Text · nicht gebunden");
+                .isEqualTo("txt_note · Text · nicht gebunden");
         var action = robot.lookup("#previewAction").queryButton();
         assertThat(action.getText()).isEqualTo("Binding anlegen");
         robot.interact(action::fire);
-        assertThat(bindings().getItems()).extracting(b -> b.shape).contains("txt_hinweis");
-        assertThat(bindings().getSelectionModel().getSelectedItem().shape).isEqualTo("txt_hinweis");
+        assertThat(bindings().getItems()).extracting(b -> b.shape).contains("txt_note");
+        assertThat(bindings().getSelectionModel().getSelectedItem().shape).isEqualTo("txt_note");
 
         tab(3);
-        assertThat(box("txt_hinweis").getStyleClass()).contains("shape-bound");
+        assertThat(box("txt_note").getStyleClass()).contains("shape-bound");
         robot.interact(() -> robot.lookup("#previewNext").queryButton().fire());
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS, () -> previewLabel().equals("Folie 2 von 19"));
         WaitForAsyncUtils.waitForFxEvents();
-        assertThat(box("txt_kommentar").getStyleClass()).contains("shape-manual");
-        robot.interact(() -> box("tbl_kennzahlen").getOnMouseClicked().handle(null));
+        assertThat(box("txt_comment").getStyleClass()).contains("shape-manual");
+        robot.interact(() -> box("tbl_key_figures").getOnMouseClicked().handle(null));
         assertThat(robot.lookup("#previewAction").queryButton().getText()).isEqualTo("Binding öffnen");
         UiTestSupport.screenshot("presentations-preview");
     }
 
     @Test
     void renamesShapeInSlidePreviewAndAdjustsBindings() throws Exception {
-        java.nio.file.Path template = workspace.loadPresentation("monatsreport-fonds").templatePath();
+        java.nio.file.Path template = workspace.loadPresentation("monthly-report").templatePath();
         tab(3);
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS, () -> previewLabel().equals(FIRST_SLIDE));
         WaitForAsyncUtils.waitForFxEvents();
 
         // nicht gebunden: nur umbenennen, ohne Rückfrage
-        robot.interact(() -> box("txt_hinweis").getOnMouseClicked().handle(null));
+        robot.interact(() -> box("txt_note").getOnMouseClicked().handle(null));
         var rename = robot.lookup("#previewRename").queryButton();
         assertThat(rename.isVisible()).isTrue();
         dialogs.textAnswers.add("txt_hinweis_neu");
@@ -859,21 +859,21 @@ class PresentationsViewTest {
                 .isPresent());
         assertThat(com.pptupdater.core.pptx.TemplateShapes.read(template))
                 .extracting(com.pptupdater.core.pptx.TemplateShapes.ShapeInfo::name)
-                .contains("txt_hinweis_neu").doesNotContain("txt_hinweis");
+                .contains("txt_hinweis_neu").doesNotContain("txt_note");
         assertThat(robot.lookup("#previewShapeInfo").queryAs(Label.class).getText())
                 .isEqualTo("txt_hinweis_neu · Text · nicht gebunden");
 
         // gebunden: Rückfrage nennt die Präsentation, Binding folgt dem neuen Namen (gespeichert)
-        robot.interact(() -> box("txt_fondsname").getOnMouseClicked().handle(null));
+        robot.interact(() -> box("txt_fund_name").getOnMouseClicked().handle(null));
         dialogs.textAnswers.add("txt_fonds");
         robot.interact(() -> robot.lookup("#previewRename").queryButton().fire());
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS, () -> robot.lookup("#box-txt_fonds").tryQuery().isPresent());
-        assertThat(dialogs.questions).anyMatch(q -> q.startsWith("Shape „txt_fondsname“ umbenennen?")
-                && q.contains("Monatsreport"));
+        assertThat(dialogs.questions).anyMatch(q -> q.startsWith("Shape „txt_fund_name“ umbenennen?")
+                && q.contains("Fund Monthly Report"));
         assertThat(box("txt_fonds").getStyleClass()).contains("shape-bound");
-        assertThat(workspace.loadPresentation("monatsreport-fonds").config().bindings())
+        assertThat(workspace.loadPresentation("monthly-report").config().bindings())
                 .extracting(com.pptupdater.core.config.BindingConfig::shape)
-                .contains("txt_fonds").doesNotContain("txt_fondsname");
+                .contains("txt_fonds").doesNotContain("txt_fund_name");
         assertThat(previewLabel()).isEqualTo(FIRST_SLIDE);
         UiTestSupport.screenshot("presentations-preview-rename");
 
@@ -889,7 +889,7 @@ class PresentationsViewTest {
 
     @Test
     void asksBeforeDiscardingChangesAndDeletes() throws Exception {
-        workspace.duplicatePresentation("monatsreport-fonds", "Zweite");
+        workspace.duplicatePresentation("monthly-report", "Zweite");
         robot.clickOn("#nav-run");
         robot.clickOn("#nav-presentations");
         WaitForAsyncUtils.waitForFxEvents();
@@ -897,11 +897,11 @@ class PresentationsViewTest {
         ListView<Object> list = robot.lookup("#presentationEditorList").queryAs(ListView.class);
         assertThat(list.getItems()).hasSize(4);
 
-        set("pres-name", "Geändert");
+        set("pres-name", "Changed");
         dialogs.saveAnswer = Dialogs.SaveChoice.CANCEL;
         robot.interact(() -> list.getSelectionModel().select(1));
         assertThat(dialogs.questions).last().asString().startsWith("Möchten Sie die Änderungen an „");
-        assertThat(robot.lookup("#pres-name").queryAs(TextField.class).getText()).isEqualTo("Geändert");
+        assertThat(robot.lookup("#pres-name").queryAs(TextField.class).getText()).isEqualTo("Changed");
 
         // „Speichern“: speichert und wechselt
         Object first = list.getSelectionModel().getSelectedItem();
@@ -909,7 +909,7 @@ class PresentationsViewTest {
         robot.interact(() -> list.getSelectionModel().select(1));
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(list.getSelectionModel().getSelectedIndex()).isEqualTo(1);
-        assertThat(workspace.presentations()).anySatisfy(p -> assertThat(p.displayName()).isEqualTo("Geändert"));
+        assertThat(workspace.presentations()).anySatisfy(p -> assertThat(p.displayName()).isEqualTo("Changed"));
         assertThat(first).isNotNull();
 
         dialogs.confirmAnswer = true;

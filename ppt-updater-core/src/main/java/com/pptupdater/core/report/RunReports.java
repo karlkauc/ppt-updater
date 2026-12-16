@@ -15,7 +15,9 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Liest gespeicherte Protokolle ({@code *.protokoll.json}), z. B. für den Verlauf der Läufe. */
+/**
+ * Reads stored run reports ({@code *.report.json}, older ones {@code *.protokoll.json}), e.g. for the run history.
+ */
 public final class RunReports {
 
     private static final Logger LOG = LoggerFactory.getLogger(RunReports.class);
@@ -54,8 +56,7 @@ public final class RunReports {
         }
         List<Stored> result = new ArrayList<>();
         try (Stream<Path> files = Files.list(dir)) {
-            for (Path file : files.filter(f -> f.getFileName().toString().endsWith(PptUpdater.REPORT_SUFFIX))
-                    .toList()) {
+            for (Path file : files.filter(RunReports::isReport).toList()) {
                 try {
                     RunReport report = read(file);
                     if (presentationName == null || presentationName.equals(report.presentation())) {
@@ -68,5 +69,11 @@ public final class RunReports {
         }
         result.sort(Comparator.comparing((Stored s) -> s.report().startedAt()).reversed());
         return result;
+    }
+
+    /** {@code true} for a run report file, also with the former German suffix. */
+    static boolean isReport(Path file) {
+        String name = file.getFileName().toString();
+        return name.endsWith(PptUpdater.REPORT_SUFFIX) || name.endsWith(PptUpdater.LEGACY_REPORT_SUFFIX);
     }
 }

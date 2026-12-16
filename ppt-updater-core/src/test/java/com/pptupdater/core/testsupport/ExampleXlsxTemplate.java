@@ -41,21 +41,21 @@ import org.apache.poi.xssf.usermodel.XSSFTable;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 /**
- * Erzeugt {@code examples/Risikobericht_Template.xlsx}, die Excel-Vorlage der Demo ({@code risikobericht.json}). Sie
- * zeigt alle Ziele einer Arbeitsmappe:
+ * Creates {@code examples/RiskReport_Template.xlsx}, the Excel template of the demo ({@code risk-report.json}). It
+ * shows all targets of a workbook:
  *
  * <ul>
- *   <li>Blatt „Bericht“: Platzhalter in Zellen und Fußzeile (Text-Binding auf das ganze Blatt), benannte
- *       Einzelzelle {@code kz_volatilitaet}, Excel-Tabelle {@code tbl_kennzahlen} mit einer Formel darunter, die mit
- *       der Tabelle wächst, zwei Charts und ein Logo.</li>
- *   <li>Blatt „Positionen“: benannter Bereich {@code positionen} mit Kopfzeile, einer Musterzeile und einer
- *       Summenzeile mit Formeln.</li>
- *   <li>Blatt „Daten“: Zellen, auf die die Charts verweisen (wird beim Lauf überschrieben).</li>
+ *   <li>Sheet "Report": placeholders in cells and footer (text binding on the whole sheet), named single cell
+ *       {@code kf_volatility}, Excel table {@code tbl_key_figures} with a formula below it that grows with the
+ *       table, two charts and a logo.</li>
+ *   <li>Sheet "Positions": named range {@code positions} with a header row, a sample row and a totals row with
+ *       formulas.</li>
+ *   <li>Sheet "Data": cells the charts refer to (overwritten during the run).</li>
  * </ul>
  */
 public final class ExampleXlsxTemplate {
 
-    /** Akzentfarbe der Demo. */
+    /** Accent color of the demo. */
     private static final byte[] ACCENT = {(byte) 0x1F, (byte) 0x3A, (byte) 0x5F};
     private static final byte[] LIGHT = {(byte) 0xE8, (byte) 0xEE, (byte) 0xF4};
 
@@ -63,63 +63,63 @@ public final class ExampleXlsxTemplate {
     }
 
     public static void main(String[] args) throws IOException {
-        Path target = Path.of(args.length > 0 ? args[0] : "examples/Risikobericht_Template.xlsx");
+        Path target = Path.of(args.length > 0 ? args[0] : "examples/RiskReport_Template.xlsx");
         try (XSSFWorkbook workbook = create(); OutputStream out = Files.newOutputStream(target)) {
             workbook.write(out);
         }
-        System.out.println("Excel-Vorlage geschrieben: " + target.toAbsolutePath());
+        System.out.println("Excel template written: " + target.toAbsolutePath());
     }
 
     public static XSSFWorkbook create() throws IOException {
         XSSFWorkbook wb = new XSSFWorkbook();
         Styles s = new Styles(wb);
-        XSSFSheet report = wb.createSheet("Bericht");
-        XSSFSheet positions = wb.createSheet("Positionen");
-        XSSFSheet data = wb.createSheet("Daten");
+        XSSFSheet report = wb.createSheet("Report");
+        XSSFSheet positions = wb.createSheet("Positions");
+        XSSFSheet data = wb.createSheet("Data");
 
-        // --- Bericht -----------------------------------------------------------------------------------------
+        // --- Report ------------------------------------------------------------------------------------------
         report.setColumnWidth(0, 30 * 256);
         report.setColumnWidth(1, 14 * 256);
         report.setColumnWidth(2, 18 * 256);
-        text(report, 0, 0, "Risikobericht {fund_name}", s.title);
-        text(report, 1, 0, "Fonds {fundId} · Stand {stichtag}", s.subtitle);
-        text(report, 3, 0, "Volatilität seit Jahresbeginn", s.label);
+        text(report, 0, 0, "Risk report {fund_name}", s.title);
+        text(report, 1, 0, "Fund {fundId} · as of {asOfDate}", s.subtitle);
+        text(report, 3, 0, "Volatility year to date", s.label);
         XSSFRow kpi = report.createRow(3);
         kpi.createCell(1).setCellValue(0);
         kpi.getCell(1).setCellStyle(s.percentBold);
-        name(wb, "kz_volatilitaet", "Bericht!$B$4");
+        name(wb, "kf_volatility", "Report!$B$4");
 
         XSSFRow header = report.createRow(5);
-        String[] heads = {"Kennzahl", "Monat", "seit Jahresbeginn"};
+        String[] heads = {"Key figure", "Month", "Year to date"};
         for (int c = 0; c < heads.length; c++) {
             header.createCell(c).setCellValue(heads[c]);
         }
         for (int r = 6; r <= 7; r++) {
             XSSFRow row = report.createRow(r);
-            row.createCell(0).setCellValue(r == 6 ? "Wertentwicklung" : "Volatilität");
+            row.createCell(0).setCellValue(r == 6 ? "Performance" : "Volatility");
             row.createCell(1).setCellValue(0);
             row.createCell(2).setCellValue(0);
             row.getCell(1).setCellStyle(s.percent);
             row.getCell(2).setCellStyle(s.percent);
         }
         XSSFTable table = report.createTable(new AreaReference("A6:C8", SpreadsheetVersion.EXCEL2007));
-        table.setName("tbl_kennzahlen");
-        table.setDisplayName("tbl_kennzahlen");
+        table.setName("tbl_key_figures");
+        table.setDisplayName("tbl_key_figures");
         table.getCTTable().addNewTableStyleInfo().setName("TableStyleMedium2");
         table.getCTTable().getTableStyleInfo().setShowRowStripes(true);
         table.updateHeaders();
-        text(report, 9, 0, "Anzahl Kennzahlen", s.note);
+        text(report, 9, 0, "Number of key figures", s.note);
         report.getRow(9).createCell(1).setCellFormula("COUNTA(A7:A8)");
-        report.getOddFooter().setCenter("{fund_name} · Stand {stichtag}");
-        // Druck: Querformat, eine Seite breit (Tabelle, Charts und Logo nebeneinander)
+        report.getOddFooter().setCenter("{fund_name} · as of {asOfDate}");
+        // print: landscape, one page wide (table, charts and logo side by side)
         report.setFitToPage(true);
         report.getPrintSetup().setLandscape(true);
         report.getPrintSetup().setFitWidth((short) 1);
         report.getPrintSetup().setFitHeight((short) 1);
 
-        // --- Positionen --------------------------------------------------------------------------------------
+        // --- Positions ---------------------------------------------------------------------------------------
         int[] widths = {16, 28, 16, 10, 20};
-        String[] posHeads = {"Anlageklasse", "Position", "ISIN", "Gewicht", "Marktwert Mio. EUR"};
+        String[] posHeads = {"Asset class", "Position", "ISIN", "Weight", "Market value EUR m"};
         XSSFRow posHeader = positions.createRow(0);
         for (int c = 0; c < posHeads.length; c++) {
             positions.setColumnWidth(c, widths[c] * 256);
@@ -131,7 +131,7 @@ public final class ExampleXlsxTemplate {
             template.createCell(c).setCellStyle(c == 3 ? s.percentCell : c == 4 ? s.amountCell : s.cell);
         }
         XSSFRow sum = positions.createRow(2);
-        sum.createCell(0).setCellValue("Summe ({anzahl} Positionen)");
+        sum.createCell(0).setCellValue("Total ({count} positions)");
         sum.createCell(1);
         sum.createCell(2);
         sum.createCell(3).setCellFormula("SUM(D2:D2)");
@@ -139,18 +139,18 @@ public final class ExampleXlsxTemplate {
         for (int c = 0; c < posHeads.length; c++) {
             sum.getCell(c).setCellStyle(c == 3 ? s.percentSum : c == 4 ? s.amountSum : s.sum);
         }
-        name(wb, "positionen", "Positionen!$A$1:$E$3");
+        name(wb, "positions", "Positions!$A$1:$E$3");
         positions.createFreezePane(0, 1);
 
-        // --- Daten (Chartdaten, werden beim Lauf überschrieben) ------------------------------------------------
-        String[] dataHeads = {"Datum", "Fonds", "Benchmark", "", "Risikoklasse", "Anteil"};
+        // --- Data (chart data, overwritten during the run) -----------------------------------------------------
+        String[] dataHeads = {"Date", "Fund", "Benchmark", "", "Risk class", "Share"};
         XSSFRow dataHeader = data.createRow(0);
         for (int c = 0; c < dataHeads.length; c++) {
             if (!dataHeads[c].isEmpty()) {
                 dataHeader.createCell(c).setCellValue(dataHeads[c]);
             }
         }
-        String[] classes = {"Niedrig", "Mittel", "Hoch"};
+        String[] classes = {"Low", "Medium", "High"};
         for (int r = 1; r <= 3; r++) {
             XSSFRow row = data.createRow(r);
             row.createCell(0).setCellValue(LocalDate.of(2026, 7 + r, 1));
@@ -181,16 +181,16 @@ public final class ExampleXlsxTemplate {
         for (int c = 1; c <= 2; c++) {
             var series = (XDDFLineChartData.Series) lines.addSeries(dates, XDDFDataSourcesFactory.fromNumericCellRange(data,
                     new CellRangeAddress(1, 3, c, c)));
-            series.setTitle(c == 1 ? "Fonds" : "Benchmark", new CellReference(data.getSheetName(), 0, c, true, true));
+            series.setTitle(c == 1 ? "Fund" : "Benchmark", new CellReference(data.getSheetName(), 0, c, true, true));
             series.setSmooth(false);
             series.setMarkerStyle(org.apache.poi.xddf.usermodel.chart.MarkerStyle.NONE);
             series.setLineProperties(line(c == 1 ? "2E86AB" : "E07A2E"));
         }
         chart.plot(lines);
         chart.getOrAddLegend().setPosition(LegendPosition.BOTTOM);
-        chart.setTitleText("Wertentwicklung (indexiert)");
+        chart.setTitleText("Performance (indexed)");
         chart.setAutoTitleDeleted(false);
-        // c:grouping ist in c:lineChart Pflicht, POI legt es nicht an
+        // c:grouping is mandatory in c:lineChart, POI does not create it
         var group = chart.getCTChart().getPlotArea().getLineChartArray(0);
         if (group.getGrouping() == null) {
             group.addNewGrouping().setVal(org.openxmlformats.schemas.drawingml.x2006.chart.STGrouping.STANDARD);
@@ -209,19 +209,19 @@ public final class ExampleXlsxTemplate {
         bars.setBarGrouping(BarGrouping.CLUSTERED);
         var series = bars.addSeries(XDDFDataSourcesFactory.fromStringCellRange(data, new CellRangeAddress(1, 3, 4, 4)),
                 XDDFDataSourcesFactory.fromNumericCellRange(data, new CellRangeAddress(1, 3, 5, 5)));
-        series.setTitle("Anteil", new CellReference(data.getSheetName(), 0, 5, true, true));
+        series.setTitle("Share", new CellReference(data.getSheetName(), 0, 5, true, true));
         series.setFillProperties(solid("2E86AB"));
         chart.plot(bars);
-        chart.setTitleText("Risikoklassen");
+        chart.setTitleText("Risk classes");
         chart.setAutoTitleDeleted(false);
         var plot = chart.getCTChart().getPlotArea();
         for (var ser : plot.getBarChartArray(0).getSerList()) {
             (ser.isSetInvertIfNegative() ? ser.getInvertIfNegative() : ser.addNewInvertIfNegative()).setVal(false);
         }
-        nameFrame(drawing, "chart_risiko");
+        nameFrame(drawing, "chart_risk");
     }
 
-    /** Volltonfarbe; ohne sie zeichnen manche Programme (z. B. LibreOffice) die Reihe nicht. */
+    /** Solid fill; without it some programs (e.g. LibreOffice) do not draw the series. */
     private static org.apache.poi.xddf.usermodel.XDDFSolidFillProperties solid(String hex) {
         return new org.apache.poi.xddf.usermodel.XDDFSolidFillProperties(
                 org.apache.poi.xddf.usermodel.XDDFColor.from(java.util.HexFormat.of().parseHex(hex)));
@@ -233,7 +233,7 @@ public final class ExampleXlsxTemplate {
         return line;
     }
 
-    /** Name des zuletzt angelegten Grafikrahmens (Auswahlbereich in Excel). */
+    /** Name of the most recently created graphic frame (selection pane in Excel). */
     private static void nameFrame(XSSFDrawing drawing, String name) {
         var shapes = drawing.getShapes();
         for (int i = shapes.size() - 1; i >= 0; i--) {
@@ -274,7 +274,7 @@ public final class ExampleXlsxTemplate {
         n.setRefersToFormula(formula);
     }
 
-    /** Formatvorlagen der Vorlage. */
+    /** Cell styles of the template. */
     private static final class Styles {
         final XSSFCellStyle title;
         final XSSFCellStyle subtitle;

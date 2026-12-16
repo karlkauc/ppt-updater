@@ -293,7 +293,7 @@ final class PresentationModel {
     List<String> customProperties = new ArrayList<>();
     boolean markFinal;
     String passwordEnv;
-    /** Eigene CI-Farben (ergänzen die zentrale farben.json); {@code null} = keine. */
+    /** Eigene CI-Farben (ergänzen die zentrale colors.json); {@code null} = keine. */
     com.pptupdater.core.config.ColorConfig colors;
 
     static PresentationModel of(PresentationConfig c) {

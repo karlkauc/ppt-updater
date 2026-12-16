@@ -91,7 +91,7 @@ public record StyleRule(String column, String op, String value, String color, St
         return new StyleRule(m.group(1), op, value, color, fill, bold, italic, row, line, hidden);
     }
 
-    /** RRGGBB (in Großbuchstaben) oder ein Farbname aus {@code farben.json}, der beim Lauf aufgelöst wird. */
+    /** RRGGBB (in Großbuchstaben) oder ein Farbname aus {@code colors.json}, der beim Lauf aufgelöst wird. */
     private static String color(String arg, String text) {
         if (arg != null && ColorConfig.isName(arg)) {
             return arg.strip();

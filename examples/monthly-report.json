@@ -1,0 +1,424 @@
+{
+  "formatVersion": 1,
+  "name": "Fund Monthly Report",
+  "template": "MonthlyReport_Template.pptx",
+  "output": "MonthlyReport_{fundId}_{asOfDate}.pptx",
+  "locale": "en-US",
+  "parameters": {
+    "asOfDate": "date",
+    "fundId": "string"
+  },
+  "bindings": [
+    {
+      "shape": "txt_as_of_date",
+      "type": "text"
+    },
+    {
+      "shape": "txt_fund_name",
+      "type": "text",
+      "libraryQuery": "funds/master-data"
+    },
+    {
+      "shape": "txt_footer",
+      "type": "text",
+      "libraryQuery": "funds/master-data"
+    },
+    {
+      "shape": "tbl_key_figures",
+      "type": "table",
+      "source": "funddata",
+      "query": "SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY sort_order",
+      "columns": ["label", "value_month:#,##0.00 %", "value_ytd:#,##0.00 %"],
+      "headerRows": 1,
+      "rules": ["value_month < 0: color=C00000", "value_ytd < 0: color=C00000"]
+    },
+    {
+      "shape": "chart_performance",
+      "type": "chart",
+      "source": "funddata",
+      "query": "SELECT p.nav_date, p.nav / FIRST_VALUE(p.nav) OVER (ORDER BY p.nav_date) * 100 AS nav, p.benchmark / FIRST_VALUE(p.benchmark) OVER (ORDER BY p.nav_date) * 100 AS benchmark FROM fund_performance p JOIN fund_period_return r ON r.fund_id = p.fund_id AND r.as_of = :asOfDate AND r.share_class = 'A' WHERE p.fund_id = :fundId AND p.nav_date >= r.from_1y AND p.nav_date <= :asOfDate ORDER BY p.nav_date",
+      "mapping": { "category": "nav_date", "series": ["nav", "benchmark"] },
+      "axis": { "scale": "data", "format": "0" }
+    },
+    {
+      "shape": "chart_risk",
+      "type": "chart",
+      "source": "risk",
+      "libraryQuery": "risk/risk-classes",
+      "mapping": { "category": "risk_class", "series": ["share"] },
+      "dataLabels": "percent",
+      "numberFormat": "0 %",
+      "altText": "Risk classes as of {asOfDate}"
+    },
+    {
+      "shape": "txt_positions",
+      "type": "text",
+      "libraryQuery": "holdings/top-positions",
+      "rows": "paragraphs",
+      "links": { "position": "info_url" }
+    },
+    {
+      "shape": "light_status",
+      "type": "shape",
+      "libraryQuery": "funds/status",
+      "rules": ["status = 'green': fill=4D9078", "status = 'yellow': fill=E0A800", "status = 'red': fill=C00000"]
+    },
+    {
+      "shape": "bar_ratio",
+      "type": "shape",
+      "libraryQuery": "funds/status",
+      "size": { "column": "invested", "max": 1 }
+    },
+    {
+      "shape": "txt_ratio",
+      "type": "text",
+      "libraryQuery": "funds/status"
+    },
+    {
+      "shape": "txt_comment",
+      "type": "text",
+      "manual": true
+    },
+    {
+      "shape": "chart_asset_classes",
+      "type": "chart",
+      "libraryQuery": "holdings/asset-classes",
+      "mapping": { "category": "asset_class", "series": ["share"] },
+      "categoryColors": { "Commodities": "E07A2E" },
+      "dataLabels": "percent",
+      "numberFormat": "0 %"
+    },
+    {
+      "shape": "chart_sectors",
+      "type": "chart",
+      "source": "funddata",
+      "query": "SELECT sector, fund_weight, benchmark_weight FROM fund_sector WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY sort_order DESC",
+      "mapping": { "category": "sector", "series": ["fund_weight", "benchmark_weight"] },
+      "seriesColors": { "Fund": "1F4E79" },
+      "dataLabels": "value",
+      "numberFormat": "0 %",
+      "axis": { "scale": "data", "includeZero": true, "format": "0 %" }
+    },
+    {
+      "shape": "chart_comparison",
+      "type": "chart",
+      "libraryQuery": "performance/comparison",
+      "mapping": { "category": "value_date:MMM yy", "seriesColumn": "series_name", "valueColumn": "index_value" },
+      "axis": { "scale": "data", "padding": 0.05, "format": "0.0" }
+    },
+    {
+      "shape": "chart_flows",
+      "type": "chart",
+      "libraryQuery": "funds/flows",
+      "mapping": { "category": "month_end:MMM yy", "series": ["net_flow", "volume"] },
+      "axis": { "scale": "data", "includeZero": true, "format": "#,##0" }
+    },
+    {
+      "shape": "txt_source",
+      "type": "text",
+      "target": "notes",
+      "source": "funddata",
+      "query": "SELECT MAX(CASE WHEN series_name = 'Fund' THEN index_value END) - 100 AS fund, MAX(CASE WHEN series_name = 'Benchmark' THEN index_value END) - 100 AS benchmark FROM fund_comparison WHERE fund_id = :fundId AND value_date = :asOfDate"
+    },
+    {
+      "shape": "chart_monthly_returns",
+      "type": "chart",
+      "libraryQuery": "performance/monthly-returns",
+      "mapping": { "category": "month_name", "categoryGroup": "year_no", "series": ["fund_return", "benchmark_return"] },
+      "axis": { "scale": "data", "includeZero": true, "format": "0 %" }
+    },
+    {
+      "shape": "chart_volume",
+      "type": "chart",
+      "source": "funddata",
+      "query": "SELECT month_end, class_a AS \"Class A\", class_i AS \"Class I\", class_usd AS \"Class USD hedged\" FROM fund_class_volume WHERE fund_id = :fundId AND month_end <= :asOfDate ORDER BY month_end",
+      "mapping": { "category": "month_end:MMM yy", "series": ["Class A", "Class I", "Class USD hedged"] },
+      "axis": { "scale": "auto", "format": "#,##0" }
+    },
+    {
+      "shape": "chart_risk_return",
+      "type": "chart",
+      "libraryQuery": "funds/peer-group",
+      "mapping": { "category": "volatility", "series": ["return_1y"], "size": "volume" },
+      "axis": { "scale": "data", "includeZero": true, "format": "0.0 %" }
+    },
+    {
+      "shape": "chart_profile",
+      "type": "chart",
+      "libraryQuery": "funds/profile",
+      "mapping": { "category": "dimension", "series": ["fund_score", "benchmark_score"] },
+      "seriesColors": { "Fund": "E07A2E" },
+      "axis": { "min": 0, "max": 5, "majorUnit": 1, "format": "0" }
+    },
+    {
+      "shape": "chart_price",
+      "type": "chart",
+      "libraryQuery": "performance/price-range",
+      "mapping": { "category": "price_date:dd.MM.", "series": ["high", "low", "close"] },
+      "axis": { "scale": "data", "padding": 0.002, "paddingOf": "value", "format": "0.0" }
+    },
+    {
+      "shape": "chart_dispersion",
+      "type": "chart",
+      "libraryQuery": "performance/monthly-returns",
+      "mapping": { "category": "benchmark_return", "series": ["fund_return"] },
+      "dataLabels": "none",
+      "axis": { "scale": "data", "format": "0.0 %" }
+    },
+    {
+      "shape": "title_positions",
+      "type": "text"
+    },
+    {
+      "shape": "tbl_positions",
+      "type": "table",
+      "libraryQuery": "funds/positions",
+      "columns": ["asset_class", "position", "isin", "weight:0.0 %", "market_value:#,##0.0"],
+      "headerRows": 1,
+      "footerRows": 1,
+      "mergeColumns": ["asset_class"],
+      "rowsPerSlide": 12,
+      "rules": ["esg = 'no': color=6B7280, italic, row", "weight >= 0.05: bold, fill=DCEBF3"]
+    },
+    {
+      "shape": "tbl_annual_returns",
+      "type": "table",
+      "source": "returns",
+      "query": "SELECT share_class AS \"Share class\", year_2022 AS \"2022\", year_2023 AS \"2023\", year_2024 AS \"2024\", year_2025 AS \"2025\" FROM annual_returns WHERE fund = :fundId ORDER BY share_class",
+      "dynamicColumns": true,
+      "rules": [
+        "2022 < 0: color=C00000",
+        "2023 < 0: color=C00000",
+        "2024 < 0: color=C00000",
+        "2025 < 0: color=C00000"
+      ],
+      "columns": ["Share class", "2022:0.0", "2023:0.0", "2024:0.0", "2025:0.0"]
+    },
+    {
+      "shape": "txt_class",
+      "type": "slide",
+      "mode": "repeat",
+      "libraryQuery": "funds/share-classes"
+    },
+    {
+      "shape": "txt_class",
+      "type": "text",
+      "libraryQuery": "funds/share-class"
+    },
+    {
+      "shape": "txt_class_return",
+      "type": "text",
+      "source": "funddata",
+      "query": "SELECT r_ytd AS return_ytd FROM fund_period_return WHERE fund_id = :fundId AND as_of = :asOfDate AND share_class = :share_class",
+      "rules": ["return_ytd < 0: color=C00000", "return_ytd >= 0: color=4D9078"]
+    },
+    {
+      "shape": "txt_target",
+      "type": "text",
+      "source": "targets",
+      "query": "SELECT target, sri FROM targets WHERE fund = :fundId AND share_class = :share_class"
+    },
+    {
+      "shape": "img_logo",
+      "type": "image",
+      "source": "funddata",
+      "query": "SELECT logo FROM fund_share_class WHERE fund_id = :fundId AND share_class = :share_class",
+      "altText": "Logo {fundId}"
+    },
+    {
+      "shape": "btn_factsheet",
+      "type": "shape",
+      "libraryQuery": "funds/share-class",
+      "link": "factsheet_url"
+    },
+    {
+      "shape": "badge_hedging",
+      "type": "shape",
+      "libraryQuery": "funds/share-class",
+      "rules": ["hedged = 'no': hidden"]
+    },
+    {
+      "shape": "txt_warning",
+      "type": "slide",
+      "source": "funddata",
+      "query": "SELECT COUNT(*) FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate AND label = 'Max. Drawdown' AND value_ytd < -0.05"
+    },
+    {
+      "shape": "txt_warning",
+      "type": "text",
+      "source": "funddata",
+      "query": "SELECT MIN(value_ytd) AS drawdown FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate AND label = 'Max. Drawdown'"
+    },
+    {
+      "shape": "tbl_period_returns",
+      "type": "table",
+      "source": "funddata",
+      "query": "SELECT label, from_1y, as_of, r_1y, vol_1y FROM fund_period_return WHERE fund_id = :fundId AND as_of = :asOfDate AND (share_class = 'A' OR share_class IS NULL) ORDER BY sort_order",
+      "columns": ["label", "from_1y:dd.MM.yyyy", "as_of:dd.MM.yyyy", "r_1y:0.00 %", "vol_1y:0.00 %"],
+      "rules": ["r_1y < 0: color=C00000"]
+    },
+    {
+      "shape": "tbl_performance",
+      "type": "table",
+      "libraryQuery": "performance/periods",
+      "columns": [
+        "label",
+        "start_date:dd.MM.yyyy",
+        "r_1m:0.00 %",
+        "r_3m:0.00 %",
+        "r_ytd:0.00 %",
+        "r_1y:0.00 %",
+        "r_since:0.00 %",
+        "r_since_pa:0.00 %"
+      ],
+      "rules": [
+        "r_1m < 0: color=C00000",
+        "r_3m < 0: color=C00000",
+        "r_ytd < 0: color=C00000",
+        "r_1y < 0: color=C00000",
+        "r_since < 0: color=C00000",
+        "r_since_pa < 0: color=C00000",
+        "label = 'Benchmark': italic, color=6B7280, row"
+      ]
+    },
+    {
+      "shape": "chart_since_inception",
+      "type": "chart",
+      "libraryQuery": "performance/since-inception",
+      "arguments": { "fund": ":fundId", "until": ":asOfDate" },
+      "mapping": { "category": "nav_date", "series": ["nav", "benchmark"] },
+      "axis": { "scale": "data", "format": "0" }
+    },
+    {
+      "shape": "tbl_contribution_top",
+      "type": "table",
+      "source": "funddata",
+      "query": "SELECT position, avg_weight, position_ytd, contribution FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY contribution DESC FETCH FIRST 5 ROWS ONLY",
+      "columns": ["position", "avg_weight:0.0 %", "position_ytd:0.0 %", "contribution:0.00 %"],
+      "rules": ["position_ytd < 0: color=C00000", "contribution < 0: color=C00000"]
+    },
+    {
+      "shape": "tbl_contribution_flop",
+      "type": "table",
+      "source": "funddata",
+      "query": "SELECT position, avg_weight, position_ytd, contribution FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY contribution FETCH FIRST 5 ROWS ONLY",
+      "columns": ["position", "avg_weight:0.0 %", "position_ytd:0.0 %", "contribution:0.00 %"],
+      "rules": ["position_ytd < 0: color=C00000", "contribution < 0: color=C00000"]
+    },
+    {
+      "shape": "chart_contribution",
+      "type": "chart",
+      "source": "funddata",
+      "query": "SELECT asset_class, SUM(contribution) AS beitrag FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate GROUP BY asset_class ORDER BY SUM(contribution)",
+      "mapping": { "category": "asset_class", "series": ["beitrag"] },
+      "dataLabels": "value",
+      "numberFormat": "0.00 %",
+      "axis": { "scale": "data", "includeZero": true, "format": "0.0 %" }
+    },
+    {
+      "shape": "chart_asset_classes_history",
+      "type": "chart",
+      "libraryQuery": "holdings/asset-classes-history",
+      "mapping": { "category": "month_end:MMM yy", "seriesColumn": "asset_class", "valueColumn": "share" }
+    },
+    {
+      "shape": "tbl_bond_key_figures",
+      "type": "table",
+      "libraryQuery": "bonds/key-figures"
+    },
+    {
+      "shape": "chart_bond_rating",
+      "type": "chart",
+      "libraryQuery": "bonds/breakdown",
+      "mapping": { "category": "bucket", "series": ["share"] },
+      "categoryColors": { "AAA": "1F4E79", "AA": "2E86AB", "A": "7FB8D4", "BBB": "E0A800", "BB and below": "C00000" },
+      "dataLabels": "percent",
+      "numberFormat": "0 %"
+    },
+    {
+      "shape": "chart_bond_maturity",
+      "type": "chart",
+      "libraryQuery": "bonds/breakdown",
+      "arguments": { "dimension": "maturity" },
+      "mapping": { "category": "bucket", "series": ["share"] },
+      "dataLabels": "value",
+      "numberFormat": "0 %",
+      "axis": { "scale": "data", "includeZero": true, "format": "0 %" }
+    },
+    {
+      "shape": "chart_currencies",
+      "type": "chart",
+      "source": "funddata",
+      "query": "SELECT bucket, share FROM fund_bond_breakdown WHERE fund_id = :fundId AND as_of = :asOfDate AND dimension = 'currency' ORDER BY sort_order DESC",
+      "mapping": { "category": "bucket", "series": ["share"] },
+      "dataLabels": "value",
+      "numberFormat": "0.0 %",
+      "axis": { "scale": "data", "includeZero": true, "format": "0 %" }
+    },
+    {
+      "shape": "tbl_stress",
+      "type": "table",
+      "source": "risk",
+      "libraryQuery": "risk/stress-tests",
+      "columns": ["scenario", "period", "pnl:0.0 %"],
+      "rules": ["pnl < 0: color=C00000"]
+    },
+    {
+      "shape": "title_transactions",
+      "type": "text"
+    },
+    {
+      "shape": "tbl_transactions",
+      "type": "table",
+      "libraryQuery": "holdings/transactions",
+      "columns": [
+        "trade_date:dd.MM.yyyy",
+        "side",
+        "position",
+        "isin",
+        "nominal:#,##0",
+        "price:#,##0.00",
+        "amount:#,##0.00"
+      ],
+      "rowsPerSlide": 12,
+      "rules": ["amount < 0: color=C00000"]
+    }
+  ],
+  "checks": [
+    {
+      "name": "Risk allocation adds up to 100 %",
+      "source": "risk",
+      "query": "SELECT SUM(share) AS summe FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) > 0.0001"
+    },
+    {
+      "name": "Key figures available for the reporting date",
+      "source": "funddata",
+      "query": "SELECT :fundId AS fund WHERE NOT EXISTS (SELECT 1 FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate)",
+      "blocking": true
+    }
+  ],
+  "append": [
+    { "file": "Disclaimer.pptx" }
+  ],
+  "colors": {
+    "colors": { "accent": "2E86AB", "note": "E07A2E" },
+    "series": { "Fund": "accent", "Peergroup": "note" }
+  },
+  "properties": {
+    "title": "Monthly Report {fundId} as of {asOfDate}",
+    "subject": "Performance, positioning and risk of fund {fundId} as of {asOfDate}",
+    "author": "Fund Reporting",
+    "keywords": "Monthly report; Fund {fundId}; Performance; Positioning; Risk; {asOfDate:MMMM yyyy}",
+    "category": "Monthly report",
+    "status": "For approval",
+    "custom": {
+      "Reporting date": "{asOfDate}",
+      "Fund": "{fundId}",
+      "Report type": "Monthly report",
+      "Report month": "{asOfDate:yyyy-MM}",
+      "Confidentiality": "Internal",
+      "Department": "Fund Reporting"
+    }
+  },
+  "series": { "parameter": "fundId", "source": "funddata", "query": "SELECT fund_id FROM fund ORDER BY fund_id" }
+}

@@ -2,34 +2,34 @@
   "formatVersion": 1,
   "datasources": [
     {
-      "id": "fondsdaten",
-      "description": "Demo: H2 im Speicher mit Beispieldaten (Aufruf aus dem Projektverzeichnis)",
-      "jdbcUrl": "jdbc:h2:mem:fondsdaten;INIT=RUNSCRIPT FROM 'examples/beispiel-datenbank.sql'"
+      "id": "funddata",
+      "description": "Demo: in-memory H2 with sample data (run from the project folder)",
+      "jdbcUrl": "jdbc:h2:mem:funddata;INIT=RUNSCRIPT FROM 'examples/sample-database.sql'"
     },
     {
-      "id": "risiko",
-      "description": "Demo: Excel-Export des Risikosystems",
+      "id": "risk",
+      "description": "Demo: Excel export of the risk system",
       "type": "excel",
       "file": {
-        "path": "beispiel-risiko.xlsx"
+        "path": "sample-risk.xlsx"
       }
     },
     {
-      "id": "renditen",
-      "description": "Demo: CSV-Export der Jahresrenditen",
+      "id": "returns",
+      "description": "Demo: CSV export of the annual returns",
       "type": "csv",
       "file": {
-        "path": "beispiel-jahresrenditen.csv",
-        "table": "jahresrenditen"
+        "path": "sample-annual-returns.csv",
+        "table": "annual_returns"
       }
     },
     {
-      "id": "ziele",
-      "description": "Demo: feste Zielwerte je Anteilsklasse",
+      "id": "targets",
+      "description": "Demo: fixed target values per share class",
       "type": "inline",
       "tables": {
-        "ziele": {
-          "columns": ["fonds", "klasse", "ziel", "sri"],
+        "targets": {
+          "columns": ["fund", "share_class", "target", "sri"],
           "rows": [
             ["F001", "A", 0.06, 4],
             ["F001", "I", 0.065, 4],

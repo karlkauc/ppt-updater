@@ -14,14 +14,14 @@ class TemplateShapesTest {
 
     @Test
     void readsShapesOfExampleTemplate() throws Exception {
-        var shapes = TemplateShapes.read(Path.of("..", "examples", "Monatsreport_Template.pptx"));
+        var shapes = TemplateShapes.read(Path.of("..", "examples", "MonthlyReport_Template.pptx"));
 
         assertThat(shapes).extracting(TemplateShapes.ShapeInfo::name).contains(
-                "txt_fondsname", "tbl_kennzahlen", "chart_performance", "txt_fusszeile");
-        var footer = shapes.stream().filter(s -> s.name().equals("txt_fusszeile")).findFirst().orElseThrow();
+                "txt_fund_name", "tbl_key_figures", "chart_performance", "txt_footer");
+        var footer = shapes.stream().filter(s -> s.name().equals("txt_footer")).findFirst().orElseThrow();
         assertThat(footer.slides()).containsExactly(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19);
         assertThat(footer.suggestedType()).isEqualTo(BindingType.TEXT);
-        var chart = shapes.stream().filter(s -> s.name().equals("chart_risiko")).findFirst().orElseThrow();
+        var chart = shapes.stream().filter(s -> s.name().equals("chart_risk")).findFirst().orElseThrow();
         assertThat(chart.kind()).isEqualTo("Chart");
         assertThat(chart.suggestedType()).isEqualTo(BindingType.CHART);
     }

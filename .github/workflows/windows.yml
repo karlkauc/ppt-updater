@@ -61,10 +61,10 @@ jobs:
         run: |
           app="ppt-updater-ui/build/jpackage/PPT Updater"
           "$app/ppt-updater.exe" --version
-          "$app/ppt-updater.exe" run -c examples/monatsreport.json -d examples/datasources-demo.json \
-            -p stichtag=31.10.2026 -p fundId=F001 -o build/smoke --excel || [ $? -eq 1 ]
-          test -f build/smoke/Monatsreport_F001_2026-10-31.pptx
-          test -f build/smoke/Monatsreport_F001_2026-10-31.protokoll.xlsx
+          "$app/ppt-updater.exe" run -c examples/monthly-report.json -d examples/datasources-demo.json \
+            -p asOfDate=31.10.2026 -p fundId=F001 -o build/smoke --excel || [ $? -eq 1 ]
+          test -f build/smoke/MonthlyReport_F001_2026-10-31.pptx
+          test -f build/smoke/MonthlyReport_F001_2026-10-31.report.xlsx
 
       - name: Installer und Programme signieren (nur mit hinterlegtem Zertifikat)
         if: env.SIGNING_CERT != ''

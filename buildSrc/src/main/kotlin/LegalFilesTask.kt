@@ -14,10 +14,10 @@ import org.gradle.api.tasks.TaskAction
  *
  * Im zusammengeführten JAR tragen viele Bibliotheken denselben Namen (`META-INF/LICENSE`, `META-INF/NOTICE`), so
  * dass nur eine Fassung lesbar bliebe. Die Apache License 2.0 (Abschnitt 4d) verlangt aber, die NOTICE-Datei jeder
- * Bibliothek mitzugeben. Diese Aufgabe legt deshalb je Bibliothek einen Ordner `bibliotheken/<jar-name>/` mit ihren
+ * Bibliothek mitzugeben. Diese Aufgabe legt deshalb je Bibliothek einen Ordner `libraries/<jar-name>/` mit ihren
  * Dateien an und fasst alle NOTICE-Dateien in `NOTICE.txt` zusammen. Die Originale werden aus dem JAR
  * ausgeschlossen ([isMergedLegalFile]) und die gesammelten Dateien stattdessen unter `META-INF/third-party/` und im
- * Ordner `lizenzen` des Pakets ausgeliefert.
+ * folder `licenses` of the package ausgeliefert.
  */
 @CacheableTask
 abstract class LegalFilesTask : DefaultTask() {
@@ -33,7 +33,7 @@ abstract class LegalFilesTask : DefaultTask() {
     fun collect() {
         val out = outputDir.get().asFile
         out.deleteRecursively()
-        val libraries = File(out, "bibliotheken")
+        val libraries = File(out, "libraries")
         libraries.mkdirs()
         val notices = StringBuilder()
         var count = 0
@@ -65,9 +65,9 @@ abstract class LegalFilesTask : DefaultTask() {
         }
         File(out, "NOTICE.txt").writeText(
             """
-            |NOTICE-Dateien der mitgelieferten Bibliotheken / NOTICE files of the bundled libraries
-            |(Apache License 2.0, Abschnitt/section 4d). Lizenztexte je Bibliothek / license texts per library:
-            |bibliotheken/<Bibliothek>/
+            |NOTICE files of the bundled libraries / NOTICE-Dateien der mitgelieferten Bibliotheken
+            |(Apache License 2.0, section/Abschnitt 4d). License texts per library / Lizenztexte je Bibliothek:
+            |libraries/<library>/
             |
             |""".trimMargin() + notices
         )

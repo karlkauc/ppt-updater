@@ -43,11 +43,11 @@ import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTSdtBlock;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.STShd;
 
 /**
- * Erzeugt {@code examples/Factsheet_Template.docx}, die Word-Vorlage der Demo ({@code factsheet.json}). Sie zeigt alle
- * Ziele eines Word-Dokuments: Platzhalter im ganzen Dokument (auch in der Fußzeile), ein Inhaltssteuerelement
- * {@code ctl_kommentar}, eine Textmarke {@code bm_waehrung}, die Tabellen {@code tbl_kennzahlen} und
- * {@code tbl_positionen} (Alternativtext-Titel, mit Summenzeile), die Charts {@code chart_performance} und
- * {@code chart_risiko} und das Bild {@code img_logo}.
+ * Creates {@code examples/Factsheet_Template.docx}, the Word template of the demo ({@code factsheet.json}). It shows
+ * all targets of a Word document: placeholders in the whole document (also in the footer), a content control
+ * {@code ctl_comment}, a bookmark {@code bm_currency}, the tables {@code tbl_key_figures} and {@code tbl_positions}
+ * (alt text title, with totals row), the charts {@code chart_performance} and {@code chart_risk} and the picture
+ * {@code img_logo}.
  */
 public final class ExampleDocxTemplate {
 
@@ -62,7 +62,7 @@ public final class ExampleDocxTemplate {
         try (XWPFDocument document = create(); OutputStream out = Files.newOutputStream(target)) {
             document.write(out);
         }
-        System.out.println("Word-Vorlage geschrieben: " + target.toAbsolutePath());
+        System.out.println("Word template written: " + target.toAbsolutePath());
     }
 
     public static XWPFDocument create() throws IOException, InvalidFormatException {
@@ -78,31 +78,31 @@ public final class ExampleDocxTemplate {
         XWPFParagraph title = doc.createParagraph();
         text(title, "Factsheet {fund_name}", 20, true, ACCENT);
         XWPFParagraph sub = doc.createParagraph();
-        text(sub, "Fonds {fundId} · Stand {stichtag:dd. MMMM yyyy} · Fondswährung ", 10, false, null);
-        bookmark(sub, "bm_waehrung", "EUR", 1);
+        text(sub, "Fund {fundId} · as of {asOfDate:MMMM d, yyyy} · fund currency ", 10, false, null);
+        bookmark(sub, "bm_currency", "EUR", 1);
 
-        // Inhaltssteuerelement mit Platzhalter
+        // content control with placeholder
         CTSdtBlock sdt = doc.getDocument().getBody().addNewSdt();
-        sdt.addNewSdtPr().addNewTag().setVal("ctl_kommentar");
-        sdt.getSdtPr().addNewAlias().setVal("Kommentar");
+        sdt.addNewSdtPr().addNewTag().setVal("ctl_comment");
+        sdt.getSdtPr().addNewAlias().setVal("Comment");
         var p = sdt.addNewSdtContent().addNewP();
         var r = p.addNewR();
         r.addNewRPr().addNewI();
-        r.addNewT().setStringValue("Wertentwicklung im Berichtsmonat: {value_month:0.00 %}, seit Jahresbeginn:"
+        r.addNewT().setStringValue("Performance in the reporting month: {value_month:0.00 %}, year to date:"
                 + " {value_ytd:0.00 %}.");
 
-        heading(doc, "Kennzahlen");
-        XWPFTable kpis = table(doc, "tbl_kennzahlen", new String[] {"Kennzahl", "Monat", "seit Jahresbeginn"},
+        heading(doc, "Key figures");
+        XWPFTable kpis = table(doc, "tbl_key_figures", new String[] {"Key figure", "Month", "Year to date"},
                 new int[] {4200, 2200, 2600}, false);
-        kpis.getCTTbl().getTblPr().addNewTblDescription().setVal("Kennzahlen des Fonds");
+        kpis.getCTTbl().getTblPr().addNewTblDescription().setVal("Key figures of the fund");
 
-        heading(doc, "Wertentwicklung (indexiert)");
+        heading(doc, "Performance (indexed)");
         lineChart(doc);
-        heading(doc, "Risikoklassen");
+        heading(doc, "Risk classes");
         barChart(doc);
 
-        heading(doc, "Positionen");
-        table(doc, "tbl_positionen", new String[] {"Anlageklasse", "Position", "Gewicht"},
+        heading(doc, "Positions");
+        table(doc, "tbl_positions", new String[] {"Asset class", "Position", "Weight"},
                 new int[] {2600, 4800, 1600}, true);
 
         var policy = new XWPFHeaderFooterPolicy(doc);
@@ -110,7 +110,7 @@ public final class ExampleDocxTemplate {
         XWPFParagraph fp = footer.getParagraphArray(0) != null ? footer.getParagraphArray(0)
                 : footer.createParagraph();
         fp.setAlignment(ParagraphAlignment.CENTER);
-        text(fp, "{fund_name} · Factsheet per {stichtag}", 8, false, "6B7280");
+        text(fp, "{fund_name} · Factsheet as of {asOfDate}", 8, false, "6B7280");
         return doc;
     }
 
@@ -140,11 +140,11 @@ public final class ExampleDocxTemplate {
         p.getCTP().addNewBookmarkEnd().setId(BigInteger.valueOf(id));
     }
 
-    /** Tabelle mit Kopfzeile, einer Musterzeile und optional einer Summenzeile; Name als Alternativtext-Titel. */
+    /** Table with header row, a sample row and optionally a totals row; name as alt text title. */
     private static XWPFTable table(XWPFDocument doc, String name, String[] heads, int[] widths, boolean sum) {
         XWPFTable table = doc.createTable(sum ? 3 : 2, heads.length);
         table.getCTTbl().getTblPr().addNewTblCaption().setVal(name);
-        // w:tblGrid ist Pflicht; POI legt es nicht an
+        // w:tblGrid is mandatory; POI does not create it
         var grid = table.getCTTbl().getTblGrid() != null ? table.getCTTbl().getTblGrid()
                 : table.getCTTbl().addNewTblGrid();
         while (grid.sizeOfGridColArray() > 0) {
@@ -162,7 +162,7 @@ public final class ExampleDocxTemplate {
             cell(table.getRow(0), c, heads[c], true, "FFFFFF", ACCENT, align);
             cell(table.getRow(1), c, "", false, null, null, align);
             if (sum) {
-                String text = c == 0 ? "Summe ({anzahl} Positionen)" : c == heads.length - 1 ? "{weight:0.0 %}" : "";
+                String text = c == 0 ? "Total ({count} positions)" : c == heads.length - 1 ? "{weight:0.0 %}" : "";
                 cell(table.getRow(2), c, text, true, null, LIGHT, c == heads.length - 1 ? ParagraphAlignment.RIGHT
                         : null);
             }
@@ -206,7 +206,7 @@ public final class ExampleDocxTemplate {
         y.setCrosses(AxisCrosses.AUTO_ZERO);
         var cats = XDDFDataSourcesFactory.fromArray(dates, chart.formatRange(new CellRangeAddress(1, 3, 0, 0)), 0);
         XDDFLineChartData lines = (XDDFLineChartData) chart.createData(ChartTypes.LINE, x, y);
-        String[] titles = {"Fonds", "Benchmark"};
+        String[] titles = {"Fund", "Benchmark"};
         String[] colors = {"2E86AB", "E07A2E"};
         for (int c = 1; c <= 2; c++) {
             var values = XDDFDataSourcesFactory.fromArray(new Double[] {100.0, 100.0 + c, 100.0 + 2 * c},
@@ -228,8 +228,8 @@ public final class ExampleDocxTemplate {
     }
 
     private static void barChart(XWPFDocument doc) throws IOException, InvalidFormatException {
-        XWPFChart chart = chart(doc, "chart_risiko");
-        String[] classes = {"Niedrig", "Mittel", "Hoch"};
+        XWPFChart chart = chart(doc, "chart_risk");
+        String[] classes = {"Low", "Medium", "High"};
         var x = chart.createCategoryAxis(AxisPosition.BOTTOM);
         var y = chart.createValueAxis(AxisPosition.LEFT);
         y.setCrosses(AxisCrosses.AUTO_ZERO);
@@ -241,7 +241,7 @@ public final class ExampleDocxTemplate {
                 XDDFDataSourcesFactory.fromArray(classes, chart.formatRange(new CellRangeAddress(1, 3, 0, 0)), 0),
                 XDDFDataSourcesFactory.fromArray(new Double[] {0.3, 0.4, 0.3},
                         chart.formatRange(new CellRangeAddress(1, 3, 1, 1)), 1));
-        series.setTitle("Anteil", chart.setSheetTitle("Anteil", 1));
+        series.setTitle("Share", chart.setSheetTitle("Share", 1));
         series.setFillProperties(solid("2E86AB"));
         chart.plot(bars);
         for (var ser : chart.getCTChart().getPlotArea().getBarChartArray(0).getSerList()) {

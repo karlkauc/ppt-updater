@@ -38,7 +38,7 @@ import org.junit.jupiter.api.io.TempDir;
 class DocxEndToEndTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");
-    private static final Map<String, String> PARAMS = Map.of("stichtag", "31.10.2026", "fundId", "F001");
+    private static final Map<String, String> PARAMS = Map.of("asOfDate", "31.10.2026", "fundId", "F001");
 
     @TempDir
     Path out;
@@ -54,12 +54,12 @@ class DocxEndToEndTest {
         String url = "jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1";
         db = DriverManager.getConnection(url);
         try (var st = db.createStatement()) {
-            st.execute("RUNSCRIPT FROM '" + EXAMPLES.resolve("beispiel-datenbank.sql").toAbsolutePath().toString()
+            st.execute("RUNSCRIPT FROM '" + EXAMPLES.resolve("sample-database.sql").toAbsolutePath().toString()
                     .replace('\\', '/') + "'");
         }
         dataSources = new DataSourcesConfig(List.of(
-                new DataSourceConfig("fondsdaten", null, url, null, null, null),
-                new DataSourceConfig("risiko", null, url, null, null, null)))
+                new DataSourceConfig("funddata", null, url, null, null, null),
+                new DataSourceConfig("risk", null, url, null, null, null)))
                 .withLibrary(ExampleLibrary.of());
         example = new ConfigLoader().loadPresentation(EXAMPLES.resolve("factsheet.json"));
     }
@@ -99,25 +99,25 @@ class DocxEndToEndTest {
         try (InputStream in = Files.newInputStream(r.output()); var doc = new XWPFDocument(in);
              var extractor = new XWPFWordExtractor(doc)) {
             String text = extractor.getText();
-            assertThat(text).contains("Factsheet " + fundName, "Fonds F001 · Stand 31. Oktober 2026 · Fondswährung EUR",
-                    "Wertentwicklung im Berichtsmonat: ", fundName + " · Factsheet per 31.10.2026")
+            assertThat(text).contains("Factsheet " + fundName, "Fund F001 · as of October 31, 2026 · fund currency EUR",
+                    "Performance in the reporting month: ", fundName + " · Factsheet as of Oct 31, 2026")
                     .doesNotContain("{");
 
-            XWPFTable kennzahlen = table(doc, "tbl_kennzahlen");
+            XWPFTable kennzahlen = table(doc, "tbl_key_figures");
             assertThat(kennzahlen.getNumberOfRows()).isEqualTo(1 + kpis);
-            assertThat(kennzahlen.getRow(1).getCell(0).getText()).isEqualTo("Wertentwicklung");
+            assertThat(kennzahlen.getRow(1).getCell(0).getText()).isEqualTo("Performance");
             assertThat(kennzahlen.getRow(1).getCell(1).getText()).endsWith("%");
 
-            XWPFTable positionen = table(doc, "tbl_positionen");
+            XWPFTable positionen = table(doc, "tbl_positions");
             assertThat(positionen.getNumberOfRows()).isEqualTo(2 + positions);
             assertThat(positionen.getRow(1 + positions).getCell(0).getText())
-                    .isEqualTo("Summe (" + positions + " Positionen)");
+                    .isEqualTo("Total (" + positions + " positions)");
             assertThat(positionen.getRow(1 + positions).getCell(2).getText()).endsWith("%");
 
             assertThat(doc.getCharts()).hasSize(2).allSatisfy(chart ->
                     assertThat(com.pptupdater.core.pptx.ChartXml.series(chart).getFirst().val().getNumRef().getNumCache().getPtCount().getVal()).isGreaterThan(3));
             assertThat(doc.getAllPictures()).hasSizeGreaterThan(1);
-            assertThat(doc.getProperties().getCoreProperties().getTitle()).isEqualTo("Factsheet F001 per 31.10.2026");
+            assertThat(doc.getProperties().getCoreProperties().getTitle()).isEqualTo("Factsheet F001 as of Oct 31, 2026");
         }
     }
 
@@ -128,8 +128,17 @@ class DocxEndToEndTest {
              var committed = new XWPFDocument(in)) {
             assertThat(DocxIndex.of(committed).names()).as("./gradlew :ppt-updater-core:exampleDocxTemplate")
                     .containsExactlyElementsOf(DocxIndex.of(generated).names())
-                    .contains("ctl_kommentar", "bm_waehrung", "tbl_kennzahlen", "tbl_positionen", "chart_performance",
-                            "chart_risiko", "img_logo", DocxIndex.DOCUMENT);
+                    .contains("ctl_comment", "bm_currency", "tbl_key_figures", "tbl_positions", "chart_performance",
+                            "chart_risk", "img_logo", DocxIndex.DOCUMENT);
+            // POI keeps XWPF elements cached: read the generated document again so content controls count
+            var bytes = new java.io.ByteArrayOutputStream();
+            generated.write(bytes);
+            try (var reread = new XWPFDocument(new java.io.ByteArrayInputStream(bytes.toByteArray()));
+                 var committedText = new org.apache.poi.xwpf.extractor.XWPFWordExtractor(committed);
+                 var generatedText = new org.apache.poi.xwpf.extractor.XWPFWordExtractor(reread)) {
+                assertThat(committedText.getText()).as("texts: ./gradlew :ppt-updater-core:exampleDocxTemplate")
+                        .isEqualTo(generatedText.getText());
+            }
             assertThat(OoxmlSchema.violations(committed)).isEmpty();
         }
     }

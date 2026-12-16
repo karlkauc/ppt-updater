@@ -31,7 +31,7 @@ import picocli.CommandLine.Spec;
         description = {"Prüft Konfiguration, Datenquellen und Vorlage, ohne Abfragen auszuführen.",
             "Mit --queries zusätzlich ein Probelauf: alle Abfragen und Bindings, ohne Dateien zu schreiben."},
         footer = {"", "Beispiel:",
-            "  ppt-updater validate -c monatsreport.json --queries -p stichtag=monatsende(-1) -p fundId=F001"})
+            "  ppt-updater validate -c monthly-report.json --queries -p asOfDate=endOfMonth(-1) -p fundId=F001"})
 final class ValidateCommand implements Callable<Integer> {
 
     @Spec
@@ -44,7 +44,7 @@ final class ValidateCommand implements Callable<Integer> {
     boolean queries;
 
     @Option(names = {"-p", "--param"}, paramLabel = "<name=wert>",
-            description = "Laufparameter für --queries, z. B. stichtag=31.10.2026 (mehrfach angeben)")
+            description = "Laufparameter für --queries, z. B. asOfDate=31.10.2026 (mehrfach angeben)")
     Map<String, String> parameters = new LinkedHashMap<>();
 
     private final PptUpdater updater;

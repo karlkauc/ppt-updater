@@ -50,7 +50,7 @@ class PdfConverterTest {
     void convertsExampleTemplateWhenLibreOfficeIsInstalled() throws Exception {
         var soffice = PdfConverter.find(System::getenv);
         assumeTrue(soffice.isPresent(), "LibreOffice nicht installiert");
-        Path pptx = Files.copy(Path.of("..", "examples", "Monatsreport_Template.pptx"), dir.resolve("Vorlage.pptx"));
+        Path pptx = Files.copy(Path.of("..", "examples", "MonthlyReport_Template.pptx"), dir.resolve("Vorlage.pptx"));
 
         Path pdf = new PdfConverter(soffice.get()).convert(pptx);
 

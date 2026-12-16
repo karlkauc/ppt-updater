@@ -20,6 +20,8 @@ output/
 
 # Ergebnisse von Demo-Läufen in examples/
 examples/Monatsreport_*_*.pptx
+examples/*.report.json
+examples/*.report.xlsx
 examples/*.protokoll.json
 
 # Echte Präsentationen und Daten (nie committen)

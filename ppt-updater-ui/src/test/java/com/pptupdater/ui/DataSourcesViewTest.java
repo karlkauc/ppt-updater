@@ -72,8 +72,8 @@ class DataSourcesViewTest {
     void showsDemoSourcesAndTestsConnection() throws Exception {
         // Demo: Datenbank, Excel-Mappe, CSV-Datei und feste Werte
         assertThat(list().getItems()).hasSize(4);
-        assertThat(field("id").getText()).isEqualTo("fondsdaten");
-        assertThat(field("url").getText()).startsWith("jdbc:h2:mem:demo_fondsdaten");
+        assertThat(field("id").getText()).isEqualTo("funddata");
+        assertThat(field("url").getText()).startsWith("jdbc:h2:mem:demo_funddata");
         assertThat(label("passwordStatus")).startsWith("Kein Passwort gespeichert");
 
         robot.interact(() -> robot.lookup("#testConnection").queryButton().fire());
@@ -97,7 +97,7 @@ class DataSourcesViewTest {
         javafx.scene.control.TableView<PresentationModel.Binding> table =
                 robot.lookup("#bindingTable").queryAs(javafx.scene.control.TableView.class);
         robot.interact(() -> table.getSelectionModel().select(table.getItems().stream()
-                .filter(b -> b.shape.equals("tbl_kennzahlen")).findFirst().orElseThrow()));
+                .filter(b -> b.shape.equals("tbl_key_figures")).findFirst().orElseThrow()));
         javafx.scene.control.ComboBox<String> source =
                 robot.lookup("#binding-source").queryAs(javafx.scene.control.ComboBox.class);
         assertThat(source.getItems()).contains("neu");
@@ -145,7 +145,7 @@ class DataSourcesViewTest {
     @SuppressWarnings("unchecked")
     void inlineValuesAreTestedAndSaved() throws Exception {
         robot.clickOn("#addDataSource");
-        type("id", "zielwerte");
+        type("id", "target-values");
         javafx.scene.control.ComboBox<com.pptupdater.core.config.SourceType> typeBox =
                 robot.lookup("#ds-type").queryAs(javafx.scene.control.ComboBox.class);
         robot.interact(() -> typeBox.setValue(com.pptupdater.core.config.SourceType.INLINE));
@@ -153,9 +153,9 @@ class DataSourcesViewTest {
         javafx.scene.control.TextArea tables = robot.lookup("#ds-tables").queryAs(javafx.scene.control.TextArea.class);
         assertThat(tables.isVisible()).isTrue();
 
-        robot.interact(() -> tables.setText("[ziele]\nfonds;ziel\nA;5,0\nB"));
+        robot.interact(() -> tables.setText("[targets]\nfund;target\nA;5,0\nB"));
         assertThat(label("tablesStatus")).isEqualTo("Zeile 4: 1 Werte, erwartet 2");
-        robot.interact(() -> tables.setText("[ziele]\nfonds;ziel;stichtag\nA;5,0;2025-12-31\nB;4,2;2025-12-31"));
+        robot.interact(() -> tables.setText("[targets]\nfund;target;asOfDate\nA;5,0;2025-12-31\nB;4,2;2025-12-31"));
         assertThat(label("tablesStatus")).startsWith("Je Tabelle [Name]");
 
         robot.interact(() -> robot.lookup("#testConnection").queryButton().fire());
@@ -165,10 +165,10 @@ class DataSourcesViewTest {
 
         robot.clickOn("#saveDataSources");
         assertThat(UiTestSupport.toasts(robot)).contains("Gespeichert.");
-        var saved = workspace.loadDataSources().find("zielwerte").orElseThrow();
+        var saved = workspace.loadDataSources().find("target-values").orElseThrow();
         assertThat(saved.effectiveType()).isEqualTo(com.pptupdater.core.config.SourceType.INLINE);
         assertThat(saved.jdbcUrl()).isNull();
-        assertThat(saved.tables().get("ziele").rows()).hasSize(2);
+        assertThat(saved.tables().get("targets").rows()).hasSize(2);
         assertThat(Files.readString(workspace.dataSourcesFile())).contains("\"type\" : \"inline\"");
     }
 
@@ -231,8 +231,8 @@ class DataSourcesViewTest {
             javafx.scene.control.TextArea endpoints =
                     robot.lookup("#ds-endpoints").queryAs(javafx.scene.control.TextArea.class);
             robot.interact(() -> endpoints.setText("kaputt"));
-            assertThat(label("endpointsStatus")).isEqualTo("Zeile 1: erwartet name = pfad, z. B. fonds = /funds");
-            robot.interact(() -> endpoints.setText("fonds = /funds | items\nkpis = /funds/:fundId/kpis | data"));
+            assertThat(label("endpointsStatus")).isEqualTo("Zeile 1: erwartet name = pfad, z. B. fund = /funds");
+            robot.interact(() -> endpoints.setText("fund = /funds | items\nkpis = /funds/:fundId/kpis | data"));
             assertThat(label("endpointsStatus")).startsWith("Je Zeile name = pfad");
 
             robot.interact(() -> robot.lookup("#testConnection").queryButton().fire());
@@ -254,7 +254,7 @@ class DataSourcesViewTest {
             assertThat(saved.rest().proxy()).isEqualTo("none");
             assertThat(saved.rest().baseUrl()).isEqualTo(base);
             assertThat(saved.rest().authHeader()).isEqualTo("X-API-Key");
-            assertThat(saved.rest().endpoints()).containsOnlyKeys("fonds", "kpis");
+            assertThat(saved.rest().endpoints()).containsOnlyKeys("fund", "kpis");
             assertThat(saved.passwordEnv()).isEqualTo("KPI_TOKEN");
         } finally {
             server.stop(0);
@@ -271,13 +271,13 @@ class DataSourcesViewTest {
 
     @Test
     void renamingUpdatesPresentations() throws Exception {
-        type("id", "fonds");
+        type("id", "fund");
         robot.clickOn("#saveDataSources");
 
         assertThat(UiTestSupport.toasts(robot)).contains("Gespeichert; Verweise in 3 Präsentation(en) angepasst.");
-        assertThat(workspace.usages("fonds")).containsExactly("Monatsreport Fonds", "Risikobericht Fonds (Excel)",
-                "Steckbrief Fonds (Word)");
-        assertThat(workspace.usages("fondsdaten")).isEmpty();
+        assertThat(workspace.usages("fund")).containsExactly("Fund Monthly Report", "Fund Risk Report (Excel)",
+                "Fund Summary (Word)");
+        assertThat(workspace.usages("funddata")).isEmpty();
     }
 
     @Test
@@ -286,14 +286,14 @@ class DataSourcesViewTest {
         dialogs.confirmAnswer = false;
         robot.clickOn("#deleteDataSource");
         assertThat(questions).singleElement().asString()
-                .startsWith("Datenquelle 'risiko' löschen? | Verwendet von: Monatsreport Fonds, Risikobericht Fonds (Excel), Steckbrief Fonds (Word).");
+                .startsWith("Datenquelle 'risk' löschen? | Verwendet von: Fund Monthly Report, Fund Risk Report (Excel), Fund Summary (Word).");
         assertThat(list().getItems()).hasSize(4);
 
         dialogs.confirmAnswer = true;
         robot.clickOn("#deleteDataSource");
         assertThat(list().getItems()).hasSize(3);
         robot.clickOn("#saveDataSources");
-        assertThat(workspace.loadDataSources().find("risiko")).isEmpty();
+        assertThat(workspace.loadDataSources().find("risk")).isEmpty();
     }
 
     @Test
@@ -301,38 +301,38 @@ class DataSourcesViewTest {
         type("url", "postgres://falsch");
         robot.clickOn("#saveDataSources");
         assertThat(label("dataSourcesBanner")).contains("'jdbcUrl' muss mit 'jdbc:' beginnen");
-        assertThat(workspace.loadDataSources().find("fondsdaten").orElseThrow().jdbcUrl()).startsWith("jdbc:h2");
+        assertThat(workspace.loadDataSources().find("funddata").orElseThrow().jdbcUrl()).startsWith("jdbc:h2");
 
         robot.clickOn("#discardDataSources");
-        assertThat(field("url").getText()).startsWith("jdbc:h2:mem:demo_fondsdaten");
+        assertThat(field("url").getText()).startsWith("jdbc:h2:mem:demo_funddata");
     }
 
     @Test
     void storesPasswordInSecretStoreAndMovesItOnRename() throws Exception {
         dialogs.passwordAnswers.add("demo-geheim");
         robot.clickOn("#storePassword");
-        assertThat(store.read("PPT Updater/fondsdaten")).contains("demo-geheim");
+        assertThat(store.read("PPT Updater/funddata")).contains("demo-geheim");
         assertThat(label("passwordStatus")).startsWith("Passwort ist in der Windows-Anmeldeinformationsverwaltung gespeichert");
         assertThat(Files.readString(workspace.dataSourcesFile())).doesNotContain("demo-geheim");
 
-        type("id", "fonds");
+        type("id", "fund");
         assertThat(label("passwordStatus")).as("neuer Name noch ohne Eintrag").startsWith("Kein Passwort");
         robot.clickOn("#saveDataSources");
-        assertThat(store.read("PPT Updater/fonds")).contains("demo-geheim");
-        assertThat(store.read("PPT Updater/fondsdaten")).isEmpty();
+        assertThat(store.read("PPT Updater/fund")).contains("demo-geheim");
+        assertThat(store.read("PPT Updater/funddata")).isEmpty();
 
         robot.clickOn("#removePassword");
-        assertThat(store.read("PPT Updater/fonds")).isEmpty();
+        assertThat(store.read("PPT Updater/fund")).isEmpty();
     }
 
     @Test
     void deletingSourceRemovesStoredPassword() throws Exception {
-        store.write("PPT Updater/risiko", null, "x");
+        store.write("PPT Updater/risk", null, "x");
         select(1);
         robot.clickOn("#deleteDataSource");
-        assertThat(store.read("PPT Updater/risiko")).as("erst beim Speichern").contains("x");
+        assertThat(store.read("PPT Updater/risk")).as("erst beim Speichern").contains("x");
         robot.clickOn("#saveDataSources");
-        assertThat(store.read("PPT Updater/risiko")).isEmpty();
+        assertThat(store.read("PPT Updater/risk")).isEmpty();
     }
 
     @Test
@@ -349,7 +349,7 @@ class DataSourcesViewTest {
         dialogs.saveAnswer = Dialogs.SaveChoice.SAVE;
         robot.clickOn("#changeWorkspace");
         assertThat(robot.lookup("#openWorkspace").tryQuery()).isPresent();
-        assertThat(workspace.loadDataSources().find("fondsdaten").orElseThrow().description()).isEqualTo("geändert");
+        assertThat(workspace.loadDataSources().find("funddata").orElseThrow().description()).isEqualTo("geändert");
     }
 
     @Test
@@ -359,7 +359,7 @@ class DataSourcesViewTest {
         robot.clickOn("#fileButton");
         robot.clickOn("#changeWorkspace");
         assertThat(robot.lookup("#openWorkspace").tryQuery()).isPresent();
-        assertThat(workspace.loadDataSources().find("fondsdaten").orElseThrow().description())
+        assertThat(workspace.loadDataSources().find("funddata").orElseThrow().description())
                 .isNotEqualTo("verworfen");
     }
 }

@@ -51,9 +51,9 @@ dependencies {
 // Beispieldateien für das Demo-Arbeitsverzeichnis
 tasks.processResources {
     from(rootDir.resolve("examples")) {
-        include("Monatsreport_Template.pptx", "Disclaimer.pptx", "monatsreport.json", "Risikobericht_Template.xlsx",
-            "risikobericht.json", "Factsheet_Template.docx", "factsheet.json", "beispiel-datenbank.sql",
-            "beispiel-risiko.xlsx", "beispiel-jahresrenditen.csv", "farben.json", "logos/*.svg", "bibliothek/**/*.sql")
+        include("MonthlyReport_Template.pptx", "Disclaimer.pptx", "monthly-report.json", "RiskReport_Template.xlsx",
+            "risk-report.json", "Factsheet_Template.docx", "factsheet.json", "sample-database.sql",
+            "sample-risk.xlsx", "sample-annual-returns.csv", "colors.json", "logos/*.svg", "library/**/*.sql")
         into("com/pptupdater/ui/demo")
     }
     // Drittlizenzen für „Info“ → „Drittlizenzen“
@@ -345,12 +345,12 @@ val prepareJpackageContent = tasks.register<Sync>("prepareJpackageContent") {
     into(jpackageContent)
 }
 
-// Drittlizenzen und Stückliste (SBOM) ins Paket: Ordner „lizenzen“ im Programmverzeichnis
-val jpackageLicenses = layout.buildDirectory.dir("jpackage/content/lizenzen")
+// third-party licenses and SBOM into the package: folder "licenses" in the program directory
+val jpackageLicenses = layout.buildDirectory.dir("jpackage/content/licenses")
 val prepareJpackageLicenses = tasks.register<Sync>("prepareJpackageLicenses") {
     from(thirdPartyLicenses.flatMap { it.html })
     from(sbomFile) { rename { "ppt-updater-sbom.cdx.json" } }
-    // NOTICE.txt und bibliotheken/<Bibliothek>/ mit den Lizenz- und NOTICE-Dateien der Bibliotheken
+    // NOTICE.txt and libraries/<library>/ with the license and NOTICE files of the libraries
     from(legalFiles)
     // eigene Lizenz des Programms (NOTICE.txt ist schon die Sammlung der Bibliotheken)
     from(ownLegalFiles) { rename { "PPT-Updater-$it.txt" } }

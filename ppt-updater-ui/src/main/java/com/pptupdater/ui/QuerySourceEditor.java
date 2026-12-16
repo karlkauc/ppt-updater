@@ -209,7 +209,7 @@ final class QuerySourceEditor extends VBox {
         fileRow.setAlignment(Pos.CENTER_LEFT);
 
         libraryField.setId(id + "Library");
-        libraryField.setPromptText(tr("Abfrage der Bibliothek, z. B. fonds/stammdaten"));
+        libraryField.setPromptText(tr("Abfrage der Bibliothek, z. B. funds/master-data"));
         libraryField.setMinWidth(120);
         HBox.setHgrow(libraryField, Priority.ALWAYS);
         libraryField.textProperty().addListener((o, a, v) -> {

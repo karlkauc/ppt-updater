@@ -11,6 +11,7 @@ import com.pptupdater.core.config.ParameterType;
 import com.pptupdater.core.config.PresentationConfig;
 import com.pptupdater.core.config.SeriesConfig;
 import com.pptupdater.core.io.AtomicFiles;
+import com.pptupdater.core.io.LegacyNames;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -33,11 +34,16 @@ import java.util.stream.Stream;
  * <pre>
  * &lt;root&gt;/
  *   datasources.json            gemeinsame Datenquellen (F6)
- *   praesentationen/&lt;id&gt;.json  eine Datei je Präsentation (F1)
- *   vorlagen/                   Kopien der Vorlagen
- *   ausgabe/                    Standardziel für Läufe
- *   bibliothek/                 Abfrage-Bibliothek (Standard; weitere in bibliotheken.json)
+ *   presentations/&lt;id&gt;.json    one file per presentation (F1)
+ *   templates/                  copies of the templates
+ *   output/                     default target of runs
+ *   library/                    query library (default; more in libraries.json)
+ *   colors.json                 corporate colors
  * </pre>
+ *
+ * <p>Older workspaces with the German names ({@code praesentationen/}, {@code vorlagen/}, {@code ausgabe/},
+ * {@code bibliothek/}, {@code farben.json}, {@code bibliotheken.json}) keep working: an existing German entry is used
+ * as long as there is no English one ({@link LegacyNames}).
  *
  * <p>Alles sind gewöhnliche Dateien: Das Verzeichnis lässt sich versionieren, auf ein Netzlaufwerk legen
  * und ohne Zugangsdaten weitergeben. Dateien werden atomar geschrieben.
@@ -45,10 +51,15 @@ import java.util.stream.Stream;
 public final class Workspace {
 
     public static final String DATASOURCES_FILE = "datasources.json";
-    public static final String PRESENTATIONS_DIR = "praesentationen";
-    public static final String TEMPLATES_DIR = "vorlagen";
-    public static final String OUTPUT_DIR = "ausgabe";
+    public static final String PRESENTATIONS_DIR = "presentations";
+    public static final String TEMPLATES_DIR = "templates";
+    public static final String OUTPUT_DIR = "output";
     public static final String LIBRARY_DIR = com.pptupdater.core.library.LibrariesConfig.DEFAULT_DIR;
+    /** Former German folder names, used when only they exist. */
+    public static final String LEGACY_PRESENTATIONS_DIR = "praesentationen";
+    public static final String LEGACY_TEMPLATES_DIR = "vorlagen";
+    public static final String LEGACY_OUTPUT_DIR = "ausgabe";
+    public static final String LEGACY_LIBRARY_DIR = com.pptupdater.core.library.LibrariesConfig.LEGACY_DIR;
 
     private final Path root;
     private final ConfigLoader loader = new ConfigLoader();
@@ -60,11 +71,12 @@ public final class Workspace {
     /** Öffnet ein Arbeitsverzeichnis und legt fehlende Unterverzeichnisse an. */
     public static Workspace open(Path root) throws IOException {
         Path dir = root.toAbsolutePath().normalize();
-        Files.createDirectories(dir.resolve(PRESENTATIONS_DIR));
-        Files.createDirectories(dir.resolve(TEMPLATES_DIR));
-        Files.createDirectories(dir.resolve(OUTPUT_DIR));
-        Files.createDirectories(dir.resolve(LIBRARY_DIR));
-        return new Workspace(dir);
+        Workspace workspace = new Workspace(dir);
+        Files.createDirectories(workspace.presentationsDir());
+        Files.createDirectories(workspace.templatesDir());
+        Files.createDirectories(workspace.outputDir());
+        Files.createDirectories(workspace.libraryDir());
+        return workspace;
     }
 
     public Path root() {
@@ -75,26 +87,31 @@ public final class Workspace {
         return root.resolve(DATASOURCES_FILE);
     }
 
-    /** CI-Farben ({@code farben.json}) neben der {@code datasources.json}. */
+    /** CI-Farben ({@code colors.json}) neben der {@code datasources.json}. */
     public Path colorsFile() {
         return ConfigLoader.colorsFile(dataSourcesFile());
     }
 
-    /** Liste der Abfrage-Bibliotheken ({@code bibliotheken.json}) neben der {@code datasources.json}. */
+    /** Liste der Abfrage-Bibliotheken ({@code libraries.json}) neben der {@code datasources.json}. */
     public Path librariesFile() {
         return ConfigLoader.librariesFile(dataSourcesFile());
     }
 
     public Path presentationsDir() {
-        return root.resolve(PRESENTATIONS_DIR);
+        return LegacyNames.resolve(root, PRESENTATIONS_DIR, LEGACY_PRESENTATIONS_DIR);
     }
 
     public Path templatesDir() {
-        return root.resolve(TEMPLATES_DIR);
+        return LegacyNames.resolve(root, TEMPLATES_DIR, LEGACY_TEMPLATES_DIR);
     }
 
     public Path outputDir() {
-        return root.resolve(OUTPUT_DIR);
+        return LegacyNames.resolve(root, OUTPUT_DIR, LEGACY_OUTPUT_DIR);
+    }
+
+    /** Folder of the default query library ({@code library/}, or {@code bibliothek/} in older workspaces). */
+    public Path libraryDir() {
+        return LegacyNames.resolve(root, LIBRARY_DIR, LEGACY_LIBRARY_DIR);
     }
 
     // --- Datenquellen ----------------------------------------------------------------------------
@@ -108,12 +125,12 @@ public final class Workspace {
 
     // --- Abfrage-Bibliothek ----------------------------------------------------------------------
 
-    /** Liste der Bibliotheken; ohne {@code bibliotheken.json} die Standard-Bibliothek {@code bibliothek/}. */
+    /** Liste der Bibliotheken; ohne {@code libraries.json} die Standard-Bibliothek {@code library/}. */
     public com.pptupdater.core.library.LibrariesConfig loadLibraries() throws ConfigException {
         return loader.loadLibraries(librariesFile());
     }
 
-    /** Schreibt {@code bibliotheken.json}. */
+    /** Schreibt {@code libraries.json}. */
     public void saveLibraries(com.pptupdater.core.library.LibrariesConfig libraries) throws IOException {
         writeJson(librariesFile(), libraries);
     }
@@ -227,7 +244,7 @@ public final class Workspace {
         writeJson(dataSourcesFile(), config);
     }
 
-    /** Schreibt die CI-Farben ({@code farben.json}). */
+    /** Schreibt die CI-Farben ({@code colors.json}). */
     public void saveColors(com.pptupdater.core.config.ColorConfig colors) throws IOException {
         writeJson(colorsFile(), colors);
     }
@@ -357,8 +374,8 @@ public final class Workspace {
     }
 
     /**
-     * Legt eine neue Präsentation an: kopiert die Vorlage nach {@code vorlagen/} und schreibt eine
-     * Konfiguration mit dem Parameter {@code stichtag} und dem Ausgabemuster {@code <Name>_{stichtag}.pptx}.
+     * Creates a new presentation: copies the template to {@code templates/} and writes a configuration with the
+     * parameter {@code asOfDate} and the output pattern {@code <Name>_{asOfDate}.pptx}.
      *
      * @return ID der neuen Präsentation
      */
@@ -373,10 +390,10 @@ public final class Workspace {
         String id = uniqueId(slug(name));
         Path copy = importTemplate(template);
         Map<String, ParameterType> parameters = new LinkedHashMap<>();
-        parameters.put("stichtag", ParameterType.DATE);
+        parameters.put("asOfDate", ParameterType.DATE);
         String fileBase = name.strip().replaceAll("[\\\\/:*?\"<>|\\s]+", "_");
         var config = new PresentationConfig(name.strip(), relativeTemplate(copy),
-                fileBase + "_{stichtag}.pptx", parameters, List.of());
+                fileBase + "_{asOfDate}.pptx", parameters, List.of());
         savePresentation(id, config);
         return id;
     }

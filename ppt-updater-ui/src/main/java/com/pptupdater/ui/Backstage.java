@@ -327,7 +327,7 @@ final class Backstage extends BorderPane {
         table.setPrefHeight(240);
         table.setMaxWidth(980);
         Label note = muted(tr("PPT Updater enthält %d Bibliotheken anderer Hersteller unter den genannten Lizenzen."
-                + " Die Liste und die Stückliste (SBOM) liegen auch im Ordner „lizenzen“ des Programmverzeichnisses.", entries.size()));
+                + " Die Liste und die Stückliste (SBOM) liegen auch im Ordner „licenses“ des Programmverzeichnisses.", entries.size()));
         note.setWrapText(true);
         return List.of(sectionTitle(tr("Drittlizenzen")), note, table);
     }

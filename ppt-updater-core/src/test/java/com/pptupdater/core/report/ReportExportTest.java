@@ -28,14 +28,14 @@ class ReportExportTest {
 
     static RunReport report(String presentation, Instant started) {
         Map<String, String> params = new LinkedHashMap<>();
-        params.put("stichtag", "31.10.2026");
+        params.put("asOfDate", "31.10.2026");
         params.put("fundId", "F001");
-        return new RunReport(presentation, "monatsreport.json", "Monatsreport_Template.pptx", "abc123",
-                "Monatsreport_F001_2026-10-31.pptx", params, started, 1234, BindingStatus.ERROR, List.of(
-                new BindingResult("txt_stichtag", BindingType.TEXT, BindingStatus.OK, List.of(1), null, null,
+        return new RunReport(presentation, "monthly-report.json", "MonthlyReport_Template.pptx", "abc123",
+                "MonthlyReport_F001_2026-10-31.pptx", params, started, 1234, BindingStatus.ERROR, List.of(
+                new BindingResult("txt_as_of_date", BindingType.TEXT, BindingStatus.OK, List.of(1), null, null,
                         null, 3, List.of("1 Platzhalter ersetzt")),
-                new BindingResult("tbl_kennzahlen", BindingType.TABLE, BindingStatus.WARNING, List.of(2),
-                        "fondsdaten", "SELECT label FROM fund_kpi", 4, 25,
+                new BindingResult("tbl_key_figures", BindingType.TABLE, BindingStatus.WARNING, List.of(2),
+                        "funddata", "SELECT label FROM fund_kpi", 4, 25,
                         List.of("Vorlage hat 2 Datenzeile(n), Abfrage lieferte 4", "4 Zeilen geschrieben")),
                 new BindingResult("txt_fehlt", BindingType.TEXT, BindingStatus.ERROR, List.of(), null, null,
                         null, 0, List.of("Shape 'txt_fehlt' nicht in der Vorlage gefunden"))), "0.1.0");
@@ -48,7 +48,7 @@ class ReportExportTest {
 
     @Test
     void readsSavedReportBackIncludingEmptyLists() throws Exception {
-        RunReport original = report("Monatsreport Fonds", Instant.parse("2026-11-18T07:30:00Z"));
+        RunReport original = report("Fund Monthly Report", Instant.parse("2026-11-18T07:30:00Z"));
         Path file = write(dir.resolve("a" + PptUpdater.REPORT_SUFFIX), original);
         assertThat(Files.readString(file)).doesNotContain("\"slides\" : [ ]");
 
@@ -58,10 +58,10 @@ class ReportExportTest {
     @Test
     void readsReportsOfNewerVersionsWithUnknownFields() throws Exception {
         Path file = write(dir.resolve("neu" + PptUpdater.REPORT_SUFFIX),
-                report("Monatsreport Fonds", Instant.parse("2026-11-18T07:30:00Z")));
+                report("Fund Monthly Report", Instant.parse("2026-11-18T07:30:00Z")));
         Files.writeString(file, Files.readString(file).replaceFirst("\\{", "{ \"kuenftigesFeld\" : 1,"));
 
-        assertThat(RunReports.read(file).presentation()).isEqualTo("Monatsreport Fonds");
+        assertThat(RunReports.read(file).presentation()).isEqualTo("Fund Monthly Report");
         assertThat(RunReports.list(dir, null)).hasSize(1);
     }
 
@@ -74,22 +74,31 @@ class ReportExportTest {
         Files.writeString(dir.resolve("notiz.json"), "{}");
 
         assertThat(RunReports.list(dir, "A")).extracting(s -> s.file().getFileName().toString())
-                .containsExactly("neu.protokoll.json", "alt.protokoll.json");
+                .containsExactly("neu.report.json", "alt.report.json");
         assertThat(RunReports.list(dir, null)).hasSize(3);
         assertThat(RunReports.list(dir.resolve("gibt-es-nicht"), null)).isEmpty();
     }
 
     @Test
+    void listsReportsWithTheFormerGermanSuffixToo() throws Exception {
+        write(dir.resolve("alt" + PptUpdater.LEGACY_REPORT_SUFFIX), report("A", Instant.parse("2026-10-01T08:00:00Z")));
+        write(dir.resolve("neu" + PptUpdater.REPORT_SUFFIX), report("A", Instant.parse("2026-11-01T08:00:00Z")));
+
+        assertThat(RunReports.list(dir, "A")).extracting(s -> s.file().getFileName().toString())
+                .containsExactly("neu.report.json", "alt.protokoll.json");
+    }
+
+    @Test
     void exportsExcelWithHeaderAndOneRowPerBinding() throws Exception {
-        RunReport report = report("Monatsreport Fonds", Instant.parse("2026-11-18T07:30:00Z"));
-        Path xlsx = ExcelReportExporter.defaultTarget(dir.resolve("Monatsreport.protokoll.json"));
-        assertThat(xlsx.getFileName().toString()).isEqualTo("Monatsreport.protokoll.xlsx");
+        RunReport report = report("Fund Monthly Report", Instant.parse("2026-11-18T07:30:00Z"));
+        Path xlsx = ExcelReportExporter.defaultTarget(dir.resolve("Monatsreport.report.json"));
+        assertThat(xlsx.getFileName().toString()).isEqualTo("Monatsreport.report.xlsx");
 
         new ExcelReportExporter(ZoneId.of("Europe/Vienna")).export(report, xlsx);
 
         try (InputStream in = Files.newInputStream(xlsx); var wb = new XSSFWorkbook(in)) {
             var sheet = wb.getSheet("Protokoll");
-            assertThat(text(sheet.getRow(0), 0)).isEqualTo("Protokoll: Monatsreport Fonds");
+            assertThat(text(sheet.getRow(0), 0)).isEqualTo("Protokoll: Fund Monthly Report");
             Map<String, String> info = new LinkedHashMap<>();
             int r = 2;
             for (; sheet.getRow(r) != null; r++) {
@@ -97,7 +106,7 @@ class ReportExportTest {
             }
             assertThat(info).containsEntry("Gesamtstatus", "Fehler")
                     .containsEntry("Start", "18.11.2026 08:30:00")
-                    .containsEntry("Parameter stichtag", "31.10.2026")
+                    .containsEntry("Parameter asOfDate", "31.10.2026")
                     .containsEntry("Parameter fundId", "F001")
                     .containsEntry("Prüfsumme Vorlage (SHA-256)", "abc123")
                     .containsEntry("Bindings", "1 OK, 1 Warnung, 1 Fehler, 0 übersprungen");
@@ -106,7 +115,7 @@ class ReportExportTest {
             assertThat(text(sheet.getRow(header), 0)).isEqualTo("Status");
             Row table = sheet.getRow(header + 2);
             assertThat(text(table, 0)).isEqualTo("Warnung");
-            assertThat(text(table, 1)).isEqualTo("tbl_kennzahlen");
+            assertThat(text(table, 1)).isEqualTo("tbl_key_figures");
             assertThat(text(table, 2)).isEqualTo("Tabelle");
             assertThat(table.getCell(5).getNumericCellValue()).isEqualTo(4);
             assertThat(text(table, 7)).isEqualTo("Vorlage hat 2 Datenzeile(n), Abfrage lieferte 4\n4 Zeilen geschrieben");

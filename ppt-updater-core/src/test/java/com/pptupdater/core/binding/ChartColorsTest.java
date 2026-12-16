@@ -30,10 +30,10 @@ import org.junit.jupiter.api.Test;
 class ChartColorsTest {
 
     private static final ColorConfig CI = new ColorConfig(
-            linked("ci-blau", "003366", "ci-orange", "E87722", "ci-grau", "8C8C8C"),
-            List.of("ci-blau", "ci-orange", "ci-grau"),
-            Map.of("Benchmark", "ci-grau"),
-            Map.of("Hoch", "C00000"));
+            linked("ci-blue", "003366", "ci-orange", "E87722", "ci-gray", "8C8C8C"),
+            List.of("ci-blue", "ci-orange", "ci-gray"),
+            Map.of("Benchmark", "ci-gray"),
+            Map.of("High", "C00000"));
 
     private XMLSlideShow show = new XMLSlideShow();
     private final BindingReport report = new BindingReport();
@@ -80,7 +80,7 @@ class ChartColorsTest {
 
     private static BindingConfig longForm(Map<String, String> seriesColors) {
         return new BindingConfig("chart", BindingType.CHART, "db", "SELECT ...",
-                new ChartMapping("monat", List.of(), "fonds", "wert"), null, null, false, null, null, seriesColors,
+                new ChartMapping("monat", List.of(), "fund", "wert"), null, null, false, null, null, seriesColors,
                 null);
     }
 
@@ -98,7 +98,7 @@ class ChartColorsTest {
     @Test
     void newSeriesGetPaletteColorsInOrderAndNamedSeriesTheirOwnColor() throws Exception {
         chartWith(ChartTypes.BAR, "Vorlage");
-        apply("chart", longForm(Map.of()), result(List.of("MONAT", "FONDS", "WERT"),
+        apply("chart", longForm(Map.of()), result(List.of("MONAT", "FUND", "WERT"),
                 new Object[] {"Jan", "F001", 1}, new Object[] {"Jan", "F002", 2},
                 new Object[] {"Jan", "F003", 3}, new Object[] {"Jan", "Benchmark", 4}), CI);
 
@@ -117,12 +117,12 @@ class ChartColorsTest {
     void bindingColorsOverrideFileAndApplyToTemplateSeries() throws Exception {
         chartWith(ChartTypes.BAR, "Vorlage");
         apply("chart", longForm(Map.of("F001", "ci-orange", "benchmark", "112233")),
-                result(List.of("MONAT", "FONDS", "WERT"), new Object[] {"Jan", "F001", 1},
+                result(List.of("MONAT", "FUND", "WERT"), new Object[] {"Jan", "F001", 1},
                         new Object[] {"Jan", "Benchmark", 2}), CI);
 
         var series = ChartXml.series(reread("chart"));
         assertThat(fill(series.get(0))).isEqualTo("E87722");
-        // Groß-/Kleinschreibung egal; Binding übersteuert farben.json
+        // Groß-/Kleinschreibung egal; Binding übersteuert colors.json
         assertThat(fill(series.get(1))).isEqualTo("112233");
     }
 
@@ -142,13 +142,13 @@ class ChartColorsTest {
     @Test
     void pieCategoriesGetTheirColorAsDataPoints() throws Exception {
         show = TestDecks.roundTrip(ExampleTemplate.create());
-        var binding = new BindingConfig("chart_risiko", BindingType.CHART, "db", "SELECT ...",
+        var binding = new BindingConfig("chart_risk", BindingType.CHART, "db", "SELECT ...",
                 new ChartMapping("risk_class", List.of("share")), null, null, false, null, null, null,
-                Map.of("Niedrig", "ci-blau"));
-        apply("chart_risiko", binding, result(List.of("RISK_CLASS", "SHARE"),
-                new Object[] {"Niedrig", new BigDecimal("0.3")}, new Object[] {"Hoch", new BigDecimal("0.7")}), CI);
+                Map.of("Low", "ci-blue"));
+        apply("chart_risk", binding, result(List.of("RISK_CLASS", "SHARE"),
+                new Object[] {"Low", new BigDecimal("0.3")}, new Object[] {"High", new BigDecimal("0.7")}), CI);
 
-        var series = ChartXml.series(reread("chart_risiko")).getFirst();
+        var series = ChartXml.series(reread("chart_risk")).getFirst();
         String xml = series.xml().xmlText();
         assertThat(xml).containsPattern("dPt>\\s*<c:idx val=\"0\"/>[\\s\\S]*?003366");
         assertThat(xml).containsPattern("dPt>\\s*<c:idx val=\"1\"/>[\\s\\S]*?C00000");
@@ -158,17 +158,17 @@ class ChartColorsTest {
     @Test
     void unknownColorNameFailsWithoutChanges() throws Exception {
         chartWith(ChartTypes.BAR, "Vorlage");
-        assertThatThrownBy(() -> apply("chart", longForm(Map.of("F001", "ci-lila")),
-                result(List.of("MONAT", "FONDS", "WERT"), new Object[] {"Jan", "F001", 1}), CI))
+        assertThatThrownBy(() -> apply("chart", longForm(Map.of("F001", "ci-purple")),
+                result(List.of("MONAT", "FUND", "WERT"), new Object[] {"Jan", "F001", 1}), CI))
                 .isInstanceOf(BindingException.class)
-                .hasMessage("Farbe 'ci-lila' ist nicht in farben.json definiert");
+                .hasMessage("Farbe 'ci-purple' ist nicht in colors.json definiert");
         assertThat(ChartXml.series(reread("chart"))).extracting(ChartXml.Series::name).containsExactly("Vorlage");
     }
 
     @Test
     void withoutColorsNewSeriesKeepAutomaticColors() throws Exception {
         chartWith(ChartTypes.BAR, "Vorlage");
-        apply("chart", longForm(Map.of()), result(List.of("MONAT", "FONDS", "WERT"),
+        apply("chart", longForm(Map.of()), result(List.of("MONAT", "FUND", "WERT"),
                 new Object[] {"Jan", "F001", 1}, new Object[] {"Jan", "F002", 2}), ColorConfig.EMPTY);
 
         assertThat(fill(ChartXml.series(reread("chart")).get(1))).isNull();
