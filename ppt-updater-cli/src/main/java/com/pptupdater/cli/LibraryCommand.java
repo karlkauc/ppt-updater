@@ -150,7 +150,8 @@ final class LibraryCommand implements Runnable {
                 out.println(q.description().current());
             }
             out.println();
-            row(out, tr("Datei"), q.file().toString());
+            // with "/" on every system, like the query IDs
+            row(out, tr("Datei"), q.file().toString().replace('\\', '/'));
             row(out, tr("Datenquelle"), q.source() == null ? "-" : q.source());
             if (!q.tags().isEmpty()) {
                 row(out, tr("Schlagworte"), String.join(", ", q.tags()));

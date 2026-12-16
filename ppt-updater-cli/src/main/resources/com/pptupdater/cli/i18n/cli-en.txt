@@ -10,6 +10,9 @@ en: Unknown language: %s (allowed: de, en)
 de: <datei>
 en: <file>
 
+de: Datei
+en: File
+
 de: Aktualisiert PowerPoint-Präsentationen aus Datenbanken.
 en: Updates PowerPoint presentations from databases.
 

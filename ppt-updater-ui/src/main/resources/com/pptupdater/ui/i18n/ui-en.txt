@@ -215,9 +215,6 @@ en: Light
 de: Dunkel
 en: Dark
 
-de: Datei
-en: File
-
 de: Arbeitsverzeichnis öffnen oder schließen, Info und Optionen.
 en: Open or close the workspace, info and options.
 
