@@ -22,14 +22,14 @@ import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
 import org.junit.jupiter.api.Test;
 
-/** Word-Binder einzeln: Platzhalter über Run-Grenzen, Textmarken, Steuerelemente, Tabellen, Fehler vor Änderung. */
+/** Word binders one by one: placeholders across run boundaries, bookmarks, content controls, tables, errors before changes. */
 class DocxBindersTest {
 
     private final BindingReport report = new BindingReport();
 
     /**
-     * Dokument mit einem über drei Runs verteilten Platzhalter, einer leeren Textmarke {@code bm}, einem
-     * Inhaltssteuerelement {@code ctl} im Platzhalterzustand und der Tabelle {@code tbl} (Kopf + 3 Datenzeilen).
+     * Document with a placeholder split over three runs, an empty bookmark {@code bm}, a
+     * content control {@code ctl} in placeholder state and the table {@code tbl} (header + 3 data rows).
      */
     private static XWPFDocument document() {
         XWPFDocument doc = new XWPFDocument();
@@ -69,7 +69,7 @@ class DocxBindersTest {
         return new BindingConfig(shape, type, "db", "SELECT ...", null, null, null, false);
     }
 
-    /** Text nach Schreiben und erneutem Einlesen (POI hält Runs und Zeilen sonst zwischengespeichert). */
+    /** Text after writing and reading again (otherwise POI keeps runs and rows cached). */
     private static String text(XWPFDocument doc) throws Exception {
         try (var reread = reread(doc); var extractor = new XWPFWordExtractor(reread)) {
             return extractor.getText();
@@ -95,7 +95,7 @@ class DocxBindersTest {
                 assertThat(p.getRuns().getFirst().text()).isEqualTo("Stand 31.10.2026");
                 assertThat(p.getRuns().get(2).isBold()).isTrue();
             }
-            // Steuerelement mit Tag gehört seinem eigenen Binding
+            // a content control with a tag belongs to its own binding
             assertThat(doc.getDocument().getBody().getSdtArray(0).xmlText()).contains("Klicken Sie hier");
         }
     }

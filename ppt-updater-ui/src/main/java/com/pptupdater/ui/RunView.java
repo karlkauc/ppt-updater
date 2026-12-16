@@ -67,8 +67,8 @@ import org.kordamp.ikonli.feather.Feather;
 import static com.pptupdater.core.i18n.I18n.tr;
 
 /**
- * Seite „Ausführen“ für den Fachbereich (F15–F17): Präsentation wählen, Parameter setzen, Lauf starten,
- * Protokoll prüfen und Ergebnis öffnen.
+ * Page "Run" for the business user (F15–F17): choose a presentation, set parameters, start the run,
+ * check the report and open the result.
  */
 final class RunView extends SplitPane implements Refreshable, PageActions, RibbonPage {
 
@@ -99,7 +99,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
     private final Runnable openPresentations;
     private final Toasts toasts;
 
-    /** Zuletzt angezeigtes Ergebnis (für „Öffnen“, „Ordner“, „Excel-Protokoll“ im Menüband). */
+    /** Last shown result (for "Open", "Folder", "Excel report" in the ribbon). */
     record Shown(RunReport report, Path output, Path reportFile) {
     }
 
@@ -148,7 +148,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         refresh();
     }
 
-    // --- Menüband und Statusleiste ------------------------------------------------------------
+    // --- Ribbon and status bar ----------------------------------------------------------------
 
     private List<RibbonGroup> buildRibbon() {
         Button run = RibbonGroup.large("ribbonRun", tr("Präsentation erzeugen"), Feather.PLAY, this::run);
@@ -188,7 +188,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         Button edit = RibbonGroup.large("ribbonEditPresentation", tr("Bearbeiten"), Feather.EDIT, openPresentations);
         RibbonGroup.tip(edit, tr("Präsentation bearbeiten"), tr("Strg+2"), tr("Vorlage, Parameter und Bindings einrichten."));
 
-        // Kontextmenüs und Doppelklick wie im Explorer
+        // context menus and double-click as in the Explorer
         var runItem = Ui.menuItem("menu-run", tr("Präsentation erzeugen"), Feather.PLAY, this::run);
         var editItem = Ui.menuItem("menu-edit", tr("Bearbeiten"), Feather.EDIT, openPresentations);
         Ui.contextMenu(list, () -> runItem.setDisable(run.isDisabled()), runItem, editItem);
@@ -216,7 +216,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
                 new RibbonGroup(tr("Einrichten"), edit));
     }
 
-    /** Protokollzeile mit allen Angaben in die Zwischenablage (Strg+C in der Tabelle). */
+    /** Report row with all details to the clipboard (Ctrl+C in the table). */
     private void copySelectedBinding() {
         BindingResult r = table.getSelectionModel().getSelectedItem();
         if (r != null) {
@@ -257,7 +257,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
                 .ifPresentOrElse(e -> list.getSelectionModel().select(e), () -> showDetail(null));
     }
 
-    // --- Detail: Parameter und Start ----------------------------------------------------------
+    // --- Detail: parameters and start -----------------------------------------------------------
 
     private void showDetail(PresentationEntry entry) {
         inputs.clear();
@@ -356,8 +356,8 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
     }
 
     /**
-     * Vorbelegung eines Parameters: ein relatives Datum als Vorschlagswert (z. B. endOfMonth(-1)) gilt immer, damit
-     * es mit der Zeit mitläuft; sonst der zuletzt verwendete Wert, sonst der Vorschlagswert.
+     * Initial value of a parameter: a relative date as suggested value (e.g. endOfMonth(-1)) always applies so
+     * that it moves with time; otherwise the last used value, otherwise the suggested value.
      */
     static String suggestion(ParameterType type, String last, String defaultValue) {
         if (defaultValue != null && type == ParameterType.DATE && ParameterType.isRelativeDate(defaultValue)) {
@@ -387,7 +387,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         return field;
     }
 
-    /** Standard-Stichtag: letzter Tag des Vormonats (übliches Berichtsdatum). */
+    /** Default reporting date: last day of the previous month (usual reporting date). */
     static LocalDate defaultReportingDate(LocalDate today) {
         return today.withDayOfMonth(1).minusDays(1);
     }
@@ -396,7 +396,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         if (text == null || text.isBlank()) {
             return java.util.Optional.empty();
         }
-        // gemerkt als 31.10.2026 (ältere Versionen: 2026-10-31); Vorschlagswerte auch relativ (endOfMonth(-1))
+        // stored as 31.10.2026 (older versions: 2026-10-31); suggested values also relative (endOfMonth(-1))
         try {
             return java.util.Optional.of((LocalDate) ParameterType.DATE.parse(text));
         } catch (IllegalArgumentException e) {
@@ -404,18 +404,18 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         }
     }
 
-    /** Anzeigename eines Parameters: „asOfDate“ → „Stichtag“, „fundId“ → „Fund Id“. */
+    /** Display name of a parameter: "asOfDate" → "As Of Date", "fundId" → "Fund Id". */
     static String label(String name) {
         String spaced = name.replaceAll("([a-zäöü])([A-ZÄÖÜ])", "$1 $2").replace('_', ' ');
         return Character.toUpperCase(spaced.charAt(0)) + spaced.substring(1);
     }
 
-    /** Eingaben als Text, Datumswerte als TT.MM.JJJJ (wie auf der Kommandozeile). */
+    /** Inputs as text, dates as DD.MM.YYYY (as on the command line). */
     private Map<String, String> values() {
         Map<String, String> values = new LinkedHashMap<>();
         inputs.forEach((name, node) -> {
             if (node instanceof DatePicker picker) {
-                // auch eine eingetippte, noch nicht bestätigte Eingabe übernehmen
+                // also take an input that was typed but not yet confirmed
                 LocalDate date = picker.getConverter().fromString(picker.getEditor().getText());
                 values.put(name, date != null ? GERMAN_DATE.format(date) : "");
             } else if (node instanceof TextField field) {
@@ -425,7 +425,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         return values;
     }
 
-    // --- Lauf ---------------------------------------------------------------------------------
+    // --- Run ----------------------------------------------------------------------------------
 
     private void start(PresentationEntry entry) {
         Map<String, String> values = values();
@@ -491,12 +491,12 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         executor.execute(task);
     }
 
-    /** true, solange ein Lauf oder Serienlauf dieser Seite läuft. */
+    /** true while a run or series run of this page is running. */
     boolean isRunning() {
         return cancellation != null;
     }
 
-    /** Neuer Abbruch-Zustand für einen Lauf; zeigt den Knopf „Abbrechen“. */
+    /** New cancellation state for a run; shows the "Cancel" button. */
     private Cancellation startCancellable() {
         cancellation = Cancellation.none();
         cancelButton.setDisable(false);
@@ -552,7 +552,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         resultBox.getChildren().setAll(problemsBox(title, problems));
     }
 
-    /** Fehlerleiste mit Knopf und Kontextmenü, die den Fehlertext in die Zwischenablage kopieren. */
+    /** Error bar with a button and context menu that copy the error text to the clipboard. */
     private VBox problemsBox(String title, List<String> problems) {
         Label heading = new Label(title, Icons.of(Feather.X_CIRCLE));
         heading.getStyleClass().addAll(Styles.TITLE_4, Styles.DANGER);
@@ -586,7 +586,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         resultBox.getChildren().setAll(resultNodes(report, output, reportFile));
     }
 
-    /** Ergebnis eines Laufs: Status, Knöpfe, Protokolltabelle und Details. */
+    /** Result of a run: status, buttons, report table and details. */
     private List<Node> resultNodes(RunReport report, Path output, Path reportFile) {
         Label heading = StatusLabels.of(report.status());
         heading.setText(switch (report.status()) {
@@ -667,12 +667,12 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
                 + " und Abfrage zu sehen."), table, bindingDetail));
     }
 
-    /** Höchstens so viele Shapes mit Warnung oder Fehler stehen direkt in der Meldungsleiste. */
+    /** At most this many shapes with a warning or error are shown directly in the message bar. */
     static final int MAX_BANNER_MESSAGES = 10;
 
     /**
-     * Meldungen aller Shapes mit Warnung oder Fehler für die Meldungsleiste, je Shape eine Zeile; leer, wenn alles
-     * in Ordnung ist. Weitere Shapes über {@link #MAX_BANNER_MESSAGES} verweisen auf das Protokoll.
+     * Messages of all shapes with a warning or error for the message bar, one line per shape; empty if everything
+     * is fine. Shapes beyond {@link #MAX_BANNER_MESSAGES} refer to the report.
      */
     static String problemMessages(List<BindingResult> bindings) {
         List<BindingResult> problems = bindings.stream()
@@ -689,7 +689,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         return sb.toString();
     }
 
-    /** Strg+Enter: wie ein Klick auf „Präsentation erzeugen“ bzw. „Serie erzeugen“. */
+    /** Ctrl+Enter: like a click on "Create presentation" or "Create series". */
     @Override
     public boolean run() {
         if (runButton.getScene() == null || runButton.isDisabled() || !runButton.isVisible()) {
@@ -699,7 +699,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         return true;
     }
 
-    // --- Serienlauf (F20) ----------------------------------------------------------------------
+    // --- Series run (F20) ----------------------------------------------------------------------
 
     private PptUpdater updater() {
         return new PptUpdater(config -> new DataSources(config, Connectors.factory(passwords)),
@@ -710,7 +710,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         String parameter = request.presentation().config().series().parameter();
         Cancellation control = startCancellable();
         Task<SeriesRunner.Result> task = new Task<>() {
-            // nur im Thread des Laufs geschrieben und gelesen; volatile für die Sichtbarkeit
+            // only written and read in the thread of the run; volatile for visibility
             private volatile int value;
             private volatile int values = 1;
             private volatile String current = "";
@@ -819,7 +819,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
                 + " Protokoll dieses Laufs zu sehen."), items), selected);
     }
 
-    // --- Verlauf und Export -------------------------------------------------------------------
+    // --- History and export -------------------------------------------------------------------
 
     private void buildHistory() {
         history.setId("runHistory");
@@ -867,7 +867,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         }
     }
 
-    /** Kennwort der gewählten Präsentation, wenn ihre Ausgabe geschützt ist (Umgebungsvariable), sonst {@code null}. */
+    /** Password of the selected presentation if its output is protected (environment variable), otherwise {@code null}. */
     private String protectionPassword() {
         var entry = list.getSelectionModel().getSelectedItem();
         if (entry == null) {
@@ -882,7 +882,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         }
     }
 
-    /** PDF neben der Präsentation erzeugen (LibreOffice, im Hintergrund) und öffnen. */
+    /** Create a PDF next to the presentation (LibreOffice, in the background) and open it. */
     private void exportPdf(Path output, Button button) {
         setBusy(button, true);
         exportInfo.setGraphic(null);
@@ -908,7 +908,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         executor.execute(task);
     }
 
-    /** Sperrt einen Knopf während der PDF-Erzeugung, sofern seine Sperre nicht gebunden ist (Menüband). */
+    /** Disables a button during PDF creation unless its disabled state is bound (ribbon). */
     private static void setBusy(Button button, boolean busy) {
         if (!button.disableProperty().isBound()) {
             button.setDisable(busy);
@@ -932,7 +932,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
                 });
     }
 
-    // --- Protokolltabelle ---------------------------------------------------------------------
+    // --- Report table -------------------------------------------------------------------------
 
     private void buildTable() {
         table.setId("protocolTable");
@@ -1005,7 +1005,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         return column;
     }
 
-    /** Vollständige Angaben zu einem Protokolleintrag: Meldungen, Datenquelle und Abfrage. */
+    /** Full details of a report entry: messages, data source and query. */
     static String describe(BindingResult r) {
         String type = switch (r.type()) {
             case TEXT -> tr("Text");
@@ -1035,7 +1035,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         return sb.toString();
     }
 
-    // --- Hilfen ------------------------------------------------------------------------------
+    // --- Helpers ------------------------------------------------------------------------------
 
     private static Label message(String text, String style) {
         Label label = new Label(text);
@@ -1044,11 +1044,11 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         return label;
     }
 
-    /** Liste: Name, darunter Vorlage bzw. Fehlerhinweis. */
+    /** List: name, below it the template or an error note. */
     private static final class PresentationCell extends ListCell<PresentationEntry> {
 
         PresentationCell() {
-            // Breite an die Liste koppeln: lange Namen werden gekürzt statt horizontal zu scrollen
+            // bind the width to the list: long names are shortened instead of scrolling horizontally
             setPrefWidth(0);
         }
 
@@ -1072,7 +1072,7 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         }
     }
 
-    /** Datumsanzeige und -eingabe als TT.MM.JJJJ; akzeptiert auch 2026-10-31. */
+    /** Date display and input as DD.MM.YYYY; also accepts 2026-10-31. */
     static final class GermanDateConverter extends StringConverter<LocalDate> {
         @Override
         public String toString(LocalDate date) {

@@ -16,12 +16,12 @@ import org.apache.poi.xslf.usermodel.XSLFGroupShape;
 import org.apache.poi.xslf.usermodel.XSLFSimpleShape;
 
 /**
- * Form-Binding: verändert eine Form nach Werten aus der ersten Ergebniszeile (oder den Laufparametern).
+ * Shape binding: changes a shape according to values of the first result row (or the run parameters).
  *
  * <ul>
- *   <li>{@code rules}: Füllung, Rahmen, Schrift, ausblenden – z. B. Ampel {@code status = 'rot': fill=C00000}.</li>
- *   <li>{@code size}: Breite oder Höhe anteilig zum Wert (Fortschrittsbalken); die Vorlage hat die volle Größe.</li>
- *   <li>{@code link}: Spalte mit einer Adresse, die ein Klick auf die Form öffnet.</li>
+ *   <li>{@code rules}: fill, outline, font, hide – e.g. traffic light {@code status = 'red': fill=C00000}.</li>
+ *   <li>{@code size}: width or height in proportion to the value (progress bar); the template has the full size.</li>
+ *   <li>{@code link}: column with an address that a click on the shape opens.</li>
  * </ul>
  */
 public final class ShapeBinder implements Binder<NamedShape> {
@@ -40,7 +40,7 @@ public final class ShapeBinder implements Binder<NamedShape> {
         if (result != null && result.rowCount() > 1) {
             report.warn(tr("Abfrage lieferte %d Zeilen; nur die erste wird verwendet", result.rowCount()));
         }
-        // erst alles auswerten, dann ändern
+        // evaluate everything first, then change
         List<StyleRule> matching = ShapeStyles.matching(ShapeStyles.parse(binding.rules(), data.colors()), result,
                 data.parameters());
         Double ratio = binding.size() == null ? null : ratio(binding.size(), result, data, report);
@@ -76,7 +76,7 @@ public final class ShapeBinder implements Binder<NamedShape> {
         }
     }
 
-    /** Anteil 0…1 aus dem Wert; Werte außerhalb werden begrenzt (mit Warnung). */
+    /** Share 0…1 from the value; values outside are clamped (with a warning). */
     private static double ratio(SizeConfig size, QueryResult result, BindingData data, BindingReport report)
             throws BindingException {
         Object value = value(size.column(), result, data);
@@ -109,7 +109,7 @@ public final class ShapeBinder implements Binder<NamedShape> {
                 result == null ? List.of() : result.columns()));
     }
 
-    /** Breite (links bleibt) bzw. Höhe (unten bleibt) anteilig zur Vorlage. */
+    /** Width (left edge stays) or height (bottom edge stays) in proportion to the template. */
     private static void resize(org.apache.poi.xslf.usermodel.XSLFShape shape, SizeConfig.Direction direction,
                                double ratio) {
         Rectangle2D a = shape.getAnchor();

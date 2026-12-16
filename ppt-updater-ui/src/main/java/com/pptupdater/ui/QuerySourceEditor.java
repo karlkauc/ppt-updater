@@ -39,19 +39,19 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.feather.Feather;
 
 /**
- * Abfrage eines Bindings, einer Prüfregel oder des Serienlaufs: Umschalter „Abfrage hier“ / „Abfrage aus Datei“ /
- * „Aus Bibliothek“, Dateiauswahl (Pfad relativ zur Konfiguration), SQL-Editor mit Autovervollständigung und großem
- * Editorfenster.
+ * Query of a binding, a check or the series run: switch "Query here" / "Query from file" /
+ * "From library", file selection (path relative to the configuration), SQL editor with auto-completion and a large
+ * editor window.
  *
- * <p>Wie im Modell bleiben alle Angaben erhalten: {@link #query()} ist die direkt eingegebene Abfrage,
- * {@link #queryFile()} der Pfad der Datei (nur im Dateimodus), {@link #libraryQuery()} die Bibliotheks-Abfrage mit
- * {@link #arguments()} (nur im Bibliotheksmodus). Mit Datei zeigt der Editor deren Inhalt; Änderungen landen in
- * {@link QueryFiles} und werden beim Speichern der Präsentation geschrieben. Bibliotheks-Abfragen zeigt der Editor
- * nur an; sie werden in der Bibliothek gepflegt.
+ * <p>As in the model, all values are kept: {@link #query()} is the query entered directly,
+ * {@link #queryFile()} the path of the file (file mode only), {@link #libraryQuery()} the library query with
+ * {@link #arguments()} (library mode only). With a file the editor shows its content; changes go to
+ * {@link QueryFiles} and are written when the presentation is saved. Library queries are only shown by the
+ * editor; they are maintained in the library.
  */
 final class QuerySourceEditor extends VBox {
 
-    /** Umgebung: Präsentation, Dialoge, Rückgängig-Schritte. */
+    /** Context: presentation, dialogs, undo steps. */
     interface Host {
         QueryFiles files();
 
@@ -61,24 +61,24 @@ final class QuerySourceEditor extends VBox {
 
         SchemaCache schema();
 
-        /** Parameter der Präsentation mit Typ (Autovervollständigung, Zuordnung zur Bibliotheks-Abfrage). */
+        /** Parameters of the presentation with type (auto-completion, mapping to the library query). */
         Map<String, ParameterType> parameterTypes();
 
-        /** Parameter der Präsentation für die Autovervollständigung. */
+        /** Parameters of the presentation for auto-completion. */
         default Collection<String> parameters() {
             return parameterTypes().keySet();
         }
 
-        /** Abfrage-Bibliothek; {@link QueryLibrary#EMPTY}, wenn keine geladen werden kann. */
+        /** Query library; {@link QueryLibrary#EMPTY} if none can be loaded. */
         QueryLibrary library();
 
-        /** Aktuellen Stand als Rückgängig-Schritt festhalten. */
+        /** Record the current state as an undo step. */
         void commitStep();
 
-        /** Inhalt einer Abfrage-Datei geändert (ungespeichert). */
+        /** Content of a query file changed (unsaved). */
         void fileEdited();
 
-        /** „In Bibliothek öffnen“: Seite Bibliothek mit der Abfrage zeigen. */
+        /** "Open in library": show the query on the Library page. */
         default void openInLibrary(String ref) {
         }
     }
@@ -108,7 +108,7 @@ final class QuerySourceEditor extends VBox {
     private Runnable onChange = () -> { };
     private boolean loading;
 
-    /** Woher die Abfrage kommt. */
+    /** Where the query comes from. */
     enum Mode { INLINE, FILE, LIBRARY }
 
     private Mode mode = Mode.INLINE;
@@ -118,15 +118,15 @@ final class QuerySourceEditor extends VBox {
     private final Map<String, String> arguments = new LinkedHashMap<>();
 
     /**
-     * @param id            ID des SQL-Editors; die übrigen IDs hängen daran an ({@code File}, {@code FileHint},
+     * @param id            ID of the SQL editor; the other IDs are derived from it ({@code File}, {@code FileHint},
      *                      {@code Mode}, {@code ModeInline}, {@code ModeFile}, {@code ModeLibrary},
      *                      {@code FileBrowse}, {@code FileNew}, {@code Expand}, {@code Library},
      *                      {@code LibraryPick}, {@code LibraryInfo}, {@code Arguments}, {@code Arg-<parameter>},
      *                      {@code LibraryOpen}, {@code ToLibrary})
-     * @param rows          Standardhöhe in Zeilen
-     * @param heightKey     Schlüssel, unter dem die gezogene Höhe gemerkt wird
-     * @param sourceId      Datenquelle für Autovervollständigung und Tabellen
-     * @param suggestedName Vorschlag für den Namen einer neuen Datei (ohne Endung)
+     * @param rows          default height in lines
+     * @param heightKey     key under which the dragged height is remembered
+     * @param sourceId      data source for auto-completion and tables
+     * @param suggestedName suggestion for the name of a new file (without extension)
      */
     QuerySourceEditor(String id, int rows, String heightKey, Host host, Supplier<String> sourceId,
                       Supplier<String> suggestedName) {
@@ -163,7 +163,7 @@ final class QuerySourceEditor extends VBox {
         modeBox.setId(id + "Mode");
         modes.selectedToggleProperty().addListener((o, old, now) -> {
             if (now == null) {
-                // immer eine Option aktiv
+                // always one option active
                 modes.selectToggle(old);
                 return;
             }
@@ -256,7 +256,7 @@ final class QuerySourceEditor extends VBox {
         });
         editor.area().focusedProperty().addListener((o, a, focused) -> {
             if (focused) {
-                // Tabellen schon laden, damit die Vervollständigung sie gleich kennt
+                // load the tables already so that the completion knows them right away
                 String sid = sourceId.get();
                 if (sid != null && !host.schema().known(sid)) {
                     host.schema().request(sid, null);
@@ -297,12 +297,12 @@ final class QuerySourceEditor extends VBox {
         };
     }
 
-    /** Wird nach Änderungen durch den Anwender aufgerufen ({@link #query()}, {@link #queryFile()} lesen). */
+    /** Called after changes by the user (read {@link #query()}, {@link #queryFile()}). */
     void setOnChange(Runnable action) {
         this.onChange = action == null ? () -> { } : action;
     }
 
-    /** Stand aus dem Modell anzeigen, ohne Änderungen zu melden. */
+    /** Show the state from the model without reporting changes. */
     void load(String query, String queryFile, String libraryQuery, Map<String, String> args) {
         loading = true;
         try {
@@ -323,27 +323,27 @@ final class QuerySourceEditor extends VBox {
         }
     }
 
-    /** Direkt eingegebene Abfrage (bleibt auch in den anderen Modi erhalten); {@code null}, wenn leer. */
+    /** Query entered directly (kept in the other modes too); {@code null} if empty. */
     String query() {
         return inlineQuery.isBlank() ? null : inlineQuery;
     }
 
-    /** Pfad der Abfrage-Datei; {@code null} außerhalb des Dateimodus oder ohne Pfad. */
+    /** Path of the query file; {@code null} outside file mode or without a path. */
     String queryFile() {
         return mode == Mode.FILE && !path.isBlank() ? path : null;
     }
 
-    /** Referenz der Bibliotheks-Abfrage; {@code null} außerhalb des Bibliotheksmodus oder ohne Referenz. */
+    /** Reference of the library query; {@code null} outside library mode or without a reference. */
     String libraryQuery() {
         return mode == Mode.LIBRARY && !libraryRef.isBlank() ? libraryRef : null;
     }
 
-    /** Zuordnung der Parameter der Bibliotheks-Abfrage (nur im Bibliotheksmodus, ohne leere Einträge). */
+    /** Mapping of the parameters of the library query (library mode only, without empty entries). */
     Map<String, String> arguments() {
         return libraryQuery() == null ? new LinkedHashMap<>() : PresentationModel.cleanArguments(arguments);
     }
 
-    /** Abfrage, die gilt: Inhalt der Datei, der Bibliotheks-Abfrage bzw. die direkt eingegebene. */
+    /** Query that applies: content of the file, of the library query or the one entered directly. */
     Optional<String> effectiveQuery() {
         if (libraryQuery() != null) {
             return lookup().map(LibraryQuery::sql);
@@ -378,7 +378,7 @@ final class QuerySourceEditor extends VBox {
         editor.setPromptText(text);
     }
 
-    /** Text an der Cursorposition einfügen (Tabellen-Browser). */
+    /** Insert text at the caret position (table browser). */
     void insert(String text) {
         if (editor.isEditable() && !isDisabled()) {
             editor.replaceSelection(text);
@@ -386,7 +386,7 @@ final class QuerySourceEditor extends VBox {
         }
     }
 
-    // --- Umschalten und Datei wählen -------------------------------------------------------------------
+    // --- Switching and choosing a file -----------------------------------------------------------------
 
     private ToggleButton toggle(Mode m) {
         return switch (m) {
@@ -396,7 +396,7 @@ final class QuerySourceEditor extends VBox {
         };
     }
 
-    /** Zurück zum Umschalter des aktuellen Modus (Auswahl abgebrochen). */
+    /** Back to the switch of the current mode (selection cancelled). */
     private void revertToggle() {
         loading = true;
         modes.selectToggle(toggle(mode));
@@ -429,7 +429,7 @@ final class QuerySourceEditor extends VBox {
                 useLibraryQuery(chosen.get());
             }
         } else {
-            // Inhalt der Datei bzw. der Bibliotheks-Abfrage wird zur direkten Abfrage, die Datei bleibt liegen
+            // content of the file or library query becomes the inline query, the file stays
             if (mode == Mode.FILE && !path.isBlank()) {
                 host.files().text(path).ifPresent(text -> inlineQuery = text);
             } else if (mode == Mode.LIBRARY && inlineQuery.isBlank()) {
@@ -446,9 +446,9 @@ final class QuerySourceEditor extends VBox {
         host.commitStep();
     }
 
-    // --- Bibliothek ----------------------------------------------------------------------------------------
+    // --- Library -------------------------------------------------------------------------------------------
 
-    /** Die gewählte Bibliotheks-Abfrage, falls es sie gibt. */
+    /** The selected library query, if it exists. */
     private Optional<LibraryQuery> lookup() {
         if (libraryRef.isBlank() || !QueryLibrary.isValidRef(libraryRef)) {
             return Optional.empty();
@@ -456,7 +456,7 @@ final class QuerySourceEditor extends VBox {
         return Optional.ofNullable(host.library().find(libraryRef).query());
     }
 
-    /** Referenz und Zuordnung auf eine gewählte Abfrage setzen; Zuordnungen fremder Parameter entfallen. */
+    /** Set reference and mapping to a selected query; mappings of other parameters are dropped. */
     private void useLibraryQuery(LibraryQuery q) {
         var lookup = host.library().find(q.id());
         libraryRef = lookup.found() && lookup.query().ref().equals(q.ref()) ? q.id() : q.ref();
@@ -482,7 +482,7 @@ final class QuerySourceEditor extends VBox {
         onChange.run();
     }
 
-    /** Titel, Beschreibung und Datenquelle der gewählten Abfrage bzw. warum es sie nicht gibt. */
+    /** Title, description and data source of the selected query, or why it does not exist. */
     private void showLibraryInfo() {
         libraryInfo.getStyleClass().removeAll(Styles.DANGER, Styles.TEXT_MUTED);
         argumentsGrid.getChildren().clear();
@@ -515,7 +515,7 @@ final class QuerySourceEditor extends VBox {
         showArguments(q);
     }
 
-    /** Zuordnungsraster: je Parameter der Bibliotheks-Abfrage ein Wert oder Präsentationsparameter. */
+    /** Mapping grid: per parameter of the library query a value or presentation parameter. */
     private void showArguments(LibraryQuery q) {
         if (q.parameters().isEmpty()) {
             Label none = new Label(tr("Die Abfrage hat keine Parameter."));
@@ -573,7 +573,7 @@ final class QuerySourceEditor extends VBox {
         }
     }
 
-    /** Was ohne Eintrag gilt (Platzhaltertext des Felds). */
+    /** What applies without an entry (placeholder text of the field). */
     private static String automatic(LibraryParameter p, Map<String, ParameterType> presentation) {
         if (presentation.containsKey(p.name())) {
             return tr("automatisch: :%s", p.name());
@@ -584,7 +584,7 @@ final class QuerySourceEditor extends VBox {
         return tr("Wert oder :Parameter angeben");
     }
 
-    /** Rot, wenn der Parameter weder Eintrag noch gleichnamigen Parameter noch Standardwert hat. */
+    /** Red if the parameter has neither an entry nor a parameter of the same name nor a default value. */
     private void markMissing(ComboBox<String> field, LibraryParameter p, Map<String, ParameterType> presentation) {
         String value = arguments.get(p.name());
         boolean missing = value == null && !presentation.containsKey(p.name()) && p.defaultValue() == null
@@ -600,14 +600,14 @@ final class QuerySourceEditor extends VBox {
         return label;
     }
 
-    /** „In Bibliothek übernehmen“ nur mit Abfrage und außerhalb des Bibliotheksmodus. */
+    /** "Add to library" only with a query and outside library mode. */
     private void updateToLibrary() {
         boolean show = mode != Mode.LIBRARY && !editor.getText().isBlank();
         toLibrary.setVisible(show);
         toLibrary.setManaged(show);
     }
 
-    /** Aktuelle Abfrage als Bibliotheks-Abfrage anlegen und das Binding darauf umstellen. */
+    /** Create the current query as a library query and switch the binding to it. */
     private void adopt() {
         String sql = editor.getText();
         if (sql.isBlank()) {
@@ -738,7 +738,7 @@ final class QuerySourceEditor extends VBox {
         }
     }
 
-    /** Felder und Editorinhalt passend zum Modus. */
+    /** Fields and editor content matching the mode. */
     private void showMode() {
         boolean file = mode == Mode.FILE;
         boolean library = mode == Mode.LIBRARY;
@@ -781,7 +781,7 @@ final class QuerySourceEditor extends VBox {
                 : tr("Datei %s nicht gefunden – wird beim Speichern mit dieser Abfrage angelegt.", path);
     }
 
-    // --- großer Editor -----------------------------------------------------------------------------------
+    // --- Large editor ------------------------------------------------------------------------------------
 
     private void openLargeEditor() {
         if (isDisabled() || !editor.isEditable() || getScene() == null) {

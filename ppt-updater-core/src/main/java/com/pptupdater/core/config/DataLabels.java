@@ -2,22 +2,22 @@ package com.pptupdater.core.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/** Datenbeschriftungen eines Charts. */
+/** Data labels of a chart. */
 public enum DataLabels {
 
-    /** Wert an jedem Datenpunkt. */
+    /** Value at every data point. */
     @JsonProperty("value")
     VALUE,
 
-    /** Anteil in Prozent (Torte, Ring). */
+    /** Share in percent (pie, doughnut). */
     @JsonProperty("percent")
     PERCENT,
 
-    /** Kategorie und Wert. */
+    /** Category and value. */
     @JsonProperty("category")
     CATEGORY,
 
-    /** Keine Beschriftungen. */
+    /** No labels. */
     @JsonProperty("none")
     NONE
 }

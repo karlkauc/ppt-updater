@@ -20,20 +20,20 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Schreibt Tabellen in eine H2-Datenbank im Speicher. Spaltentypen werden aus den Werten abgeleitet, Tabellen- und
- * Spaltennamen in einfache SQL-Namen umgewandelt (z. B. {@code Umsatz 2025} → {@code UMSATZ_2025}), damit sie in
- * Abfragen ohne Anführungszeichen geschrieben werden können.
+ * Writes tables into an in-memory H2 database. Column types are derived from the values, table and
+ * column names are converted into simple SQL names (e.g. {@code Sales 2025} → {@code SALES_2025}), so that they can
+ * be written in queries without quotes.
  */
 public final class H2TableWriter {
 
-    /** Zeilen je Batch beim Einfügen. */
+    /** Rows per batch when inserting. */
     private static final int BATCH = 1_000;
 
     private static final Pattern ISO_DATE = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
     private static final Pattern ISO_DATE_TIME = Pattern.compile("\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?");
 
-    /** Abgeleiteter Spaltentyp. */
+    /** Derived column type. */
     enum ColumnType {
         BOOLEAN("BOOLEAN"), INTEGER("BIGINT"), DECIMAL("DECFLOAT"), DATE("DATE"), TIMESTAMP("TIMESTAMP"),
         TEXT("VARCHAR");
@@ -52,20 +52,20 @@ public final class H2TableWriter {
         this.connection = Objects.requireNonNull(connection);
     }
 
-    /** Namen der bisher geschriebenen Tabellen (SQL-Namen). */
+    /** Names of the tables written so far (SQL names). */
     public Set<String> tables() {
         return Set.copyOf(tables);
     }
 
-    /** {@code true}, wenn eine Tabelle dieses Namens (nach Umwandlung) bereits geschrieben wurde. */
+    /** {@code true} if a table with this name (after conversion) has already been written. */
     public boolean contains(String name) {
         return tables.contains(identifier(name, "TABELLE"));
     }
 
     /**
-     * Legt die Tabelle an (eine vorhandene gleichen Namens wird ersetzt) und füllt sie.
+     * Creates the table (an existing one with the same name is replaced) and fills it.
      *
-     * @return SQL-Name der Tabelle
+     * @return SQL name of the table
      */
     public String write(String name, QueryResult data) throws QueryException {
         String table = identifier(name, "TABELLE");
@@ -103,7 +103,7 @@ public final class H2TableWriter {
                     stmt.executeBatch();
                 }
             }
-            // sonst würde ein Rollback nach einer fehlerhaften Abfrage die Daten verwerfen
+            // otherwise a rollback after a failing query would discard the data
             connection.commit();
         } catch (SQLException e) {
             throw new QueryException(tr("Tabelle '%s' konnte nicht angelegt werden: %s", name, e.getMessage()), e);
@@ -112,7 +112,7 @@ public final class H2TableWriter {
         return table;
     }
 
-    /** Spaltennamen als SQL-Namen, eindeutig ({@code _2}, {@code _3} …); leere Namen werden zu {@code SPALTE_n}. */
+    /** Column names as SQL names, unique ({@code _2}, {@code _3} …); empty names become {@code SPALTE_n}. */
     static List<String> columnNames(List<String> raw) {
         List<String> result = new ArrayList<>();
         Set<String> used = new HashSet<>();
@@ -128,15 +128,15 @@ public final class H2TableWriter {
     }
 
     /**
-     * Einfacher SQL-Name: Umlaute umschreiben, CamelCase mit {@code _} trennen, Großbuchstaben, andere Zeichen als
-     * {@code _}. Beginnt der Name mit einer
-     * Ziffer, wird {@code _} vorangestellt.
+     * Simple SQL name: transliterate umlauts, split CamelCase with {@code _}, upper case, other characters as
+     * {@code _}. If the name starts with a
+     * digit, {@code _} is prepended.
      */
     public static String identifier(String raw, String fallback) {
         String s = raw == null ? "" : raw.strip()
                 .replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
                 .replace("Ä", "Ae").replace("Ö", "Oe").replace("Ü", "Ue").replace("ß", "ss")
-                // CamelCase trennen: asOf → AS_OF, fundId → FUND_ID
+                // split CamelCase: asOf → AS_OF, fundId → FUND_ID
                 .replaceAll("([a-z0-9])([A-Z])", "$1_$2")
                 .toUpperCase(Locale.ROOT);
         s = s.replaceAll("[^A-Z0-9_]+", "_").replaceAll("_{2,}", "_").replaceAll("^_|_$", "");
@@ -146,7 +146,7 @@ public final class H2TableWriter {
         return Character.isDigit(s.charAt(0)) ? "_" + s : s;
     }
 
-    /** Gemeinsamer Typ aller Werte einer Spalte; gemischte Werte werden Text. */
+    /** Common type of all values of a column; mixed values become text. */
     static ColumnType typeOf(List<List<Object>> rows, int column) {
         ColumnType result = null;
         for (List<Object> row : rows) {

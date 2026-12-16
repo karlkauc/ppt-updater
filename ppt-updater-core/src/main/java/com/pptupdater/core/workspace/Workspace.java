@@ -29,11 +29,11 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
- * Arbeitsverzeichnis der App: alle Präsentationen, ihre Vorlagen und die gemeinsamen Datenquellen.
+ * Workspace of the app: all presentations, their templates and the shared data sources.
  *
  * <pre>
  * &lt;root&gt;/
- *   datasources.json            gemeinsame Datenquellen (F6)
+ *   datasources.json            shared data sources (F6)
  *   presentations/&lt;id&gt;.json    one file per presentation (F1)
  *   templates/                  copies of the templates
  *   output/                     default target of runs
@@ -45,8 +45,8 @@ import java.util.stream.Stream;
  * {@code bibliothek/}, {@code farben.json}, {@code bibliotheken.json}) keep working: an existing German entry is used
  * as long as there is no English one ({@link LegacyNames}).
  *
- * <p>Alles sind gewöhnliche Dateien: Das Verzeichnis lässt sich versionieren, auf ein Netzlaufwerk legen
- * und ohne Zugangsdaten weitergeben. Dateien werden atomar geschrieben.
+ * <p>Everything is ordinary files: the folder can be put under version control, placed on a network drive
+ * and passed on without credentials. Files are written atomically.
  */
 public final class Workspace {
 
@@ -68,7 +68,7 @@ public final class Workspace {
         this.root = root;
     }
 
-    /** Öffnet ein Arbeitsverzeichnis und legt fehlende Unterverzeichnisse an. */
+    /** Opens a workspace and creates missing subfolders. */
     public static Workspace open(Path root) throws IOException {
         Path dir = root.toAbsolutePath().normalize();
         Workspace workspace = new Workspace(dir);
@@ -87,12 +87,12 @@ public final class Workspace {
         return root.resolve(DATASOURCES_FILE);
     }
 
-    /** CI-Farben ({@code colors.json}) neben der {@code datasources.json}. */
+    /** Corporate colors ({@code colors.json}) next to {@code datasources.json}. */
     public Path colorsFile() {
         return ConfigLoader.colorsFile(dataSourcesFile());
     }
 
-    /** Liste der Abfrage-Bibliotheken ({@code libraries.json}) neben der {@code datasources.json}. */
+    /** List of query libraries ({@code libraries.json}) next to {@code datasources.json}. */
     public Path librariesFile() {
         return ConfigLoader.librariesFile(dataSourcesFile());
     }
@@ -114,28 +114,28 @@ public final class Workspace {
         return LegacyNames.resolve(root, LIBRARY_DIR, LEGACY_LIBRARY_DIR);
     }
 
-    // --- Datenquellen ----------------------------------------------------------------------------
+    // --- Data sources ----------------------------------------------------------------------------
 
-    /** Gemeinsame Datenquellen; fehlt die Datei, ist die Liste leer. */
+    /** Shared data sources; if the file is missing, the list is empty. */
     public DataSourcesConfig loadDataSources() throws ConfigException {
         return Files.exists(dataSourcesFile()) ? loader.loadDataSources(dataSourcesFile())
                 : new DataSourcesConfig(List.of()).withColors(loader.loadColors(colorsFile())).withBaseDir(root)
                         .withLibrary(loader.loadLibrary(librariesFile()));
     }
 
-    // --- Abfrage-Bibliothek ----------------------------------------------------------------------
+    // --- Query library ---------------------------------------------------------------------------
 
-    /** Liste der Bibliotheken; ohne {@code libraries.json} die Standard-Bibliothek {@code library/}. */
+    /** List of libraries; without {@code libraries.json} the default library {@code library/}. */
     public com.pptupdater.core.library.LibrariesConfig loadLibraries() throws ConfigException {
         return loader.loadLibraries(librariesFile());
     }
 
-    /** Schreibt {@code libraries.json}. */
+    /** Writes {@code libraries.json}. */
     public void saveLibraries(com.pptupdater.core.library.LibrariesConfig libraries) throws IOException {
         writeJson(librariesFile(), libraries);
     }
 
-    /** Schreibt eine Bibliotheks-Abfrage (mit Kopf) in ihre Datei; fehlende Ordner werden angelegt. */
+    /** Writes a library query (with header) into its file; missing folders are created. */
     public static void saveLibraryQuery(com.pptupdater.core.library.LibraryQuery query) throws IOException {
         Files.createDirectories(query.file().getParent());
         byte[] text = com.pptupdater.core.library.LibraryQueryParser.format(query)
@@ -144,17 +144,17 @@ public final class Workspace {
     }
 
     /**
-     * Stelle, an der eine Bibliotheks-Abfrage verwendet wird.
+     * Place where a library query is used.
      *
-     * @param presentationId ID der Präsentation
-     * @param presentation   Anzeigename der Präsentation
-     * @param element        Binding (Shape-Name), Prüfung oder Serienlauf
-     * @param shape          Shape des Bindings; {@code null} bei Prüfung und Serienlauf
+     * @param presentationId ID of the presentation
+     * @param presentation   display name of the presentation
+     * @param element        binding (shape name), check or series run
+     * @param shape          shape of the binding; {@code null} for a check and a series run
      */
     public record LibraryUsage(String presentationId, String presentation, String element, String shape) {
     }
 
-    /** Alle Stellen in den Präsentationen, die die Bibliotheks-Abfrage nutzen (auch über die kurze Referenz). */
+    /** All places in the presentations that use the library query (also via the short reference). */
     public List<LibraryUsage> libraryUsages(com.pptupdater.core.library.QueryLibrary library,
                                             com.pptupdater.core.library.LibraryQuery query) throws IOException {
         List<LibraryUsage> usages = new ArrayList<>();
@@ -184,11 +184,11 @@ public final class Workspace {
     }
 
     /**
-     * Ändert in allen Präsentationen die Verweise auf eine Bibliotheks-Abfrage (auch kurze Referenzen) auf
-     * {@code newRef}, z. B. vor dem Umbenennen oder Verschieben der Abfrage. Muss aufgerufen werden, solange die
-     * Abfrage noch unter ihrer alten ID gefunden wird.
+     * Changes the references to a library query (also short references) in all presentations to
+     * {@code newRef}, e.g. before renaming or moving the query. Must be called while the
+     * query can still be found under its old ID.
      *
-     * @return Anzahl geänderter Präsentationen
+     * @return number of changed presentations
      */
     public int renameLibraryReferences(com.pptupdater.core.library.QueryLibrary library,
                                        com.pptupdater.core.library.LibraryQuery query, String newRef)
@@ -224,7 +224,7 @@ public final class Workspace {
         return changed;
     }
 
-    /** Löscht die Datei einer Bibliotheks-Abfrage und danach leer gewordene Unterordner der Bibliothek. */
+    /** Deletes the file of a library query and then subfolders of the library that became empty. */
     public static void deleteLibraryQuery(com.pptupdater.core.library.QueryLibrary.Library library,
                                           com.pptupdater.core.library.LibraryQuery query) throws IOException {
         Files.deleteIfExists(query.file());
@@ -244,12 +244,12 @@ public final class Workspace {
         writeJson(dataSourcesFile(), config);
     }
 
-    /** Schreibt die CI-Farben ({@code colors.json}). */
+    /** Writes the corporate colors ({@code colors.json}). */
     public void saveColors(com.pptupdater.core.config.ColorConfig colors) throws IOException {
         writeJson(colorsFile(), colors);
     }
 
-    /** Anzeigenamen der Präsentationen, deren Bindings die Datenquelle nutzen. */
+    /** Display names of the presentations whose bindings use the data source. */
     public List<String> usages(String dataSourceId) throws IOException {
         List<String> names = new ArrayList<>();
         for (PresentationEntry e : presentations()) {
@@ -264,10 +264,10 @@ public final class Workspace {
     }
 
     /**
-     * Ändert in allen Präsentationen den Verweis {@code source} von {@code oldId} auf {@code newId}, damit
-     * eine umbenannte Datenquelle weiter gefunden wird.
+     * Changes the reference {@code source} from {@code oldId} to {@code newId} in all presentations, so that
+     * a renamed data source is still found.
      *
-     * @return Anzahl geänderter Präsentationen
+     * @return number of changed presentations
      */
     public int renameDataSourceReferences(String oldId, String newId) throws IOException {
         int changed = 0;
@@ -293,7 +293,7 @@ public final class Workspace {
         return changed;
     }
 
-    /** Präsentationen (Anzeigename), deren Bindings das Shape {@code shape} der Vorlage {@code template} befüllen. */
+    /** Presentations (display name) whose bindings fill the shape {@code shape} of the template {@code template}. */
     public List<String> shapeUsages(Path template, String shape) throws IOException {
         List<String> names = new ArrayList<>();
         for (PresentationEntry e : presentations()) {
@@ -305,10 +305,10 @@ public final class Workspace {
     }
 
     /**
-     * Ändert nach dem Umbenennen eines Shapes in allen Präsentationen mit dieser Vorlage die Bindings von
-     * {@code oldName} auf {@code newName}.
+     * After renaming a shape, changes the bindings from {@code oldName} to {@code newName} in all presentations
+     * with this template.
      *
-     * @return Anzahl geänderter Präsentationen
+     * @return number of changed presentations
      */
     public int renameShapeReferences(Path template, String oldName, String newName) throws IOException {
         int changed = 0;
@@ -338,9 +338,9 @@ public final class Workspace {
         }
     }
 
-    // --- Präsentationen --------------------------------------------------------------------------
+    // --- Presentations ---------------------------------------------------------------------------
 
-    /** Alle Präsentationen, sortiert nach Anzeigename; fehlerhafte Dateien mit Fehlermeldung. */
+    /** All presentations, sorted by display name; faulty files with an error message. */
     public List<PresentationEntry> presentations() throws IOException {
         List<PresentationEntry> entries = new ArrayList<>();
         try (Stream<Path> files = Files.list(presentationsDir())) {
@@ -377,7 +377,7 @@ public final class Workspace {
      * Creates a new presentation: copies the template to {@code templates/} and writes a configuration with the
      * parameter {@code asOfDate} and the output pattern {@code <Name>_{asOfDate}.pptx}.
      *
-     * @return ID der neuen Präsentation
+     * @return ID of the new presentation
      */
     public String createPresentation(String name, Path template) throws IOException {
         Objects.requireNonNull(name);
@@ -399,10 +399,10 @@ public final class Workspace {
     }
 
     /**
-     * Kopiert eine Vorlage nach {@code vorlagen/}. Liegt sie schon dort, bleibt sie, wo sie ist; ein
-     * gleichnamiger, anderer Inhalt bekommt einen neuen Namen.
+     * Copies a template to {@code templates/}. If it is already there, it stays where it is; a
+     * different content with the same name gets a new name.
      *
-     * @return Pfad der Vorlage im Arbeitsverzeichnis
+     * @return path of the template in the workspace
      */
     public Path importTemplate(Path template) throws IOException {
         Path source = template.toAbsolutePath().normalize();
@@ -421,17 +421,17 @@ public final class Workspace {
         return target;
     }
 
-    /** Pfad, wie er in der Konfiguration steht: relativ zum Ordner der Präsentationen. */
+    /** Path as it is written in the configuration: relative to the folder of the presentations. */
     public String relativeTemplate(Path template) {
         return presentationsDir().relativize(template.toAbsolutePath().normalize()).toString().replace('\\', '/');
     }
 
-    /** Löscht die Konfiguration; die Vorlage bleibt erhalten, weil andere Präsentationen sie nutzen können. */
+    /** Deletes the configuration; the template is kept, because other presentations may use it. */
     public void deletePresentation(String id) throws IOException {
         Files.deleteIfExists(presentationFile(id));
     }
 
-    /** Kopiert eine Präsentation unter neuem Namen. */
+    /** Copies a presentation under a new name. */
     public String duplicatePresentation(String id, String newName) throws IOException, ConfigException {
         PresentationConfig c = loadPresentation(id).config();
         String newId = uniqueId(slug(newName));
@@ -441,9 +441,9 @@ public final class Workspace {
         return newId;
     }
 
-    // --- Hilfen ----------------------------------------------------------------------------------
+    // --- Helpers ---------------------------------------------------------------------------------
 
-    /** Dateiname aus einem Anzeigenamen: Kleinbuchstaben, Umlaute ausgeschrieben, sonst Bindestriche. */
+    /** File name from a display name: lower case, umlauts transliterated, otherwise hyphens. */
     static String slug(String name) {
         String s = name.strip().toLowerCase(Locale.GERMAN)
                 .replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss");

@@ -14,9 +14,9 @@ import org.apache.xmlbeans.XmlObject;
 import org.apache.xmlbeans.XmlOptions;
 
 /**
- * Prüft Folien und Charts einer Präsentation gegen das OOXML-Schema. Verstöße, die POI und LibreOffice
- * stillschweigend hinnehmen (z. B. ein fehlendes {@code c:grouping} oder verschachtelte Elemente), lassen
- * PowerPoint die Datei „reparieren“ – dabei gehen ganze Folien verloren.
+ * Checks slides and charts of a presentation against the OOXML schema. Violations that POI and LibreOffice
+ * silently accept (e.g. a missing {@code c:grouping} or nested elements) make
+ * PowerPoint "repair" the file – whole slides get lost in the process.
  */
 public final class OoxmlSchema {
 
@@ -24,8 +24,8 @@ public final class OoxmlSchema {
     }
 
     /**
-     * Schema-Verstöße einer Datei als lesbare Zeilen; leer, wenn alles gültig ist. PowerPoint: Folien und Charts;
-     * Excel: Arbeitsmappe, Blätter, Tabellen, Zeichnungen und Charts.
+     * Schema violations of a file as readable lines; empty if everything is valid. PowerPoint: slides and charts;
+     * Excel: workbook, sheets, tables, drawings and charts.
      */
     public static List<String> violations(Path file) throws IOException {
         if (file.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".docx")) {
@@ -45,7 +45,7 @@ public final class OoxmlSchema {
         }
     }
 
-    /** Schema-Verstöße eines Word-Dokuments: Haupttext, Kopf- und Fußzeilen, Charts. */
+    /** Schema violations of a Word document: main text, headers and footers, charts. */
     public static List<String> violations(org.apache.poi.xwpf.usermodel.XWPFDocument document) {
         List<String> out = new ArrayList<>();
         check("/word/document.xml", document.getDocument(), out);
@@ -61,7 +61,7 @@ public final class OoxmlSchema {
         return out;
     }
 
-    /** Schema-Verstöße einer Arbeitsmappe. */
+    /** Schema violations of a workbook. */
     public static List<String> violations(org.apache.poi.xssf.usermodel.XSSFWorkbook workbook) {
         List<String> out = new ArrayList<>();
         check("/xl/workbook.xml", workbook.getCTWorkbook(), out);
@@ -83,7 +83,7 @@ public final class OoxmlSchema {
         return out;
     }
 
-    /** Schema-Verstöße aller Folien und Charts als lesbare Zeilen; leer, wenn alles gültig ist. */
+    /** Schema violations of all slides and charts as readable lines; empty if everything is valid. */
     public static List<String> violations(XMLSlideShow show) {
         List<String> out = new ArrayList<>();
         for (XSLFSlide slide : show.getSlides()) {

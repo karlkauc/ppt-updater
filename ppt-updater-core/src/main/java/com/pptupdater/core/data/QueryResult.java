@@ -9,14 +9,14 @@ import java.util.Locale;
 import java.util.OptionalInt;
 
 /**
- * Ergebnis einer Abfrage: Spaltennamen und Zeilen.
+ * Result of a query: column names and rows.
  *
- * <p>Werte sind normalisiert: Zahlen als {@link Number} (meist {@link java.math.BigDecimal}),
- * Datumswerte als {@link java.time.LocalDate} bzw. {@link java.time.LocalDateTime},
- * Texte als {@link String}, fehlende Werte als {@code null}.
+ * <p>Values are normalized: numbers as {@link Number} (mostly {@link java.math.BigDecimal}),
+ * dates as {@link java.time.LocalDate} or {@link java.time.LocalDateTime},
+ * texts as {@link String}, missing values as {@code null}.
  *
- * <p>Spaltennamen werden ohne Beachtung der Groß-/Kleinschreibung gesucht, weil Oracle
- * unquotierte Namen in Großbuchstaben liefert.
+ * <p>Column names are looked up ignoring case, because Oracle returns
+ * unquoted names in upper case.
  */
 public record QueryResult(List<String> columns, List<List<Object>> rows) {
 
@@ -28,7 +28,7 @@ public record QueryResult(List<String> columns, List<List<Object>> rows) {
                 throw new IllegalArgumentException(
                         tr("Zeile hat %d Werte, erwartet %d", row.size(), columns.size()));
             }
-            // null-Werte sind erlaubt, daher keine List.copyOf
+            // null values are allowed, hence no List.copyOf
             copy.add(Collections.unmodifiableList(new ArrayList<>(row)));
         }
         rows = Collections.unmodifiableList(copy);
@@ -42,7 +42,7 @@ public record QueryResult(List<String> columns, List<List<Object>> rows) {
         return rows.isEmpty();
     }
 
-    /** Position der Spalte, ohne Beachtung der Groß-/Kleinschreibung. */
+    /** Position of the column, ignoring case. */
     public OptionalInt columnIndex(String name) {
         for (int i = 0; i < columns.size(); i++) {
             if (columns.get(i).equalsIgnoreCase(name)) {
@@ -53,9 +53,9 @@ public record QueryResult(List<String> columns, List<List<Object>> rows) {
     }
 
     /**
-     * Position der Spalte.
+     * Position of the column.
      *
-     * @throws IllegalArgumentException mit Liste der vorhandenen Spalten, wenn sie fehlt
+     * @throws IllegalArgumentException with a list of the available columns if it is missing
      */
     public int requireColumn(String name) {
         return columnIndex(name).orElseThrow(() -> new IllegalArgumentException(
@@ -67,8 +67,8 @@ public record QueryResult(List<String> columns, List<List<Object>> rows) {
     }
 
     /**
-     * Prüfsumme (SHA-256) über Spaltennamen und Werte in einer festen Textform; gleiche Daten ergeben
-     * dieselbe Prüfsumme, unabhängig von Formaten.
+     * Checksum (SHA-256) over column names and values in a fixed text form; equal data gives
+     * the same checksum, regardless of formats.
      */
     public String sha256() {
         try {
@@ -92,7 +92,7 @@ public record QueryResult(List<String> columns, List<List<Object>> rows) {
         }
     }
 
-    /** Kurzbeschreibung für das Protokoll, z. B. "3 Zeilen, Spalten [A, B]". */
+    /** Short description for the report, e.g. "3 rows, columns [A, B]". */
     public String summary() {
         return rows.size() == 1 ? tr("%d Zeile, Spalten %s", rows.size(), columns)
                 : tr("%d Zeilen, Spalten %s", rows.size(), columns);

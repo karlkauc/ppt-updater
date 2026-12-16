@@ -40,7 +40,7 @@ class ThemeTest {
         robot.clickOn("#nav-datasources");
         UiTestSupport.screenshot("dark-datasources");
 
-        // zurück auf hell, damit andere Tests nicht dunkel starten
+        // back to light so that other tests do not start dark
         robot.clickOn("#ribbon-view");
         robot.clickOn("#view-theme-light");
         assertThat(Application.getUserAgentStylesheet()).isEqualTo(ThemeManager.userAgentStylesheet(false));

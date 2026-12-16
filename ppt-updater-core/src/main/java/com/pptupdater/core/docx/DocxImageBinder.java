@@ -23,9 +23,9 @@ import org.openxmlformats.schemas.drawingml.x2006.wordprocessingDrawing.CTAnchor
 import org.openxmlformats.schemas.drawingml.x2006.wordprocessingDrawing.CTInline;
 
 /**
- * Bild-Binding für Word: ersetzt ein Bild (Name oder Titel im Alternativtext, oder Bild-Inhaltssteuerelement). Das
- * neue Bild behält sein Seitenverhältnis und wird in den Rahmen der Vorlage eingepasst (linke obere Ecke bleibt).
- * SVG-Bilder werden als PNG-Vorschau eingesetzt.
+ * Image binding for Word: replaces an image (name or title in the alternative text, or picture content control). The
+ * new image keeps its aspect ratio and is fitted into the frame of the template (the top left corner stays).
+ * SVG images are inserted as a PNG preview.
  */
 final class DocxImageBinder implements Binder<DocxTarget> {
 
@@ -96,7 +96,7 @@ final class DocxImageBinder implements Binder<DocxTarget> {
                 : tr("Bild ersetzt (%s, %d×%d Pixel)", image.type().name(), image.width(), image.height()));
     }
 
-    /** Passt die Größe an das Seitenverhältnis des Bilds an, innerhalb des bisherigen Rahmens. */
+    /** Adjusts the size to the aspect ratio of the image, within the previous frame. */
     private static void fit(DocxTarget.Drawn picture, int width, int height) {
         CTPositiveSize2D extent = switch (picture.drawing()) {
             case CTInline inline -> inline.getExtent();

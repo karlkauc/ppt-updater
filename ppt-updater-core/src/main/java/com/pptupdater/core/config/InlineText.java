@@ -10,19 +10,19 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Textform fester Werte zum Bearbeiten in der Oberfläche: je Tabelle eine Zeile {@code [name]}, darunter die
- * Spaltennamen und die Zeilen, Werte durch {@code ;} getrennt.
+ * Text form of fixed values for editing in the user interface: one line {@code [name]} per table, below it the
+ * column names and the rows, values separated by {@code ;}.
  *
  * <pre>
- * [ziele]
- * fonds;ziel
+ * [targets]
+ * fund;target
  * A;5,0
  * B;4,2
  * </pre>
  *
- * <p>Ganze Zahlen und Dezimalzahlen (Komma oder Punkt, ohne Tausendertrennzeichen) werden Zahlen, {@code true} und
- * {@code false} Wahrheitswerte, leere Felder {@code null}; alles andere ist Text. Text in Anführungszeichen bleibt Text
- * (z. B. {@code "007"}), {@code ""} steht darin für ein Anführungszeichen.
+ * <p>Integers and decimal numbers (comma or point, without thousands separators) become numbers, {@code true} and
+ * {@code false} booleans, empty fields {@code null}; everything else is text. Text in quotes stays text
+ * (e.g. {@code "007"}), {@code ""} inside it stands for a quote.
  */
 public final class InlineText {
 
@@ -31,10 +31,10 @@ public final class InlineText {
     private static final Pattern HEADER = Pattern.compile("\\[(.*)]");
 
     /**
-     * Ergebnis des Einlesens.
+     * Result of reading.
      *
-     * @param tables   gelesene Tabellen (auch bei Problemen, soweit lesbar)
-     * @param problems Hinweise in der gewählten Sprache; leer = fehlerfrei
+     * @param tables   tables read (also with problems, as far as readable)
+     * @param problems hints in the chosen language; empty = free of errors
      */
     public record Parsed(Map<String, InlineTable> tables, List<String> problems) {
     }
@@ -43,9 +43,9 @@ public final class InlineText {
     }
 
     /**
-     * Textform der Tabellen.
+     * Text form of the tables.
      *
-     * @param decimalComma {@code true}: Dezimalzahlen mit Komma (deutsch), sonst mit Punkt
+     * @param decimalComma {@code true}: decimal numbers with comma (German), otherwise with point
      */
     public static String format(Map<String, InlineTable> tables, boolean decimalComma) {
         StringBuilder out = new StringBuilder();
@@ -92,7 +92,7 @@ public final class InlineText {
         };
     }
 
-    /** Liest die Textform; Probleme werden gemeldet, lesbare Teile trotzdem übernommen. */
+    /** Reads the text form; problems are reported, readable parts are still taken over. */
     public static Parsed parse(String text) {
         Map<String, InlineTable> tables = new LinkedHashMap<>();
         List<String> problems = new ArrayList<>();
@@ -152,12 +152,12 @@ public final class InlineText {
         tables.put(name, new InlineTable(columns == null ? List.of() : columns, rows));
     }
 
-    /** Teilt eine Zeile an {@code ;} und wandelt die Werte um. */
+    /** Splits a line at {@code ;} and converts the values. */
     private static List<Object> split(String line, List<String> problems, int lineNo) {
         List<Object> values = new ArrayList<>();
         int i = 0;
         while (true) {
-            // Leerraum vor dem Wert überspringen
+            // skip whitespace before the value
             while (i < line.length() && line.charAt(i) == ' ') {
                 i++;
             }

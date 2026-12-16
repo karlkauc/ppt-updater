@@ -1,4 +1,4 @@
-// JavaFX-Oberfläche (Phase 2)
+// JavaFX user interface (phase 2)
 plugins {
     id("pptupdater.java-conventions")
     application
@@ -10,7 +10,7 @@ plugins {
 val javafxVersion: String = libs.versions.javafx.get()
 val javafxModules = listOf("base", "graphics", "controls")
 
-// Plattform des Build-Rechners für Entwicklung und Tests
+// platform of the build machine, for development and tests
 val hostPlatform = System.getProperty("os.name").lowercase().let {
     when {
         it.contains("win") -> "win"
@@ -19,12 +19,12 @@ val hostPlatform = System.getProperty("os.name").lowercase().let {
     }
 }
 
-// Zielplattform Windows: deren JavaFX-Bibliotheken kommen immer ins verteilbare JAR
+// target platform Windows: its JavaFX libraries always go into the distributable JAR
 val windowsRuntime: Configuration = configurations.create("windowsRuntime")
 
 dependencies {
     implementation(project(":ppt-updater-core"))
-    // Kommandozeile im selben Paket: zweiter Starter „ppt-updater“
+    // command line in the same package: second launcher "ppt-updater"
     implementation(project(":ppt-updater-cli"))
     implementation(libs.atlantafx)
     implementation(libs.ikonli.javafx)
@@ -48,7 +48,7 @@ dependencies {
     testRuntimeOnly(libs.h2)
 }
 
-// Beispieldateien für das Demo-Arbeitsverzeichnis
+// example files for the demo workspace
 tasks.processResources {
     from(rootDir.resolve("examples")) {
         include("MonthlyReport_Template.pptx", "Disclaimer.pptx", "monthly-report.json", "RiskReport_Template.xlsx",
@@ -56,15 +56,15 @@ tasks.processResources {
             "sample-risk.xlsx", "sample-annual-returns.csv", "colors.json", "logos/*.svg", "library/**/*.sql")
         into("com/pptupdater/ui/demo")
     }
-    // Drittlizenzen für „Info“ → „Drittlizenzen“
+    // third-party licenses for "About" → "Third-party licenses"
     from(thirdPartyLicenses.flatMap { it.json }) {
         into("com/pptupdater/ui")
     }
 }
 
-// --- Stückliste und Drittlizenzen (alles, was mit der App ausgeliefert wird) ----------------
+// --- Bill of materials and third-party licenses (everything shipped with the app) --------------
 
-// ./gradlew :ppt-updater-ui:cyclonedxBom → build/reports/sbom/ppt-updater.cdx.json (und .xml)
+// ./gradlew :ppt-updater-ui:cyclonedxBom → build/reports/sbom/ppt-updater.cdx.json (and .xml)
 tasks.named<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom") {
     includeConfigs = listOf("runtimeClasspath")
     projectType = org.cyclonedx.model.Component.Type.APPLICATION
@@ -72,18 +72,18 @@ tasks.named<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom") {
     xmlOutput = layout.buildDirectory.file("reports/sbom/ppt-updater.cdx.xml")
 }
 
-// ./gradlew :ppt-updater-ui:thirdPartyLicenses → build/reports/licenses/ (Teil von build)
-// bricht ab, wenn eine Bibliothek keine oder eine nicht freigegebene Lizenz hat
+// ./gradlew :ppt-updater-ui:thirdPartyLicenses → build/reports/licenses/ (part of build)
+// fails if a library has no license or one that is not approved
 val sbomFile = layout.buildDirectory.file("reports/sbom/ppt-updater.cdx.json")
 val thirdPartyLicenses = tasks.register<ThirdPartyLicensesTask>("thirdPartyLicenses") {
     group = "verification"
-    description = "Liste der Drittlizenzen aus der Stückliste erzeugen und gegen die Freigabeliste prüfen"
+    description = "Writes the list of third-party licenses from the bill of materials and checks it against the approved list"
     dependsOn("cyclonedxDirectBom")
     sbom = sbomFile
     allowedLicenses = rootProject.layout.projectDirectory.file("config/licenses/allowed-licenses.txt")
     ownGroup = project.group.toString()
     title = "PPT Updater"
-    // eingebaute Java-Laufzeit (jlink) kommt nicht über Gradle-Abhängigkeiten
+    // the bundled Java runtime (jlink) does not come via Gradle dependencies
     additional = listOf("Eclipse Temurin (Java-Laufzeit / Java runtime)|25|GPL-2.0-with-classpath-exception|"
         + "https://adoptium.net/")
     html = layout.buildDirectory.file("reports/licenses/THIRD-PARTY-LICENSES.html")
@@ -91,10 +91,10 @@ val thirdPartyLicenses = tasks.register<ThirdPartyLicensesTask>("thirdPartyLicen
 }
 tasks.named("check") { dependsOn(thirdPartyLicenses) }
 
-// Schwachstellen-Scan der ausgelieferten Bibliotheken gegen die NVD (OWASP Dependency-Check), Aufruf über
+// Vulnerability scan of the shipped libraries against the NVD (OWASP Dependency-Check), run via
 // ./gradlew securityCheck → ppt-updater-ui/build/reports/dependency-check-report.html.
-// Nicht Teil von build (braucht Netz, der erste Lauf lädt die NVD-Daten); Freigabe-Schritt.
-// NVD-API-Schlüssel (kostenlos, https://nvd.nist.gov/developers/request-an-api-key) über NVD_API_KEY.
+// Not part of build (needs network, the first run downloads the NVD data); release step.
+// NVD API key (free, https://nvd.nist.gov/developers/request-an-api-key) via NVD_API_KEY.
 val nvdApiKey: String? = System.getenv("NVD_API_KEY")?.takeIf { it.isNotBlank() }
 dependencyCheck {
     failBuildOnCVSS = 7.0f
@@ -125,10 +125,10 @@ application {
     applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
 }
 
-// eigene Lizenz (Apache-2.0) und NOTICE des Projekts: in die JARs (META-INF/) und ins Paket
+// the project's own license (Apache-2.0) and NOTICE: into the JARs (META-INF/) and into the package
 val ownLegalFiles = listOf(rootDir.resolve("LICENSE"), rootDir.resolve("NOTICE")).map { it.absoluteFile }
 
-// Lizenz- und NOTICE-Dateien je Bibliothek (im zusammengeführten JAR würden gleichnamige Dateien kollidieren)
+// license and NOTICE files per library (in the merged JAR, files with the same name would collide)
 val legalFiles = tasks.register<LegalFilesTask>("legalFiles") {
     classpath.from(configurations.runtimeClasspath, windowsRuntime)
     outputDir = layout.buildDirectory.dir("reports/licenses/legal")
@@ -137,22 +137,22 @@ val legalFiles = tasks.register<LegalFilesTask>("legalFiles") {
 tasks.shadowJar {
     archiveBaseName = "ppt-updater-ui"
     archiveClassifier = "all"
-    // Laufzeit-Abhängigkeiten plus Windows-Bibliotheken von JavaFX (add() würde die Standardliste ersetzen)
+    // runtime dependencies plus the Windows libraries of JavaFX (add() would replace the default list)
     configurations.set(listOf(project.configurations.runtimeClasspath.get(), windowsRuntime))
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     mergeServiceFiles()
-    // Rechtstexte je Bibliothek statt kollidierender META-INF/LICENSE und NOTICE
-    // lokale Kopie: die Lambda darf kein Skriptobjekt festhalten (Konfigurations-Cache)
+    // legal texts per library instead of colliding META-INF/LICENSE and NOTICE
+    // local copy: the lambda must not capture a script object (configuration cache)
     val own = ownLegalFiles
     exclude { LegalFilesTask.isExcludedLegalFile(it, own) }
     from(legalFiles) { into("META-INF/third-party") }
     from(ownLegalFiles) { into("META-INF") }
-    // Java 24+: native Bibliotheken (JavaFX, JNA) ohne Warnung laden
+    // Java 24+: load native libraries (JavaFX, JNA) without a warning
     manifest.attributes("Enable-Native-Access" to "ALL-UNNAMED")
 }
 
 tasks.test {
-    // Ohne Bildschirm: JavaFX über Monocle headless, Software-Rendering
+    // without a display: JavaFX via Monocle headless, software rendering
     systemProperty("testfx.robot", "glass")
     systemProperty("testfx.headless", "true")
     systemProperty("glass.platform", "Monocle")
@@ -162,24 +162,24 @@ tasks.test {
     systemProperty("java.awt.headless", "true")
     systemProperty("examples.dir", rootDir.resolve("examples").absolutePath)
     jvmArgs("--enable-native-access=ALL-UNNAMED")
-    // Screenshots der Oberfläche (Sichtprüfung, Dokumentation)
+    // screenshots of the user interface (visual check, documentation)
     outputs.dir(layout.buildDirectory.dir("screenshots"))
 }
 
-// --- Verteilung mit jpackage (Programm mit eingebautem Java) ------------------------------------
+// --- Distribution with jpackage (program with bundled Java) ------------------------------------
 
 val appName = "PPT Updater"
 val isWindows = hostPlatform == "win"
 val isMac = hostPlatform == "mac"
-// jpackage verlangt eine rein numerische Version; unter macOS darf die erste Zahl nicht 0 sein
-// (CFBundleVersion), dort wird aus 0.x.y deshalb 1.0.0 – die App selbst zeigt ihre echte Version an
+// jpackage requires a purely numeric version; on macOS the first number must not be 0
+// (CFBundleVersion), so 0.x.y becomes 1.0.0 there – the app itself shows its real version
 val appVersion = project.version.toString().substringBefore("-").let {
     if (isMac && it.substringBefore(".").toIntOrNull() == 0) "1.0.0" else it
 }
 val packagingDir = layout.projectDirectory.dir("src/packaging")
 val jpackageInput = layout.buildDirectory.dir("jpackage/input")
 val jpackageOutput = layout.buildDirectory.dir("jpackage")
-// JDK der Toolchain (Temurin 25) für jpackage, jlink und jdeps
+// JDK of the toolchain (Temurin 25) for jpackage, jlink and jdeps
 val jdkHome = javaToolchains.launcherFor {
     languageVersion = JavaLanguageVersion.of(25)
     vendor = JvmVendorSpec.ADOPTIUM
@@ -187,10 +187,10 @@ val jdkHome = javaToolchains.launcherFor {
 val exe = if (isWindows) ".exe" else ""
 val jpackageTool = jdkHome.map { "$it/bin/jpackage$exe" }
 
-// --- Schlankes Paket: eigenes JAR ohne fremde Plattformen, eigene Java-Laufzeit (jlink) --------
+// --- Slim package: own JAR without other platforms, own Java runtime (jlink) ----------------------
 
-// Paket-JAR: wie shadowJar, aber nur mit den nativen Bibliotheken der Build-Plattform (= Zielplattform des Pakets);
-// das verteilbare shadowJar (JavaFX für Windows und den Build-Rechner) bleibt unverändert
+// package JAR: like shadowJar, but only with the native libraries of the build platform (= target platform of the package);
+// the distributable shadowJar (JavaFX for Windows and the build machine) stays unchanged
 val jnaPrefix = when (hostPlatform) {
     "win" -> "win32-"
     "mac" -> "darwin-"
@@ -203,24 +203,24 @@ val foreignNatives = when (hostPlatform) {
 }
 val packageJar = tasks.register<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("packageJar") {
     group = "distribution"
-    description = "JAR für das Programmverzeichnis: nur native Bibliotheken der Build-Plattform"
+    description = "JAR for the program folder: only native libraries of the build platform"
     archiveBaseName = "ppt-updater-ui"
     archiveClassifier = "app"
     from(sourceSets.main.get().output)
     configurations.set(listOf(project.configurations.runtimeClasspath.get()))
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     mergeServiceFiles()
-    // lokale Kopie: die Lambda darf kein Skriptobjekt festhalten (Konfigurations-Cache)
+    // local copy: the lambda must not capture a script object (configuration cache)
     val own = ownLegalFiles
     exclude { LegalFilesTask.isExcludedLegalFile(it, own) }
     from(legalFiles) { into("META-INF/third-party") }
     from(ownLegalFiles) { into("META-INF") }
     exclude(foreignNatives)
-    // Signaturen der Bibliotheken passen nicht mehr zum zusammengeführten JAR
+    // signatures of the libraries no longer match the merged JAR
     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/*.EC", "META-INF/maven/**",
         "module-info.class", "META-INF/versions/*/module-info.class")
     val prefix = jnaPrefix
-    // JNA bringt Bibliotheken für ~20 Plattformen mit (com/sun/jna/<plattform>/…)
+    // JNA ships libraries for ~20 platforms (com/sun/jna/<platform>/…)
     exclude { e ->
         val parts = e.relativePath.segments
         parts.size >= 4 && parts[0] == "com" && parts[1] == "sun" && parts[2] == "jna"
@@ -232,26 +232,26 @@ val packageJar = tasks.register<com.github.jengelman.gradle.plugins.shadow.tasks
     )
 }
 
-// Module der eigenen Java-Laufzeit: was jdeps findet (checkRuntimeModules prüft das) plus Module, die nur per
-// Reflexion oder ServiceLoader geladen werden
+// Modules of the own Java runtime: what jdeps finds (checkRuntimeModules checks this) plus modules that are only
+// loaded via reflection or ServiceLoader
 val runtimeModules = listOf(
     // laut jdeps
     "java.base", "java.compiler", "java.desktop", "java.instrument", "java.management", "java.naming",
     "java.prefs", "java.scripting", "java.sql", "java.xml.crypto", "jdk.jfr", "jdk.net", "jdk.security.jgss",
-    // Monats- und Tagesnamen (z. B. „Oktober“); ohne das Modul nur Englisch
+    // month and day names (e.g. "October" in German); without this module only English
     "jdk.localedata",
-    // weitere Zeichensätze (Windows-Codepages, Datenbanken)
+    // more character sets (Windows code pages, databases)
     "jdk.charsets",
-    // sun.misc.Unsafe für JavaFX und JNA
+    // sun.misc.Unsafe for JavaFX and JNA
     "jdk.unsupported",
-    // Kerberos/SASL-Anmeldung der JDBC-Treiber
+    // Kerberos/SASL login of the JDBC drivers
     "jdk.security.auth", "java.security.sasl",
     "jdk.zipfs",
-    // HTTP-Client für Datenquellen vom Typ rest
+    // HTTP client for data sources of type rest
     "java.net.http",
 )
-// -Pruntime=full: volle Java-Laufzeit wie früher (Standardmodule von jpackage) plus Monatsnamen in allen
-// Sprachen – Rückfall, falls doch ein Modul fehlt
+// -Pruntime=full: full Java runtime as before (default modules of jpackage) plus month names in all
+// languages – fallback in case a module is missing after all
 val fullRuntime = providers.gradleProperty("runtime").getOrElse("minimal") == "full"
 val fullRuntimeModules = listOf(
     "java.base", "java.compiler", "java.datatransfer", "java.xml", "java.prefs", "java.desktop", "java.instrument",
@@ -265,14 +265,14 @@ val fullRuntimeModules = listOf(
     "jdk.unsupported", "jdk.unsupported.desktop", "jdk.xml.dom", "jdk.localedata", "jdk.charsets",
 )
 val linkedModules = if (fullRuntime) fullRuntimeModules else runtimeModules
-// Sprachen für Monats- und Tagesnamen; weitere mit -PruntimeLocales=de,en,fr (oder * für alle)
+// languages for month and day names; more with -PruntimeLocales=de,en,fr (or * for all)
 val runtimeLocales = providers.gradleProperty("runtimeLocales").getOrElse(if (fullRuntime) "*" else "de,en")
 val jlinkOutput = layout.buildDirectory.dir("jlink/runtime")
 
-// ./gradlew :ppt-updater-ui:checkRuntimeModules → bricht ab, wenn das Paket-JAR ein Modul braucht, das fehlt
+// ./gradlew :ppt-updater-ui:checkRuntimeModules → fails if the package JAR needs a module that is missing
 val checkRuntimeModules = tasks.register<Exec>("checkRuntimeModules") {
     group = "verification"
-    description = "Prüft mit jdeps, ob die eigene Java-Laufzeit alle Module enthält, die das Programm braucht"
+    description = "Checks with jdeps that the own Java runtime contains all modules the program needs"
     dependsOn(packageJar)
     val jar = packageJar.flatMap { it.archiveFile }
     val modules = linkedModules
@@ -300,17 +300,17 @@ val checkRuntimeModules = tasks.register<Exec>("checkRuntimeModules") {
     }
 }
 
-// ./gradlew :ppt-updater-ui:jlinkRuntime → build/jlink/runtime (nur die benötigten Module)
+// ./gradlew :ppt-updater-ui:jlinkRuntime → build/jlink/runtime (only the required modules)
 val jlinkRuntime = tasks.register<Exec>("jlinkRuntime") {
     group = "distribution"
-    description = "Eigene, schlanke Java-Laufzeit mit jlink (nur die Module, die das Programm braucht)"
+    description = "Own slim Java runtime built with jlink (only the modules the program needs)"
     dependsOn(checkRuntimeModules)
     val target = jlinkOutput.get().asFile
     inputs.property("modules", linkedModules)
     inputs.property("locales", runtimeLocales)
     outputs.dir(target)
     doFirst {
-        // jlink legt Dateien schreibgeschützt an und verlangt ein leeres Ziel
+        // jlink creates read-only files and requires an empty target
         if (target.exists()) {
             target.walkBottomUp().forEach { it.setWritable(true) }
             target.deleteRecursively()
@@ -321,7 +321,7 @@ val jlinkRuntime = tasks.register<Exec>("jlinkRuntime") {
         "--add-modules", linkedModules.joinToString(","),
         "--include-locales", runtimeLocales,
         "--strip-debug", "--no-man-pages", "--no-header-files",
-        // Starter kommen von jpackage; java, keytool usw. werden nicht gebraucht
+        // launchers come from jpackage; java, keytool etc. are not needed
         "--strip-native-commands",
         "--compress", "zip-9",
         "--output", target.absolutePath,
@@ -334,7 +334,7 @@ val prepareJpackageInput = tasks.register<Sync>("prepareJpackageInput") {
 }
 
 // documentation for "Help" (F1) and the IT handbook (docs/: start page, en/, de/, images, assets);
-// dazu der Testnachweis, falls vorher ./gradlew testNachweis lief (build/testnachweis)
+// plus the test evidence if ./gradlew testNachweis ran before (build/testnachweis)
 val jpackageContent = layout.buildDirectory.dir("jpackage/content/docs")
 val prepareJpackageContent = tasks.register<Sync>("prepareJpackageContent") {
     from(rootDir.resolve("docs"))
@@ -350,13 +350,13 @@ val prepareJpackageLicenses = tasks.register<Sync>("prepareJpackageLicenses") {
     from(sbomFile) { rename { "ppt-updater-sbom.cdx.json" } }
     // NOTICE.txt and libraries/<library>/ with the license and NOTICE files of the libraries
     from(legalFiles)
-    // eigene Lizenz des Programms (NOTICE.txt ist schon die Sammlung der Bibliotheken)
+    // the program's own license (NOTICE.txt is already the collection of the libraries)
     from(ownLegalFiles) { rename { "PPT-Updater-$it.txt" } }
     dependsOn("cyclonedxDirectBom")
     into(jpackageLicenses)
 }
 
-/** Gemeinsame Argumente für Programmverzeichnis und Installer (feste Werte, Konfigurations-Cache-tauglich). */
+/** Shared arguments for program folder and installer (fixed values, configuration cache compatible). */
 val jpackageCommon: List<String> = listOf(
     "--name", appName,
     "--app-version", appVersion,
@@ -370,7 +370,7 @@ val jpackageCommon: List<String> = listOf(
         "mac" -> "ppt-updater.icns"
         else -> "ppt-updater.png"
     }).asFile.absolutePath,
-    // zweiter Starter: Kommandozeile (unter Windows mit Konsolenfenster)
+    // second launcher: command line (on Windows with a console window)
     "--add-launcher", "ppt-updater=" + packagingDir.file(
         if (isWindows) "cli-launcher-win.properties" else "cli-launcher.properties").asFile.absolutePath,
     "--java-options", "-Xmx2g",
@@ -378,21 +378,21 @@ val jpackageCommon: List<String> = listOf(
     "--app-content", jpackageContent.get().asFile.absolutePath,
     "--app-content", jpackageLicenses.get().asFile.absolutePath,
     "--dest", jpackageOutput.get().asFile.absolutePath,
-    // eigene Laufzeit aus jlinkRuntime statt der Standardmodule von jpackage
+    // own runtime from jlinkRuntime instead of the default modules of jpackage
     "--runtime-image", jlinkOutput.get().asFile.absolutePath,
 )
-// unter macOS legt jpackage ein Programmpaket „PPT Updater.app“ an
+// on macOS jpackage creates an application bundle "PPT Updater.app"
 val appImageName = if (isMac) "$appName.app" else appName
 val appImageDir = jpackageOutput.get().dir(appImageName).asFile
 
-// ./gradlew :ppt-updater-ui:packageApp → build/jpackage/PPT Updater/ (lauffähig, mit Java)
+// ./gradlew :ppt-updater-ui:packageApp → build/jpackage/PPT Updater/ (runnable, with Java)
 tasks.register<Exec>("packageApp") {
     group = "distribution"
-    description = "Programmverzeichnis mit eingebautem Java (jpackage app-image)"
+    description = "Program folder with bundled Java (jpackage app image)"
     dependsOn(prepareJpackageInput, prepareJpackageContent, prepareJpackageLicenses, jlinkRuntime)
     val target = appImageDir
     doFirst {
-        // jlink legt Dateien schreibgeschützt an; unter Windows lassen sie sich sonst nicht löschen
+        // jlink creates read-only files; on Windows they could not be deleted otherwise
         if (target.exists()) {
             target.walkBottomUp().forEach { it.setWritable(true) }
             target.deleteRecursively()
@@ -406,10 +406,10 @@ tasks.register<Exec>("packageApp") {
     args(listOf("--type", "app-image") + jpackageCommon)
 }
 
-// ./gradlew :ppt-updater-ui:packageInstaller → build/jpackage/PPT Updater-<version>.msi (nur unter Windows)
+// ./gradlew :ppt-updater-ui:packageInstaller → build/jpackage/PPT Updater-<version>.msi (Windows only)
 tasks.register<Exec>("packageInstaller") {
     group = "distribution"
-    description = "Windows-Installer (.msi) mit eingebautem Java; Installation ohne Administratorrechte"
+    description = "Windows installer (.msi) with bundled Java; installs without administrator rights"
     dependsOn(prepareJpackageInput, prepareJpackageContent, prepareJpackageLicenses, jlinkRuntime)
     val windows = isWindows
     onlyIf("nur unter Windows") { windows }
@@ -418,28 +418,28 @@ tasks.register<Exec>("packageInstaller") {
         "--win-menu", "--win-menu-group", appName,
         "--win-shortcut", "--win-shortcut-prompt",
         "--win-dir-chooser", "--win-per-user-install",
-        // feste ID, damit neue Versionen die alte ersetzen
+        // fixed ID so that new versions replace the old one
         "--win-upgrade-uuid", "6f2c3a1e-58b4-4f0e-9d0a-2b7c1e5a9f31",
     ))
 }
 
 // ./gradlew :ppt-updater-ui:packagePortable → build/jpackage/PPT-Updater-<version>-<system>-portable.zip
-// (Programmverzeichnis aus packageApp; entpacken und „PPT Updater.exe“ starten, ohne Installation)
+// (program folder from packageApp; unzip and start "PPT Updater.exe", no installation)
 val portableZip = "PPT-Updater-${project.version}-" + (if (isWindows) "windows" else hostPlatform) + "-portable.zip"
 tasks.register<Zip>("packagePortable") {
     group = "distribution"
-    description = "Portable ZIP-Datei mit dem Programmverzeichnis (ohne Installation lauffähig)"
-    // nach packageApp, aber ohne es erneut auszulösen, wenn es schon lief (z. B. nach dem Signieren im Workflow)
+    description = "Portable ZIP file with the program folder (runs without installation)"
+    // after packageApp, but without triggering it again if it already ran (e.g. after signing in the workflow)
     mustRunAfter("packageApp")
     val source = appImageDir
     onlyIf("Programmverzeichnis vorhanden (zuerst packageApp)") { source.isDirectory }
     from(source) { into(appImageName) }
-    // unter macOS neben das Programmpaket, nicht hinein (sonst verändert sich das .app-Paket)
+    // on macOS next to the application bundle, not inside (otherwise the .app bundle changes)
     from(packagingDir.file("LIESMICH-portabel.txt")) { if (!isMac) into(appName) }
     archiveFileName = portableZip
     destinationDirectory = jpackageOutput
     isPreserveFileTimestamps = true
-    // ausführbare Dateien (Starter, eingebautes Java) bleiben unter Linux/macOS ausführbar
+    // executable files (launchers, bundled Java) stay executable on Linux/macOS
     eachFile {
         if (file.canExecute()) {
             permissions { unix("rwxr-xr-x") }
@@ -447,14 +447,14 @@ tasks.register<Zip>("packagePortable") {
     }
 }
 
-// WiX 3 (candle.exe, light.exe) muss für das MSI im PATH liegen
+// WiX 3 (candle.exe, light.exe) must be on the PATH for the MSI
 fun wixAvailable(): Boolean = System.getenv("PATH").orEmpty().split(File.pathSeparator)
     .any { File(it, "candle.exe").isFile && File(it, "light.exe").isFile }
 
-// ./gradlew :ppt-updater-ui:packageWindows → Programmverzeichnis, Portable-ZIP und (mit WiX 3) MSI
+// ./gradlew :ppt-updater-ui:packageWindows → program folder, portable ZIP and (with WiX 3) MSI
 tasks.register("packageWindows") {
     group = "distribution"
-    description = "Alles für Windows: Programmverzeichnis mit EXE, Portable-ZIP und, falls WiX 3 installiert ist, MSI"
+    description = "Everything for Windows: program folder with EXE, portable ZIP and, if WiX 3 is installed, MSI"
     dependsOn("packageApp", "packagePortable")
     if (isWindows && wixAvailable()) {
         dependsOn("packageInstaller")

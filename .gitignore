@@ -10,24 +10,24 @@ build/
 out/
 bin/
 
-# WebDAV-Metadaten
+# WebDAV metadata
 .DAV/
 
-# Lokale Laufergebnisse
+# local run results
 output/
 *.log
 ~$*.pptx
 
-# Ergebnisse von Demo-Läufen in examples/
+# results of demo runs in examples/
 examples/Monatsreport_*_*.pptx
 examples/*.report.json
 examples/*.report.xlsx
 examples/*.protokoll.json
 
-# Echte Präsentationen und Daten (nie committen)
+# real presentations and data (never commit)
 examples/echtdaten/
 
-# Screenshots der UI-Tests, die keine Doku-Seite verwendet
+# screenshots of the UI tests that no documentation page uses
 docs/images/ui-presentations-bindings-filter.png
 docs/images/ui-presentations-problems.png
 docs/images/ui-presentations-problems-long.png
@@ -36,8 +36,8 @@ docs/images/ui-presentations-problems-long.png
 .DS_Store
 ._*
 
-# Laufergebnisse im Wurzelordner (Arbeitsverzeichnis der Oberfläche)
+# run results in the root folder (workspace of the user interface)
 ausgabe/
 
-# Interne Unterlagen (nie ins öffentliche Repository)
+# internal documents (never into the public repository)
 requirement/

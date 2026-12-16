@@ -37,8 +37,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Bindings mit Abfragen aus der Abfrage-Bibliothek. Die Beispiel-Präsentation nutzt schon {@code examples/bibliothek};
- * eine zweite Bibliothek {@code test} (vor der Beispiel-Bibliothek) enthält Abfragen mit eigenen Parameternamen.
+ * Bindings with queries from the query library. The example presentation already uses {@code examples/library};
+ * a second library {@code test} (before the example library) contains queries with their own parameter names.
  */
 class LibraryRunTest {
 
@@ -61,7 +61,7 @@ class LibraryRunTest {
         }
         example = new ConfigLoader().loadPresentation(EXAMPLES.resolve("monthly-report.json"));
         Path library = Files.createDirectories(dir.resolve("test-bibliothek"));
-        // eigene Parameternamen (fund) wie in einer zentral gepflegten Bibliothek
+        // own parameter names (fund) as in a centrally maintained library
         Files.writeString(library.resolve("stammdaten.sql"), """
                 -- @title.de  Stammdaten eines Fonds
                 -- @title.en  Master data of a fund
@@ -133,7 +133,7 @@ class LibraryRunTest {
         return new LoadedPresentation(example.config().withBindings(bindings), example.configFile());
     }
 
-    /** Ohne Prüfsumme der Daten. */
+    /** Without the checksum of the data. */
     private static List<String> summary(RunResult r) {
         return r.report().bindings().stream()
                 .map((BindingResult b) -> b.shape() + " " + b.status() + " " + b.source() + " " + b.rows() + " "
@@ -153,11 +153,11 @@ class LibraryRunTest {
         assertThat(name.source()).isEqualTo("funddata");
         assertThat(result(example, "txt_fund_name").libraryQuery()).isEqualTo("library:funds/master-data");
         assertThat(result(example, "chart_currencies").libraryQuery()).isNull();
-        // txt_fund_name und txt_footer nutzen dieselbe Bibliotheks-Abfrage: sie läuft nur einmal, auch auf den
-        // vervielfältigten Folien (Bibliotheks-Abfragen bekommen nur ihre eigenen Parameter)
+        // txt_fund_name and txt_footer use the same library query: it runs only once, also on the
+        // repeated slides (library queries only get their own parameters)
         assertThat(executed).filteredOn(q -> q.contains("FROM fund WHERE")).hasSize(1);
         assertThat(executed).hasSize(exampleQueries);
-        // das Protokoll enthält die Referenz
+        // the report contains the reference
         assertThat(Files.readString(library.reportFile())).contains("\"libraryQuery\" : \"test:stammdaten\"");
     }
 
@@ -208,7 +208,7 @@ class LibraryRunTest {
             case "chart_sectors" -> b.withQuery(b.query(), null, null, Map.of("x", "1"));
             default -> b;
         }).toList();
-        // die Beispiel-Präsentation vervielfältigt Folien: fehlende Parameter prüft dann erst der Lauf
+        // the example presentation repeats slides: missing parameters are then only checked by the run
         var presentation = example.config().withBindings(bindings);
         assertThat(new ConfigValidator().validate(presentation, dataSources())).containsExactly(
                 "Binding 'txt_fund_name': Abfrage 'fund/fehlt' nicht in der Bibliothek gefunden",

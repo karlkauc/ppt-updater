@@ -3,33 +3,33 @@ package com.pptupdater.core.data;
 import java.util.Map;
 
 /**
- * Lädt die Daten einer Quelle ohne eigene Datenbank als Tabellen in eine H2-Datenbank im Speicher
+ * Loads the data of a source without a database of its own as tables into an in-memory H2 database
  * ({@link TabularConnector}).
  */
 @FunctionalInterface
 public interface TableLoader {
 
     /**
-     * Wird vor jeder Abfrage aufgerufen und legt die Tabellen an, die die Abfrage braucht.
+     * Is called before every query and creates the tables the query needs.
      *
-     * @param query      die folgende Abfrage; {@code null} beim Verbindungstest und für die Tabellenliste
-     * @param parameters Werte der Laufparameter
-     * @param writer     schreibt Tabellen in die Datenbank
+     * @param query      the following query; {@code null} for the connection test and the table list
+     * @param parameters values of the run parameters
+     * @param writer     writes tables into the database
      */
     void load(String query, Map<String, Object> parameters, H2TableWriter writer) throws QueryException;
 
-    /** Bricht ein laufendes Laden ab (aus einem anderen Thread). */
+    /** Cancels a running load (from another thread). */
     default void cancel() {
     }
 
-    /** Tabellen, die nicht von Parametern abhängen. */
+    /** Tables that do not depend on parameters. */
     @FunctionalInterface
     interface Tables {
-        /** Liest alle Tabellen, je Name eine. */
+        /** Reads all tables, one per name. */
         Map<String, QueryResult> read() throws QueryException;
     }
 
-    /** Lädt die Tabellen beim ersten Aufruf und danach nicht mehr. */
+    /** Loads the tables on the first call and not again afterwards. */
     static TableLoader once(Tables tables) {
         return new TableLoader() {
             private boolean loaded;

@@ -24,17 +24,17 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * Serienlauf (F20): ein Lauf je Wert des Serienparameters. Ein fehlgeschlagener Wert bricht die Serie
- * nicht ab; jeder Lauf schreibt seine eigene Präsentation und sein eigenes Protokoll.
+ * Series run (F20): one run per value of the series parameter. A failed value does not stop the series;
+ * every run writes its own presentation and its own report.
  */
 public final class SeriesRunner {
 
     /**
-     * Ergebnis für einen Wert.
+     * Result for one value.
      *
-     * @param value    Wert des Serienparameters
-     * @param result   Ergebnis des Laufs; {@code null}, wenn der Lauf nicht möglich war
-     * @param problems Gründe, warum kein Lauf möglich war
+     * @param value    value of the series parameter
+     * @param result   result of the run; {@code null} if the run was not possible
+     * @param problems reasons why no run was possible
      */
     public record Item(String value, RunResult result, List<String> problems) {
 
@@ -42,17 +42,17 @@ public final class SeriesRunner {
             problems = List.copyOf(problems);
         }
 
-        /** Status: Status des Laufs, oder Fehler, wenn kein Lauf möglich war. */
+        /** Status: status of the run, or error if no run was possible. */
         public BindingStatus status() {
             return result == null ? BindingStatus.ERROR : result.report().status();
         }
     }
 
     /**
-     * Ergebnis der Serie.
+     * Result of the series.
      *
-     * @param parameter Serienparameter
-     * @param items     ein Eintrag je Wert in Reihenfolge der Werte
+     * @param parameter series parameter
+     * @param items     one entry per value in the order of the values
      */
     public record Result(String parameter, List<Item> items) {
 
@@ -60,7 +60,7 @@ public final class SeriesRunner {
             items = List.copyOf(items);
         }
 
-        /** Schlechtester Status aller Läufe. */
+        /** Worst status of all runs. */
         public BindingStatus status() {
             if (items.stream().anyMatch(i -> i.status() == BindingStatus.ERROR)) {
                 return BindingStatus.ERROR;
@@ -84,21 +84,21 @@ public final class SeriesRunner {
     }
 
     /**
-     * Führt die Serie aus.
+     * Runs the series.
      *
-     * @param request Lauf-Auftrag; der Serienparameter darf fehlen (er wird je Wert gesetzt)
-     * @param values  Werte; {@code null} = aus der Konfiguration ({@code values} oder Abfrage)
-     * @throws RunException wenn die Serie nicht starten kann (keine Serie konfiguriert, Werte nicht ermittelbar)
+     * @param request run request; the series parameter may be missing (it is set per value)
+     * @param values  values; {@code null} = from the configuration ({@code values} or query)
+     * @throws RunException if the series cannot start (no series configured, values cannot be determined)
      */
     public Result run(RunRequest request, List<String> values, SeriesListener listener) throws RunException {
         return run(request, values, listener, Cancellation.none());
     }
 
     /**
-     * Führt die Serie aus und lässt sich über {@code cancellation} abbrechen. Bereits erzeugte
-     * Präsentationen bleiben erhalten; die Serie endet mit {@link Cancellation#message()}.
+     * Runs the series; it can be cancelled through {@code cancellation}. Presentations already generated
+     * are kept; the series ends with {@link Cancellation#message()}.
      *
-     * @throws RunException wenn die Serie nicht starten kann oder abgebrochen wurde
+     * @throws RunException if the series cannot start or was cancelled
      */
     public Result run(RunRequest request, List<String> values, SeriesListener listener, Cancellation cancellation)
             throws RunException {
@@ -112,7 +112,7 @@ public final class SeriesRunner {
         } catch (ConfigException e) {
             throw new RunException(e.problems());
         }
-        // eine Verbindung je Datenquelle für die ganze Serie
+        // one connection per data source for the whole series
         try (DataSources sources = dataSourcesFactory.apply(request.dataSources())) {
             cancellation.register(sources);
             try {
@@ -155,14 +155,14 @@ public final class SeriesRunner {
         return new Result(series.parameter(), items);
     }
 
-    /** Werte aus der Konfiguration: feste Liste oder erste Spalte der Abfrage (ohne Duplikate, Reihenfolge bleibt). */
+    /** Values from the configuration: fixed list or first column of the query (without duplicates, order is kept). */
     public List<String> resolveValues(RunRequest request) throws RunException {
         try (DataSources sources = dataSourcesFactory.apply(request.dataSources())) {
             return resolveValues(request, Cancellation.none(), sources);
         }
     }
 
-    /** Werte aus einer Bibliotheks-Abfrage; ihre Parameter kommen aus den übrigen Laufparametern. */
+    /** Values from a library query; its parameters come from the other run parameters. */
     private List<String> resolveLibraryValues(RunRequest request, DataSources sources, SeriesConfig series)
             throws RunException {
         com.pptupdater.core.library.ResolvedQuery query;
@@ -182,7 +182,7 @@ public final class SeriesRunner {
                 try {
                     base.put(name, type.parse(raw, today));
                 } catch (IllegalArgumentException e) {
-                    // wird beim Lauf je Wert gemeldet
+                    // reported per value during the run
                 }
             }
         });
@@ -232,7 +232,7 @@ public final class SeriesRunner {
         }
     }
 
-    /** Erste Spalte des Ergebnisses als Werte der Serie. */
+    /** First column of the result as values of the series. */
     private static List<String> values(QueryResult result) {
         if (result.columns().isEmpty()) {
             return List.of();

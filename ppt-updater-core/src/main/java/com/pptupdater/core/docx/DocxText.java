@@ -18,9 +18,9 @@ import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTText;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.STShd;
 
 /**
- * Text in Word-Absätzen ({@code w:p}). Word verteilt einen Platzhalter wie {@code {asOfDate}} oft auf mehrere Runs
- * (Rechtschreibprüfung, Bearbeitungsspuren); ersetzt wird deshalb über den zusammengesetzten Text aller Runs eines
- * Absatzes. Der eingesetzte Wert steht im Run, in dem der Platzhalter beginnt, und übernimmt dessen Formatierung.
+ * Text in Word paragraphs ({@code w:p}). Word often splits a placeholder such as {@code {asOfDate}} over several runs
+ * (spell checking, tracked changes); replacing therefore works on the combined text of all runs of a
+ * paragraph. The inserted value goes into the run in which the placeholder starts and takes over its formatting.
  */
 public final class DocxText {
 
@@ -30,20 +30,20 @@ public final class DocxText {
     private static final QName BR = new QName(W, "br");
     private static final QName R = new QName(W, "r");
     private static final QName XML_SPACE = new QName("http://www.w3.org/XML/1998/namespace", "space");
-    /** Elemente, in die beim Sammeln der Texte eines Absatzes nicht abgestiegen wird (eigene Absätze, Felder). */
+    /** Elements not descended into when collecting the texts of a paragraph (own paragraphs, fields). */
     private static final Set<String> SKIP = Set.of("p", "txbxContent", "drawing", "pict", "object", "AlternateContent",
             "instrText", "delText", "rPr", "pPr", "sdtPr");
 
     private DocxText() {
     }
 
-    /** Ergebnis einer Ersetzung. */
+    /** Result of a replacement. */
     public record Result(int found, int replaced, List<Placeholder> unresolved, List<CTR> runs) {
     }
 
     /**
-     * Absätze unterhalb eines Elements ohne die Inhalte benannter Ziele (Inhaltssteuerelemente mit Tag, Tabellen mit
-     * Alternativtext-Titel): die befüllen ihre eigenen Bindings.
+     * Paragraphs below an element without the content of named targets (content controls with a tag, tables with an
+     * alternative text title): those are filled by their own bindings.
      */
     static List<CTP> paragraphsOutsideTargets(XmlObject root) {
         return paragraphs(root).stream().filter(p -> !insideNamedTarget(p)).toList();
@@ -68,7 +68,7 @@ public final class DocxText {
         return false;
     }
 
-    /** Alle Absätze unterhalb eines Elements (auch in Tabellen, Textfeldern und Inhaltssteuerelementen). */
+    /** All paragraphs below an element (also in tables, text boxes and content controls). */
     static List<CTP> paragraphs(XmlObject root) {
         List<CTP> paragraphs = new ArrayList<>();
         if (root instanceof CTP p) {
@@ -80,15 +80,15 @@ public final class DocxText {
         return paragraphs;
     }
 
-    /** Texte ({@code w:t}) eines Absatzes in Lesereihenfolge, ohne verschachtelte Absätze (Textfelder). */
+    /** Texts ({@code w:t}) of a paragraph in reading order, without nested paragraphs (text boxes). */
     static List<CTText> texts(XmlObject paragraph) {
         return texts(paragraph, false);
     }
 
     /**
-     * Texte eines Absatzes.
+     * Texts of a paragraph.
      *
-     * @param skipTagged Inhaltssteuerelemente mit Tag innerhalb des Absatzes auslassen
+     * @param skipTagged leave out content controls with a tag inside the paragraph
      */
     static List<CTText> texts(XmlObject paragraph, boolean skipTagged) {
         List<CTText> texts = new ArrayList<>();
@@ -108,7 +108,7 @@ public final class DocxText {
                     out.add(t);
                 } else if ("sdt".equals(name.getLocalPart()) && skipTagged
                         && child.selectPath(DECLARE + "./w:sdtPr/w:tag").length > 0) {
-                    continue; // Inhaltssteuerelement mit eigenem Binding
+                    continue; // content control with its own binding
                 } else if (!SKIP.contains(name.getLocalPart())) {
                     collect(child, out, skipTagged);
                 }
@@ -116,7 +116,7 @@ public final class DocxText {
         }
     }
 
-    /** Texte zwischen zwei Elementen in Dokumentreihenfolge (z. B. Anfang und Ende einer Textmarke). */
+    /** Texts between two elements in document order (e.g. start and end of a bookmark). */
     static List<CTText> textsBetween(XmlObject start, java.util.function.Predicate<XmlCursor> isEnd) {
         List<CTText> texts = new ArrayList<>();
         try (XmlCursor c = start.newCursor()) {
@@ -147,12 +147,12 @@ public final class DocxText {
         return false;
     }
 
-    /** Ersetzt die Platzhalter aller Absätze. */
+    /** Replaces the placeholders of all paragraphs. */
     public static Result replace(List<CTP> paragraphs, Function<Placeholder, Optional<String>> values) {
         return replace(paragraphs, values, false);
     }
 
-    /** Ersetzt die Platzhalter aller Absätze; mit {@code skipTagged} ohne Inhaltssteuerelemente mit Tag. */
+    /** Replaces the placeholders of all paragraphs; with {@code skipTagged} without content controls with a tag. */
     static Result replace(List<CTP> paragraphs, Function<Placeholder, Optional<String>> values, boolean skipTagged) {
         int found = 0;
         int replaced = 0;
@@ -169,7 +169,7 @@ public final class DocxText {
         return new Result(found, replaced, unresolved, runs);
     }
 
-    /** Ersetzt Platzhalter in einer Folge von Texten, die zusammen gelesen werden. */
+    /** Replaces placeholders in a sequence of texts that are read together. */
     static Result replaceTexts(List<CTText> texts, Function<Placeholder, Optional<String>> values) {
         if (texts.isEmpty()) {
             return new Result(0, 0, List.of(), List.of());
@@ -230,10 +230,10 @@ public final class DocxText {
     }
 
     /**
-     * Ersetzt den ganzen Text (Inhaltssteuerelement, Textmarke) durch einen Wert: er steht im ersten Text, alle
-     * weiteren werden geleert. Zeilenumbrüche werden zu {@code w:br}.
+     * Replaces the whole text (content control, bookmark) with a value: it goes into the first text, all
+     * others are emptied. Line breaks become {@code w:br}.
      *
-     * @return der Run mit dem Wert
+     * @return the run with the value
      */
     static CTR setAll(List<CTText> texts, String value) {
         for (int i = 0; i < texts.size(); i++) {
@@ -246,8 +246,8 @@ public final class DocxText {
     }
 
     /**
-     * Fügt hinter {@code anchor} einen Run mit dem Wert ein (leere Textmarke, leeres Steuerelement) und übernimmt die
-     * Zeichenformatierung von {@code format}, falls angegeben.
+     * Inserts a run with the value after {@code anchor} (empty bookmark, empty content control) and takes over the
+     * character formatting of {@code format}, if given.
      */
     static void insertRunAfter(XmlObject anchor, CTRPr format, String value) {
         try (XmlCursor c = anchor.newCursor()) {
@@ -257,7 +257,7 @@ public final class DocxText {
         }
     }
 
-    /** Fügt als letztes Kind von {@code parent} einen Run mit dem Wert ein. */
+    /** Inserts a run with the value as the last child of {@code parent}. */
     static void appendRun(XmlObject parent, CTRPr format, String value) {
         try (XmlCursor c = parent.newCursor()) {
             c.toEndToken();
@@ -291,7 +291,7 @@ public final class DocxText {
         }
     }
 
-    /** Teilt einen Text mit Zeilenumbrüchen in Texte mit {@code w:br} dazwischen (im selben Run). */
+    /** Splits a text with line breaks into texts with {@code w:br} in between (in the same run). */
     private static void breakLines(CTText t) {
         String[] lines = t.getStringValue().split("\n", -1);
         set(t, lines[0]);
@@ -308,7 +308,7 @@ public final class DocxText {
         }
     }
 
-    /** Run, zu dem ein Text gehört. */
+    /** Run a text belongs to. */
     static CTR run(CTText t) {
         try (XmlCursor c = t.newCursor()) {
             c.toParent();
@@ -316,12 +316,12 @@ public final class DocxText {
         }
     }
 
-    /** Wendet Schriftfarbe, Hervorhebung (als Schattierung), fett und kursiv einer Regel auf Runs an. */
+    /** Applies font color, highlight (as shading), bold and italic of a rule to runs. */
     static void style(List<CTR> runs, StyleRule rule) {
         style(runs, rule.color(), rule.fill(), rule.bold(), rule.italic());
     }
 
-    /** Schriftfarbe, Schattierung, fett und kursiv für Runs. */
+    /** Font color, shading, bold and italic for runs. */
     static void style(List<CTR> runs, String color, String fill, boolean bold, boolean italic) {
         for (CTR r : runs) {
             if (r == null) {
@@ -358,7 +358,7 @@ public final class DocxText {
         }
     }
 
-    /** Zeichenformat des letzten Runs vor einem Element im selben Absatz; {@code null}, wenn keiner. */
+    /** Character format of the last run before an element in the same paragraph; {@code null} if there is none. */
     static CTRPr formatBefore(XmlObject element) {
         try (XmlCursor c = element.newCursor()) {
             while (c.toPrevSibling()) {

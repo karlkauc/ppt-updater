@@ -44,7 +44,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Ende-zu-Ende: Beispielkonfiguration, Beispielvorlage und eine H2-Datenbank mit passenden Tabellen. */
+/** End to end: example configuration, example template and an H2 database with matching tables. */
 class PptUpdaterTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");
@@ -64,7 +64,7 @@ class PptUpdaterTest {
         String url = "jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1";
         db = DriverManager.getConnection(url);
         try (var st = db.createStatement()) {
-            // Tabellen der Folien 6 bis 14 aus dem Beispielskript; die übrigen mit eigenen Testdaten
+            // tables of slides 6 to 14 from the example script; the others with their own test data
             st.execute("RUNSCRIPT FROM '" + EXAMPLES.resolve("sample-database.sql").toAbsolutePath().toString()
                     .replace('\\', '/') + "'");
             st.execute("DROP TABLE fund, fund_kpi, fund_performance, fund_holding, fund_status, risk_allocation");
@@ -152,7 +152,7 @@ class PptUpdaterTest {
         assertThat(com.pptupdater.core.testsupport.OoxmlSchema.violations(r.output()))
                 .as("Ausgabe muss PowerPoint ohne Reparatur öffnen können").isEmpty();
 
-        // Folien 1 bis 5; je Folienkopie (Folgefolien, Anteilsklassen) ein eigenes Ergebnis desselben Bindings
+        // slides 1 to 5; per slide copy (following slides, share classes) a separate result of the same binding
         assertThat(r.report().bindings().stream().map(BindingResult::shape).distinct().limit(11).toList())
                 .containsExactly("txt_as_of_date", "txt_fund_name", "txt_footer", "tbl_key_figures",
                         "chart_performance", "chart_risk", "txt_positions", "light_status", "bar_ratio",
@@ -187,14 +187,14 @@ class PptUpdaterTest {
 
             var chart = ((XSLFGraphicFrame) index.find("chart_performance").getFirst().shape()).getChart();
             var series = ChartXml.series(chart);
-            // Datumsachse: Kategorien bleiben Datumswerte (Excel-Seriennummern); Werte auf 100 indexiert
+            // date axis: categories stay dates (Excel serial numbers); values indexed to 100
             assertThat(series.getFirst().cat().getNumRef().getNumCache().getPtList())
                     .extracting(pt -> org.apache.poi.ss.usermodel.DateUtil.getLocalDateTime(
                             Double.parseDouble(pt.getV())).toLocalDate().toString())
                     .containsExactly("2026-08-31", "2026-09-30", "2026-10-31");
             assertThat(series.get(1).val().getNumRef().getNumCache().getPtList())
                     .extracting(pt -> pt.getV()).containsExactly("100", "100.8", "101.1");
-            // "axis": { "scale": "data" }: Achse aus den Werten statt der Vorlage
+            // "axis": { "scale": "data" }: axis from the values instead of the template
             var valAx = ChartXml.valueAxis(chart);
             assertThat(valAx.getScaling().getMin().getVal()).isBetween(90.0, 100.0);
             assertThat(valAx.getScaling().getMax().getVal()).isBetween(101.1, 115.0);
@@ -205,7 +205,7 @@ class PptUpdaterTest {
         assertThat(json.get("presentation").asText()).isEqualTo("Fund Monthly Report");
         assertThat(json.get("parameters").get("asOfDate").asText()).isEqualTo("31.10.2026");
         assertThat(json.get("startedAt").asText()).isEqualTo("2026-11-18T08:00:00Z");
-        // feste Werte aus den Systemeigenschaften der Tests (buildSrc)
+        // fixed values from the system properties of the tests (buildSrc)
         assertThat(json.get("user").asText()).isEqualTo("MUSTER\\mmuster");
         assertThat(json.get("host").asText()).isEqualTo("PC-4711");
         assertThat(json.has("startedBy")).isFalse();
@@ -308,7 +308,7 @@ class PptUpdaterTest {
         RunResult r = run(withDefaults, Map.of());
         assertThat(r.output().getFileName()).hasToString("MonthlyReport_F001_2026-10-31.pptx");
         assertThat(r.report().parameters()).containsEntry("asOfDate", "monatsende(-1) = 31.10.2026");
-        // angegebene Werte haben Vorrang
+        // given values take precedence
         assertThat(run(withDefaults, Map.of("asOfDate", "31.10.2026")).report().parameters())
                 .containsEntry("asOfDate", "31.10.2026").containsEntry("fundId", "F001");
     }
@@ -509,7 +509,7 @@ class PptUpdaterTest {
     void neverOverwritesTemplate() throws Exception {
         Path dir = Files.createDirectories(out.resolve("cfg"));
         Files.copy(example.templatePath(), dir.resolve("t.pptx"));
-        // Gleicher Pfad, andere Schreibweise: fällt erst bei der Auflösung in der Engine auf
+        // same path, different spelling: only noticed when the engine resolves it
         var config = new PresentationConfig("P", "t.pptx", "./t.pptx", Map.of(), List.of());
         var p = new LoadedPresentation(config, dir.resolve("p.json"));
         assertThatThrownBy(() -> updater.run(new RunRequest(p, dataSources, Map.of(), null)))

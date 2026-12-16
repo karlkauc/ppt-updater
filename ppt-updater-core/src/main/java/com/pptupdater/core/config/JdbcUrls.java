@@ -8,13 +8,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Sicherheitsregeln für JDBC-URLs.
+ * Security rules for JDBC URLs.
  *
  * <ul>
- *   <li>Kein Passwort in der URL ({@code password=}, {@code pwd=}, Oracle {@code benutzer/passwort@}),
- *       denn es landet sonst in Konfiguration, Protokoll und Fehlermeldungen.</li>
- *   <li>H2: {@code INIT} nur als {@code RUNSCRIPT FROM '<lokale Datei>'} (Demo-Daten). Beliebige
- *       Init-Anweisungen könnten beim Verbinden Programmcode ausführen.</li>
+ *   <li>No password in the URL ({@code password=}, {@code pwd=}, Oracle {@code user/password@}),
+ *       because it would otherwise end up in configuration, report and error messages.</li>
+ *   <li>H2: {@code INIT} only as {@code RUNSCRIPT FROM '<local file>'} (demo data). Arbitrary
+ *       init statements could run program code when connecting.</li>
  * </ul>
  */
 public final class JdbcUrls {
@@ -25,21 +25,21 @@ public final class JdbcUrls {
     private static final Pattern ORACLE_INLINE_PASSWORD = Pattern.compile("^jdbc:oracle:[a-z0-9]+:[^@/]+/[^@]*@",
             Pattern.CASE_INSENSITIVE);
 
-    /** Wert von INIT bis zum nächsten nicht maskierten Semikolon. */
+    /** Value of INIT up to the next unescaped semicolon. */
     private static final Pattern H2_INIT = Pattern.compile(";\\s*init\\s*=((?:\\\\;|[^;])*)", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern H2_RUNSCRIPT = Pattern.compile("\\s*runscript\\s+from\\s+'([^']*)'\\s*",
             Pattern.CASE_INSENSITIVE);
 
-    /** Protokoll wie {@code http:} oder {@code classpath:}; ein einzelner Buchstabe ist ein Windows-Laufwerk. */
+    /** Protocol such as {@code http:} or {@code classpath:}; a single letter is a Windows drive. */
     private static final Pattern URL_SCHEME = Pattern.compile("^[a-z][a-z0-9+.-]+:", Pattern.CASE_INSENSITIVE);
 
-    /** Meldung, wenn ein Passwort in der URL steht. */
+    /** Message when a password is in the URL. */
     public static String passwordInUrl() {
         return tr("Passwort nicht in der JDBC-URL angeben, sondern über 'passwordEnv' oder den Passwortspeicher");
     }
 
-    /** Meldung bei unzulässigem H2-INIT. */
+    /** Message for an H2 INIT that is not allowed. */
     public static String h2InitNotAllowed() {
         return tr("H2: INIT ist nur als RUNSCRIPT FROM '<lokale Datei>' erlaubt");
     }
@@ -47,7 +47,7 @@ public final class JdbcUrls {
     private JdbcUrls() {
     }
 
-    /** Leeres Ergebnis, wenn die URL zulässig ist, sonst eine Meldung für den Anwender. */
+    /** Empty result if the URL is allowed, otherwise a message for the user. */
     public static Optional<String> check(String url) {
         if (url == null) {
             return Optional.empty();
@@ -67,19 +67,19 @@ public final class JdbcUrls {
         return Optional.empty();
     }
 
-    /** Datenbankpfad einer H2-URL nach {@code jdbc:h2:} bzw. {@code jdbc:h2:file:}, wenn er relativ mit ./ oder ../ ist. */
+    /** Database path of an H2 URL after {@code jdbc:h2:} or {@code jdbc:h2:file:} if it is relative with ./ or ../. */
     private static final Pattern H2_RELATIVE_DB = Pattern.compile("^(jdbc:h2:(?:file:)?)(\\.{1,2}[/\\\\][^;]*)",
             Pattern.CASE_INSENSITIVE);
 
-    /** {@code RUNSCRIPT FROM './…'} bzw. {@code '../…'} in einer H2-URL. */
+    /** {@code RUNSCRIPT FROM './…'} or {@code '../…'} in an H2 URL. */
     private static final Pattern H2_RELATIVE_SCRIPT = Pattern.compile(
             "(runscript\\s+from\\s+')(\\.{1,2}[/\\\\][^']*)'", Pattern.CASE_INSENSITIVE);
 
     /**
-     * Löst relative Pfade in einer H2-URL gegen {@code baseDir} auf (typisch: Ordner der {@code datasources.json}):
-     * {@code jdbc:h2:file:./datenbank/fonds} → {@code jdbc:h2:file:C:/Daten/datenbank/fonds}, ebenso
-     * {@code RUNSCRIPT FROM './skript.sql'}. Nur Pfade mit {@code ./} oder {@code ../} gelten als relativ zur Datei;
-     * andere URLs bleiben unverändert.
+     * Resolves relative paths in an H2 URL against {@code baseDir} (typically the folder of {@code datasources.json}):
+     * {@code jdbc:h2:file:./database/funds} → {@code jdbc:h2:file:C:/Data/database/funds}, likewise
+     * {@code RUNSCRIPT FROM './script.sql'}. Only paths with {@code ./} or {@code ../} count as relative to the file;
+     * other URLs stay unchanged.
      */
     public static String resolveRelativeH2(String url, java.nio.file.Path baseDir) {
         if (url == null || baseDir == null || !url.toLowerCase(Locale.ROOT).startsWith("jdbc:h2:")) {
@@ -105,7 +105,7 @@ public final class JdbcUrls {
         return base.resolve(relative.replace('\\', '/')).normalize().toString().replace('\\', '/');
     }
 
-    /** Ersetzt Passwörter in Texten (z. B. Treibermeldungen, die die URL wiederholen) durch {@code ***}. */
+    /** Replaces passwords in texts (e.g. driver messages that repeat the URL) with {@code ***}. */
     public static String maskPasswords(String text) {
         if (text == null) {
             return null;

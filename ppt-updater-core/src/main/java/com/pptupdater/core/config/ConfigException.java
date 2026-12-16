@@ -2,7 +2,7 @@ package com.pptupdater.core.config;
 
 import java.util.List;
 
-/** Konfiguration ist nicht lesbar oder ungültig. Enthält alle gefundenen Probleme. */
+/** The configuration cannot be read or is invalid. Contains all problems found. */
 public class ConfigException extends Exception {
 
     private static final long serialVersionUID = 1L;
@@ -22,7 +22,7 @@ public class ConfigException extends Exception {
         this.problems = List.of(problem);
     }
 
-    /** Betroffene Datei. */
+    /** Affected file. */
     public String source() {
         return source;
     }

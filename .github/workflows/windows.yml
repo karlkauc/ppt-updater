@@ -1,5 +1,5 @@
-# Windows: testen und Installer bauen. Läuft auf Knopfdruck (Actions → Windows → Run workflow)
-# und bei einem Versions-Tag (v1.2.3); dann entsteht zusätzlich ein GitHub-Release.
+# Windows: test and build the installer. Runs on demand (Actions → Windows → Run workflow)
+# and for a version tag (v1.2.3); then a GitHub release is created as well.
 name: Windows
 
 on:
@@ -15,7 +15,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     env:
-      # Code-Signing (optional): Zertifikat als Base64-PFX und Passwort als Repository-Secrets hinterlegen
+      # Code signing (optional): store the certificate as Base64 PFX and the password as repository secrets
       SIGNING_CERT: ${{ secrets.WINDOWS_SIGNING_CERT }}
       SIGNING_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PASSWORD }}
     defaults:
@@ -31,7 +31,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Version prüfen (bei Tags muss sie zum Tag passen)
+      - name: Check version (for tags it must match the tag)
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           version=$(grep '^version=' gradle.properties | cut -d= -f2)
@@ -40,11 +40,11 @@ jobs:
             exit 1
           fi
 
-      - name: Bauen und testen (inkl. Windows-Anmeldeinformationsverwaltung und Oberfläche)
-        # --continue: alle Module testen, auch wenn eines fehlschlägt
+      - name: Build and test (incl. Windows Credential Manager and user interface)
+        # --continue: test all modules even if one fails
         run: ./gradlew build :ppt-updater-docs:testNachweis --continue
 
-      - name: WiX Toolset 3 für den MSI-Installer bereitstellen
+      - name: Provide WiX Toolset 3 for the MSI installer
         shell: pwsh
         run: |
           $wix = Get-ChildItem "${env:ProgramFiles(x86)}" -Filter "WiX Toolset v3*" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -54,10 +54,10 @@ jobs:
           }
           "$($wix.FullName)\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
-      - name: Installer und portables Programmverzeichnis bauen
+      - name: Build installer and portable program folder
         run: ./gradlew :ppt-updater-ui:packageInstaller :ppt-updater-ui:packageApp
 
-      - name: Kurztest des eingebauten Programms
+      - name: Smoke test of the bundled program
         run: |
           app="ppt-updater-ui/build/jpackage/PPT Updater"
           "$app/ppt-updater.exe" --version
@@ -66,7 +66,7 @@ jobs:
           test -f build/smoke/MonthlyReport_F001_2026-10-31.pptx
           test -f build/smoke/MonthlyReport_F001_2026-10-31.report.xlsx
 
-      - name: Installer und Programme signieren (nur mit hinterlegtem Zertifikat)
+      - name: Sign installer and programs (only with a stored certificate)
         if: env.SIGNING_CERT != ''
         shell: pwsh
         run: |
@@ -86,7 +86,7 @@ jobs:
             Remove-Item $pfx -ErrorAction SilentlyContinue
           }
 
-      - name: Portable ZIP-Datei erstellen (aus dem signierten Programmverzeichnis)
+      - name: Create portable ZIP file (from the signed program folder)
         run: ./gradlew :ppt-updater-ui:packagePortable
 
       - uses: actions/upload-artifact@v4
@@ -96,7 +96,7 @@ jobs:
             ppt-updater-ui/build/jpackage/*.msi
             ppt-updater-ui/build/jpackage/*-portable.zip
 
-      - name: Testberichte bei Fehlern sichern
+      - name: Save test reports on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -106,7 +106,7 @@ jobs:
             ppt-updater-docs/build/docs-expected/
             ppt-updater-ui/build/screenshots/
 
-      - name: GitHub-Release anlegen
+      - name: Create GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:

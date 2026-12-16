@@ -15,15 +15,15 @@ import org.apache.poi.xslf.usermodel.XSLFShape;
 import org.apache.xmlbeans.XmlCursor;
 
 /**
- * Benennt Shapes der Vorlage um, wie im Auswahlbereich von PowerPoint (Name in {@code p:cNvPr}). Die Vorlage wird
- * atomar überschrieben; eine {@code .potx} bleibt eine Vorlage.
+ * Renames shapes of the template, as in PowerPoint's Selection Pane (name in {@code p:cNvPr}). The template is
+ * overwritten atomically; a {@code .potx} stays a template.
  */
 public final class ShapeRenamer {
 
     private ShapeRenamer() {
     }
 
-    /** Ergebnis: Folien, auf denen umbenannt wurde. */
+    /** Result: slides on which shapes were renamed. */
     public record Result(String oldName, String newName, List<Integer> slides) {
 
         public Result {
@@ -32,17 +32,17 @@ public final class ShapeRenamer {
     }
 
     /**
-     * Benennt ein Shape um.
+     * Renames a shape.
      *
-     * @param template  Vorlage ({@code .pptx}/{@code .potx})
-     * @param slide     Folie (ab 1), auf der das Shape ausgewählt wurde
-     * @param oldName   bisheriger Name
-     * @param newName   neuer Name (Leerraum am Rand wird entfernt)
-     * @param allSlides {@code true}: alle Vorkommen des Namens auf allen Folien umbenennen (z. B. weil ein Binding
-     *                  sie alle befüllt); sonst nur die auf {@code slide}
-     * @throws IllegalArgumentException bei ungültigem Namen, unbekanntem Shape oder Namenskonflikt auf einer Folie
-     * @throws IOException              wenn die Vorlage nicht lesbar ist oder nicht geschrieben werden kann (z. B.
-     *                                  in PowerPoint geöffnet)
+     * @param template  template ({@code .pptx}/{@code .potx})
+     * @param slide     slide (from 1) on which the shape was selected
+     * @param oldName   previous name
+     * @param newName   new name (surrounding whitespace is removed)
+     * @param allSlides {@code true}: rename all occurrences of the name on all slides (e.g. because a binding
+     *                  fills them all); otherwise only those on {@code slide}
+     * @throws IllegalArgumentException on an invalid name, an unknown shape or a name conflict on a slide
+     * @throws IOException              if the template cannot be read or written (e.g.
+     *                                  open in PowerPoint)
      */
     public static Result rename(Path template, int slide, String oldName, String newName, boolean allSlides)
             throws IOException {
@@ -88,7 +88,7 @@ public final class ShapeRenamer {
         }
     }
 
-    /** PowerPoint legt neben einer geöffneten Datei {@code ~$<Name>} an; dann nicht überschreiben. */
+    /** PowerPoint creates {@code ~$<name>} next to an open file; then do not overwrite. */
     private static void checkNotOpen(Path template) throws IOException {
         Path owner = template.resolveSibling("~$" + template.getFileName());
         if (Files.exists(owner)) {
@@ -97,7 +97,7 @@ public final class ShapeRenamer {
         }
     }
 
-    /** Setzt den Namen im ersten {@code p:cNvPr} des Shapes (bei sp, graphicFrame, grpSp, pic, cxnSp gleich). */
+    /** Sets the name in the first {@code p:cNvPr} of the shape (the same for sp, graphicFrame, grpSp, pic, cxnSp). */
     static void setName(XSLFShape shape, String name) {
         try (XmlCursor cursor = shape.getXmlObject().newCursor()) {
             cursor.selectPath("declare namespace p='http://schemas.openxmlformats.org/presentationml/2006/main' "

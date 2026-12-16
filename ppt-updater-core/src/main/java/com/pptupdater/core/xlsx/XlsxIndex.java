@@ -23,9 +23,9 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.xmlbeans.XmlObject;
 
 /**
- * Benannte Ziele einer Arbeitsmappe. Bei gleichem Namen gilt: Excel-Tabelle vor benanntem Bereich vor Objekt der
- * Zeichnungsebene vor Blatt. Benannte Bereiche zählen nur mit Gültigkeit „Arbeitsmappe“ und als zusammenhängender
- * Bereich auf einem Blatt (wie bei Excel als Datenquelle).
+ * Named targets of a workbook. With the same name: Excel table before named range before object of the
+ * drawing layer before sheet. Named ranges only count with scope "workbook" and as a contiguous
+ * range on one sheet (as with Excel as a data source).
  */
 public final class XlsxIndex implements TargetIndex<XlsxTarget> {
 
@@ -63,7 +63,7 @@ public final class XlsxIndex implements TargetIndex<XlsxTarget> {
         return new XlsxIndex(List.of(tables, names, drawn, sheets));
     }
 
-    /** Benannter Bereich als Ziel; {@code null}, wenn er nicht passt (Blattebene, intern, Formel, mehrteilig). */
+    /** Named range as target; {@code null} if it does not fit (sheet scope, internal, formula, multi-part). */
     private static XlsxTarget.Range range(XSSFWorkbook workbook, XSSFName name) {
         String n = name.getNameName();
         if (n == null || n.startsWith("_xlnm.") || n.startsWith("_xlfn.") || name.isFunctionName() || name.isHidden()
@@ -84,7 +84,7 @@ public final class XlsxIndex implements TargetIndex<XlsxTarget> {
             return new XlsxTarget.Range(n, sheet, new CellRangeAddress(area.getFirstCell().getRow(),
                     area.getLastCell().getRow(), area.getFirstCell().getCol(), area.getLastCell().getCol()), null, name);
         } catch (RuntimeException e) {
-            return null; // keine Zellbezüge (Konstante, Formel, #BEZUG!)
+            return null; // no cell references (constant, formula, #REF!)
         }
     }
 
@@ -101,7 +101,7 @@ public final class XlsxIndex implements TargetIndex<XlsxTarget> {
         }
     }
 
-    /** Chart eines Grafikrahmens (über die Beziehung in {@code c:chart r:id}); {@code null}, wenn keiner. */
+    /** Chart of a graphic frame (via the relation in {@code c:chart r:id}); {@code null} if there is none. */
     static XSSFChart chartOf(XSSFDrawing drawing, XSSFShape shape) {
         if (!(shape instanceof XSSFGraphicFrame frame)) {
             return null;
@@ -117,7 +117,7 @@ public final class XlsxIndex implements TargetIndex<XlsxTarget> {
         return drawing.getRelationById(id) instanceof XSSFChart chart ? chart : null;
     }
 
-    /** Benutzter Bereich eines Blatts; A1, wenn es leer ist. */
+    /** Used range of a sheet; A1 if it is empty. */
     static CellRangeAddress usedRange(XSSFSheet sheet) {
         int firstRow = Math.max(0, sheet.getFirstRowNum());
         int lastRow = Math.max(firstRow, sheet.getLastRowNum());
@@ -150,7 +150,7 @@ public final class XlsxIndex implements TargetIndex<XlsxTarget> {
         return all;
     }
 
-    /** Alle Ziele in Rangfolge (je Name nur die gültige Art), für Anzeige und Kommandozeile. */
+    /** All targets in order of precedence (per name only the valid kind), for display and command line. */
     public List<XlsxTarget> all() {
         List<XlsxTarget> all = new ArrayList<>();
         for (String name : names()) {

@@ -16,8 +16,8 @@ import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraph;
 
 /**
- * Texte einer SmartArt-Grafik: Sie stehen im Datenmodell (was PowerPoint beim Bearbeiten neu anordnet) und in der
- * gespeicherten Zeichnung (was angezeigt wird). Beide werden gelesen, geändert und wieder geschrieben.
+ * Texts of a SmartArt graphic: they are in the data model (which PowerPoint rearranges when editing) and in the
+ * saved drawing (which is displayed). Both are read, changed and written back.
  */
 public final class SmartArtText {
 
@@ -26,7 +26,7 @@ public final class SmartArtText {
     private SmartArtText() {
     }
 
-    /** Absätze aus Datenmodell und Zeichnung; {@link #commit()} schreibt die Änderungen zurück. */
+    /** Paragraphs from data model and drawing; {@link #commit()} writes the changes back. */
     public record Parts(List<CTTextParagraph> paragraphs, List<PackagePart> parts, List<XmlObject> documents) {
 
         public void commit() throws IOException {

@@ -26,9 +26,9 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Integrationstest gegen eine echte PostgreSQL-Datenbank. Läuft nur, wenn {@code PPT_TEST_POSTGRES_URL},
- * {@code PPT_TEST_POSTGRES_USER} und {@code PPT_TEST_POSTGRES_PASSWORD} gesetzt sind, z. B. über
- * {@code scripts/postgres-test.sh} (Container nur auf 127.0.0.1, Zufallspasswort).
+ * Integration test against a real PostgreSQL database. Runs only if {@code PPT_TEST_POSTGRES_URL},
+ * {@code PPT_TEST_POSTGRES_USER} and {@code PPT_TEST_POSTGRES_PASSWORD} are set, e.g. by
+ * {@code scripts/postgres-test.sh} (container only on 127.0.0.1, random password).
  */
 @EnabledIfEnvironmentVariable(named = "PPT_TEST_POSTGRES_URL", matches = "jdbc:postgresql:.+")
 class PostgresIT {
@@ -48,7 +48,7 @@ class PostgresIT {
         return new JdbcConnector(config("pg"), System::getenv);
     }
 
-    /** Beispieldaten (H2-Syntax, laut Kommentar auch für PostgreSQL) frisch einspielen. */
+    /** Loads the example data afresh (H2 syntax, according to its comment also valid for PostgreSQL). */
     @BeforeAll
     static void loadExampleData() throws Exception {
         String script = Files.readString(EXAMPLES.resolve("sample-database.sql"));

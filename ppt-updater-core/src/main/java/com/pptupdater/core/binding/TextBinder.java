@@ -22,17 +22,17 @@ import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraph;
 
 /**
- * Text-Binding (F8): ersetzt Platzhalter wie {@code {asOfDate}} oder {@code {fund_name}}.
+ * Text binding (F8): replaces placeholders like {@code {asOfDate}} or {@code {fund_name}}.
  *
- * <p>Werte kommen aus der ersten Zeile des Abfrageergebnisses (Spaltenname, ohne Beachtung
- * der Groß-/Kleinschreibung) und aus den Laufparametern. Gibt es beides, gewinnt die Spalte.
+ * <p>Values come from the first row of the query result (column name, ignoring
+ * case) and from the run parameters. If both exist, the column wins.
  *
- * <p>Ziel kann ein Textfeld sein, eine Tabelle (Platzhalter in allen Zellen) oder ein Chart
- * (Platzhalter im Diagrammtitel und in Achsentiteln).
+ * <p>The target can be a text box, a table (placeholders in all cells) or a chart
+ * (placeholders in the chart title and in axis titles).
  */
 public final class TextBinder implements Binder<NamedShape> {
 
-    /** Absätze eines Ziels und das Blatt, auf dem sie liegen (für Links; {@code null} bei Chart-Titeln). */
+    /** Paragraphs of a target and the sheet they are on (for links; {@code null} for chart titles). */
     private record Unit(List<CTTextParagraph> paragraphs, org.apache.poi.xslf.usermodel.XSLFSheet sheet,
                         org.apache.poi.xslf.usermodel.XSLFShape shape) {
     }
@@ -66,7 +66,7 @@ public final class TextBinder implements Binder<NamedShape> {
         boolean perRow = binding.effectiveRows() == com.pptupdater.core.config.TextRows.PARAGRAPHS && result != null;
         List<Object> first = perRow ? null : firstRow(result, report);
 
-        // Absätze mit Spalten-Platzhaltern je Zeile wiederholen (Aufzählung)
+        // repeat paragraphs with column placeholders per row (bullet list)
         Map<CTTextParagraph, Integer> rowOf = new java.util.IdentityHashMap<>();
         if (perRow) {
             int copies = 0;
@@ -100,7 +100,7 @@ public final class TextBinder implements Binder<NamedShape> {
             }
         }
 
-        // Grund je nicht ersetztem Platzhalter; jeder wird nur einmal gemeldet
+        // reason per placeholder not replaced; each is reported only once
         Map<String, String> unresolved = new LinkedHashMap<>();
         Map<String, String> links = new LinkedHashMap<>();
         binding.links().forEach((k, v) -> links.put(k.toLowerCase(java.util.Locale.ROOT), v));
@@ -165,12 +165,12 @@ public final class TextBinder implements Binder<NamedShape> {
         }
     }
 
-    /** true, wenn ein Platzhalter des Absatzes eine Spalte des Ergebnisses nennt. */
+    /** true if a placeholder of the paragraph names a column of the result. */
     private static boolean usesColumn(CTTextParagraph paragraph, QueryResult result) {
         return TextReplacer.find(List.of(paragraph)).stream().anyMatch(p -> result.columnIndex(p.name()).isPresent());
     }
 
-    /** Link-Adresse aus der Spalte der Zeile; {@code null} (mit Warnung), wenn es keine gibt. */
+    /** Link address from the column of the row; {@code null} (with a warning) if there is none. */
     public static String address(String column, List<Object> row, BindingData data, ValueFormatter formatter,
                                   BindingReport report) {
         OptionalInt index = data.result() == null ? OptionalInt.empty() : data.result().columnIndex(column);
@@ -183,7 +183,7 @@ public final class TextBinder implements Binder<NamedShape> {
         return text.isEmpty() ? null : text;
     }
 
-    /** Absätze der Sprechernotizen aller Folien, auf denen das Shape liegt (jede Folie einmal). */
+    /** Paragraphs of the speaker notes of all slides the shape is on (each slide once). */
     private static List<Unit> notes(List<NamedShape> targets, BindingReport report)
             throws BindingException {
         List<org.apache.poi.xslf.usermodel.XSLFSlide> slides = new ArrayList<>();
@@ -202,7 +202,7 @@ public final class TextBinder implements Binder<NamedShape> {
             if (slide.getNotes() == null) {
                 continue;
             }
-            // eine Einheit je Folie (für die Meldung „in n Shapes“)
+            // one unit per slide (for the message "in n shapes")
             List<CTTextParagraph> all = new ArrayList<>();
             for (var shape : slide.getNotes().getShapes()) {
                 if (shape instanceof XSLFTextShape text) {
@@ -217,7 +217,7 @@ public final class TextBinder implements Binder<NamedShape> {
         return result;
     }
 
-    /** Absätze des Ziels: Textfeld, alle Tabellenzellen oder Titel eines Charts. */
+    /** Paragraphs of the target: text box, all table cells or title of a chart. */
     private static List<CTTextParagraph> paragraphs(NamedShape target) throws BindingException {
         return switch (target.shape()) {
             case XSLFTable table -> {
@@ -245,7 +245,7 @@ public final class TextBinder implements Binder<NamedShape> {
         };
     }
 
-    /** Erste Zeile des Ergebnisses; {@code null}, wenn es keine Abfrage oder keine Zeilen gibt. */
+    /** First row of the result; {@code null} if there is no query or no rows. */
     public static List<Object> firstRow(QueryResult result, BindingReport report) {
         if (result == null) {
             return null;
@@ -260,7 +260,7 @@ public final class TextBinder implements Binder<NamedShape> {
         return result.rows().getFirst();
     }
 
-    /** Beschreibung der Herkunft, passend zu {@link #lookup}. */
+    /** Description of the origin, matching {@link #lookup}. */
     public static String origin(Placeholder p, BindingData data) {
         OptionalInt column = data.result() == null ? OptionalInt.empty() : data.result().columnIndex(p.name());
         return column.isPresent() ? tr("Spalte %s, Zeile 1", data.result().columns().get(column.getAsInt()))
@@ -268,9 +268,9 @@ public final class TextBinder implements Binder<NamedShape> {
     }
 
     /**
-     * Wert eines Platzhalters: zuerst Spalte der Abfrage, dann Laufparameter.
+     * Value of a placeholder: first the column of the query, then the run parameters.
      *
-     * @throws IllegalArgumentException mit Begründung, wenn es keinen Wert gibt
+     * @throws IllegalArgumentException with the reason if there is no value
      */
     public static Object lookup(Placeholder p, List<Object> row, BindingData data) {
         OptionalInt column = data.result() == null ? OptionalInt.empty() : data.result().columnIndex(p.name());

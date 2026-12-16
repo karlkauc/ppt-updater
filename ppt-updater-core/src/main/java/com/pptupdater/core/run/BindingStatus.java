@@ -2,15 +2,15 @@ package com.pptupdater.core.run;
 
 import static com.pptupdater.core.i18n.I18n.tr;
 
-/** Ergebnis eines Bindings im Protokoll. */
+/** Result of a binding in the report. */
 public enum BindingStatus {
-    /** Ohne Auffälligkeiten befüllt. */
+    /** Filled without anything noticeable. */
     OK,
-    /** Befüllt, aber mit Hinweisen, die geprüft werden sollten. */
+    /** Filled, but with hints that should be checked. */
     WARNING,
-    /** Nicht befüllt; das Shape ist wie in der Vorlage. */
+    /** Not filled; the shape is as in the template. */
     ERROR,
-    /** Manuell gepflegt, absichtlich nicht befüllt. */
+    /** Maintained manually, deliberately not filled. */
     SKIPPED;
 
     public String label() {

@@ -12,37 +12,37 @@ import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTBookmark;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTbl;
 
 /**
- * Ziel in einer Word-Vorlage. Gefunden wird über den Tag (oder Titel) eines Inhaltssteuerelements, den Namen einer
- * Textmarke, den Alternativtext-Titel einer Tabelle, den Namen oder Titel eines Bilds bzw. Charts oder – für Platzhalter
- * im ganzen Dokument – den Namen {@value DocxIndex#DOCUMENT}.
+ * Target in a Word template. It is found by the tag (or title) of a content control, the name of a
+ * bookmark, the alternative text title of a table, the name or title of an image or chart or – for placeholders
+ * in the whole document – the name {@value DocxIndex#DOCUMENT}.
  */
 public sealed interface DocxTarget {
 
-    /** Name, über den das Binding das Ziel findet. */
+    /** Name by which the binding finds the target. */
     String name();
 
-    /** Teil des Dokuments, in dem das Ziel steht (Haupttext, Kopf- oder Fußzeile). */
+    /** Part of the document the target is in (main text, header or footer). */
     Part part();
 
-    /** Art für Meldungen und Anzeige: Text, Textmarke, Tabelle, Chart, Bild oder Dokument. */
+    /** Kind for messages and display: text, bookmark, table, chart, image or document. */
     String kind();
 
-    /** Ort für Meldungen, z. B. „Kopfzeile 1“. */
+    /** Location for messages, e.g. "Header 1". */
     default String location() {
         return "'" + name() + "' (" + part().label() + ")";
     }
 
     /**
-     * Teil des Dokuments.
+     * Part of the document.
      *
-     * @param part  POI-Teil (für Beziehungen zu Bildern und Charts)
-     * @param root  XML des Teils ({@code w:body} bzw. {@code w:hdr}/{@code w:ftr})
-     * @param label Bezeichnung für Meldungen
+     * @param part  POI part (for relations to images and charts)
+     * @param root  XML of the part ({@code w:body} or {@code w:hdr}/{@code w:ftr})
+     * @param label label for messages
      */
     record Part(POIXMLDocumentPart part, XmlObject root, String label) {
     }
 
-    /** Inhaltssteuerelement mit Text ({@code w:sdt}). */
+    /** Content control with text ({@code w:sdt}). */
     record Control(String name, Part part, XmlObject sdt, XmlObject content) implements DocxTarget {
         @Override
         public String kind() {
@@ -55,7 +55,7 @@ public sealed interface DocxTarget {
         }
     }
 
-    /** Textmarke; Text zwischen {@code w:bookmarkStart} und {@code w:bookmarkEnd}. */
+    /** Bookmark; text between {@code w:bookmarkStart} and {@code w:bookmarkEnd}. */
     record Bookmark(String name, Part part, CTBookmark start) implements DocxTarget {
         @Override
         public String kind() {
@@ -68,7 +68,7 @@ public sealed interface DocxTarget {
         }
     }
 
-    /** Tabelle (Alternativtext-Titel oder einzige Tabelle eines Inhaltssteuerelements). */
+    /** Table (alternative text title or the only table of a content control). */
     record Table(String name, Part part, CTTbl table) implements DocxTarget {
         @Override
         public String kind() {
@@ -82,12 +82,12 @@ public sealed interface DocxTarget {
     }
 
     /**
-     * Bild oder Chart in einer Zeichnung ({@code wp:inline} oder {@code wp:anchor}).
+     * Image or chart in a drawing ({@code wp:inline} or {@code wp:anchor}).
      *
      * @param drawing {@code wp:inline}/{@code wp:anchor}
-     * @param props   {@code wp:docPr} (Name, Titel, Alternativtext)
-     * @param chart   Chart oder {@code null}
-     * @param blip    Bildverweis oder {@code null}
+     * @param props   {@code wp:docPr} (name, title, alternative text)
+     * @param chart   chart or {@code null}
+     * @param blip    image reference or {@code null}
      */
     record Drawn(String name, Part part, XmlObject drawing, CTNonVisualDrawingProps props, XWPFChart chart,
                  CTBlip blip) implements DocxTarget {
@@ -97,7 +97,7 @@ public sealed interface DocxTarget {
         }
     }
 
-    /** Das ganze Dokument: Haupttext, Kopf- und Fußzeilen (Platzhalter überall). */
+    /** The whole document: main text, headers and footers (placeholders everywhere). */
     record Document(String name, List<Part> parts) implements DocxTarget {
         @Override
         public Part part() {

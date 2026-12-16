@@ -2,22 +2,22 @@ package com.pptupdater.core.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/** Was ein Folien-Binding mit der Folie seines Shapes macht. */
+/** What a slide binding does with the slide of its shape. */
 public enum SlideMode {
 
-    /** Folie entfernen, wenn die Abfrage nichts (oder 0, falsch) liefert (Standard). */
+    /** Remove the slide when the query returns nothing (or 0, false) (default). */
     @JsonProperty("remove")
     REMOVE,
 
-    /** Folie ausblenden statt entfernen (bleibt in der Datei, wird in der Bildschirmpräsentation übersprungen). */
+    /** Hide the slide instead of removing it (stays in the file, is skipped in the slide show). */
     @JsonProperty("hide")
     HIDE,
 
-    /** Folie je Ergebniszeile kopieren; die Spalten der Zeile gelten auf der Kopie als Parameter. */
+    /** Copy the slide per result row; the columns of the row are parameters on the copy. */
     @JsonProperty("repeat")
     REPEAT,
 
-    /** Folie an die Position verschieben, die der erste Wert nennt (1 = erste Folie). */
+    /** Move the slide to the position named by the first value (1 = first slide). */
     @JsonProperty("move")
     MOVE
 }

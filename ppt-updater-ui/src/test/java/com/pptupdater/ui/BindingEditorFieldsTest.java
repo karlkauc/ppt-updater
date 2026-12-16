@@ -34,7 +34,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** Editorfelder für Folienmodus, Texte, Formen, Tabellen, Charts und das Dokument (Pakete G bis J). */
+/** Editor fields for slide mode, texts, shapes, tables, charts and the document (packages G to J). */
 class BindingEditorFieldsTest {
 
     private static final Path EXAMPLES = Path.of(System.getProperty("examples.dir", "../examples"));
@@ -194,7 +194,7 @@ class BindingEditorFieldsTest {
     void axisScaleFromData() throws Exception {
         tab(1);
         select("chart_performance");
-        // Das Beispiel skaliert die Performance aus den Daten
+        // the example scales the performance from the data
         assertThat(((ComboBox<?>) node("binding-axisScale")).getValue()).isEqualTo(AxisScale.DATA);
         assertThat(shown("binding-axisPadding")).isTrue();
         text("binding-axisMin", "0");
@@ -208,7 +208,7 @@ class BindingEditorFieldsTest {
         assertThat(chart.axis()).isEqualTo(new AxisConfig(AxisScale.DATA, 0.0, null, null, "0", 0.05,
                 AxisPadding.VALUE, true));
 
-        // Wechsel auf „PowerPoint automatisch“ verwirft Grenzen und Rand
+        // switching to "PowerPoint automatic" discards limits and padding
         select("chart_performance");
         choose("binding-axisScale", AxisScale.AUTO);
         assertThat(shown("binding-axisMin")).isFalse();
@@ -237,17 +237,17 @@ class BindingEditorFieldsTest {
     @SuppressWarnings("unchecked")
     void savesOwnColorsOfThePresentation() throws Exception {
         tab(4);
-        // Die Demo bringt eigene Farben „akzent“ und „hinweis“ mit (Zeilen 0 und 1)
+        // the demo brings its own colors "accent" and "note" (rows 0 and 1)
         robot.interact(() -> robot.lookup("#pres-addColor").queryButton().fire());
         text("pres-color-name-2", "fonds-farbe");
         text("pres-color-hex-2", "112233");
         robot.interact(() -> robot.lookup("#pres-addSeriesColor").queryButton().fire());
         text("pres-series-key-2", "NAV");
         text("pres-series-color-2", "fonds-farbe");
-        // Auswahl enthält eigene und zentrale Farben (colors.json der Demo)
+        // the choice contains own and central colors (colors.json of the demo)
         assertThat(((ComboBox<String>) node("pres-series-color-2")).getItems())
                 .contains("fonds-farbe", "accent", "ci-blue");
-        // Vorschau zeigt die zentrale Palette, solange keine eigene da ist
+        // the preview shows the central palette as long as there is no own one
         assertThat(robot.lookup("#pres-paletteStrip").queryAs(javafx.scene.layout.HBox.class).getChildren())
                 .hasSize(5);
 
@@ -270,7 +270,7 @@ class BindingEditorFieldsTest {
         text("doc-passwordEnv", "PPT_REPORT_PASSWORD");
         dialogs.fileAnswers.add(EXAMPLES.resolve("MonthlyReport_Template.pptx"));
         robot.interact(() -> robot.lookup("#addAppend").queryButton().fire());
-        // Zeile 0 ist der Disclaimer der Demo
+        // row 0 is the disclaimer of the demo
         text("append-slides-1", "1-2");
 
         PresentationConfig config = saved();

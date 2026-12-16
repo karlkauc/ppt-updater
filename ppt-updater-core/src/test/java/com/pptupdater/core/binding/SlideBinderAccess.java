@@ -1,6 +1,6 @@
 package com.pptupdater.core.binding;
 
-/** Zugriff auf paketinterne Logik des Folien-Bindings für Tests in anderen Paketen. */
+/** Access to package-internal logic of the slide binding for tests in other packages. */
 public final class SlideBinderAccess {
 
     private SlideBinderAccess() {

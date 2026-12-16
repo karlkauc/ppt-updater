@@ -15,9 +15,9 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraphProperties
 import org.openxmlformats.schemas.presentationml.x2006.main.CTGraphicalObjectFrame;
 
 /**
- * Bearbeitet eine Tabelle direkt im XML ({@code a:tbl}). Die Tabellen-Objekte von POI
- * halten Zeilen und Zellen zwischengespeichert und werden nach strukturellen Änderungen
- * ungültig; darum wird nach dem Bearbeiten nur noch das XML verwendet.
+ * Edits a table directly in the XML ({@code a:tbl}). POI's table objects cache rows
+ * and cells and become invalid after structural changes; therefore only the XML is
+ * used after editing.
  */
 public final class TableXml {
 
@@ -36,7 +36,7 @@ public final class TableXml {
         return table.getTrList();
     }
 
-    /** Hängt eine Kopie der Zeile (mit Formatierung und Höhe) an das Tabellenende an. */
+    /** Appends a copy of the row (with formatting and height) at the end of the table. */
     public static CTTableRow appendCopy(CTTable table, CTTableRow template) {
         CTTableRow copy = (CTTableRow) template.copy();
         CTTableRow added = table.addNewTr();
@@ -44,7 +44,7 @@ public final class TableXml {
         return added;
     }
 
-    /** Fügt eine Kopie der Zeile an der Position ein (vor der bisherigen Zeile dort, z. B. vor Fußzeilen). */
+    /** Inserts a copy of the row at the position (before the row there so far, e.g. before footer rows). */
     public static CTTableRow insertCopy(CTTable table, CTTableRow template, int index) {
         CTTableRow added = table.insertNewTr(index);
         added.set(template.copy());
@@ -52,8 +52,8 @@ public final class TableXml {
     }
 
     /**
-     * Passt die Spaltenzahl an: kopiert die letzte Spalte (Breite und Zellen jeder Zeile) bzw. entfernt Spalten
-     * von hinten. Die Gesamtbreite bleibt, die Spalten werden anteilig verkleinert bzw. vergrößert.
+     * Adjusts the column count: copies the last column (width and cells of every row) or removes columns
+     * from the end. The total width stays; the columns are shrunk or enlarged proportionally.
      */
     public static void setColumnCount(XSLFTable xslf, int count) {
         CTTable table = table(xslf);
@@ -89,10 +89,10 @@ public final class TableXml {
     }
 
     /**
-     * Verbindet in einer Spalte untereinanderliegende Zellen mit gleichem, nicht leerem Text
-     * ({@code rowSpan}/{@code vMerge}); nur die erste Zelle einer Gruppe zeigt den Text.
+     * Merges cells in a column that are below each other and have the same non-empty text
+     * ({@code rowSpan}/{@code vMerge}); only the first cell of a group shows the text.
      *
-     * @return Anzahl verbundener Gruppen
+     * @return number of merged groups
      */
     public static int mergeEqual(CTTable table, int column, int fromRow, int toRow) {
         List<CTTableRow> rows = rows(table);
@@ -130,8 +130,8 @@ public final class TableXml {
     }
 
     /**
-     * Setzt den Text einer Zelle. Absatz- und Zeichenformat des ersten Absatzes bzw. ersten
-     * Runs bleiben erhalten; weitere Absätze und Runs entfallen.
+     * Sets the text of a cell. Paragraph and character format of the first paragraph and first
+     * run are kept; further paragraphs and runs are dropped.
      */
     public static void setCellText(CTTableCell cell, String text) {
         CTTextBody body = cell.isSetTxBody() ? cell.getTxBody() : newBody(cell);
@@ -164,23 +164,23 @@ public final class TableXml {
             }
             r.setT(text);
         }
-        // Zeichenformat am Absatzende hält Schriftgröße und Zeilenhöhe auch bei leeren Zellen
+        // the character format at the end of the paragraph keeps font size and row height even in empty cells
         if (rPr != null) {
             p.setEndParaRPr(rPr);
         }
     }
 
     /**
-     * Bedingte Formatierung einer Zelle: Schriftfarbe und Fett für alle Runs, Hintergrundfarbe der Zelle.
+     * Conditional formatting of a cell: font color and bold for all runs, background color of the cell.
      *
-     * @param color Schriftfarbe RRGGBB oder {@code null}
-     * @param fill  Hintergrund RRGGBB oder {@code null}
+     * @param color font color RRGGBB or {@code null}
+     * @param fill  background RRGGBB or {@code null}
      */
     public static void applyStyle(CTTableCell cell, String color, String fill, boolean bold) {
         applyStyle(cell, color, fill, bold, false);
     }
 
-    /** Wie oben, zusätzlich kursiv. */
+    /** As above, plus italic. */
     public static void applyStyle(CTTableCell cell, String color, String fill, boolean bold, boolean italic) {
         if (cell.isSetTxBody() && (color != null || bold || italic)) {
             for (CTTextParagraph p : cell.getTxBody().getPList()) {
@@ -216,7 +216,7 @@ public final class TableXml {
         }
     }
 
-    /** Schriftfarbe, fett und kursiv eines Laufs setzen (auch für Texte in Formen). */
+    /** Sets font color, bold and italic of a run (also for texts in shapes). */
     public static void style(CTTextCharacterProperties rPr, String color, boolean bold, boolean italic) {
         if (bold) {
             rPr.setB(true);
@@ -247,7 +247,7 @@ public final class TableXml {
         }
     }
 
-    /** Text einer Zelle (alle Absätze, durch Zeilenumbruch getrennt). */
+    /** Text of a cell (all paragraphs, separated by line breaks). */
     public static String cellText(CTTableCell cell) {
         if (!cell.isSetTxBody()) {
             return "";
@@ -264,7 +264,7 @@ public final class TableXml {
         return sb.toString();
     }
 
-    /** true, wenn die Zeile verbundene Zellen enthält. */
+    /** true if the row contains merged cells. */
     public static boolean hasMergedCells(CTTableRow row) {
         for (CTTableCell c : row.getTcList()) {
             if (c.isSetGridSpan() && c.getGridSpan() > 1 || c.isSetRowSpan() && c.getRowSpan() > 1
@@ -275,7 +275,7 @@ public final class TableXml {
         return false;
     }
 
-    /** Passt die Höhe des Rahmens an die Summe der Zeilenhöhen an, damit die Auswahl in PowerPoint stimmt. */
+    /** Adjusts the height of the frame to the sum of the row heights, so the selection in PowerPoint is right. */
     public static void updateFrameHeight(XSLFTable table) {
         long height = 0;
         for (CTTableRow row : rows(table(table))) {

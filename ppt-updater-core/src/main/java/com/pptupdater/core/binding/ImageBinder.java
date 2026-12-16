@@ -28,22 +28,22 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTBlipFillProperties;
 import org.openxmlformats.schemas.presentationml.x2006.main.CTPicture;
 
 /**
- * Bild-Binding: ersetzt ein Bild der Vorlage (z. B. ein Logo oder eine Grafik).
+ * Image binding: replaces an image of the template (e.g. a logo or a graphic).
  *
  * <ul>
- *   <li>Der erste Wert der ersten Ergebniszeile ist entweder Binärdaten (BLOB) oder ein Dateipfad
- *       (absolut oder relativ zur Konfiguration).</li>
- *   <li>Formate: PNG, JPEG, GIF, BMP, TIFF, SVG (mit PNG-Vorschau für ältere Programme), EMF, WMF.</li>
- *   <li>Ziel ist ein Bild der Vorlage oder eine Form; eine Form wird mit dem Bild gefüllt.</li>
- *   <li>Das alte Bild wird aus der Datei entfernt, wenn es nirgends mehr verwendet wird.</li>
- *   <li>Das neue Bild wird in den Rahmen der Vorlage eingepasst: Seitenverhältnis bleibt, zentriert,
- *       Zuschnitt der Vorlage entfällt.</li>
- *   <li>Keine Zeile oder ein leerer Wert: Das Bild der Vorlage bleibt (Warnung).</li>
+ *   <li>The first value of the first result row is either binary data (BLOB) or a file path
+ *       (absolute or relative to the configuration).</li>
+ *   <li>Formats: PNG, JPEG, GIF, BMP, TIFF, SVG (with PNG preview for older programs), EMF, WMF.</li>
+ *   <li>The target is an image of the template or a shape; a shape is filled with the image.</li>
+ *   <li>The old image is removed from the file when it is no longer used anywhere.</li>
+ *   <li>The new image is fitted into the frame of the template: aspect ratio is kept, centered,
+ *       cropping of the template is dropped.</li>
+ *   <li>No row or an empty value: the image of the template stays (warning).</li>
  * </ul>
  */
 public final class ImageBinder implements Binder<NamedShape> {
 
-    /** Gelesenes Bild; bei SVG zusätzlich die PNG-Vorschau. */
+    /** Image read; for SVG also the PNG preview. */
     public record Image(byte[] bytes, PictureType type, int width, int height, byte[] preview) {
     }
 
@@ -91,7 +91,7 @@ public final class ImageBinder implements Binder<NamedShape> {
                 : tr("Bild ersetzt (%s, %d×%d Pixel)", image.type().name(), image.width(), image.height()));
     }
 
-    /** Liest und prüft das Bild, bevor etwas verändert wird. */
+    /** Reads and checks the image before anything is changed. */
     public static Image read(Object value, Path baseDir) throws BindingException {
         byte[] bytes;
         String source;
@@ -148,7 +148,7 @@ public final class ImageBinder implements Binder<NamedShape> {
         return new Image(bytes, type, decoded.getWidth(), decoded.getHeight(), null);
     }
 
-    /** SVG mit PNG-Vorschau (PowerPoint zeigt das SVG, ältere Programme die Vorschau). */
+    /** SVG with PNG preview (PowerPoint shows the SVG, older programs the preview). */
     private static Image svg(byte[] bytes, String source) throws BindingException {
         try {
             var renderer = new org.apache.poi.xslf.draw.SVGImageRenderer();
@@ -156,7 +156,7 @@ public final class ImageBinder implements Binder<NamedShape> {
             java.awt.geom.Dimension2D size = renderer.getDimension();
             int width = (int) Math.max(1, Math.round(size.getWidth()));
             int height = (int) Math.max(1, Math.round(size.getHeight()));
-            // Vorschau mit doppelter Auflösung, damit sie auch vergrößert noch scharf ist
+            // preview at double resolution so it stays sharp when enlarged
             BufferedImage image = renderer.getImage(new java.awt.Dimension(width * 2, height * 2));
             var png = new java.io.ByteArrayOutputStream();
             ImageIO.write(image, "png", png);
@@ -208,7 +208,7 @@ public final class ImageBinder implements Binder<NamedShape> {
         return true;
     }
 
-    /** Bilddaten an das Blatt hängen; liefert die Beziehungs-ID (bei SVG die der PNG-Vorschau). */
+    /** Attaches the image data to the sheet; returns the relationship id (for SVG the one of the PNG preview). */
     private static String attach(XSLFSheet sheet, Image image) {
         boolean svg = image.type() == PictureType.SVG;
         XSLFPictureData data = sheet.getSlideShow().addPicture(svg ? image.preview() : image.bytes(),
@@ -216,7 +216,7 @@ public final class ImageBinder implements Binder<NamedShape> {
         return sheet.addRelation(null, XSLFRelation.IMAGES, data).getRelationship().getId();
     }
 
-    /** Füllt eine Form mit dem Bild (gestreckt auf die Form). */
+    /** Fills a shape with the image (stretched to the shape). */
     private static void fillShape(org.apache.poi.xslf.usermodel.XSLFSimpleShape shape, Image image) {
         var spPr = (org.openxmlformats.schemas.drawingml.x2006.main.CTShapeProperties) shape.getXmlObject()
                 .selectPath("declare namespace p='http://schemas.openxmlformats.org/presentationml/2006/main' ./p:spPr")[0];
@@ -237,8 +237,8 @@ public final class ImageBinder implements Binder<NamedShape> {
     }
 
     /**
-     * Entfernt ein Bild, das auf dem Blatt nicht mehr verwendet wird (Beziehung und – wenn nichts anderes darauf
-     * verweist – den Teil), damit die Datei nicht mit alten Bildern wächst.
+     * Removes an image no longer used on the sheet (relationship and – if nothing else refers to it – the
+     * part), so the file does not grow with old images.
      */
     private static void dropUnused(XSLFSheet sheet, String id) {
         if (id == null || sheet.getXmlObject().xmlText().contains("\"" + id + "\"")) {
@@ -249,17 +249,17 @@ public final class ImageBinder implements Binder<NamedShape> {
             if (picture == null) {
                 return;
             }
-            // POI entfernt Beziehung und – wenn unbenutzt – den Bildteil nur über diese geschützte Methode
+            // POI removes the relationship and – if unused – the image part only through this protected method
             var remove = org.apache.poi.ooxml.POIXMLDocumentPart.class.getDeclaredMethod("removeRelation",
                     org.apache.poi.ooxml.POIXMLDocumentPart.class, boolean.class);
             remove.setAccessible(true);
             remove.invoke(sheet, picture, true);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            // Aufräumen ist nur eine Optimierung; das Bild bleibt dann ungenutzt in der Datei
+            // cleaning up is only an optimization; the image then stays unused in the file
         }
     }
 
-    /** Hängt das Bild an die Folie, verweist das Shape darauf und passt es in den Rahmen ein. */
+    /** Attaches the image to the slide, points the shape to it and fits it into the frame. */
     private static void replace(XSLFPictureShape picture, Image image) {
         XSLFSheet sheet = picture.getSheet();
         String id = attach(sheet, image);
@@ -271,7 +271,7 @@ public final class ImageBinder implements Binder<NamedShape> {
         if (blip.isSetLink()) {
             blip.unsetLink();
         }
-        // Erweiterungen wie eine SVG-Fassung des alten Bildes würden das neue überdecken
+        // extensions such as an SVG version of the old image would cover the new one
         if (blip.isSetExtLst()) {
             blip.unsetExtLst();
         }

@@ -17,13 +17,13 @@ import org.apache.poi.xslf.usermodel.XSLFSimpleShape;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTRegularTextRun;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraph;
 
-/** Regeln ({@link StyleRule}) auf ganze Shapes anwenden: Schrift, Füllung, Rahmen, ausblenden. */
+/** Applies rules ({@link StyleRule}) to whole shapes: font, fill, outline, hide. */
 public final class ShapeStyles {
 
     private ShapeStyles() {
     }
 
-    /** Gelesene und aufgelöste Regeln; ungültige Regeln oder Farben sind ein Fehler. */
+    /** Rules read and resolved; invalid rules or colors are an error. */
     public static List<StyleRule> parse(List<String> rules, ColorConfig colors) throws BindingException {
         List<StyleRule> result = new ArrayList<>();
         for (String text : rules) {
@@ -36,7 +36,7 @@ public final class ShapeStyles {
         return result;
     }
 
-    /** Regeln, die für die erste Zeile (bzw. die Laufparameter) zutreffen. */
+    /** Rules that match the first row (or the run parameters). */
     public static List<StyleRule> matching(List<StyleRule> rules, QueryResult result, Map<String, Object> parameters)
             throws BindingException {
         List<StyleRule> matching = new ArrayList<>();
@@ -59,7 +59,7 @@ public final class ShapeStyles {
         return matching;
     }
 
-    /** Wendet eine Regel auf ein Shape an (Gruppen: auf alle enthaltenen Formen). */
+    /** Applies a rule to a shape (groups: to all shapes they contain). */
     static void apply(XSLFShape shape, StyleRule rule) {
         if (rule.hidden()) {
             var props = TextXml.cNvPr(shape);
@@ -87,7 +87,7 @@ public final class ShapeStyles {
         }
     }
 
-    /** Schriftfarbe, fett und kursiv auf alle Läufe der Absätze. */
+    /** Font color, bold and italic for all runs of the paragraphs. */
     public static void font(List<CTTextParagraph> paragraphs, StyleRule rule) {
         if (rule.color() == null && !rule.bold() && !rule.italic()) {
             return;

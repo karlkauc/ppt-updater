@@ -26,8 +26,8 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.feather.Feather;
 
 /**
- * Seite „Farben“: bearbeitet die CI-Farben in {@code colors.json} neben der {@code datasources.json} – benannte
- * Farben, Palette für neue Chart-Reihen und feste Farben je Reihe und Kategorie.
+ * Page "Colors": edits the CI colors in {@code colors.json} next to {@code datasources.json} – named
+ * colors, palette for new chart series and fixed colors per series and category.
  */
 final class ColorsView extends BorderPane implements Refreshable, PageActions, RibbonPage, UnsavedChanges {
 
@@ -60,7 +60,7 @@ final class ColorsView extends BorderPane implements Refreshable, PageActions, R
         load();
     }
 
-    // --- Menüband, Statusleiste, Tastenkürzel --------------------------------------------------
+    // --- Ribbon, status bar, keyboard shortcuts --------------------------------------------------
 
     private List<RibbonGroup> buildRibbon() {
         RibbonGroup.large(addButton, tr("Neue Farbe"), Feather.PLUS_CIRCLE);
@@ -122,7 +122,7 @@ final class ColorsView extends BorderPane implements Refreshable, PageActions, R
         return tr("CI-Farben");
     }
 
-    // --- Aufbau --------------------------------------------------------------------------------
+    // --- Layout ----------------------------------------------------------------------------------
 
     private Node buildContent() {
         Label title = new Label(tr("CI-Farben"));
@@ -149,7 +149,7 @@ final class ColorsView extends BorderPane implements Refreshable, PageActions, R
         return scroll;
     }
 
-    /** Nach einer Änderung: geändert markieren; bei neuen oder entfernten Zeilen alles neu aufbauen. */
+    /** After a change: mark as changed; rebuild everything for new or removed rows. */
     private void changed() {
         dirty.set(true);
         detail.set(tr("%d Farben", editor.colorCount()));

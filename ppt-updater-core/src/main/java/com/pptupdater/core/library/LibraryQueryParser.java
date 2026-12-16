@@ -18,8 +18,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Liest und schreibt Bibliotheks-Abfragen: eine {@code .sql}-Datei, deren erste Kommentarzeilen die Abfrage
- * beschreiben. Die Datei bleibt in jedem SQL-Werkzeug ausführbar.
+ * Reads and writes library queries: an {@code .sql} file whose first comment lines describe the query.
+ * The file stays executable in any SQL tool.
  *
  * <pre>
  * -- &#64;title.de   Tägliche Kurse eines Fonds
@@ -27,27 +27,27 @@ import java.util.regex.Pattern;
  * -- &#64;desc.de    NAV je Handelstag bis zum Stichtag,
  * --             aufsteigend sortiert.
  * -- &#64;desc.en    NAV per trading day up to the reporting date, ascending.
- * -- &#64;source     fondsdb
- * -- &#64;tags       wertentwicklung, kurse
- * -- &#64;param  fonds     string             ISIN des Fonds | ISIN of the fund
- * -- &#64;param  jahre     number = 5         Anzahl Jahre | Number of years
- * -- &#64;column datum     date               Kursdatum | Price date
+ * -- &#64;source     funddb
+ * -- &#64;tags       performance, prices
+ * -- &#64;param  fund      string             ISIN des Fonds | ISIN of the fund
+ * -- &#64;param  years     number = 5         Anzahl Jahre | Number of years
+ * -- &#64;column date      date               Kursdatum | Price date
  *
- * SELECT … WHERE isin = :fonds
+ * SELECT … WHERE isin = :fund
  * </pre>
  *
- * Der Kopf endet an der ersten Zeile, die nicht mit {@code --} beginnt. Kommentarzeilen ohne {@code @} setzen eine
- * Beschreibung fort; nach anderen Schlüsseln werden sie übergangen.
+ * The header ends at the first line that does not start with {@code --}. Comment lines without {@code @} continue a
+ * description; after other keys they are skipped.
  */
 public final class LibraryQueryParser {
 
-    /** Erlaubte Schlüssel im Kopf. */
+    /** Allowed keys in the header. */
     public static final List<String> KEYS = List.of("title.de", "title.en", "desc.de", "desc.en", "source", "tags",
             "param", "column");
 
     private static final Pattern KEY_LINE = Pattern.compile("--\\s*@([\\w.]+)\\s*(.*)");
     private static final Pattern NAME = Pattern.compile("[A-Za-z_][\\w]*");
-    /** {@code name typ [= standard | = "standard mit Leerzeichen"] [Beschreibung]}. */
+    /** {@code name type [= default | = "default with spaces"] [description]}. */
     private static final Pattern PARAM = Pattern.compile(
             "(\\S+)\\s+([A-Za-z]+)(?:\\s*=\\s*(\"[^\"]*\"|\\S+))?\\s*(.*)");
     private static final Pattern COLUMN = Pattern.compile("(\\S+)\\s+(\\S+)\\s*(.*)");
@@ -57,13 +57,13 @@ public final class LibraryQueryParser {
     }
 
     /**
-     * Liest eine Bibliotheks-Abfrage und prüft sie (Kopf, nur lesendes SQL, Parameter im SQL und im Kopf gleich).
+     * Reads a library query and checks it (header, read-only SQL, same parameters in the SQL and in the header).
      *
-     * @param library ID der Bibliothek
-     * @param id      ID der Abfrage in der Bibliothek
-     * @param file    Datei (für Meldungen)
-     * @param text    Inhalt der Datei
-     * @throws ConfigException mit allen gefundenen Fehlern (mit Zeilennummer)
+     * @param library id of the library
+     * @param id      id of the query in the library
+     * @param file    file (for messages)
+     * @param text    content of the file
+     * @throws ConfigException with all errors found (with line number)
      */
     public static LibraryQuery parse(String library, String id, Path file, String text) throws ConfigException {
         List<String> problems = new ArrayList<>();
@@ -148,7 +148,7 @@ public final class LibraryQueryParser {
         return new LibraryQuery(library, id, file, title, description, source, tags, parameters, columns, sql);
     }
 
-    /** Hinweise, die eine Abfrage nicht unbrauchbar machen (z. B. Beschreibung nur in einer Sprache). */
+    /** Hints that do not make a query unusable (e.g. description in one language only). */
     public static List<String> warnings(LibraryQuery query) {
         List<String> warnings = new ArrayList<>();
         if (query.description().isEmpty()) {
@@ -164,7 +164,7 @@ public final class LibraryQueryParser {
         return warnings;
     }
 
-    /** Schreibt eine Abfrage mit Kopf (Gegenstück zu {@link #parse}). */
+    /** Writes a query with header (counterpart of {@link #parse}). */
     public static String format(LibraryQuery query) {
         StringBuilder sb = new StringBuilder();
         textLine(sb, "title.de", query.title().de());
@@ -199,12 +199,12 @@ public final class LibraryQueryParser {
         return sb.toString();
     }
 
-    /** JSON-Name eines Typs ({@code date}, {@code string}, {@code number}). */
+    /** JSON name of a type ({@code date}, {@code string}, {@code number}). */
     public static String json(ParameterType type) {
         return type.name().toLowerCase(Locale.ROOT);
     }
 
-    /** Typ aus seinem JSON-Namen; leer, wenn unbekannt. */
+    /** Type from its JSON name; empty if unknown. */
     public static java.util.Optional<ParameterType> type(String name) {
         for (ParameterType t : ParameterType.values()) {
             if (json(t).equalsIgnoreCase(name)) {
@@ -305,7 +305,7 @@ public final class LibraryQueryParser {
         columns.add(new LibraryColumn(m.group(1), type.get(), split(m.group(3))));
     }
 
-    /** {@code deutsch | english}; ohne {@code |} gilt der Text für beide Sprachen als deutsch. */
+    /** {@code deutsch | english}; without {@code |} the text counts as German for both languages. */
     private static LocalizedText split(String text) {
         if (text == null || text.isBlank()) {
             return LocalizedText.EMPTY;

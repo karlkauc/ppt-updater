@@ -71,7 +71,7 @@ class ConfigFormatTest {
 
     @Test
     void olderVersionsAreMigratedStepByStep() throws Exception {
-        // Gerüst für künftige Formatänderungen: Version 1 → 2 benennt ein Feld um, 2 → 3 ergänzt eins
+        // scaffold for future format changes: version 1 → 2 renames a field, 2 → 3 adds one
         var format = new ConfigFormat(3, List.of(
                 new ConfigFormat.Migration(ColorConfig.class, 2, tree -> tree.put("schritt2", true)),
                 new ConfigFormat.Migration(ColorConfig.class, 1, tree -> tree.set("farben", tree.remove("colors"))),

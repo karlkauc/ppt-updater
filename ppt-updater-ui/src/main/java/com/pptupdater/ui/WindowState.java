@@ -4,19 +4,19 @@ import java.util.List;
 import javafx.geometry.Rectangle2D;
 
 /**
- * Gemerkter Fensterzustand. Beim Start wird er auf die vorhandenen Bildschirme angepasst, damit ein Fenster
- * nach dem Abstecken eines zweiten Bildschirms nicht unsichtbar außerhalb liegt.
+ * Remembered window state. At startup it is adjusted to the existing screens so that a window
+ * does not lie invisibly outside after a second screen was unplugged.
  */
 record WindowState(double x, double y, double width, double height, boolean maximized) {
 
     static final double DEFAULT_WIDTH = 1180;
     static final double DEFAULT_HEIGHT = 760;
-    /** So viel des Fensters muss auf einem Bildschirm liegen, sonst wird es neu platziert. */
+    /** This much of the window must be on a screen, otherwise it is placed again. */
     static final double MIN_VISIBLE = 120;
 
     /**
-     * Passt den Zustand an die Bildschirme an (sichtbare Bereiche ohne Taskbar): zu große Fenster werden
-     * verkleinert, Fenster außerhalb aller Bildschirme mittig auf den ersten gesetzt.
+     * Adjusts the state to the screens (visible areas without taskbar): windows that are too large are
+     * made smaller, windows outside all screens are centered on the first one.
      */
     static WindowState fit(WindowState saved, List<Rectangle2D> screens) {
         Rectangle2D primary = screens.getFirst();

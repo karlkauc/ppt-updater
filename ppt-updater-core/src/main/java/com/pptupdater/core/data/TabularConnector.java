@@ -12,16 +12,16 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Connector für Quellen ohne eigene Datenbank (z. B. feste Werte): Ein {@link TableLoader} legt die Daten als
- * Tabellen in einer H2-Datenbank im Speicher an, die Abfragen laufen dann wie bei JDBC über {@link JdbcConnector}
- * (nur lesende SQL-Abfragen, Parameter als {@code :name}, Zeilengrenze und Zeitlimit der Datenquelle).
+ * Connector for sources without a database of their own (e.g. fixed values): a {@link TableLoader} creates the data as
+ * tables in an in-memory H2 database, the queries then run as for JDBC via {@link JdbcConnector}
+ * (read-only SQL queries only, parameters as {@code :name}, row limit and time limit of the data source).
  *
- * <p>Die Datenbank gehört nur diesem Connector und verschwindet mit {@link #close()}.
+ * <p>The database belongs to this connector only and disappears with {@link #close()}.
  */
 public final class TabularConnector implements DataSourceConnector {
 
     /**
-     * Häufige Spaltennamen, die in H2 sonst Schlüsselwörter wären und in Abfragen Anführungszeichen bräuchten.
+     * Frequent column names that would otherwise be keywords in H2 and need quotes in queries.
      */
     private static final String NON_KEYWORDS = "VALUE,YEAR,MONTH,DAY,HOUR,MINUTE,SECOND,KEY";
 
@@ -48,7 +48,7 @@ public final class TabularConnector implements DataSourceConnector {
         return inner.preview(query, parameters, maxRows);
     }
 
-    /** Lädt die Daten und beschreibt die Quelle, z. B. „Feste Werte: 2 Tabelle(n)“. */
+    /** Loads the data and describes the source, e.g. "Fixed values: 2 table(s)". */
     @Override
     public String testConnection() throws QueryException {
         prepare(null, Map.of());
@@ -106,7 +106,7 @@ public final class TabularConnector implements DataSourceConnector {
                 try {
                     connection.close();
                 } catch (SQLException ignored) {
-                    // Verbindung war ohnehin nicht nutzbar
+                    // the connection was not usable anyway
                 }
             }
             throw new QueryException(tr("Datenquelle '%s' konnte nicht geöffnet werden: %s", config.id(),

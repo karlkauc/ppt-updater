@@ -11,17 +11,17 @@ import org.apache.poi.xslf.usermodel.XSLFTextParagraph;
 import org.apache.xmlbeans.XmlCursor;
 import org.apache.xmlbeans.XmlObject;
 
-/** Hilfsmittel, um Testvorlagen mit benannten Shapes zu erzeugen. */
+/** Helpers to create test templates with named shapes. */
 public final class TestDecks {
 
     private TestDecks() {
     }
 
-    /** Setzt den Namen eines Shapes wie im Auswahlbereich von PowerPoint (POI hat dafür keinen Setter). */
+    /** Sets the name of a shape as in the PowerPoint Selection Pane (POI has no setter for it). */
     public static <T extends XSLFShape> T name(T shape, String name) {
         XmlObject xml = shape.getXmlObject();
         try (XmlCursor cursor = xml.newCursor()) {
-            // erstes p:cNvPr unterhalb des Shapes (bei sp, graphicFrame, grpSp, pic gleich aufgebaut)
+            // first p:cNvPr below the shape (structured the same way for sp, graphicFrame, grpSp, pic)
             cursor.selectPath("declare namespace p='http://schemas.openxmlformats.org/presentationml/2006/main' "
                     + ".//p:cNvPr");
             if (!cursor.toNextSelection()) {
@@ -32,7 +32,7 @@ public final class TestDecks {
         return shape;
     }
 
-    /** Textfeld mit einem Absatz aus den angegebenen Runs. */
+    /** Text box with one paragraph from the given runs. */
     public static XSLFTextBox textBox(XSLFSlide slide, String name, String... runs) {
         XSLFTextBox box = name(slide.createTextBox(), name);
         box.setAnchor(new java.awt.Rectangle(50, 50, 400, 50));
@@ -45,8 +45,8 @@ public final class TestDecks {
     }
 
     /**
-     * Tabelle mit Kopfzeile und Datenzeilen; jede Zeile 20 pt hoch. Die Kopfzeile ist fett,
-     * die Datenzellen haben 11 pt.
+     * Table with header row and data rows; every row is 20 pt high. The header row is bold,
+     * the data cells have 11 pt.
      */
     public static org.apache.poi.xslf.usermodel.XSLFTable table(XSLFSlide slide, String name, String[] header,
                                                                 String[]... rows) {
@@ -71,7 +71,7 @@ public final class TestDecks {
         return table;
     }
 
-    /** Linienchart mit Datumsachse (Monatsstriche) wie in der Beispielvorlage, eine Reihe „Fonds“. */
+    /** Line chart with a date axis (monthly tick marks) as in the example template, one series "Fund". */
     public static void dateChart(XMLSlideShow show, XSLFSlide slide, String name, java.time.LocalDate first,
                                  Double[] values) {
         var chart = show.createChart();
@@ -83,9 +83,9 @@ public final class TestDecks {
     }
 
     /**
-     * Nativer Chart über XDDF, wie ihn PowerPoint anlegt: Kategorien in Spalte A, Reihen ab
-     * Spalte B, Kopfzeile mit Reihennamen, eingebettete Arbeitsmappe. Kategorien als String[]
-     * ergeben Text-Kategorien, als Double[] Zahl-Kategorien (z. B. für Punktdiagramme).
+     * Native chart via XDDF as PowerPoint creates it: categories in column A, series from
+     * column B, header row with series names, embedded workbook. Categories as String[]
+     * give text categories, as Double[] number categories (e.g. for scatter charts).
      */
     public static void chart(XMLSlideShow show, XSLFSlide slide, String name,
                              org.apache.poi.xddf.usermodel.chart.ChartTypes type, Object[] categories,
@@ -115,7 +115,7 @@ public final class TestDecks {
         chart.plot(data);
     }
 
-    /** Schreibt und liest die Präsentation neu ein, wie bei einem echten Lauf. */
+    /** Writes and reads the presentation again, as in a real run. */
     public static XMLSlideShow roundTrip(XMLSlideShow show) throws IOException {
         return new XMLSlideShow(new ByteArrayInputStream(bytes(show)));
     }

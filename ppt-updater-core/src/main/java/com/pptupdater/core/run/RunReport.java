@@ -9,23 +9,23 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Protokoll eines Laufs: Parameter, Vorlage (mit Prüfsumme), Ausgabe und Ergebnis je Binding.
+ * Report of a run: parameters, template (with checksum), output and result per binding.
  *
- * @param presentation   Name der Präsentation
- * @param configFile     Pfad der Präsentationskonfiguration
- * @param template       Pfad der Vorlage
- * @param templateSha256 Prüfsumme der Vorlage; belegt, welche Vorlage verwendet wurde
- * @param output         Pfad der erzeugten Präsentation
- * @param parameters     Laufparameter wie verwendet
- * @param startedAt      Startzeitpunkt
- * @param durationMs     Gesamtdauer
- * @param status         schlechtester Status aller Bindings
- * @param bindings       Ergebnis je Binding in Konfigurationsreihenfolge
- * @param appVersion     Version der App
- * @param user           Benutzer, der den Lauf gestartet hat (unter Windows mit Domäne); {@code null} = unbekannt
- * @param host           Rechner, auf dem der Lauf lief; {@code null} = unbekannt
- * @param checks         Ergebnis je Prüfregel
- * @param formatVersion  Formatversion des Protokolls; ältere Protokolle ohne Feld gelten als Version 1
+ * @param presentation   name of the presentation
+ * @param configFile     path of the presentation configuration
+ * @param template       path of the template
+ * @param templateSha256 checksum of the template; documents which template was used
+ * @param output         path of the generated presentation
+ * @param parameters     run parameters as used
+ * @param startedAt      start time
+ * @param durationMs     total duration
+ * @param status         worst status of all bindings
+ * @param bindings       result per binding in configuration order
+ * @param appVersion     version of the app
+ * @param user           user who started the run (on Windows with domain); {@code null} = unknown
+ * @param host           computer the run ran on; {@code null} = unknown
+ * @param checks         result per check
+ * @param formatVersion  format version of the report; older reports without the field count as version 1
  */
 @JsonPropertyOrder({"formatVersion"})
 public record RunReport(
@@ -45,10 +45,10 @@ public record RunReport(
         List<CheckResult> checks,
         int formatVersion) {
 
-    /** Aktuelle Formatversion des Protokolls. */
+    /** Current format version of the report. */
     public static final int FORMAT_VERSION = 1;
 
-    /** Ohne Prüfregeln. */
+    /** Without checks. */
     public RunReport(String presentation, String configFile, String template, String templateSha256, String output,
                      Map<String, String> parameters, Instant startedAt, long durationMs, BindingStatus status,
                      List<BindingResult> bindings, String appVersion) {
@@ -56,7 +56,7 @@ public record RunReport(
                 bindings, appVersion, null, null, null);
     }
 
-    /** Ohne Angaben zu Benutzer und Rechner. */
+    /** Without details of user and computer. */
     public RunReport(String presentation, String configFile, String template, String templateSha256, String output,
                      Map<String, String> parameters, Instant startedAt, long durationMs, BindingStatus status,
                      List<BindingResult> bindings, String appVersion, List<CheckResult> checks) {
@@ -73,7 +73,7 @@ public record RunReport(
                 bindings, appVersion, user, host, checks, FORMAT_VERSION);
     }
 
-    /** Benutzer und Rechner lesbar, z. B. {@code MUSTER\mmuster @ PC-4711}; leer, wenn unbekannt. */
+    /** User and computer, readable, e.g. {@code MUSTER\mmuster @ PC-4711}; empty if unknown. */
     @JsonIgnore
     public String startedBy() {
         return RunEnvironment.describe(user, host);
@@ -82,7 +82,7 @@ public record RunReport(
     public RunReport {
         formatVersion = formatVersion < 1 ? 1 : formatVersion;
         checks = checks == null ? List.of() : List.copyOf(checks);
-        // Reihenfolge wie übergeben (Definition in der Konfiguration), damit Protokolle reproduzierbar sind
+        // order as passed in (definition in the configuration), so that reports are reproducible
         parameters = java.util.Collections.unmodifiableMap(parameters == null ? new java.util.LinkedHashMap<>()
                 : new java.util.LinkedHashMap<>(parameters));
         bindings = bindings == null ? List.of() : List.copyOf(bindings);
@@ -92,7 +92,7 @@ public record RunReport(
         return bindings.stream().filter(b -> b.status() == s).count();
     }
 
-    /** Lesbare Zusammenfassung, z. B. für die Kommandozeile. */
+    /** Readable summary, e.g. for the command line. */
     public String toText() {
         StringBuilder sb = new StringBuilder();
         sb.append(presentation).append(" – ").append(status.label()).append('\n');

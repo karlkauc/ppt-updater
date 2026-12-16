@@ -10,8 +10,8 @@ import org.fxmisc.richtext.model.StyleSpans;
 import org.fxmisc.richtext.model.StyleSpansBuilder;
 
 /**
- * Zerlegt SQL in farbig darzustellende Abschnitte: Schlüsselwörter, Zeichenketten, Kommentare, Zahlen und
- * benannte Parameter ({@code :asOfDate}). Liefert CSS-Klassen ({@code sql-keyword} …) für {@link SqlEditor}.
+ * Splits SQL into sections to be shown in color: keywords, strings, comments, numbers and
+ * named parameters ({@code :asOfDate}). Returns CSS classes ({@code sql-keyword} …) for {@link SqlEditor}.
  */
 final class SqlHighlighter {
 
@@ -34,7 +34,7 @@ final class SqlHighlighter {
     private SqlHighlighter() {
     }
 
-    /** Ein farbiger Abschnitt (für Tests und die Hervorhebung). */
+    /** A colored section (for tests and the highlighting). */
     record Token(int start, int end, String styleClass) {
     }
 

@@ -14,12 +14,12 @@ import java.util.Set;
 import org.apache.poi.xslf.usermodel.XSLFSlide;
 
 /**
- * Folien-Binding: entscheidet über die Folie(n), auf denen das Shape liegt.
+ * Slide binding: decides about the slide(s) the shape is on.
  *
- * <p>Die Folie bleibt, wenn die Abfrage mindestens eine Zeile liefert und der erste Wert der ersten
- * Zeile nicht leer, 0, {@code false} oder „nein“ ist. Sonst wird sie entfernt – erst am Ende des Laufs,
- * damit die übrigen Bindings unabhängig davon laufen. Typisch: {@code SELECT COUNT(*) FROM …} oder eine
- * Abfrage, die nur Zeilen liefert, wenn es etwas zu zeigen gibt.
+ * <p>The slide stays if the query returns at least one row and the first value of the first
+ * row is not empty, 0, {@code false} or "no". Otherwise it is removed – only at the end of the run,
+ * so the other bindings run independently of it. Typical: {@code SELECT COUNT(*) FROM …} or a
+ * query that only returns rows when there is something to show.
  */
 public final class SlideBinder implements Binder<NamedShape> {
 
@@ -64,7 +64,7 @@ public final class SlideBinder implements Binder<NamedShape> {
             }
             case REPEAT -> throw new BindingException(tr("Folien vervielfältigen übernimmt der Lauf selbst"));
             default -> {
-                // entfernen (unten)
+                // remove (below)
             }
         }
         if (result.isEmpty()) {
@@ -78,7 +78,7 @@ public final class SlideBinder implements Binder<NamedShape> {
         }
     }
 
-    /** Zielposition (1-basiert) aus dem ersten Wert. */
+    /** Target position (1-based) from the first value. */
     private static int position(Object value) throws BindingException {
         try {
             int position = value instanceof Number n ? n.intValue()

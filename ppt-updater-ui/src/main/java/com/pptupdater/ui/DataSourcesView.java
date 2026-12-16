@@ -56,13 +56,12 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.feather.Feather;
 
 /**
- * Seite „Datenquellen“ (F4, F6, F7): gemeinsame Datenquellen aller Präsentationen (JDBC-Verbindungen oder feste
- * Werte) anlegen, bearbeiten, löschen und testen. Änderungen werden erst mit „Speichern“ in {@code datasources.json}
- * geschrieben.
+ * Page "Data sources" (F4, F6, F7): create, edit, delete and test the shared data sources of all presentations
+ * (JDBC connections or fixed values). Changes are written to {@code datasources.json} only with "Save".
  */
 final class DataSourcesView extends SplitPane implements UnsavedChanges, Refreshable, PageActions, RibbonPage {
 
-    /** Bekannte Datenbanken mit URL-Vorlage. */
+    /** Known databases with URL template. */
     enum DbType {
         POSTGRESQL("PostgreSQL", "jdbc:postgresql:", "jdbc:postgresql://server:5432/datenbank"),
         ORACLE("Oracle", "jdbc:oracle:", "jdbc:oracle:thin:@//server:1521/SERVICE"),
@@ -91,7 +90,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         }
     }
 
-    /** Arbeitskopie einer Datenquelle; {@code originalId} ist die gespeicherte ID (null = neu). */
+    /** Working copy of a data source; {@code originalId} is the saved ID (null = new). */
     static final class Entry {
         final String originalId;
         DataSourceConfig config;
@@ -118,10 +117,10 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
     private final ComboBox<SourceType> type = new ComboBox<>(FXCollections.observableArrayList(SourceType.values()));
     private final TextArea tables = new TextArea();
     private final Label tablesStatus = new Label();
-    /** Textform der festen Werte beim Anzeigen und die Tabellen dazu (unverändert übernehmen). */
+    /** Text form of the fixed values when shown, and their tables (taken over unchanged). */
     private String tablesShown = "";
     private java.util.Map<String, InlineTable> tablesOriginal = java.util.Map.of();
-    /** Formularzeilen; {@code types} leer = gilt für alle Arten von Datenquellen. */
+    /** Form rows; {@code types} empty = applies to all kinds of data sources. */
     private record FormRow(Node label, Node field, java.util.Set<SourceType> types) {
     }
 
@@ -150,7 +149,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
     private final TextField proxy = new TextField();
     private final TextArea endpoints = new TextArea();
     private final Label endpointsStatus = new Label();
-    /** Textform der Endpunkte beim Anzeigen und die Endpunkte dazu (unverändert übernehmen). */
+    /** Text form of the endpoints when shown, and the endpoints (taken over unchanged). */
     private String endpointsShown = "";
     private java.util.Map<String, RestSource.RestEndpoint> endpointsOriginal = java.util.Map.of();
     private final Button testButton = new Button(tr("Verbindung testen"), Icons.of(Feather.ZAP));
@@ -160,7 +159,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
     private boolean updating;
     private final List<String> deletedIds = new ArrayList<>();
 
-    // Menüband
+    // ribbon
     private final Button addButton = new Button();
     private final Button duplicateButton = new Button();
     private final Button deleteButton = new Button();
@@ -185,7 +184,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         load();
     }
 
-    // --- Menüband und Statusleiste ------------------------------------------------------------
+    // --- Ribbon and status bar ----------------------------------------------------------------
 
     private List<RibbonGroup> buildRibbon() {
         RibbonGroup.large(addButton, tr("Neue Datenquelle"), Feather.PLUS_CIRCLE);
@@ -244,7 +243,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         return true;
     }
 
-    /** F2: ID-Feld markieren (Umbenennen passt beim Speichern die Verweise an). */
+    /** F2: select the ID field (renaming adjusts the references when saving). */
     @Override
     public boolean rename() {
         if (selected() == null) {
@@ -288,8 +287,8 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
     }
 
     /**
-     * Ungespeicherter, gültiger Stand der Datenquellen, z. B. für „Abfrage testen“ in den Präsentationen; leer ohne
-     * Änderungen oder solange die Eingaben ungültig sind.
+     * Unsaved, valid state of the data sources, e.g. for "Test query" in the presentations; empty without
+     * changes or as long as the input is invalid.
      */
     Optional<DataSourcesConfig> unsavedConfig() {
         if (!dirty.get()) {
@@ -299,9 +298,9 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         return new ConfigValidator().validate(config).isEmpty() ? Optional.of(config) : Optional.empty();
     }
 
-    // --- Laden und Speichern ------------------------------------------------------------------
+    // --- Load and save -------------------------------------------------------------------------
 
-    /** Stand von datasources.json beim Laden, um fremde Änderungen zu erkennen. */
+    /** State of datasources.json when loaded, to detect changes made elsewhere. */
     private java.nio.file.attribute.FileTime loadedStamp;
 
     private void load() {
@@ -366,7 +365,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         }
     }
 
-    /** Gespeichertes Passwort zieht beim Umbenennen mit. */
+    /** A stored password moves along when renaming. */
     private void moveSecret(String oldId, String newId) {
         if (!store.isAvailable()) {
             return;
@@ -382,7 +381,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         }
     }
 
-    /** Gespeicherte Passwörter gelöschter Datenquellen entfernen. */
+    /** Remove stored passwords of deleted data sources. */
     private void removeSecretsOfDeleted() {
         if (!store.isAvailable()) {
             return;
@@ -392,14 +391,14 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
                 try {
                     store.delete(SecretStore.keyFor(id));
                 } catch (SecretStoreException e) {
-                    // Eintrag bleibt; beeinträchtigt keinen Lauf
+                    // the entry stays; it does not affect any run
                 }
             }
         }
         deletedIds.clear();
     }
 
-    // --- Liste --------------------------------------------------------------------------------
+    // --- List ---------------------------------------------------------------------------------
 
     private Node buildList() {
         list.setId("dataSourceList");
@@ -441,7 +440,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
                 e.consume();
             }
         });
-        // F2 würde sonst von der Liste (Bearbeiten-Taste) verschluckt
+        // otherwise F2 would be swallowed by the list (edit key)
         list.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
             if (e.getCode() == javafx.scene.input.KeyCode.F2 && rename()) {
                 e.consume();
@@ -507,7 +506,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         return entries.stream().anyMatch(e -> candidate.equals(e.config.id()));
     }
 
-    // --- Formular -----------------------------------------------------------------------------
+    // --- Form ---------------------------------------------------------------------------------
 
     private Node buildDetail() {
         Label title = new Label(tr("Datenquelle"));
@@ -700,7 +699,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         removePassword.setOnAction(e -> removePassword());
         HBox storeButtons = new HBox(8, storePassword, removePassword);
         if (store.isAvailable()) {
-            // Hauptweg: Passwortspeicher; Umgebungsvariable als Alternative (hat Vorrang, wenn eingetragen)
+            // main way: password store; environment variable as alternative (takes precedence if entered)
             row(label(tr("Passwort"), storePassword), new VBox(4, storeButtons, passwordStatus), login);
             row(label(tr("oder aus Umgebungsvariable"), passwordEnv), passwordEnv, login);
         } else {
@@ -758,7 +757,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         rows.add(new FormRow(label, field, types));
     }
 
-    /** Zeigt nur die Formularzeilen, die für den Typ gelten (ohne Lücken für ausgeblendete Zeilen). */
+    /** Shows only the form rows that apply to the type (without gaps for hidden rows). */
     private void showTypeRows(SourceType value) {
         SourceType t = value == null ? SourceType.JDBC : value;
         grid.getChildren().clear();
@@ -821,7 +820,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         updatePasswordStatus();
     }
 
-    /** Überträgt die Eingaben in die Arbeitskopie. */
+    /** Transfers the input into the working copy. */
     private void formChanged() {
         updatePasswordStatus();
         Entry entry = selected();
@@ -864,7 +863,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
                 number(timeout), number(maxRows), number(maxConnections));
     }
 
-    /** Datei wählen; liegt sie im Arbeitsverzeichnis, wird der Pfad relativ gespeichert. */
+    /** Choose a file; if it is inside the workspace, the path is saved relative. */
     private void browseFile() {
         boolean excel = type.getValue() == SourceType.EXCEL;
         var chosen = excel
@@ -877,7 +876,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         });
     }
 
-    /** Feste Werte aus dem Textfeld; unveränderter Text behält die gespeicherten Werte. */
+    /** Fixed values from the text field; unchanged text keeps the saved values. */
     private java.util.Map<String, InlineTable> inlineTables() {
         String text = tables.getText() == null ? "" : tables.getText();
         if (text.equals(tablesShown)) {
@@ -889,7 +888,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         return parsed.tables();
     }
 
-    /** Endpunkte aus dem Textfeld; unveränderter Text behält die gespeicherten Endpunkte. */
+    /** Endpoints from the text field; unchanged text keeps the saved endpoints. */
     private java.util.Map<String, RestSource.RestEndpoint> restEndpoints() {
         String text = endpoints.getText() == null ? "" : endpoints.getText();
         if (text.equals(endpointsShown)) {
@@ -958,7 +957,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         }
     }
 
-    /** Name des Passwortspeichers; der Windows-Speicher heißt im Englischen „Windows Credential Manager“. */
+    /** Name of the password store; the Windows store is called "Windows Credential Manager" in English. */
     private String storeName() {
         String name = store.description();
         return "Windows-Anmeldeinformationsverwaltung".equals(name) ? tr("Windows-Anmeldeinformationsverwaltung")
@@ -1060,7 +1059,7 @@ final class DataSourcesView extends SplitPane implements UnsavedChanges, Refresh
         banner.setManaged(false);
     }
 
-    /** Liste: ID, darunter Datenbanktyp und Beschreibung. */
+    /** List: ID, below it database type and description. */
     private static final class EntryCell extends ListCell<Entry> {
 
         EntryCell() {

@@ -43,9 +43,9 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 /**
- * Vereinfachte Vorschau einer Excel-Vorlage: je Blatt eine Seite mit Zeilen- und Spaltenköpfen, Zellwerten (mit
- * Zahlenformat, Schrift und Füllfarbe), Bildern und Chart-Flächen. Ziele (Excel-Tabellen, benannte Bereiche, Objekte)
- * werden als Kästen geliefert. Gezeigt werden höchstens {@value #MAX_ROWS} Zeilen und {@value #MAX_COLUMNS} Spalten.
+ * Simplified preview of an Excel template: one page per sheet with row and column headers, cell values (with
+ * number format, font and fill color), images and chart areas. Targets (Excel tables, named ranges, objects)
+ * are returned as boxes. At most {@value #MAX_ROWS} rows and {@value #MAX_COLUMNS} columns are shown.
  */
 public final class XlsxPreview implements TemplatePreview {
 
@@ -65,7 +65,7 @@ public final class XlsxPreview implements TemplatePreview {
     private final List<Layout> layouts = new ArrayList<>();
     private final DataFormatter formatter = new DataFormatter(Locale.getDefault());
 
-    /** Spaltenanfänge und Zeilenanfänge eines Blatts in Punkt (mit Kopfbereich). */
+    /** Column starts and row starts of a sheet in points (with header area). */
     private record Layout(XSSFSheet sheet, double[] x, double[] y) {
 
         int columns() {
@@ -100,7 +100,7 @@ public final class XlsxPreview implements TemplatePreview {
         }
     }
 
-    /** Sichtbarer Ausschnitt: benutzter Bereich, Ziele und Objekte, begrenzt auf MAX_ROWS × MAX_COLUMNS. */
+    /** Visible section: used range, targets and objects, limited to MAX_ROWS × MAX_COLUMNS. */
     private Layout layout(XSSFSheet sheet) {
         CellRangeAddress used = XlsxIndex.usedRange(sheet);
         int lastRow = used.getLastRow();
@@ -174,7 +174,7 @@ public final class XlsxPreview implements TemplatePreview {
             try {
                 draw(g, l);
             } catch (RuntimeException e) {
-                // Vorschau ist best effort
+                // the preview is best effort
             }
         } finally {
             g.dispose();
@@ -187,7 +187,7 @@ public final class XlsxPreview implements TemplatePreview {
         double right = l.x()[l.columns()];
         double bottom = l.y()[l.rows()];
         g.setStroke(new BasicStroke(0.5f));
-        // Füllfarben und Kopfzeilen von Excel-Tabellen
+        // fill colors and header rows of Excel tables
         for (var table : sheet.getTables()) {
             var start = table.getStartCellReference();
             var end = table.getEndCellReference();
@@ -218,7 +218,7 @@ public final class XlsxPreview implements TemplatePreview {
         for (int r = 0; r <= l.rows(); r++) {
             g.draw(new Line2D.Double(GUTTER_X, l.y()[r], right, l.y()[r]));
         }
-        // Spalten- und Zeilenköpfe
+        // column and row headers
         g.setColor(HEADER);
         g.fill(new Rectangle2D.Double(0, 0, right, GUTTER_Y));
         g.fill(new Rectangle2D.Double(0, 0, GUTTER_X, bottom));
@@ -285,7 +285,7 @@ public final class XlsxPreview implements TemplatePreview {
         FontMetrics fm = g.getFontMetrics();
         double left = l.colX(c);
         double width = l.colX(c + 1) - left;
-        // Text läuft wie in Excel in leere Nachbarzellen weiter
+        // as in Excel, text continues into empty neighboring cells
         boolean number = cell.getCellType() == CellType.NUMERIC || cell.getCellType() == CellType.FORMULA
                 && cell.getCachedFormulaResultType() == CellType.NUMERIC;
         HorizontalAlignment align = style.getAlignment();
@@ -319,12 +319,12 @@ public final class XlsxPreview implements TemplatePreview {
                 return;
             }
         } catch (IOException | RuntimeException e) {
-            // Bildformat ohne Vorschau (z. B. EMF): Fläche zeichnen
+            // image format without preview (e.g. EMF): draw an area
         }
         chart(g, box, tr("Bild"));
     }
 
-    /** Chart-Fläche mit Titel und angedeuteten Säulen. */
+    /** Chart area with title and indicated columns. */
     public static void chart(Graphics2D g, Rectangle2D box, String title) {
         g.setColor(CHART);
         g.fill(box);
@@ -348,7 +348,7 @@ public final class XlsxPreview implements TemplatePreview {
         }
     }
 
-    /** Fläche eines Objekts der Zeichnungsebene in Punkt; {@code null}, wenn der Anker unbekannt ist. */
+    /** Area of an object of the drawing layer in points; {@code null} if the anchor is unknown. */
     private static Rectangle2D rect(Layout l, XSSFShape shape) {
         if (!(shape.getAnchor() instanceof XSSFClientAnchor a)) {
             return null;
@@ -413,7 +413,7 @@ public final class XlsxPreview implements TemplatePreview {
                 }
             }
         }
-        // Bereiche zuerst zeichnen, damit kleinere Kästen darüber anklickbar bleiben
+        // draw ranges first so that smaller boxes on top stay clickable
         boxes.sort(java.util.Comparator.comparingDouble((ShapeBox b) -> -b.width() * b.height()));
         return boxes;
     }

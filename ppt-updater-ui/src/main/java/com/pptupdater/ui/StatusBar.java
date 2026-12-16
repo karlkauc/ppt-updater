@@ -20,10 +20,10 @@ import org.kordamp.ikonli.feather.Feather;
 
 import static com.pptupdater.core.i18n.I18n.tr;
 
-/** Statusleiste unten wie in Office: Status der Seite, Auswahl, Arbeitsverzeichnis, Sprache und Version. */
+/** Status bar at the bottom as in Office: status of the page, selection, workspace, language and version. */
 final class StatusBar extends HBox {
 
-    /** Deutscher Text „Bereit“; nur noch für ältere Aufrufer, sonst {@link #ready()} verwenden. */
+    /** German text "Bereit"; only for older callers, otherwise use {@link #ready()}. */
 
     private final Label status = new Label(ready());
     private final Label detail = new Label();
@@ -52,12 +52,12 @@ final class StatusBar extends HBox {
                 languageButton(language, switchLanguage), separator(), version);
     }
 
-    /** Statustext „Bereit“ in der gewählten Sprache. */
+    /** Status text "Ready" in the selected language. */
     static String ready() {
         return tr("Bereit");
     }
 
-    /** Sprache der Oberfläche umschalten; wirkt sofort. */
+    /** Switch the language of the user interface; takes effect immediately. */
     private MenuButton languageButton(I18n.Language selected, Consumer<I18n.Language> switchLanguage) {
         MenuButton button = new MenuButton(I18n.english() ? "EN" : "DE", Icons.of(Feather.GLOBE));
         button.setId("languageButton");
@@ -76,12 +76,12 @@ final class StatusBar extends HBox {
         return button;
     }
 
-    /** Häkchen an die gespeicherte Sprachwahl setzen (z. B. nach abgebrochenem Umschalten). */
+    /** Set the check mark at the saved language choice (e.g. after switching was cancelled). */
     void showLanguage(I18n.Language language) {
         languages.getToggles().forEach(t -> t.setSelected(t.getUserData() == language));
     }
 
-    /** Name einer Sprache; Deutsch und English stehen immer in ihrer eigenen Sprache. */
+    /** Name of a language; Deutsch and English always appear in their own language. */
     static String label(I18n.Language language) {
         return switch (language) {
             case SYSTEM -> tr("Wie Windows");
@@ -96,7 +96,7 @@ final class StatusBar extends HBox {
         return separator;
     }
 
-    /** Statustext und Auswahl an die aktuelle Seite binden. */
+    /** Bind the status text and selection to the current page. */
     void bind(ObservableValue<String> statusText, ObservableValue<String> detailText) {
         status.textProperty().unbind();
         detail.textProperty().unbind();

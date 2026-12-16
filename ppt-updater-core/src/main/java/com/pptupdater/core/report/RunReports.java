@@ -23,10 +23,10 @@ public final class RunReports {
     private static final Logger LOG = LoggerFactory.getLogger(RunReports.class);
 
     /**
-     * Ein gespeichertes Protokoll.
+     * A saved report.
      *
-     * @param file   die JSON-Datei
-     * @param report der Inhalt
+     * @param file   the JSON file
+     * @param report its content
      */
     public record Stored(Path file, RunReport report) {
     }
@@ -38,17 +38,17 @@ public final class RunReports {
     }
 
     /**
-     * Liest ein Protokoll. Unbekannte Felder werden übergangen, damit Protokolle neuerer Versionen im Verlauf
-     * bleiben.
+     * Reads a report. Unknown fields are skipped, so that reports of newer versions stay in the
+     * history.
      */
     public static RunReport read(Path file) throws IOException {
         return READER.readValue(file.toFile());
     }
 
     /**
-     * Alle lesbaren Protokolle eines Verzeichnisses, neueste zuerst. Unlesbare Dateien werden übersprungen.
+     * All readable reports of a folder, newest first. Unreadable files are skipped.
      *
-     * @param presentationName nur Läufe dieser Präsentation; {@code null} = alle
+     * @param presentationName only runs of this presentation; {@code null} = all
      */
     public static List<Stored> list(Path dir, String presentationName) throws IOException {
         if (!Files.isDirectory(dir)) {

@@ -1,35 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Bewusst ausgeschlossene SpotBugs-Meldungen (jeweils mit Grund). Neue Meldungen lassen den Build fehlschlagen.
+  Deliberately excluded SpotBugs findings (each with a reason). New findings make the build fail.
 -->
 <FindBugsFilter>
-  <!-- Records und Konfigurationsobjekte geben unveränderliche Listen heraus bzw. übernehmen sie als Kopie;
-       JavaFX- und POI-Objekte werden absichtlich geteilt. -->
+  <!-- Records and configuration objects hand out unmodifiable lists or take them over as a copy;
+       JavaFX and POI objects are shared on purpose. -->
   <Match>
     <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
   </Match>
-  <!-- Path.getParent()/getFileName() liefern nur für Wurzelverzeichnisse null; die App arbeitet immer mit
-       Dateien in Verzeichnissen. -->
+  <!-- Path.getParent()/getFileName() return null only for root directories; the app always works with
+       files in directories. -->
   <Match>
     <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/>
   </Match>
-  <!-- JNA-Struktur CREDENTIAL: Felder bilden das native Speicherlayout ab und werden nicht alle gelesen. -->
+  <!-- JNA structure CREDENTIAL: the fields map the native memory layout and are not all read. -->
   <Match>
     <Class name="~com\.pptupdater\.core\.secret\.WindowsCredentialStore\$.*"/>
     <Bug pattern="URF_UNREAD_PUBLIC_OR_PROTECTED_FIELD,UUF_UNUSED_PUBLIC_OR_PROTECTED_FIELD"/>
   </Match>
-  <!-- Übliche Installationsorte von LibreOffice sind absichtlich fest hinterlegt. -->
+  <!-- Usual installation paths of LibreOffice are hard-coded on purpose. -->
   <Match>
     <Class name="com.pptupdater.core.pdf.PdfConverter"/>
     <Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/>
   </Match>
-  <!-- Die Standardeingabe wird absichtlich nicht geschlossen. -->
+  <!-- Standard input is deliberately not closed. -->
   <Match>
     <Class name="~com\.pptupdater\.cli\.PasswordCommand.*"/>
     <Bug pattern="OS_OPEN_STREAM"/>
   </Match>
-  <!-- Feste Werte in H2 im Speicher: Tabellen- und Spaltennamen sind auf [A-Z0-9_] bereinigt
-       (H2TableWriter.identifier), die Werte werden über Parameter gebunden. -->
+  <!-- Fixed values in an in-memory H2: table and column names are sanitized to [A-Z0-9_]
+       (H2TableWriter.identifier), the values are bound as parameters. -->
   <Match>
     <Class name="com.pptupdater.core.data.H2TableWriter"/>
     <Bug pattern="SQL_NONCONSTANT_STRING_PASSED_TO_EXECUTE,SQL_PREPARED_STATEMENT_GENERATED_FROM_NONCONSTANT_STRING"/>

@@ -8,8 +8,8 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 
 /**
- * Log-Datei, die fortgeschrieben wird und beim Überschreiten einer Größe – auch während das Programm läuft –
- * zu {@code <name>.1} wechselt (eine Vorgängerdatei bleibt erhalten).
+ * Log file that is appended to and, when it exceeds a size – also while the program is running –
+ * rolls over to {@code <name>.1} (one previous file is kept).
  */
 final class RollingLog extends OutputStream {
 
@@ -51,7 +51,7 @@ final class RollingLog extends OutputStream {
         size += len;
     }
 
-    /** Wechselt die Datei nur zwischen Einträgen (nach dem Zeilenende), damit keine Zeile geteilt wird. */
+    /** Switches the file only between entries (after the line end) so that no line is split. */
     @Override
     public synchronized void flush() throws IOException {
         out.flush();

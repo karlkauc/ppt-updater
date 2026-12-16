@@ -1,6 +1,6 @@
 package com.pptupdater.core.secret;
 
-/** Der Passwortspeicher des Betriebssystems ist nicht erreichbar oder meldet einen Fehler. */
+/** The password store of the operating system cannot be reached or reports an error. */
 public class SecretStoreException extends Exception {
 
     private static final long serialVersionUID = 1L;

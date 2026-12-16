@@ -38,7 +38,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Folien vervielfältigen, ausblenden, verschieben und anhängen (Ende-zu-Ende mit der Beispielvorlage). */
+/** Repeating, hiding, moving and appending slides (end to end with the example template). */
 class SlideStructureTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");
@@ -102,7 +102,7 @@ class SlideStructureTest {
     @Test
     void repeatsSlidePerRowWithRowValuesAsParameters() throws Exception {
         List<BindingConfig> bindings = new ArrayList<>();
-        // eine Risikofolie je Fonds mit Risikodaten; der Chart nutzt die Spalte fund_id der Zeile
+        // one risk slide per fund with risk data; the chart uses the column fund_id of the row
         bindings.add(slide("chart_risk", SlideMode.REPEAT,
                 "SELECT DISTINCT fund_id FROM risk_allocation ORDER BY fund_id"));
         bindings.add(new BindingConfig("chart_risk", BindingType.CHART, "risk",
@@ -126,7 +126,7 @@ class SlideStructureTest {
             assertThat(first.getPackagePart().getPartName()).isNotEqualTo(second.getPackagePart().getPartName());
             assertThat(ChartXml.series(first).getFirst().cat().getStrRef().getStrCache().sizeOfPtArray()).isEqualTo(6);
             assertThat(ChartXml.series(second).getFirst().cat().getStrRef().getStrCache().sizeOfPtArray()).isEqualTo(5);
-            // Kopie direkt hinter dem Original
+            // copy directly after the original
             assertThat(charts.get(1).slideNumber()).isEqualTo(charts.get(0).slideNumber() + 1);
         }
     }
@@ -140,21 +140,21 @@ class SlideStructureTest {
         }
     }
 
-    /** Tabellen-Binding mit Folgefolien (die Vorlagentabelle hat 2 Datenzeilen). */
+    /** Table binding with following slides (the template table has 2 data rows). */
     private static BindingConfig pagedTable(String query, int rowsPerSlide) {
         return new BindingConfig("tbl_key_figures", BindingType.TABLE, "funddata", query, null, null, null, false,
                 null, null, null, null, null, null, null, null, null, null, null, false, null, null, null, null, null,
                 rowsPerSlide);
     }
 
-    /** Beispielvorlage mit Titel „Kennzahlen ({seite}/{seiten})“ auf der Tabellenfolie. */
+    /** Example template with the title „Kennzahlen ({seite}/{seiten})“ (German aliases) on the table slide. */
     private RunResult runPaged(String query, int rowsPerSlide) throws Exception {
         Path template = out.resolve("vorlage.pptx");
         try (var show = open(EXAMPLES.resolve("MonthlyReport_Template.pptx"))) {
             var title = (org.apache.poi.xslf.usermodel.XSLFTextShape) ShapeIndex.of(show).find("title").stream()
                     .filter(s -> s.slideNumber() == 2).findFirst().orElseThrow().shape();
             title.setText("Kennzahlen ({seite}/{seiten})");
-            title.getTextParagraphs().getFirst().addLineBreak();     // Zeilenumbruch muss die Kopie überstehen
+            title.getTextParagraphs().getFirst().addLineBreak();     // the line break has to survive the copy
             Files.write(template, TestDecks.bytes(show));
         }
         var c = example.config();

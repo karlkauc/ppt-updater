@@ -24,11 +24,11 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** Seite „Präsentationen“ gegen das Demo-Arbeitsverzeichnis. */
+/** Page "Presentations" against the demo workspace. */
 class PresentationsViewTest {
 
     private static final Path EXAMPLES = Path.of(System.getProperty("examples.dir", "../examples"));
-    /** Bindings und Folien der Demo-Präsentation (examples/monthly-report.json, Vorlage mit 19 Folien). */
+    /** Bindings and slides of the demo presentation (examples/monthly-report.json, template with 19 slides). */
     private static final int DEMO_BINDINGS = demoBindings();
     private static final String FIRST_SLIDE = "Folie 1 von 19";
     private static final String RESULT_FIRST_SLIDE = "Folie 1 von 26";
@@ -100,7 +100,7 @@ class PresentationsViewTest {
         });
     }
 
-    /** Binding-Editor so scrollen, dass {@code node} mit {@code margin} Abstand oben sichtbar ist (Screenshots). */
+    /** Scroll the binding editor so that {@code node} is visible with {@code margin} space at the top (screenshots). */
     private void scrollTo(javafx.scene.Node node, double margin) {
         var scroll = robot.lookup("#bindingScroll").queryAs(javafx.scene.control.ScrollPane.class);
         robot.interact(() -> {
@@ -112,7 +112,7 @@ class PresentationsViewTest {
         WaitForAsyncUtils.waitForFxEvents();
     }
 
-    /** Knopf auslösen, auch wenn er außerhalb des sichtbaren Ausschnitts liegt (Scrollbereich). */
+    /** Fire a button even if it is outside the visible area (scroll pane). */
     private void fire(String id) {
         var button = robot.lookup("#" + id).queryButton();
         robot.interact(button::fire);
@@ -141,7 +141,7 @@ class PresentationsViewTest {
                 .containsExactly("label", "value_month:#,##0.00 %", "value_ytd:#,##0.00 %");
         assertThat(robot.lookup("#binding-columns-format-1").queryAs(ComboBox.class).getEditor().getText())
                 .isEqualTo("#,##0.00 %");
-        // Tabellenfelder sichtbar, Chartfelder ausgeblendet (Sichtbarkeit hängt am umgebenden Bereich)
+        // table fields visible, chart fields hidden (visibility depends on the surrounding area)
         assertThat(robot.lookup("#binding-columns").query().getParent().isVisible()).isTrue();
         assertThat(robot.lookup("#binding-category").query().getParent().getParent().isVisible()).isFalse();
 
@@ -166,7 +166,7 @@ class PresentationsViewTest {
         TableView<List<Object>> preview = robot.lookup("#queryPreview").queryAs(TableView.class);
         assertThat(preview.getColumns()).extracting(c -> c.getText()).containsExactly("NAV_DATE", "NAV", "BENCHMARK");
         assertThat(preview.getItems()).hasSize(50);
-        // für den Screenshot zur Datenvorschau scrollen
+        // scroll to the data preview for the screenshot
         var scroll = robot.lookup("#bindingScroll").queryAs(javafx.scene.control.ScrollPane.class);
         robot.interact(() -> scroll.setVvalue(1));
         UiTestSupport.screenshot("presentations-bindings");
@@ -190,7 +190,7 @@ class PresentationsViewTest {
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS,
                 () -> robot.lookup("#previewInfo").queryAs(Label.class).getText().contains("Zeilen"));
         ColumnListEditor columns = robot.lookup("#binding-columns").queryAs(ColumnListEditor.class);
-        // Beispielwert der ersten Zeile im Format der Spalte
+        // example value of the first row in the format of the column
         assertThat(robot.lookup("#binding-columns-example-0").queryAs(Label.class).getText()).startsWith("= ");
         @SuppressWarnings("unchecked")
         ComboBox<ColumnListEditor.Preset> format = robot.lookup("#binding-columns-format-2").queryAs(ComboBox.class);
@@ -199,7 +199,7 @@ class PresentationsViewTest {
         robot.interact(() -> ((javafx.scene.control.CheckBox) robot.lookup("#binding-columns-dash-2").query())
                 .setSelected(true));
         assertThat(robot.lookup("#binding-columns-example-2").queryAs(Label.class).getText()).endsWith("%");
-        // unbekannte Spalte wird markiert
+        // unknown column is marked
         set("binding-columns", "label\nvalue_month:#,##0.00 %\nvalue_ytd:0.0%|-\ngibt_es_nicht");
         assertThat(robot.lookup("#binding-columns-name-3").query().getPseudoClassStates())
                 .anyMatch(pc -> pc.getPseudoClassName().equals("danger"));
@@ -271,7 +271,7 @@ class PresentationsViewTest {
                 .setSelected(true));
         Label info = robot.lookup("#previewDataInfo").queryAs(Label.class);
         WaitForAsyncUtils.waitFor(60, TimeUnit.SECONDS, () -> info.getText().startsWith("Mit Daten"));
-        // Ergebnis hat mehr Folien als die Vorlage (Folgefolie, Folie je Anteilsklasse, Anhang)
+        // result has more slides than the template (continuation slide, slide per share class, appendix)
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS, () -> previewLabel().equals(RESULT_FIRST_SLIDE));
         assertThat(info.getText()).isEqualTo("Mit Daten: asOfDate = 31.10.2026, fundId = F001 · Warnung");
         assertThat(java.nio.file.Files.list(workspace.outputDir()).toList()).as("nichts im Ausgabeordner").isEmpty();
@@ -281,7 +281,7 @@ class PresentationsViewTest {
         UiTestSupport.screenshot("presentations-preview-data");
     }
 
-    /** Excel- und Word-Vorlagen: vereinfachte Vorschau je Blatt bzw. Seite, Ziele anklickbar, nicht umbenennbar. */
+    /** Excel and Word templates: simplified preview per sheet or page, targets clickable, not renamable. */
     @Test
     void previewOfExcelAndWordTemplates() throws Exception {
         @SuppressWarnings("unchecked")
@@ -331,14 +331,14 @@ class PresentationsViewTest {
         selectBinding("chart_performance");
         set("test-asOfDate", "31.10.2026");
         set("test-fundId", "F001");
-        // Strg+Enter im Reiter Bindings testet die Abfrage
+        // Ctrl+Enter in the Bindings tab tests the query
         robot.push(javafx.scene.input.KeyCode.SHORTCUT, javafx.scene.input.KeyCode.ENTER);
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS,
                 () -> robot.lookup("#previewInfo").queryAs(Label.class).getText().contains("Zeilen"));
 
         assertThat(robot.lookup("#binding-series-name-0").queryAs(ComboBox.class).getItems())
                 .containsExactly("nav_date", "nav", "benchmark");
-        // alle Spalten übernehmen (mit Rückfrage), dann die Kategorie-Spalte wieder entfernen
+        // take all columns (with a question), then remove the category column again
         robot.interact(() -> robot.lookup("#binding-series-fromQuery").queryButton().fire());
         ColumnListEditor series = robot.lookup("#binding-series").queryAs(ColumnListEditor.class);
         assertThat(series.value()).containsExactly("nav_date", "nav", "benchmark");
@@ -387,7 +387,7 @@ class PresentationsViewTest {
         Path file = workspace.root().resolve("presentations/sql/performance.sql");
         assertThat(file).hasContent("SELECT 1 AS eins");
 
-        // erneut bearbeiten und verwerfen: Datei bleibt, Feld zeigt wieder den gespeicherten Stand
+        // edit again and discard: the file stays, the field shows the saved state again
         selectBinding("chart_performance");
         set("binding-query", "SELECT 2 AS zwei");
         assertThat(robot.lookup("#savePresentation").queryButton().isDisabled()).isFalse();
@@ -413,7 +413,7 @@ class PresentationsViewTest {
         assertThat(inlineMode.isSelected()).isTrue();
         assertThat(file.getParent().isVisible()).isFalse();
 
-        // „Abfrage aus Datei“: die Abfrage wird in eine neue Datei übernommen, Pfad relativ zur Konfiguration
+        // "Query from file": the query is moved into a new file, path relative to the configuration
         Path presentations = workspace.root().resolve("presentations");
         dialogs.fileAnswers.add(presentations.resolve("sql/perf.sql"));
         robot.interact(fileMode::fire);
@@ -432,7 +432,7 @@ class PresentationsViewTest {
         assertThat(saved.queryFile()).isEqualTo("sql/perf.sql");
         assertThat(saved.query()).isNull();
 
-        // vorhandene Datei wählen
+        // choose an existing file
         java.nio.file.Files.writeString(presentations.resolve("sql/andere.sql"), "SELECT 2 AS zwei");
         selectBinding("chart_performance");
         dialogs.fileAnswers.add(presentations.resolve("sql/andere.sql"));
@@ -442,7 +442,7 @@ class PresentationsViewTest {
         assertThat(robot.lookup("#binding-queryFileHint").queryAs(Label.class).getText())
                 .contains("sql/andere.sql", "beim Speichern in die Datei geschrieben");
 
-        // zurück zu „Abfrage hier“: der Inhalt der Datei wird zur Abfrage
+        // back to "Query here": the content of the file becomes the query
         robot.interact(inlineMode::fire);
         assertThat(inlineMode.isSelected()).isTrue();
         assertThat(file.getParent().isVisible()).isFalse();
@@ -451,7 +451,7 @@ class PresentationsViewTest {
         assertThat(b.queryFile).isNull();
         assertThat(b.query).isEqualTo("SELECT 2 AS zwei");
 
-        // leere Abfrage: Dateiauswahl; abgebrochen bleibt „Abfrage hier“
+        // empty query: file selection; cancelled stays "Query here"
         set("binding-query", "");
         robot.interact(fileMode::fire);
         assertThat(inlineMode.isSelected()).isTrue();
@@ -689,7 +689,7 @@ class PresentationsViewTest {
         assertThat(robot.lookup("#presentationBanner").queryAs(Label.class).getMinHeight())
                 .as("Meldungen werden nicht abgeschnitten").isEqualTo(javafx.scene.layout.Region.USE_PREF_SIZE);
 
-        // Viele Probleme: Leiste scrollt, statt den Editor zu verdrängen
+        // many problems: the bar scrolls instead of pushing the editor away
         robot.interact(() -> robot.lookup("#checkPresentation").queryButton().fire());
         robot.interact(() -> robot.lookup("#presentationBanner").queryAs(Label.class)
                 .setText("Probleme:\n" + "• Binding 'x': Meldung\n".repeat(30)));
@@ -707,16 +707,16 @@ class PresentationsViewTest {
                 "chart_risk_return");
         assertThat(robot.lookup("#bindingFilterCount").queryAs(Label.class).getText())
                 .isEqualTo("2 von " + DEMO_BINDINGS);
-        // Umsortieren nur ohne Filter
+        // reordering only without a filter
         selectBinding("chart_risk");
         assertThat(robot.lookup("#moveBindingUp").queryButton().isDisabled()).isTrue();
         assertThat(robot.lookup("#bindingReorderHint").query().isVisible()).isTrue();
 
-        // mehrere Wörter: alle müssen vorkommen (Shape, Bibliotheks-Abfrage)
+        // several words: all must occur (shape, library query)
         set("bindingFilter", "STATUS funds/");
         assertThat(bindings().getItems()).extracting(b -> b.shape)
                 .containsExactly("light_status", "bar_ratio", "txt_ratio");
-        // Foliennummer aus der Spalte „Folie“
+        // slide number from the "Slide" column
         set("bindingFilter", "");
         String slide = (String) bindings().getColumns().getFirst().getCellData(
                 bindings().getItems().stream().filter(b -> b.shape.equals("chart_risk")).findFirst().orElseThrow());
@@ -725,7 +725,7 @@ class PresentationsViewTest {
         assertThat(bindings().getItems()).extracting(b -> b.shape).contains("chart_risk");
         UiTestSupport.screenshot("presentations-bindings-filter");
 
-        // Entfernen und Rückgängig mit gesetztem Filter
+        // remove and undo with a filter set
         set("bindingFilter", "risk/risk-classes");
         selectBinding("chart_risk");
         robot.interact(() -> robot.lookup("#removeBinding").queryButton().fire());
@@ -734,20 +734,20 @@ class PresentationsViewTest {
         assertThat(bindings().getItems()).extracting(b -> b.shape).containsExactly("chart_risk");
         assertThat(bindings().getSelectionModel().getSelectedItem().shape).isEqualTo("chart_risk");
 
-        // Esc leert den Filter
+        // Esc clears the filter
         robot.interact(() -> robot.lookup("#bindingFilter").query().requestFocus());
         robot.push(javafx.scene.input.KeyCode.ESCAPE);
         assertThat(bindings().getItems()).hasSize(DEMO_BINDINGS);
         assertThat(robot.lookup("#bindingFilterCount").queryAs(Label.class).getText()).isEmpty();
 
-        // Strg+F springt aus einem anderen Reiter ins Suchfeld
+        // Ctrl+F jumps from another tab into the search field
         tab(0);
         robot.interact(() -> robot.lookup("#pres-name").query().requestFocus());
         robot.push(javafx.scene.input.KeyCode.SHORTCUT, javafx.scene.input.KeyCode.F);
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(robot.lookup("#bindingFilter").query().isFocused()).isTrue();
 
-        // Neues Binding leert den Filter, damit es sichtbar ist
+        // a new binding clears the filter so that it is visible
         set("bindingFilter", "risk");
         fire("addBinding");
         assertThat(robot.lookup("#bindingFilter").queryAs(TextField.class).getText()).isEmpty();
@@ -799,7 +799,7 @@ class PresentationsViewTest {
         robot.interact(() -> parameter.setValue("fundId"));
         set("series-values", "F002\nF001");
         robot.clickOn("#savePresentation");
-        // nach dem Speichern ohne Serie sind Abfrage und Datenquelle geleert: nur feste Werte, das ist gültig
+        // after saving without a series, query and data source are cleared: fixed values only, that is valid
         var series = workspace.loadPresentation("monthly-report").config().series();
         assertThat(series.values()).containsExactly("F002", "F001");
         assertThat(series.query()).isNull();
@@ -849,7 +849,7 @@ class PresentationsViewTest {
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS, () -> previewLabel().equals(FIRST_SLIDE));
         WaitForAsyncUtils.waitForFxEvents();
 
-        // nicht gebunden: nur umbenennen, ohne Rückfrage
+        // not bound: just rename, without a question
         robot.interact(() -> box("txt_note").getOnMouseClicked().handle(null));
         var rename = robot.lookup("#previewRename").queryButton();
         assertThat(rename.isVisible()).isTrue();
@@ -863,7 +863,7 @@ class PresentationsViewTest {
         assertThat(robot.lookup("#previewShapeInfo").queryAs(Label.class).getText())
                 .isEqualTo("txt_hinweis_neu · Text · nicht gebunden");
 
-        // gebunden: Rückfrage nennt die Präsentation, Binding folgt dem neuen Namen (gespeichert)
+        // bound: the question names the presentation, the binding follows the new name (saved)
         robot.interact(() -> box("txt_fund_name").getOnMouseClicked().handle(null));
         dialogs.textAnswers.add("txt_fonds");
         robot.interact(() -> robot.lookup("#previewRename").queryButton().fire());
@@ -877,7 +877,7 @@ class PresentationsViewTest {
         assertThat(previewLabel()).isEqualTo(FIRST_SLIDE);
         UiTestSupport.screenshot("presentations-preview-rename");
 
-        // Name, den es auf der Folie schon gibt: Meldung, nichts geändert
+        // name that already exists on the slide: message, nothing changed
         robot.interact(() -> box("txt_fonds").getOnMouseClicked().handle(null));
         dialogs.textAnswers.add("txt_hinweis_neu");
         robot.interact(() -> robot.lookup("#previewRename").queryButton().fire());
@@ -903,7 +903,7 @@ class PresentationsViewTest {
         assertThat(dialogs.questions).last().asString().startsWith("Möchten Sie die Änderungen an „");
         assertThat(robot.lookup("#pres-name").queryAs(TextField.class).getText()).isEqualTo("Changed");
 
-        // „Speichern“: speichert und wechselt
+        // "Save": saves and switches
         Object first = list.getSelectionModel().getSelectedItem();
         dialogs.saveAnswer = Dialogs.SaveChoice.SAVE;
         robot.interact(() -> list.getSelectionModel().select(1));

@@ -78,7 +78,7 @@ class ImageBinderTest {
 
         XSLFPictureShape picture = reread();
         assertThat(picture.getPictureData().getData()).isEqualTo(wide);
-        // Rahmen 200×100, Bild 4:1 → 200×50, vertikal zentriert
+        // frame 200×100, image 4:1 → 200×50, vertically centered
         var anchor = picture.getAnchor();
         assertThat(anchor.getWidth()).isEqualTo(200.0);
         assertThat(anchor.getHeight()).isEqualTo(50.0);

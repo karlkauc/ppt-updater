@@ -12,17 +12,17 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.javafx.FontIcon;
 
-/** Gemeinsame Bausteine für ein einheitliches Erscheinungsbild: Seitenkopf, Karte, leerer Zustand. */
+/** Shared building blocks for a consistent look: page header, card, empty state. */
 final class Ui {
 
     private Ui() {
     }
 
-    /** Seitenkopf: Titel und Untertitel links, Aktionen rechts. */
+    /** Page header: title and subtitle on the left, actions on the right. */
     static HBox pageHeader(Label title, Node subtitle, Node... actions) {
         title.getStyleClass().add(Styles.TITLE_2);
         VBox text = subtitle == null ? new VBox(title) : new VBox(4, title, subtitle);
-        // Text nimmt den Rest und darf umbrechen; Aktionen behalten immer ihre volle Breite
+        // the text takes the rest and may wrap; actions always keep their full width
         HBox.setHgrow(text, Priority.ALWAYS);
         text.setMinWidth(0);
         text.setMaxWidth(Double.MAX_VALUE);
@@ -39,8 +39,8 @@ final class Ui {
     }
 
     /**
-     * Lässt einen Text umbrechen und gibt ihm immer die volle Höhe; sonst kürzt JavaFX umbrechende Labels in
-     * VBox, Tabellenzellen und Meldungsleisten nach der ersten Zeile mit „…“.
+     * Lets a text wrap and always gives it the full height; otherwise JavaFX cuts wrapping labels in
+     * VBox, table cells and message bars after the first line with "…".
      */
     static <T extends Label> T wrap(T label) {
         label.setWrapText(true);
@@ -55,7 +55,7 @@ final class Ui {
         return label;
     }
 
-    /** Abschnitt als Karte mit Überschrift und optionalem Hinweis. */
+    /** Section as a card with a heading and an optional hint. */
     static VBox card(String title, String hint, Node... content) {
         VBox card = new VBox(12);
         card.getStyleClass().add("card");
@@ -75,7 +75,7 @@ final class Ui {
         return card;
     }
 
-    /** Leerer Zustand: großes Symbol, Titel, Erklärung und optional ein Knopf, der weiterhilft. */
+    /** Empty state: large icon, title, explanation and optionally a button that helps further. */
     static VBox emptyState(Ikon icon, String title, String text, Button action) {
         FontIcon graphic = Icons.of(icon);
         graphic.getStyleClass().add("empty-icon");
@@ -97,7 +97,7 @@ final class Ui {
         return box;
     }
 
-    /** Kleiner leerer Zustand, z. B. als Platzhalter einer Liste oder Tabelle. */
+    /** Small empty state, e.g. as the placeholder of a list or table. */
     static VBox emptyHint(Ikon icon, String text) {
         FontIcon graphic = Icons.of(icon);
         graphic.getStyleClass().add("empty-icon-small");
@@ -109,7 +109,7 @@ final class Ui {
         return box;
     }
 
-    /** Eintrag eines Kontextmenüs (Rechtsklick) mit Symbol. */
+    /** Entry of a context menu (right-click) with an icon. */
     static javafx.scene.control.MenuItem menuItem(String id, String text, Ikon icon, Runnable action) {
         javafx.scene.control.MenuItem item = new javafx.scene.control.MenuItem(text, Icons.of(icon, 15));
         item.setId(id);
@@ -118,8 +118,8 @@ final class Ui {
     }
 
     /**
-     * Kontextmenü für eine Liste oder Tabelle. Rechtsklick wählt vorher die Zeile darunter aus (wie im
-     * Windows-Explorer); {@code beforeShow} kann Einträge vor dem Anzeigen aktivieren oder deaktivieren.
+     * Context menu for a list or table. Right-click first selects the row below it (as in the
+     * Windows Explorer); {@code beforeShow} can enable or disable entries before showing.
      */
     static javafx.scene.control.ContextMenu contextMenu(javafx.scene.control.Control control, Runnable beforeShow,
                                                          javafx.scene.control.MenuItem... items) {

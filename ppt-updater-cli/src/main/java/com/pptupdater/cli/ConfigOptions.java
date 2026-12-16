@@ -7,7 +7,7 @@ import com.pptupdater.core.config.LoadedPresentation;
 import java.nio.file.Path;
 import picocli.CommandLine.Option;
 
-/** Gemeinsame Optionen: Präsentation und Datenquellen. */
+/** Shared options: presentation and data sources. */
 final class ConfigOptions {
 
     @Option(names = {"-c", "--config"}, required = true, paramLabel = "<datei>",

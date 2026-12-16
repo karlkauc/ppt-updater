@@ -9,15 +9,15 @@ import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Model.UsageMessageSpec;
 
 /**
- * Übersetzt die Hilfe ({@code --help}) beim Anzeigen: Die Texte stehen deutsch in den Annotationen; jede Zeile wird
- * mit {@link I18n#tr} nachgeschlagen (Übersetzungen in {@code cli-en.txt}). Auf Deutsch bleibt alles unverändert.
+ * Translates the help ({@code --help}) when it is shown: the texts are German in the annotations; every line is
+ * looked up with {@link I18n#tr} (translations in {@code cli-en.txt}). In German everything stays unchanged.
  */
 public final class HelpTranslation {
 
     private HelpTranslation() {
     }
 
-    /** Hilfe-Fabrik, die vor dem Anzeigen übersetzt (die Sprache steht erst nach dem Einlesen von --lang fest). */
+    /** Help factory that translates before showing (the language is only known after --lang has been read). */
     static CommandLine.IHelpFactory factory() {
         return (spec, colorScheme) -> {
             if (I18n.english()) {
@@ -26,7 +26,7 @@ public final class HelpTranslation {
             return new CommandLine.Help(spec, colorScheme) {
                 @Override
                 public String synopsis(int synopsisHeadingLength) {
-                    // Gruppen wie (-t=<pptx> | -c=<datei>) laufen nicht über parameterLabelRenderer
+                    // groups such as (-t=<pptx> | -c=<datei>) do not go through parameterLabelRenderer
                     String synopsis = super.synopsis(synopsisHeadingLength);
                     return I18n.english() ? labels(synopsis) : synopsis;
                 }
@@ -72,7 +72,7 @@ public final class HelpTranslation {
         };
     }
 
-    /** Platzhalter wie {@code <datei>} in einer dargestellten Beschriftung übersetzen. */
+    /** Translates placeholders such as {@code <datei>} in a rendered label. */
     static String labels(String text) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("<[^<>]+>").matcher(text);
         StringBuilder sb = new StringBuilder();
@@ -83,7 +83,7 @@ public final class HelpTranslation {
         return sb.toString();
     }
 
-    /** Beschreibung, Kopf, Fuß, Überschriften und Exit-Codes eines Befehls und seiner Unterbefehle. */
+    /** Description, header, footer, headings and exit codes of a command and its subcommands. */
     static void translate(CommandSpec spec) {
         UsageMessageSpec u = spec.usageMessage();
         u.description(lines(u.description()));
@@ -102,14 +102,14 @@ public final class HelpTranslation {
         return Arrays.stream(lines).map(HelpTranslation::line).toArray(String[]::new);
     }
 
-    /** Leere Zeilen und Beispiele (ohne Übersetzung) bleiben, wie sie sind. */
+    /** Empty lines and examples (without translation) stay as they are. */
     private static String line(String text) {
         return text == null || text.isBlank() ? text : I18n.table().getOrDefault(text, text);
     }
 
     /**
-     * Alle zu übersetzenden Hilfetexte der Befehle (für {@code I18nTest}); Beispielaufrufe ({@code   ppt-updater …})
-     * und leere Zeilen zählen nicht.
+     * All help texts of the commands to be translated (for {@code I18nTest}); example calls ({@code   ppt-updater …})
+     * and empty lines do not count.
      */
     public static java.util.Set<String> texts() {
         java.util.Set<String> result = new java.util.LinkedHashSet<>();
@@ -126,7 +126,7 @@ public final class HelpTranslation {
         result.addAll(Arrays.asList(u.footer()));
         result.add(u.exitCodeListHeading());
         result.addAll(u.exitCodeList().values());
-        // Standardoptionen von picocli (-h, -V) sind bereits englisch
+        // picocli's standard options (-h, -V) are already English
         spec.options().stream().filter(o -> !o.usageHelp() && !o.versionHelp()).forEach(o -> {
             result.addAll(Arrays.asList(o.description()));
             if (o.typeInfo().isBoolean()) {

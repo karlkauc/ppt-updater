@@ -1,49 +1,49 @@
 package com.pptupdater.ui;
 
-/** Aktionen einer Seite, die über Tastenkürzel (wie in Office) ausgelöst werden können. */
+/** Actions of a page that can be triggered by keyboard shortcuts (as in Office). */
 interface PageActions {
 
-    /** Strg+S: speichern; {@code false}, wenn es nichts zu speichern gibt. */
+    /** Ctrl+S: save; {@code false} if there is nothing to save. */
     default boolean save() {
         return false;
     }
 
-    /** Strg+Enter: Präsentation bzw. Serie erzeugen; {@code false}, wenn nicht möglich. */
+    /** Ctrl+Enter: create the presentation or series; {@code false} if not possible. */
     default boolean run() {
         return false;
     }
 
-    /** Strg+N: neues Element (Präsentation, Datenquelle) anlegen. */
+    /** Ctrl+N: create a new element (presentation, data source). */
     default boolean createNew() {
         return false;
     }
 
-    /** Strg+D: gewähltes Element duplizieren. */
+    /** Ctrl+D: duplicate the selected element. */
     default boolean duplicateSelected() {
         return false;
     }
 
-    /** Entf in der Liste: gewähltes Element löschen. */
+    /** Del in the list: delete the selected element. */
     default boolean deleteSelected() {
         return false;
     }
 
-    /** Strg+Z (außerhalb von Textfeldern): letzte Änderung rückgängig machen. */
+    /** Ctrl+Z (outside text fields): undo the last change. */
     default boolean undo() {
         return false;
     }
 
-    /** Strg+Y: rückgängig gemachte Änderung wiederholen. */
+    /** Ctrl+Y: redo the undone change. */
     default boolean redo() {
         return false;
     }
 
-    /** Strg+F: Suchfeld der Seite fokussieren; {@code false}, wenn es keines gibt. */
+    /** Ctrl+F: focus the search field of the page; {@code false} if there is none. */
     default boolean find() {
         return false;
     }
 
-    /** F2: gewähltes Element umbenennen (Fokus ins Namensfeld). */
+    /** F2: rename the selected element (focus in the name field). */
     default boolean rename() {
         return false;
     }

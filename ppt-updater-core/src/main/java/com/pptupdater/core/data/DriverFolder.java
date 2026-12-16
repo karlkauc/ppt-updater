@@ -22,12 +22,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Lädt zusätzliche JDBC-Treiber (JAR-Dateien) aus einem Ordner, z. B. für DB2 oder Sybase.
- * Der Ordner heißt {@value #NAME} und liegt neben der {@code datasources.json}.
+ * Loads additional JDBC drivers (JAR files) from a folder, e.g. for DB2 or Sybase.
+ * The folder is named {@value #NAME} and is next to {@code datasources.json}.
  *
- * <p>Jeder Ordner wird höchstens einmal je Programmlauf geladen. Die Treiber werden über eine
- * Hülle beim {@link DriverManager} angemeldet, weil dieser Treiber aus fremden Klassenladern sonst
- * nicht verwendet.
+ * <p>Every folder is loaded at most once per program run. The drivers are registered with the
+ * {@link DriverManager} through a wrapper, because it does not use drivers from foreign class loaders
+ * otherwise.
  */
 public final class DriverFolder {
 
@@ -43,16 +43,16 @@ public final class DriverFolder {
     private DriverFolder() {
     }
 
-    /** Ordner für eine Datenquellen-Datei. */
+    /** Folder for a data sources file. */
     public static Path besides(Path dataSourcesFile) {
         return com.pptupdater.core.io.LegacyNames.resolve(dataSourcesFile.toAbsolutePath().getParent(), NAME,
                 LEGACY_NAME);
     }
 
     /**
-     * Lädt alle Treiber aus den JAR-Dateien des Ordners; ein fehlender Ordner ist kein Fehler.
+     * Loads all drivers from the JAR files of the folder; a missing folder is not an error.
      *
-     * @return Klassennamen der neu angemeldeten Treiber
+     * @return class names of the newly registered drivers
      */
     public static List<String> load(Path folder) {
         Path dir = folder.toAbsolutePath().normalize();
@@ -78,7 +78,7 @@ public final class DriverFolder {
         List<String> names = new ArrayList<>();
         for (Driver driver : ServiceLoader.load(Driver.class, loader)) {
             if (driver.getClass().getClassLoader() != loader) {
-                continue; // bereits mitgelieferter Treiber
+                continue; // driver already bundled
             }
             try {
                 DriverManager.registerDriver(new Shim(driver));
@@ -91,7 +91,7 @@ public final class DriverFolder {
         return names;
     }
 
-    /** Leitet alle Aufrufe an den eigentlichen Treiber weiter. */
+    /** Forwards all calls to the actual driver. */
     private record Shim(Driver driver) implements Driver {
 
         @Override

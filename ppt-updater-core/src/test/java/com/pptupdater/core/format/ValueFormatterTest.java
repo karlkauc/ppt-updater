@@ -30,7 +30,7 @@ class ValueFormatterTest {
         assertThat(f.format(1234L)).isEqualTo("1.234");
         assertThat(f.format(42)).isEqualTo("42");
         assertThat(f.format(new BigInteger("1000000"))).isEqualTo("1.000.000");
-        // Oracle NUMBER ohne Nachkommastellen kommt als BigDecimal mit Scale 0
+        // Oracle NUMBER without decimal places comes as BigDecimal with scale 0
         assertThat(f.format(new BigDecimal("1500"))).isEqualTo("1.500");
         assertThat(f.format(new BigDecimal("102.0000"))).isEqualTo("102,00");
     }

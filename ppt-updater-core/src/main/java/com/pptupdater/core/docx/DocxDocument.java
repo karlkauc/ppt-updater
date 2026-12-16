@@ -16,8 +16,8 @@ import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.xmlbeans.XmlObject;
 
 /**
- * Word-Vorlage ({@code .docx}/{@code .dotx}). Ziele sind Inhaltssteuerelemente (Tag), Textmarken, Tabellen und Bilder
- * bzw. Charts (Alternativtext) und das ganze Dokument ({@value DocxIndex#DOCUMENT}); siehe {@link DocxIndex}.
+ * Word template ({@code .docx}/{@code .dotx}). Targets are content controls (tag), bookmarks, tables and images
+ * or charts (alternative text) and the whole document ({@value DocxIndex#DOCUMENT}); see {@link DocxIndex}.
  */
 public final class DocxDocument implements TemplateDocument<DocxTarget> {
 
@@ -39,7 +39,7 @@ public final class DocxDocument implements TemplateDocument<DocxTarget> {
         this.index = DocxIndex.of(document);
     }
 
-    /** Öffnet eine Vorlage ({@code .docx} oder {@code .dotx}; Letztere wird als Dokument gespeichert). */
+    /** Opens a template ({@code .docx} or {@code .dotx}; the latter is saved as a document). */
     public static DocxDocument open(byte[] template) throws IOException {
         XWPFDocument document = new XWPFDocument(new ByteArrayInputStream(template));
         document.getPackage().replaceContentType(DOTX_CONTENT_TYPE, DOCX_CONTENT_TYPE);
@@ -61,15 +61,15 @@ public final class DocxDocument implements TemplateDocument<DocxTarget> {
         return binders.get(type);
     }
 
-    /** Word kennt keine festen Seiten; das Protokoll nennt keinen Ort. */
+    /** Word has no fixed pages; the report names no location. */
     @Override
     public List<Integer> locations(List<DocxTarget> targets) {
         return List.of();
     }
 
     /**
-     * Sichert Tabellen, Steuerelemente, Zeichnungen und Charts. Texte im ganzen Dokument und in Textmarken sichert
-     * das Dokument nicht: der Text-Binder prüft alles, bevor er etwas ändert.
+     * Backs up tables, content controls, drawings and charts. Texts in the whole document and in bookmarks are not
+     * backed up by the document: the text binder checks everything before it changes anything.
      */
     @Override
     public List<Runnable> snapshot(List<DocxTarget> targets) {

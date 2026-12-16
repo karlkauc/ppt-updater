@@ -30,8 +30,8 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 /**
- * Exportiert ein Protokoll als Excel-Datei (F18): Kopfdaten des Laufs und eine Zeile je Binding mit Status,
- * Datenquelle, Abfrage und Meldungen. Die Datei lässt sich weitergeben und archivieren.
+ * Exports a report as an Excel file (F18): header data of the run and one row per binding with status,
+ * data source, query and messages. The file can be passed on and archived.
  */
 public final class ExcelReportExporter {
 
@@ -43,7 +43,7 @@ public final class ExcelReportExporter {
         this(ZoneId.systemDefault());
     }
 
-    /** @param zone Zeitzone für den Startzeitpunkt */
+    /** @param zone time zone for the start time */
     public ExcelReportExporter(ZoneId zone) {
         this.zone = zone;
     }
@@ -140,7 +140,7 @@ public final class ExcelReportExporter {
             cell(row, 8, k.query() == null ? "" : k.query(), s.code);
         }
 
-        // erste Spalte breit genug für die Bezeichnungen der Kopfdaten
+        // first column wide enough for the labels of the header data
         int[] widths = {30, 24, 10, 10, 16, 9, 11, 60, 70, 50, 30};
         for (int c = 0; c < widths.length; c++) {
             sheet.setColumnWidth(c, widths[c] * 256);

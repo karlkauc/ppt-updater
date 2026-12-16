@@ -9,36 +9,36 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Bedingte Formatierung einer Tabellenzelle, geschrieben als eine Zeile:
- * {@code <spalte> <vergleich> <wert>: <format>, <format>}.
+ * Conditional formatting of a table cell, written as one line:
+ * {@code <column> <comparison> <value>: <format>, <format>}.
  *
  * <ul>
- *   <li>Vergleiche: {@code <}, {@code <=}, {@code >}, {@code >=}, {@code =}, {@code !=} (auch {@code <>}).
- *       Zahlen werden als Zahl verglichen, alles andere als Text (ohne Beachtung der Groß-/Kleinschreibung);
- *       Text darf in einfachen Anführungszeichen stehen.</li>
- *   <li>Formate: {@code color=RRGGBB} (Schriftfarbe), {@code fill=RRGGBB} (Hintergrund), {@code bold},
- *       {@code italic}; in Tabellen {@code row} (ganze Zeile); bei Formen {@code line=RRGGBB} (Rahmen) und
- *       {@code hidden} (ausblenden).</li>
+ *   <li>Comparisons: {@code <}, {@code <=}, {@code >}, {@code >=}, {@code =}, {@code !=} (also {@code <>}).
+ *       Numbers are compared as numbers, everything else as text (ignoring case);
+ *       text may be in single quotes.</li>
+ *   <li>Formats: {@code color=RRGGBB} (font color), {@code fill=RRGGBB} (background), {@code bold},
+ *       {@code italic}; in tables {@code row} (whole row); for shapes {@code line=RRGGBB} (outline) and
+ *       {@code hidden} (hide).</li>
  * </ul>
  *
- * <p>Beispiele: {@code value_month < 0: color=C00000}, {@code risk_class = 'Hoch': fill=FFC7CE, bold}.
- * Leere Werte erfüllen keinen Vergleich.
+ * <p>Examples: {@code value_month < 0: color=C00000}, {@code risk_class = 'High': fill=FFC7CE, bold}.
+ * Empty values meet no comparison.
  *
- * @param column  Spalte des Abfrageergebnisses, deren Wert geprüft und deren Zelle formatiert wird
- * @param op      Vergleich
- * @param value   Vergleichswert als Text
- * @param color   Schriftfarbe als RRGGBB oder {@code null}
- * @param fill    Hintergrundfarbe als RRGGBB oder {@code null}
- * @param bold    fett
- * @param italic  kursiv
- * @param row     in Tabellen: die ganze Zeile formatieren statt nur die Zelle der Spalte
- * @param line    bei Formen: Rahmenfarbe als RRGGBB oder {@code null}
- * @param hidden  bei Formen: ausblenden
+ * @param column  column of the query result whose value is checked and whose cell is formatted
+ * @param op      comparison
+ * @param value   comparison value as text
+ * @param color   font color as RRGGBB or {@code null}
+ * @param fill    background color as RRGGBB or {@code null}
+ * @param bold    bold
+ * @param italic  italic
+ * @param row     in tables: format the whole row instead of only the cell of the column
+ * @param line    for shapes: outline color as RRGGBB or {@code null}
+ * @param hidden  for shapes: hide
  */
 public record StyleRule(String column, String op, String value, String color, String fill, boolean bold,
                         boolean italic, boolean row, String line, boolean hidden) {
 
-    /** Nur Schrift, Hintergrund und fett. */
+    /** Font, background and bold only. */
     public StyleRule(String column, String op, String value, String color, String fill, boolean bold) {
         this(column, op, value, color, fill, bold, false, false, null, false);
     }
@@ -49,9 +49,9 @@ public record StyleRule(String column, String op, String value, String color, St
     private static final Pattern COLOR = Pattern.compile("#?[0-9A-Fa-f]{6}");
 
     /**
-     * Liest eine Regel.
+     * Reads a rule.
      *
-     * @throws IllegalArgumentException mit verständlicher Meldung, wenn die Regel nicht passt
+     * @throws IllegalArgumentException with an understandable message if the rule does not match
      */
     public static StyleRule parse(String text) {
         Matcher m = RULE.matcher(text == null ? "" : text);
@@ -91,7 +91,7 @@ public record StyleRule(String column, String op, String value, String color, St
         return new StyleRule(m.group(1), op, value, color, fill, bold, italic, row, line, hidden);
     }
 
-    /** RRGGBB (in Großbuchstaben) oder ein Farbname aus {@code colors.json}, der beim Lauf aufgelöst wird. */
+    /** RRGGBB (in upper case) or a color name from {@code colors.json} that is resolved during the run. */
     private static String color(String arg, String text) {
         if (arg != null && ColorConfig.isName(arg)) {
             return arg.strip();
@@ -103,19 +103,19 @@ public record StyleRule(String column, String op, String value, String color, St
         return arg.replace("#", "").toUpperCase(Locale.ROOT);
     }
 
-    /** Kopie mit aufgelösten Farbnamen (RRGGBB). */
+    /** Copy with resolved color names (RRGGBB). */
     public StyleRule resolve(ColorConfig colors) {
         return new StyleRule(column, op, value, color == null ? null : colors.require(color),
                 fill == null ? null : colors.require(fill), bold, italic, row,
                 line == null ? null : colors.require(line), hidden);
     }
 
-    /** Farbe als Bytes für das XML. */
+    /** Color as bytes for the XML. */
     public static byte[] rgb(String hex) {
         return HexFormat.of().parseHex(hex);
     }
 
-    /** Prüft einen Wert aus dem Abfrageergebnis. */
+    /** Checks a value from the query result. */
     public boolean matches(Object actual) {
         if (actual == null) {
             return false;

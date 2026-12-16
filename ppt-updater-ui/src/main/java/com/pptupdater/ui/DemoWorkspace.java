@@ -21,10 +21,10 @@ import java.nio.file.StandardCopyOption;
 import java.util.List;
 
 /**
- * Legt ein Demo-Arbeitsverzeichnis an: Beispielvorlage mit Anhang ({@value #DISCLAIMER}), Präsentation
- * „Monatsreport Fonds“ mit Fondslogos und vier Datenquellen: {@code funddata} auf einer H2-Datenbank im Speicher, die
- * beim Verbinden mit Beispieldaten gefüllt wird, {@code risiko} als Excel-Export eines Risikosystems
- * ({@value #WORKBOOK}), {@code renditen} als CSV-Datei ({@value #CSV}) und {@code ziele} mit festen Werten.
+ * Creates a demo workspace: example template with appendix ({@value #DISCLAIMER}), presentation
+ * "Fund Monthly Report" with fund logos and four data sources: {@code funddata} on an in-memory H2 database that
+ * is filled with example data on connect, {@code risk} as Excel export of a risk system
+ * ({@value #WORKBOOK}), {@code returns} as CSV file ({@value #CSV}) and {@code targets} with fixed values.
  */
 public final class DemoWorkspace {
 
@@ -33,9 +33,9 @@ public final class DemoWorkspace {
     static final String WORKBOOK = "sample-risk.xlsx";
     static final String CSV = "sample-annual-returns.csv";
     static final String DISCLAIMER = "Disclaimer.pptx";
-    /** Logos je Fonds; die Datenbank liefert Pfade relativ zur Präsentation ({@code logos/F001.svg}). */
+    /** Logos per fund; the database returns paths relative to the presentation ({@code logos/F001.svg}). */
     static final List<String> LOGOS = List.of("F001.svg", "F002.svg");
-    /** Abfragen der Beispiel-Bibliothek ({@code examples/bibliothek}); DemoWorkspaceTest prüft die Liste. */
+    /** Queries of the example library ({@code examples/library}); DemoWorkspaceTest checks the list. */
     static final List<String> LIBRARY = List.of(
             "bonds/breakdown.sql", "bonds/key-figures.sql", "funds/flows.sql", "funds/key-figures.sql",
             "funds/list.sql", "funds/master-data.sql", "funds/peer-group.sql", "funds/positions.sql",
@@ -45,11 +45,11 @@ public final class DemoWorkspace {
             "performance/comparison.sql", "performance/contributions.sql", "performance/monthly-returns.sql",
             "performance/one-year.sql", "performance/periods.sql", "performance/price-range.sql",
             "performance/since-inception.sql", "risk/risk-classes.sql", "risk/stress-tests.sql");
-    /** Kennung der Demo-Präsentation im Arbeitsverzeichnis. */
+    /** ID of the demo presentation in the workspace. */
     static final String PRESENTATION_ID = "monthly-report";
-    /** Kennung der Excel-Demo (Risikobericht als Arbeitsmappe). */
+    /** ID of the Excel demo (risk report as workbook). */
     static final String EXCEL_PRESENTATION_ID = "risk-report-excel";
-    /** Kennung der Word-Demo (Factsheet als Dokument). */
+    /** ID of the Word demo (factsheet as document). */
     static final String WORD_PRESENTATION_ID = "factsheet-word";
 
     private DemoWorkspace() {
@@ -66,13 +66,13 @@ public final class DemoWorkspace {
         for (String logo : LOGOS) {
             copy("logos/" + logo, logos.resolve(logo));
         }
-        // Abfrage-Bibliothek neben der datasources.json
+        // query library next to datasources.json
         for (String query : LIBRARY) {
             Path target = ws.root().resolve(Workspace.LIBRARY_DIR).resolve(query);
             Files.createDirectories(target.getParent());
             copy(Workspace.LIBRARY_DIR + "/" + query, target);
         }
-        // CI-Farben neben der datasources.json (Palette, Farben je Reihe und Kategorie)
+        // CI colors next to datasources.json (palette, colors per series and category)
         copy(ColorConfig.FILE_NAME, ws.root().resolve(ColorConfig.FILE_NAME));
 
         Path example = Files.createTempFile("monthly-report", ".json");
@@ -93,7 +93,7 @@ public final class DemoWorkspace {
 
         String scriptPath = script.toAbsolutePath().toString().replace('\\', '/');
         ws.saveDataSources(new DataSourcesConfig(List.of(demoSource("funddata", scriptPath),
-                // relativ zum Arbeitsverzeichnis, damit es sich kopieren lässt
+                // relative to the workspace so that it can be copied
                 DataSourceConfig.file("risk", "Demo: Excel export of the risk system", SourceType.EXCEL,
                         FileSource.of(WORKBOOK)),
                 DataSourceConfig.file("returns", "Demo: CSV export of the annual returns", SourceType.CSV,
@@ -102,7 +102,7 @@ public final class DemoWorkspace {
         return ws;
     }
 
-    /** Kopiert eine Beispielvorlage mit ihrer Konfiguration ins Arbeitsverzeichnis (Excel- und Word-Demo). */
+    /** Copies an example template with its configuration into the workspace (Excel and Word demo). */
     private static void demo(Workspace ws, String templateName, String configName, String id) throws IOException {
         Path template = copy(templateName, ws.templatesDir().resolve(templateName));
         Path config = Files.createTempFile("demo", ".json");
@@ -120,8 +120,8 @@ public final class DemoWorkspace {
     }
 
     /**
-     * Vorschlagswerte des Laufformulars: Stichtag der Beispieldaten und erster Fonds. Ohne sie wäre der Stichtag der
-     * letzte Tag des Vormonats (für den es keine Beispieldaten gibt) und der Fonds leer.
+     * Default values of the run form: reporting date of the example data and first fund. Without them the reporting
+     * date would be the last day of the previous month (for which there is no example data) and the fund empty.
      */
     static java.util.Map<String, String> demoDefaults(java.util.Map<String, String> configured) {
         java.util.Map<String, String> defaults = new java.util.LinkedHashMap<>();
@@ -131,7 +131,7 @@ public final class DemoWorkspace {
         return defaults;
     }
 
-    /** Gleiche Werte wie die Quelle {@code targets} in {@code examples/datasources-demo.json}. */
+    /** Same values as the source {@code targets} in {@code examples/datasources-demo.json}. */
     private static java.util.Map<String, InlineTable> demoTargets() {
         return java.util.Map.of("targets", new InlineTable(List.of("fund", "share_class", "target", "sri"), List.of(
                 List.<Object>of("F001", "A", 0.06, 4), List.<Object>of("F001", "I", 0.065, 4),

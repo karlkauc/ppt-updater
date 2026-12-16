@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# PostgreSQL-Integrationstest (PostgresIT) gegen einen frischen Docker-Container.
-# Sicherheit: Port nur auf 127.0.0.1, Zufallspasswort nur als Umgebungsvariable, Container wird danach entfernt.
+# PostgreSQL integration test (PostgresIT) against a fresh Docker container.
+# Security: port only on 127.0.0.1, random password only as environment variable, container removed afterwards.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

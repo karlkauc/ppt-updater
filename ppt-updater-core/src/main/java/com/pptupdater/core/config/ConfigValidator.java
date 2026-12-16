@@ -12,8 +12,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Prüft die Konfiguration auf inhaltliche Fehler. Sammelt alle Probleme, statt beim
- * ersten abzubrechen, damit der Power-User alles auf einmal korrigieren kann.
+ * Checks the configuration for errors in content. Collects all problems instead of stopping at the
+ * first one, so that the power user can correct everything at once.
  */
 public final class ConfigValidator {
 
@@ -21,7 +21,7 @@ public final class ConfigValidator {
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{([^{}]+)}");
     private static final Pattern ENV_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
-    /** Prüft die Datenquellen-Datei. Leere Liste = gültig. */
+    /** Checks the data sources file. Empty list = valid. */
     public List<String> validate(DataSourcesConfig dataSources) {
         List<String> problems = new ArrayList<>();
         Set<String> ids = new HashSet<>();
@@ -118,7 +118,7 @@ public final class ConfigValidator {
         }
     }
 
-    /** Namen von Adressparametern, die auf Zugangsdaten hindeuten. */
+    /** Names of address parameters that indicate credentials. */
     private static final Pattern SECRET_QUERY = Pattern.compile(
             "[?&](password|passwd|pwd|secret|token|access_token|apikey|api_key|api-key|key)=", Pattern.CASE_INSENSITIVE);
 
@@ -249,9 +249,9 @@ public final class ConfigValidator {
     }
 
     /**
-     * Hinweise, die einen Lauf nicht verhindern: Tabellen- und Chart-Bindings, die Spalten nennen, die ihre
-     * Bibliotheks-Abfrage in {@code @column} nicht beschreibt (nur, wenn sie Spalten beschreibt). Meist ein
-     * Tippfehler oder eine veraltete Beschreibung; Groß-/Kleinschreibung zählt nicht.
+     * Hints that do not prevent a run: table and chart bindings that name columns their library query does
+     * not describe in {@code @column} (only if it describes columns). Usually a typo or an outdated
+     * description; case does not matter.
      */
     public List<String> hints(PresentationConfig p, DataSourcesConfig dataSources) {
         List<String> hints = new ArrayList<>();
@@ -283,7 +283,7 @@ public final class ConfigValidator {
         return hints;
     }
 
-    /** Spalten, die ein Tabellen- oder Chart-Binding aus dem Ergebnis liest. */
+    /** Columns a table or chart binding reads from the result. */
     private static List<String> usedColumns(BindingConfig b) {
         List<String> used = new ArrayList<>();
         if (b.type() == BindingType.TABLE) {
@@ -305,10 +305,10 @@ public final class ConfigValidator {
         return used;
     }
 
-    /** Prüft eine Präsentation gegen die verfügbaren Datenquellen. Leere Liste = gültig. */
+    /** Checks a presentation against the available data sources. Empty list = valid. */
     public List<String> validate(PresentationConfig p, DataSourcesConfig central) {
         List<String> problems = new ArrayList<>();
-        // Farben der Präsentation ergänzen die zentralen; Bindings sehen beide
+        // the colors of the presentation add to the central ones; bindings see both
         ColorConfig colors = p.effectiveColors(central);
         DataSourcesConfig dataSources = central.withColors(colors);
         if (p.colors() != null) {
@@ -342,7 +342,7 @@ public final class ConfigValidator {
             if (isBlank(b.shape())) {
                 problems.add(where + ": " + tr("'shape' fehlt"));
             } else if (!shapes.add((b.type() == BindingType.SLIDE ? "folie:" : "inhalt:") + b.shape())) {
-                // ein Folien-Binding darf zusätzlich zum Inhalts-Binding auf demselben Shape liegen
+                // a slide binding may lie on the same shape in addition to the content binding
                 problems.add(where + ": " + tr("Shape ist mehrfach gebunden"));
             }
             if (b.type() == null) {
@@ -350,7 +350,7 @@ public final class ConfigValidator {
                 continue;
             }
             validateFormat(b, where, p.format(), problems);
-            // Mit vervielfältigten Folien sind die Spalten der Zeilen weitere Parameter; prüft dann der Lauf
+            // with repeated slides the columns of the rows are further parameters; the run checks them then
             validateBinding(b, where, repeats(p) && b.effectiveMode() != SlideMode.REPEAT ? null : p.parameters(),
                     dataSources, problems);
         }
@@ -361,7 +361,7 @@ public final class ConfigValidator {
         return problems;
     }
 
-    /** Folien-Funktionen gibt es nur in PowerPoint. */
+    /** Slide functions exist in PowerPoint only. */
     private static void validateFormat(BindingConfig b, String where, com.pptupdater.core.document.DocumentFormat format,
                                        List<String> problems) {
         if (format == com.pptupdater.core.document.DocumentFormat.PPTX) {
@@ -389,7 +389,7 @@ public final class ConfigValidator {
         }
     }
 
-    /** Lädt nichts nach, wirft aber eine {@link ConfigException}, wenn es Probleme gibt. */
+    /** Loads nothing, but throws a {@link ConfigException} if there are problems. */
     public void requireValid(LoadedPresentation p, DataSourcesConfig dataSources) throws ConfigException {
         List<String> problems = new ArrayList<>(validate(dataSources));
         problems.addAll(validate(p.config(), dataSources));
@@ -410,7 +410,7 @@ public final class ConfigValidator {
         });
     }
 
-    /** Vorschlagswerte: nur definierte Parameter, Wert muss zum Typ passen. */
+    /** Default values: defined parameters only, the value must match the type. */
     private static void validateDefaults(PresentationConfig p, List<String> problems) {
         p.defaults().forEach((name, value) -> {
             ParameterType type = p.parameters().get(name);
@@ -437,7 +437,7 @@ public final class ConfigValidator {
         }
         Matcher m = PLACEHOLDER.matcher(p.output());
         while (m.find()) {
-            // {name} oder {name:format}
+            // {name} or {name:format}
             String name = m.group(1).split(":", 2)[0].strip();
             if (!p.parameters().containsKey(name)) {
                 problems.add(tr("'output': Platzhalter {%s} ist kein definierter Parameter", m.group(1)));
@@ -734,13 +734,13 @@ public final class ConfigValidator {
     }
 
     /**
-     * Prüft die Bibliotheks-Abfrage eines Bindings, einer Prüfung oder des Serienlaufs: vorhanden, fehlerfrei,
-     * Datenquelle bekannt, alle Parameter zugeordnet.
+     * Checks the library query of a binding, a check or the series run: present, free of errors,
+     * data source known, all parameters mapped.
      *
-     * @param parameters Parameter der Präsentation; {@code null}, wenn zur Laufzeit Spalten vervielfältigter Folien
-     *                   dazukommen (dann prüft der Lauf die Zuordnung)
-     * @return wirksame Datenquelle; leer, wenn die Abfrage nicht gefunden wurde oder es keine Datenquelle gibt
-     *         (schon gemeldet, Folgefehler unterdrücken)
+     * @param parameters parameters of the presentation; {@code null} if columns of repeated slides are added
+     *                   at run time (then the run checks the mapping)
+     * @return effective data source; empty if the query was not found or there is no data source
+     *         (already reported, follow-up errors suppressed)
      */
     private static String checkLibrary(String ref, String source, Map<String, String> arguments, String where,
                                        Map<String, ParameterType> parameters, DataSourcesConfig dataSources,
@@ -765,7 +765,7 @@ public final class ConfigValidator {
         return effective == null ? "" : effective;
     }
 
-    /** true, wenn ein Folien-Binding Folien je Zeile vervielfältigt (dann gibt es Zeilen-Parameter). */
+    /** true if a slide binding repeats slides per row (then there are row parameters). */
     private static boolean repeats(PresentationConfig p) {
         return p.bindings().stream().anyMatch(b -> b.type() == BindingType.SLIDE
                 && b.effectiveMode() == SlideMode.REPEAT);
@@ -780,7 +780,7 @@ public final class ConfigValidator {
         }
     }
 
-    /** Abfrage-Dateien: vorhanden und nur definierte Parameter. */
+    /** Query files: present and defined parameters only. */
     private static void validateQueryFiles(LoadedPresentation p, List<String> problems) {
         List<BindingConfig> all = new ArrayList<>(p.config().bindings());
         p.config().checks().forEach(k -> all.add(k.asBinding()));
@@ -791,7 +791,7 @@ public final class ConfigValidator {
             String where = "Binding '" + b.shape() + "'";
             try {
                 String query = p.query(b);
-                // Mit vervielfältigten Folien prüft der Lauf die Parameter; die Datei muss aber vorhanden sein
+                // with repeated slides the run checks the parameters; but the file must exist
                 if (!repeats(p.config()) || b.effectiveMode() == SlideMode.REPEAT) {
                     checkParameters(query, where, p.config().parameters(), problems);
                 }

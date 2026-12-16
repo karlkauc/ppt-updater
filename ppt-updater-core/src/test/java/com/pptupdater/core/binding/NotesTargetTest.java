@@ -44,7 +44,7 @@ class NotesTargetTest {
                 var s = loaded.getSlides().getFirst();
                 assertThat(s.getNotes().getShapes()).filteredOn(XSLFTextShape.class::isInstance)
                         .map(t -> ((XSLFTextShape) t).getText()).contains("Sprechen über Global Equity");
-                // das Shape selbst bleibt unverändert
+                // the shape itself stays unchanged
                 assertThat(((XSLFTextShape) ShapeIndex.of(loaded).find("txt_titel").getFirst().shape()).getText())
                         .isEqualTo("Titel {fund}");
                 assertThat(report.infos()).contains("1 Platzhalter ersetzt");

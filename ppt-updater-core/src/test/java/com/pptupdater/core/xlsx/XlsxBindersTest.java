@@ -24,12 +24,12 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 
-/** Excel-Binder einzeln: Tabellen wachsen und schrumpfen mit ihren Formeln, Fehler kommen vor jeder Änderung. */
+/** Excel binders one by one: tables grow and shrink with their formulas, errors come before any change. */
 class XlsxBindersTest {
 
     private final BindingReport report = new BindingReport();
 
-    /** Blatt mit Excel-Tabelle {@code tbl} (Kopf + 2 Datenzeilen, A1:B3), Summe in B5 und benannter Zelle. */
+    /** Sheet with Excel table {@code tbl} (header + 2 data rows, A1:B3), sum in B5 and a named cell. */
     private static XSSFWorkbook workbook() {
         XSSFWorkbook wb = new XSSFWorkbook();
         XSSFSheet sheet = wb.createSheet("Daten");
@@ -134,7 +134,7 @@ class XlsxBindersTest {
                     new BindingData(Map.of(), result), new ValueFormatter(), report);
             XSSFSheet sheet = wb.getSheet("Daten");
             assertThat(sheet.getRow(6).getCell(0).getStringCellValue()).isEqualTo("Stand 31.10.2026");
-            // Zelle nur mit Platzhalter: Zahl statt Text
+            // cell with only a placeholder: number instead of text
             assertThat(sheet.getRow(7).getCell(0).getNumericCellValue()).isEqualTo(12.5);
 
             new XlsxTextBinder().apply(index.find("einzel"),

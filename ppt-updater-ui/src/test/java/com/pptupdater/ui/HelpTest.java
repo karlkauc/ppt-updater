@@ -21,7 +21,7 @@ class HelpTest {
 
     @Test
     void findsDocumentationInPackagedLinuxLayout() throws Exception {
-        // jpackage (Linux): <app>/bin/<Starter>, Inhalte unter <app>/lib/docs
+        // jpackage (Linux): <app>/bin/<Starter>, contents under <app>/lib/docs
         Path app = dir.resolve("PPT Updater");
         Path docs = Files.createDirectories(app.resolve("lib/docs"));
         pages(docs);

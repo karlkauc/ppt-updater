@@ -5,12 +5,12 @@ import java.nio.file.Path;
 import javafx.application.Application;
 
 /**
- * Startklasse für das ausführbare JAR und den Windows-Starter. Sie erbt bewusst nicht von
- * {@link Application}, damit JavaFX auch vom Klassenpfad (ohne Modulpfad) startet.
+ * Start class for the executable JAR and the Windows launcher. It deliberately does not extend
+ * {@link Application}, so that JavaFX also starts from the class path (without module path).
  */
 public final class Launcher {
 
-    /** Ab dieser Größe wird die Log-Datei gewechselt (eine Vorgängerdatei bleibt erhalten). */
+    /** From this size on the log file is rotated (one previous file is kept). */
     static final long MAX_LOG_SIZE = 5L * 1024 * 1024;
 
     private Launcher() {
@@ -27,7 +27,7 @@ public final class Launcher {
         Application.launch(PptUpdaterApp.class, args);
     }
 
-    /** Log-Datei: unter Windows %LOCALAPPDATA%\PPT Updater\logs, sonst ~/.local/state/ppt-updater/logs. */
+    /** Log file: on Windows %LOCALAPPDATA%\PPT Updater\logs, otherwise ~/.local/state/ppt-updater/logs. */
     static Path logFile() {
         String localAppData = System.getenv("LOCALAPPDATA");
         Path dir = localAppData != null
@@ -36,15 +36,15 @@ public final class Launcher {
         return dir.resolve("ppt-updater.log");
     }
 
-    /** Schreibt das Log in eine Datei; bei Problemen bleibt es auf der Konsole. */
+    /** Writes the log to a file; on problems it stays on the console. */
     static void configureLogging(Path file) {
         System.setProperty("org.slf4j.simpleLogger.defaultLogLevel", "info");
         System.setProperty("org.slf4j.simpleLogger.log.org.apache.poi", "error");
         System.setProperty("org.slf4j.simpleLogger.showDateTime", "true");
         System.setProperty("org.slf4j.simpleLogger.dateTimeFormat", "yyyy-MM-dd HH:mm:ss");
         try {
-            // anhängen statt überschreiben (das Log einer abgebrochenen Sitzung bleibt erhalten) und auch
-            // während der Laufzeit wechseln; SimpleLogger schreibt nach System.err, das hierher umgeleitet wird
+            // append instead of overwrite (the log of an aborted session is kept) and also
+            // rotate while running; SimpleLogger writes to System.err, which is redirected here
             System.setErr(new java.io.PrintStream(new RollingLog(file, MAX_LOG_SIZE), true,
                     java.nio.charset.StandardCharsets.UTF_8));
             System.setProperty("org.slf4j.simpleLogger.logFile", "System.err");

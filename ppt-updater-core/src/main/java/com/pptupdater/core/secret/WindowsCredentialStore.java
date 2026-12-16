@@ -13,10 +13,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 /**
- * Windows-Anmeldeinformationsverwaltung über die Win32-API ({@code CredReadW}, {@code CredWriteW},
- * {@code CredDeleteW}). Einträge sind „generische Anmeldeinformationen“ und erscheinen in der
- * Systemsteuerung unter „Windows-Anmeldeinformationen“. Das Passwort wird wie von Windows selbst als
- * UTF-16LE gespeichert.
+ * Windows Credential Manager via the Win32 API ({@code CredReadW}, {@code CredWriteW},
+ * {@code CredDeleteW}). Entries are "generic credentials" and appear in the
+ * Control Panel under "Windows Credentials". The password is stored as UTF-16LE, as Windows
+ * itself does.
  */
 public final class WindowsCredentialStore implements SecretStore {
 
@@ -24,7 +24,7 @@ public final class WindowsCredentialStore implements SecretStore {
     private static final int CRED_PERSIST_LOCAL_MACHINE = 2;
     private static final int ERROR_NOT_FOUND = 1168;
 
-    /** Die benötigten Funktionen aus Advapi32.dll. */
+    /** The required functions from Advapi32.dll. */
     interface CredApi extends StdCallLibrary {
         boolean CredReadW(WString target, int type, int flags, PointerByReference credential);
 
@@ -35,7 +35,7 @@ public final class WindowsCredentialStore implements SecretStore {
         void CredFree(Pointer buffer);
     }
 
-    /** Win32-Struktur CREDENTIALW. */
+    /** Win32 structure CREDENTIALW. */
     @Structure.FieldOrder({"Flags", "Type", "TargetName", "Comment", "LastWrittenLow", "LastWrittenHigh",
         "CredentialBlobSize", "CredentialBlob", "Persist", "AttributeCount", "Attributes", "TargetAlias",
         "UserName"})

@@ -22,8 +22,8 @@ import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTNonVisualDrawingProps;
 
 /**
- * Excel-Vorlage: Ziele sind Excel-Tabellen, benannte Bereiche, Objekte der Zeichnungsebene (Charts, Bilder, Formen)
- * und ganze Blätter ({@link XlsxIndex}). Nach dem Befüllen rechnet Excel beim Öffnen alle Formeln neu.
+ * Excel template: targets are Excel tables, named ranges, objects of the drawing layer (charts, images, shapes)
+ * and whole sheets ({@link XlsxIndex}). After filling, Excel recalculates all formulas when the file is opened.
  */
 public final class XlsxDocument implements TemplateDocument<XlsxTarget> {
 
@@ -47,7 +47,7 @@ public final class XlsxDocument implements TemplateDocument<XlsxTarget> {
                 BindingType.IMAGE, new XlsxImageBinder());
     }
 
-    /** Öffnet eine Vorlage ({@code .xlsx} oder {@code .xltx}; Letztere wird als Arbeitsmappe gespeichert). */
+    /** Opens a template ({@code .xlsx} or {@code .xltx}; the latter is saved as a workbook). */
     public static XlsxDocument open(byte[] template) throws IOException {
         XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(template));
         workbook.getPackage().replaceContentType(XLTX_CONTENT_TYPE, XLSX_CONTENT_TYPE);
@@ -76,8 +76,8 @@ public final class XlsxDocument implements TemplateDocument<XlsxTarget> {
     }
 
     /**
-     * Sichert Objekte der Zeichnungsebene (Form und Chart). Zellen sichert das Dokument nicht: die Binder prüfen
-     * alles, bevor sie eine Zelle ändern.
+     * Backs up objects of the drawing layer (shape and chart). Cells are not backed up by the document: the binders
+     * check everything before they change a cell.
      */
     @Override
     public List<Runnable> snapshot(List<XlsxTarget> targets) {

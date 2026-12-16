@@ -1,6 +1,6 @@
 package com.pptupdater.core.binding;
 
-/** Ein Binding ist fehlgeschlagen; das Shape bleibt wie in der Vorlage. */
+/** A binding failed; the shape stays as in the template. */
 public class BindingException extends Exception {
 
     private static final long serialVersionUID = 1L;

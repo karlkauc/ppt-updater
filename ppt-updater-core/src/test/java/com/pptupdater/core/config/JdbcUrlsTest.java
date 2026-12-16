@@ -57,7 +57,7 @@ class JdbcUrlsTest {
                         + "/gemeinsam/markt");
         assertThat(JdbcUrls.resolveRelativeH2("jdbc:h2:mem:demo;INIT=RUNSCRIPT FROM './daten.sql'", base))
                 .isEqualTo("jdbc:h2:mem:demo;INIT=RUNSCRIPT FROM '" + abs + "/daten.sql'");
-        // unverändert: absolute Pfade, Pfade ohne ./ (relativ zum Arbeitsordner wie bisher), andere Datenbanken
+        // unchanged: absolute paths, paths without ./ (relative to the working folder as before), other databases
         for (String same : java.util.List.of("jdbc:h2:file:C:/Daten/fund", "jdbc:h2:mem:x",
                 "jdbc:h2:mem:x;INIT=RUNSCRIPT FROM 'examples/sample-database.sql'",
                 "jdbc:postgresql://host/db?currentSchema=./x")) {

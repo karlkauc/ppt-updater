@@ -4,13 +4,13 @@ import com.pptupdater.core.config.LoadedPresentation;
 import java.nio.file.Path;
 
 /**
- * Eine Präsentation im Arbeitsverzeichnis. Ist die Datei fehlerhaft, ist {@code presentation}
- * {@code null} und {@code error} beschreibt das Problem; die Liste zeigt sie trotzdem an.
+ * A presentation in the workspace. If the file is faulty, {@code presentation} is
+ * {@code null} and {@code error} describes the problem; the list still shows it.
  *
- * @param id           Dateiname ohne {@code .json}
- * @param file         Konfigurationsdatei
- * @param presentation geladene Konfiguration oder {@code null}
- * @param error        Fehlermeldung oder {@code null}
+ * @param id           file name without {@code .json}
+ * @param file         configuration file
+ * @param presentation loaded configuration or {@code null}
+ * @param error        error message or {@code null}
  */
 public record PresentationEntry(String id, Path file, LoadedPresentation presentation, String error) {
 
@@ -18,7 +18,7 @@ public record PresentationEntry(String id, Path file, LoadedPresentation present
         return presentation != null;
     }
 
-    /** Anzeigename: Name aus der Konfiguration, sonst die ID. */
+    /** Display name: name from the configuration, otherwise the ID. */
     public String displayName() {
         return presentation != null && presentation.config().name() != null
                 && !presentation.config().name().isBlank() ? presentation.config().name() : id;

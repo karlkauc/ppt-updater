@@ -32,11 +32,11 @@ import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTR;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTText;
 
 /**
- * Text-Binding für Word. Platzhalter wie {@code {asOfDate}} werden im Ziel ersetzt: im ganzen Dokument
- * ({@value DocxIndex#DOCUMENT}: Haupttext, Kopf- und Fußzeilen, Textfelder), in einem Inhaltssteuerelement, einer
- * Textmarke, einer Tabelle oder im Titel eines Charts. Enthalten Inhaltssteuerelement oder Textmarke keinen
- * Platzhalter, wird ihr Text durch den ersten Wert der Abfrage ersetzt. Das ganze Dokument lässt Inhaltssteuerelemente
- * mit Tag und Tabellen mit Alternativtext-Titel aus; die befüllen ihre eigenen Bindings.
+ * Text binding for Word. Placeholders such as {@code {asOfDate}} are replaced in the target: in the whole document
+ * ({@value DocxIndex#DOCUMENT}: main text, headers and footers, text boxes), in a content control, a
+ * bookmark, a table or in the title of a chart. If a content control or bookmark contains no
+ * placeholder, its text is replaced by the first value of the query. The whole document leaves out content controls
+ * with a tag and tables with an alternative text title; those are filled by their own bindings.
  */
 final class DocxTextBinder implements Binder<DocxTarget> {
 
@@ -73,7 +73,7 @@ final class DocxTextBinder implements Binder<DocxTarget> {
                 return Optional.empty();
             }
         };
-        // Wert für Steuerelemente und Textmarken ohne Platzhalter: vorab formatieren (Fehler vor jeder Änderung)
+        // value for content controls and bookmarks without placeholders: format in advance (error before any change)
         String whole = first == null || first.isEmpty() ? null : formatter.format(first.getFirst(), null);
 
         int found = 0;
@@ -100,7 +100,7 @@ final class DocxTextBinder implements Binder<DocxTarget> {
                     List<CTText> texts = new ArrayList<>();
                     DocxText.paragraphs(c.content()).forEach(p -> texts.addAll(DocxText.texts(p)));
                     if (texts.isEmpty()) {
-                        texts.addAll(DocxText.texts(c.content())); // Steuerelement innerhalb eines Absatzes
+                        texts.addAll(DocxText.texts(c.content())); // content control inside a paragraph
                     }
                     int[] counts = fill(texts, text, whole, changed, () -> emptyControl(c, whole));
                     found += counts[0];
@@ -142,9 +142,9 @@ final class DocxTextBinder implements Binder<DocxTarget> {
     }
 
     /**
-     * Platzhalter ersetzen; ohne Platzhalter den ganzen Text durch den Wert ersetzen (ohne Text: {@code insert}).
+     * Replaces placeholders; without placeholders replaces the whole text with the value (without text: {@code insert}).
      *
-     * @return {gefunden, ersetzt}
+     * @return {found, replaced}
      */
     private static int[] fill(List<CTText> texts, Function<Placeholder, Optional<String>> text, String whole,
                               List<CTR> changed, Runnable insert) {
@@ -169,7 +169,7 @@ final class DocxTextBinder implements Binder<DocxTarget> {
                 && ((CTMarkupRange) cursor.getObject()).getId().equals(start.getId());
     }
 
-    /** Leeres Steuerelement: Run in den ersten Absatz bzw. direkt in den Inhalt. */
+    /** Empty content control: run into the first paragraph or directly into the content. */
     private static void emptyControl(DocxTarget.Control c, String value) {
         List<CTP> paragraphs = DocxText.paragraphs(c.content());
         DocxText.appendRun(paragraphs.isEmpty() ? c.content() : paragraphs.getFirst(), null, value);
@@ -178,7 +178,7 @@ final class DocxTextBinder implements Binder<DocxTarget> {
     /** Das Steuerelement zeigt danach Inhalt statt seines Platzhaltertexts (grau). */
     private static void unsetPlaceholder(DocxTarget.Control c) {
         if (c.sdt().selectPath(DocxText.DECLARE + "./w:sdtPr/w:showingPlcHdr").length > 0) {
-            // Formatvorlage „Platzhaltertext“ der Runs entfernen, sonst bleibt der Wert grau
+            // remove the "Placeholder Text" style of the runs, otherwise the value stays gray
             for (XmlObject o : c.content().selectPath(DocxText.DECLARE + ".//w:r/w:rPr/w:rStyle")) {
                 try (XmlCursor cursor = o.newCursor()) {
                     if ("PlaceholderText".equals(cursor.getAttributeText(

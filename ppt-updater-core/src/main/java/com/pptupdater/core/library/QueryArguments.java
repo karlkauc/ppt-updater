@@ -10,14 +10,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Ordnet den Parametern einer Bibliotheks-Abfrage Werte zu ({@code arguments} eines Bindings).
+ * Maps values to the parameters of a library query ({@code arguments} of a binding).
  *
- * <p>Je Bibliotheks-Parameter gilt der erste Treffer:
+ * <p>Per library parameter the first match applies:
  * <ol>
- *   <li>Eintrag in {@code arguments}: {@code ":name"} = Wert des Präsentationsparameters {@code name}, sonst ein fester
- *       Wert im Typ des Bibliotheks-Parameters (z. B. {@code "5"}, {@code "endOfMonth(-1)"})</li>
- *   <li>gleichnamiger Präsentationsparameter</li>
- *   <li>Standardwert aus {@code @param … = wert}</li>
+ *   <li>entry in {@code arguments}: {@code ":name"} = value of the presentation parameter {@code name}, otherwise a fixed
+ *       value in the type of the library parameter (e.g. {@code "5"}, {@code "endOfMonth(-1)"})</li>
+ *   <li>presentation parameter of the same name</li>
+ *   <li>default value from {@code @param … = value}</li>
  * </ol>
  */
 public final class QueryArguments {
@@ -25,24 +25,24 @@ public final class QueryArguments {
     private QueryArguments() {
     }
 
-    /** true, wenn der Eintrag auf einen Präsentationsparameter verweist ({@code ":name"}). */
+    /** true if the entry refers to a presentation parameter ({@code ":name"}). */
     public static boolean isReference(String argument) {
         return argument != null && argument.strip().startsWith(":");
     }
 
-    /** Name des Präsentationsparameters eines Verweises {@code ":name"}. */
+    /** Name of the presentation parameter of a reference {@code ":name"}. */
     public static String referenceName(String argument) {
         return argument.strip().substring(1).strip();
     }
 
     /**
-     * Die Parameter, mit denen die Bibliotheks-Abfrage läuft.
+     * The parameters the library query runs with.
      *
-     * @param query     Bibliotheks-Abfrage
-     * @param arguments Zuordnung aus dem Binding (darf leer sein)
-     * @param base      Laufparameter (bei vervielfältigten Folien inkl. der Spalten der Zeile)
-     * @param today     Bezugstag für relative Datumsangaben
-     * @throws IllegalArgumentException wenn ein Parameter keinen Wert hat oder ein fester Wert nicht passt
+     * @param query     library query
+     * @param arguments mapping from the binding (may be empty)
+     * @param base      run parameters (for repeated slides including the columns of the row)
+     * @param today     reference day for relative dates
+     * @throws IllegalArgumentException if a parameter has no value or a fixed value does not fit
      */
     public static Map<String, Object> resolve(LibraryQuery query, Map<String, String> arguments,
                                               Map<String, Object> base, LocalDate today) {
@@ -79,14 +79,14 @@ public final class QueryArguments {
     }
 
     /**
-     * Prüft eine Zuordnung gegen die Parameter der Präsentation.
+     * Checks a mapping against the parameters of the presentation.
      *
-     * @param query       Bibliotheks-Abfrage
-     * @param arguments   Zuordnung aus dem Binding
-     * @param parameters  Parameter der Präsentation
-     * @param rowColumns  true, wenn zur Laufzeit weitere Werte dazukommen (Spalten vervielfältigter Folien); dann
-     *                    werden unbekannte Namen nicht bemängelt
-     * @return Probleme; leer = in Ordnung
+     * @param query       library query
+     * @param arguments   mapping from the binding
+     * @param parameters  parameters of the presentation
+     * @param rowColumns  true if more values are added at run time (columns of repeated slides); unknown names
+     *                    are then not reported
+     * @return problems; empty = fine
      */
     public static List<String> check(LibraryQuery query, Map<String, String> arguments,
                                      Map<String, ParameterType> parameters, boolean rowColumns) {

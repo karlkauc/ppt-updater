@@ -93,7 +93,7 @@ final class ShapesCommand implements Callable<Integer> {
         return ExitCodes.OK;
     }
 
-    /** Ziele einer Excel- oder Word-Vorlage (Name, Art, Ort). */
+    /** Targets of an Excel or Word template (name, kind, location). */
     private int targets(PrintWriter out, Path template, com.pptupdater.core.document.DocumentFormat format,
                         Map<String, BindingConfig> bindings) throws Exception {
         List<com.pptupdater.core.pptx.TemplateShapes.ShapeInfo> targets =

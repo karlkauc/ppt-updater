@@ -5,42 +5,42 @@ import static com.pptupdater.core.i18n.I18n.tr;
 import java.util.Optional;
 
 /**
- * Passwortspeicher des Betriebssystems. Unter Windows die Anmeldeinformationsverwaltung
- * (Credential Manager); dort sind die Einträge pro Windows-Benutzer verschlüsselt abgelegt.
+ * Password store of the operating system. On Windows the Credential Manager; there the entries
+ * are stored encrypted per Windows user.
  */
 public interface SecretStore {
 
-    /** Präfix der Einträge, z. B. „PPT Updater/funddata“. */
+    /** Prefix of the entries, e.g. "PPT Updater/funddata". */
     String PREFIX = "PPT Updater/";
 
-    /** Name des Eintrags für eine Datenquelle. */
+    /** Name of the entry for a data source. */
     static String keyFor(String dataSourceId) {
         return PREFIX + dataSourceId;
     }
 
-    /** true, wenn der Speicher auf diesem System nutzbar ist. */
+    /** true if the store can be used on this system. */
     boolean isAvailable();
 
-    /** Bezeichnung für Meldungen, z. B. „Windows-Anmeldeinformationsverwaltung“. */
+    /** Label for messages, e.g. "Windows Credential Manager". */
     String description();
 
     Optional<String> read(String key) throws SecretStoreException;
 
     /**
-     * @param user optionaler Benutzername, wird nur zur Anzeige mitgespeichert
+     * @param user optional user name, stored for display only
      */
     void write(String key, String user, String secret) throws SecretStoreException;
 
-    /** Löscht den Eintrag; ein fehlender Eintrag ist kein Fehler. */
+    /** Deletes the entry; a missing entry is not an error. */
     void delete(String key) throws SecretStoreException;
 
-    /** Speicher dieses Systems: unter Windows die Anmeldeinformationsverwaltung, sonst keiner. */
+    /** Store of this system: the Credential Manager on Windows, none otherwise. */
     static SecretStore system() {
         String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
         return os.startsWith("windows") ? new WindowsCredentialStore() : unavailable();
     }
 
-    /** Kein Passwortspeicher (z. B. Linux): Lesen liefert nichts, Schreiben ist ein Fehler. */
+    /** No password store (e.g. Linux): reading returns nothing, writing is an error. */
     static SecretStore unavailable() {
         return new SecretStore() {
             @Override
@@ -66,7 +66,7 @@ public interface SecretStore {
 
             @Override
             public void delete(String key) {
-                // nichts zu tun
+                // nothing to do
             }
         };
     }

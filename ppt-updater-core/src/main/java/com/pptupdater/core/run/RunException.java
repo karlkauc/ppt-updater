@@ -3,9 +3,9 @@ package com.pptupdater.core.run;
 import java.util.List;
 
 /**
- * Der Lauf konnte nicht starten oder die Ausgabe nicht geschrieben werden (ungültige
- * Konfiguration oder Parameter, Vorlage nicht lesbar, Ausgabe nicht schreibbar). Fehler einzelner
- * Bindings brechen den Lauf dagegen nicht ab.
+ * The run could not start or the output could not be written (invalid
+ * configuration or parameters, template not readable, output not writable). Errors of individual
+ * bindings, on the other hand, do not stop the run.
  */
 public class RunException extends Exception {
 
@@ -24,7 +24,7 @@ public class RunException extends Exception {
         this.cancelled = cancelled;
     }
 
-    /** Lauf wurde abgebrochen (unabhängig von der Sprache der Meldung erkennbar). */
+    /** The run was cancelled (recognizable independently of the language of the message). */
     public static RunException cancelled(String message) {
         return new RunException(List.of(message), true);
     }
@@ -35,7 +35,7 @@ public class RunException extends Exception {
         this.cancelled = false;
     }
 
-    /** {@code true}, wenn der Lauf abgebrochen wurde. */
+    /** {@code true} if the run was cancelled. */
     public boolean isCancelled() {
         return cancelled;
     }

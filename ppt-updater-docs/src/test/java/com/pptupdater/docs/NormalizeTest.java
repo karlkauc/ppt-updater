@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Ausgaben müssen auf jedem System gleich normalisiert werden, sonst ist die Doku dort „veraltet“. */
+/** Output must be normalized the same way on every system, otherwise the docs are "outdated" there. */
 class NormalizeTest {
 
     private static final List<String> WORK = List.of("C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ppt-updater-docs1",

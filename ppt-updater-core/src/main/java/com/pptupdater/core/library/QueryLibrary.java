@@ -20,18 +20,18 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Die Abfrage-Bibliotheken: alle {@code .sql}-Dateien (rekursiv) in den Ordnern aus {@code libraries.json}.
+ * The query libraries: all {@code .sql} files (recursively) in the folders from {@code libraries.json}.
  *
- * <p>Referenzen lauten {@code library:ordner/name} oder kurz {@code ordner/name}; die Kurzform nimmt die erste
- * Bibliothek der Liste, die die Abfrage enthält. Fehlerhafte Dateien verhindern das Laden nicht; sie erscheinen in
- * {@link #problems()} und erst ein Binding, das sie nutzt, scheitert.
+ * <p>References are {@code library:folder/name} or short {@code folder/name}; the short form takes the first
+ * library of the list that contains the query. Faulty files do not prevent loading; they appear in
+ * {@link #problems()} and only a binding that uses them fails.
  */
 public final class QueryLibrary {
 
     /** Keine Bibliothek. */
     public static final QueryLibrary EMPTY = new QueryLibrary(List.of());
 
-    /** Eine Bibliothek mit aufgelöstem Ordner. */
+    /** A library with its resolved folder. */
     public record Library(LibraryConfig config, Path dir) {
 
         public String id() {
@@ -42,13 +42,13 @@ public final class QueryLibrary {
             return config.readOnly();
         }
 
-        /** Datei einer Abfrage-ID in dieser Bibliothek. */
+        /** File of a query id in this library. */
         public Path file(String queryId) {
             return dir.resolve(queryId + ".sql").normalize();
         }
     }
 
-    /** Ergebnis einer Suche: die Abfrage oder der Grund, warum es sie nicht gibt. */
+    /** Result of a lookup: the query or the reason why it does not exist. */
     public record Lookup(LibraryQuery query, List<String> problems, List<LibraryQuery> shadowed) {
 
         public boolean found() {
@@ -71,7 +71,7 @@ public final class QueryLibrary {
     }
 
     /**
-     * Bibliotheken aus der Konfiguration; relative Pfade gelten relativ zu {@code baseDir}.
+     * Libraries from the configuration; relative paths are relative to {@code baseDir}.
      */
     public static QueryLibrary of(LibrariesConfig config, Path baseDir) {
         List<Library> list = new ArrayList<>();
@@ -84,7 +84,7 @@ public final class QueryLibrary {
         return new QueryLibrary(list);
     }
 
-    /** Ersetzt {@code %NAME%} und {@code ${NAME}} durch Umgebungsvariablen (unbekannte bleiben stehen). */
+    /** Replaces {@code %NAME%} and {@code ${NAME}} by environment variables (unknown ones stay). */
     static String expand(String path, Map<String, String> env) {
         Matcher m = ENV.matcher(path);
         StringBuilder sb = new StringBuilder();
@@ -101,12 +101,12 @@ public final class QueryLibrary {
         return libraries;
     }
 
-    /** Bibliothek mit dieser ID. */
+    /** Library with this id. */
     public Optional<Library> library(String id) {
         return libraries.stream().filter(l -> l.id().equals(id)).findFirst();
     }
 
-    /** Alle lesbaren Abfragen, je Bibliothek nach ID sortiert. */
+    /** All readable queries, sorted by id per library. */
     public List<LibraryQuery> all() {
         List<LibraryQuery> all = new ArrayList<>();
         load().values().forEach(m -> m.values().stream().filter(e -> e.query() != null)
@@ -114,7 +114,7 @@ public final class QueryLibrary {
         return all;
     }
 
-    /** Fehlerhafte Dateien und fehlende Ordner (je Eintrag eine Meldung mit Datei). */
+    /** Faulty files and missing folders (one message with the file per entry). */
     public List<String> problems() {
         List<String> problems = new ArrayList<>();
         for (Library l : libraries) {
@@ -131,12 +131,12 @@ public final class QueryLibrary {
         return problems;
     }
 
-    /** true, wenn die Referenz syntaktisch gültig ist ({@code [library:]ordner/name}). */
+    /** true if the reference is syntactically valid ({@code [library:]folder/name}). */
     public static boolean isValidRef(String ref) {
         return ref != null && REF.matcher(ref.strip()).matches() && !ref.contains("..");
     }
 
-    /** Sucht eine Abfrage; bei kurzer Referenz in der ersten Bibliothek, die sie enthält. */
+    /** Looks up a query; with a short reference in the first library that contains it. */
     public Lookup find(String ref) {
         if (!isValidRef(ref)) {
             return new Lookup(null, List.of(tr("Ungültige Bibliotheks-Referenz '%s'", ref)), List.of());
@@ -183,7 +183,7 @@ public final class QueryLibrary {
         return libraryId;
     }
 
-    /** Gleich, wenn dieselben Bibliotheken (ID, Ordner, Einstellungen) gemeint sind. */
+    /** Equal if the same libraries (id, folder, settings) are meant. */
     @Override
     public boolean equals(Object o) {
         return o instanceof QueryLibrary other && libraries.equals(other.libraries);
@@ -199,7 +199,7 @@ public final class QueryLibrary {
         return "QueryLibrary" + libraries;
     }
 
-    /** Erzwingt erneutes Einlesen beim nächsten Zugriff (z. B. nach dem Speichern einer Abfrage). */
+    /** Forces reading again on the next access (e.g. after saving a query). */
     public void invalidate() {
         synchronized (lock) {
             loaded = null;
@@ -215,7 +215,7 @@ public final class QueryLibrary {
         }
     }
 
-    /** Liest alle Bibliotheken (unveränderliches Ergebnis). */
+    /** Reads all libraries (immutable result). */
     private Map<String, Map<String, Entry>> read() {
         Map<String, Map<String, Entry>> all = new LinkedHashMap<>();
         for (Library l : libraries) {
@@ -237,7 +237,7 @@ public final class QueryLibrary {
         return Collections.unmodifiableMap(all);
     }
 
-    /** ID einer Datei: Pfad relativ zur Bibliothek, ohne {@code .sql}, mit {@code /}. */
+    /** Id of a file: path relative to the library, without {@code .sql}, with {@code /}. */
     public static String id(Path dir, Path file) {
         String relative = dir.relativize(file).toString().replace('\\', '/');
         return relative.substring(0, relative.length() - 4);

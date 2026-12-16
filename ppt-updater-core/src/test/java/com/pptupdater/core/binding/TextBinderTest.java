@@ -155,6 +155,6 @@ class TextBinderTest {
         loaded.close();
     }
 
-    /** 1×1-Pixel PNG. */
+    /** 1×1 pixel PNG. */
     static final String TINY_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 }

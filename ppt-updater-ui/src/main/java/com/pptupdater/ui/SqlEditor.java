@@ -28,12 +28,12 @@ import org.fxmisc.richtext.CodeArea;
 import org.fxmisc.richtext.LineNumberFactory;
 
 /**
- * SQL-Eingabefeld mit Hervorhebung (RichTextFX). Bietet die von {@code TextArea} gewohnten Methoden
- * ({@code textProperty}, {@code setText}, {@code setPromptText} …), damit die Formulare unverändert bleiben.
+ * SQL input field with highlighting (RichTextFX). Offers the methods known from {@code TextArea}
+ * ({@code textProperty}, {@code setText}, {@code setPromptText} …) so that the forms stay unchanged.
  *
- * <p>Dazu: Zeilennummern, Ziehgriff unten rechts für die Höhe, Autovervollständigung (Strg+Leertaste, nach
- * {@code .} und {@code :} automatisch), Einrückung der Vorzeile bei Enter, Tab als vier Leerzeichen und
- * Strg+/ zum Aus- und Einkommentieren.
+ * <p>Plus: line numbers, a grip at the bottom right for the height, auto-completion (Ctrl+Space, after
+ * {@code .} and {@code :} automatically), indentation of the previous line on Enter, Tab as four spaces and
+ * Ctrl+/ to comment and uncomment.
  */
 public final class SqlEditor extends StackPane {
 
@@ -47,15 +47,15 @@ public final class SqlEditor extends StackPane {
     private static final KeyCombination EXPAND = new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN,
             KeyCombination.SHIFT_DOWN);
 
-    /** Liefert Tabellen und Parameter für die Autovervollständigung. */
+    /** Provides tables and parameters for auto-completion. */
     public interface CompletionSource {
 
         /**
-         * Tabellen der Datenquelle; sind sie noch nicht geladen, leer – {@code onLoaded} läuft dann nach dem Laden.
+         * Tables of the data source; empty if not loaded yet – {@code onLoaded} then runs after loading.
          */
         List<TableInfo> tables(Runnable onLoaded);
 
-        /** Namen der Parameter ohne Doppelpunkt. */
+        /** Names of the parameters without colon. */
         Collection<String> parameters();
     }
 
@@ -227,7 +227,7 @@ public final class SqlEditor extends StackPane {
                     return;
                 }
                 default -> {
-                    // weiter unten
+                    // further down
                 }
             }
         }
@@ -295,7 +295,7 @@ public final class SqlEditor extends StackPane {
         }
     }
 
-    /** Strg+/: gewählte Zeilen (oder die aktuelle) mit {@code -- } aus- bzw. wieder einkommentieren. */
+    /** Ctrl+/: comment out the selected lines (or the current one) with {@code -- } or uncomment them again. */
     void toggleComment() {
         var selection = area.getSelection();
         int first = area.offsetToPosition(selection.getStart(), org.fxmisc.richtext.model.TwoDimensional.Bias.Forward)
@@ -326,7 +326,7 @@ public final class SqlEditor extends StackPane {
         }
     }
 
-    /** Vorschläge an der Cursorposition zeigen; {@code explicit}: auch ohne angefangenes Wort. */
+    /** Show suggestions at the caret position; {@code explicit}: also without a word begun. */
     void showCompletion(boolean explicit) {
         if (!area.isEditable() || getScene() == null || getScene().getWindow() == null) {
             return;
@@ -373,7 +373,7 @@ public final class SqlEditor extends StackPane {
         suggestions.scrollTo(Math.max(0, index - 3));
     }
 
-    /** Gewählten Vorschlag übernehmen (ersetzt das angefangene Wort). */
+    /** Accept the selected suggestion (replaces the word begun). */
     void accept() {
         SqlCompletion.Suggestion s = suggestions.getSelectionModel().getSelectedItem();
         SqlCompletion.Result r = shown;
@@ -394,7 +394,7 @@ public final class SqlEditor extends StackPane {
         shown = null;
     }
 
-    /** Sichtbare Vorschläge (für Tests). */
+    /** Visible suggestions (for tests). */
     List<SqlCompletion.Suggestion> visibleSuggestions() {
         return popup.isShowing() ? List.copyOf(suggestions.getItems()) : List.of();
     }
@@ -403,12 +403,12 @@ public final class SqlEditor extends StackPane {
         this.completion = source;
     }
 
-    /** Aktion für Strg+Umschalt+E (großer Editor). */
+    /** Action for Ctrl+Shift+E (large editor). */
     public void setOnExpand(Runnable action) {
         this.onExpand = action;
     }
 
-    /** Wird nach dem Ziehen am Griff mit der neuen Höhe aufgerufen (zum Merken). */
+    /** Called with the new height after dragging the grip (to remember it). */
     public void setOnResized(DoubleConsumer action) {
         this.onResized = action;
     }
@@ -433,7 +433,7 @@ public final class SqlEditor extends StackPane {
         return prompt.getText();
     }
 
-    /** Höhe in Zeilen wie bei {@code TextArea}. */
+    /** Height in lines as with {@code TextArea}. */
     public void setPrefRowCount(int rows) {
         setPrefHeight(rows * LINE_HEIGHT + 12);
         setMinHeight(2 * LINE_HEIGHT + 12);
@@ -455,7 +455,7 @@ public final class SqlEditor extends StackPane {
         area.insertText(position, value);
     }
 
-    /** Text an der Cursorposition einfügen bzw. die Auswahl ersetzen. */
+    /** Insert text at the caret position or replace the selection. */
     public void replaceSelection(String value) {
         area.replaceSelection(value);
     }
@@ -465,7 +465,7 @@ public final class SqlEditor extends StackPane {
         area.requestFocus();
     }
 
-    /** Das eigentliche Eingabefeld (z. B. für Tastenkürzel). */
+    /** The actual input field (e.g. for keyboard shortcuts). */
     CodeArea area() {
         return area;
     }

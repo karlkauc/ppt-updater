@@ -11,7 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Kommandozeile gegen Beispielkonfiguration, Beispielvorlage und Demo-Datenbank (H2). */
+/** Command line against example configuration, example template and demo database (H2). */
 class MainTest {
 
     private static final Path EXAMPLES = Path.of(System.getProperty("examples.dir", "../examples"));
@@ -64,7 +64,7 @@ class MainTest {
 
     @Test
     void runWritesToOutputDirAndPrintsJson() throws Exception {
-        // F002 hat genau so viele Kennzahlen wie die Vorlage Zeilen: keine Warnung
+        // F002 has exactly as many key figures as the template has rows: no warning
         Path target = dir.resolve("output");
         int exit = execute("run", "-c", config.toString(), "-p", "asOfDate=2026-10-31", "-p", "fundId=F002",
                 "-o", target.toString(), "--json");
@@ -73,7 +73,7 @@ class MainTest {
         assertThat(target.resolve("MonthlyReport_F002_2026-10-31.pptx")).exists();
         var json = new ObjectMapper().readTree(out.toString());
         assertThat(json.get("status").asText()).isEqualTo("OK");
-        // ein Ergebnis je Binding und Folienkopie (Folgefolie der Positionen, eine Folie je Anteilsklasse)
+        // one result per binding and slide copy (follow-up slide of the holdings, one slide per share class)
         assertThat(json.get("bindings")).hasSize(60);
     }
 
@@ -108,7 +108,7 @@ class MainTest {
 
     @Test
     void bindingErrorGivesExitCode2() throws Exception {
-        // Fehler in einer Abfrage der Bibliothek (txt_fund_name nutzt funds/master-data)
+        // error in a query of the library (txt_fund_name uses funds/master-data)
         Path query = dir.resolve("library/funds/master-data.sql");
         Files.writeString(query, Files.readString(query).replace("SELECT fund_name, currency", "SELECT fund_nam"));
         int exit = execute("run", "-c", config.toString(), "-p", "asOfDate=31.10.2026", "-p", "fundId=F001");
@@ -169,7 +169,7 @@ class MainTest {
 
     @Test
     void runAcceptsRelativeReportingDate() {
-        // feste Uhr: die Beispieldaten enden am 31.10.2026, „heute“ darf den Test nicht brechen
+        // fixed clock: the example data ends on 31.10.2026, "today" must not break the test
         var clock = java.time.Clock.fixed(java.time.Instant.parse("2026-11-15T10:00:00Z"), java.time.ZoneOffset.UTC);
         int exit = Main.commandLine(new PrintWriter(out, true), new PrintWriter(err, true), clock)
                 .execute("run", "-c", config.toString(), "-p", "asOfDate=endOfMonth(-1)", "-p", "fundId=F001");
@@ -202,7 +202,7 @@ class MainTest {
         assertThat(Main.logFile(new String[] {"run", "--log-file", "a.log"})).isEqualTo("a.log");
         assertThat(Main.logFile(new String[] {"run", "--log-file=b.log"})).isEqualTo("b.log");
         assertThat(Main.logFile(new String[] {"run", "-v"})).isNull();
-        // Option wird von den Befehlen akzeptiert
+        // the option is accepted by the commands
         assertThat(execute("validate", "-c", config.toString(), "--log-file", dir.resolve("x.log").toString()))
                 .isEqualTo(ExitCodes.OK);
     }
@@ -244,7 +244,7 @@ class MainTest {
         assertThat(execute("--version")).isEqualTo(ExitCodes.OK);
     }
 
-    /** Kopiert einen Ordner samt Unterordnern (z. B. die Abfrage-Bibliothek). */
+    /** Copies a folder including subfolders (e.g. the query library). */
     static void copyTree(Path from, Path to) throws java.io.IOException {
         try (var files = Files.walk(from)) {
             for (Path f : files.toList()) {

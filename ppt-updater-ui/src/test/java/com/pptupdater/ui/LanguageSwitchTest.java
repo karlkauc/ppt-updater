@@ -17,7 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** Sprache ohne Neustart umschalten: Statusleiste, Optionen und Startbildschirm. */
+/** Switch the language without restart: status bar, options and start screen. */
 class LanguageSwitchTest {
 
     @TempDir

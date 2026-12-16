@@ -8,13 +8,13 @@ import java.util.HexFormat;
 import java.util.Map;
 
 /**
- * Die Abfrage eines Bindings, wie sie läuft: Datenquelle, SQL und – bei Bibliotheks-Abfragen – die Zuordnung der
- * Parameter.
+ * The query of a binding as it runs: data source, SQL and – for library queries – the mapping of the
+ * parameters.
  *
- * @param source    Datenquelle (aus dem Binding oder {@code @source} der Bibliotheks-Abfrage)
- * @param sql       SQL-Text
- * @param library   Bibliotheks-Abfrage; {@code null} bei {@code query}/{@code queryFile}
- * @param arguments Zuordnung aus dem Binding
+ * @param source    data source (from the binding or {@code @source} of the library query)
+ * @param sql       SQL text
+ * @param library   library query; {@code null} for {@code query}/{@code queryFile}
+ * @param arguments mapping from the binding
  */
 public record ResolvedQuery(String source, String sql, LibraryQuery library, Map<String, String> arguments) {
 
@@ -22,26 +22,26 @@ public record ResolvedQuery(String source, String sql, LibraryQuery library, Map
         arguments = arguments == null ? Map.of() : Map.copyOf(arguments);
     }
 
-    /** Abfrage direkt aus dem Binding ({@code query} oder {@code queryFile}). */
+    /** Query directly from the binding ({@code query} or {@code queryFile}). */
     public static ResolvedQuery direct(String source, String sql) {
         return new ResolvedQuery(source, sql, null, null);
     }
 
     /**
-     * Parameter für die Ausführung: ohne Bibliothek die Laufparameter selbst, sonst die zugeordneten Werte.
+     * Parameters for the execution: without a library the run parameters themselves, otherwise the mapped values.
      *
-     * @throws IllegalArgumentException wenn ein Parameter der Bibliotheks-Abfrage keinen Wert hat
+     * @throws IllegalArgumentException if a parameter of the library query has no value
      */
     public Map<String, Object> parameters(Map<String, Object> base, LocalDate today) {
         return library == null ? base : QueryArguments.resolve(library, arguments, base, today);
     }
 
-    /** Voll qualifizierte Referenz der Bibliotheks-Abfrage; {@code null} ohne Bibliothek. */
+    /** Fully qualified reference of the library query; {@code null} without a library. */
     public String libraryRef() {
         return library == null ? null : library.ref();
     }
 
-    /** SHA-256 des SQL-Texts (belegt im Protokoll, welche Fassung einer Bibliotheks-Abfrage lief). */
+    /** SHA-256 of the SQL text (documents in the report which version of a library query ran). */
     public String sha256() {
         if (sql == null) {
             return null;

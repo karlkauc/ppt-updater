@@ -12,35 +12,35 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFSimpleShape;
 import org.apache.poi.xssf.usermodel.XSSFTable;
 
-/** Benanntes Ziel in einer Excel-Arbeitsmappe. */
+/** Named target in an Excel workbook. */
 public sealed interface XlsxTarget {
 
-    /** Name, über den das Binding das Ziel findet. */
+    /** Name by which the binding finds the target. */
     String name();
 
     XSSFSheet sheet();
 
-    /** Art für Meldungen und Anzeige: Tabelle, Bereich, Blatt, Chart, Bild, Text oder Form. */
+    /** Kind for messages and display: table, range, sheet, chart, image, text or shape. */
     String kind();
 
-    /** Ort in der Arbeitsmappe, z. B. {@code Risiko!B4:D9}. */
+    /** Location in the workbook, e.g. {@code Risk!B4:D9}. */
     String location();
 
-    /** Nummer des Blatts (ab 1). */
+    /** Number of the sheet (from 1). */
     default int sheetNumber() {
         return sheet().getWorkbook().getSheetIndex(sheet()) + 1;
     }
 
     /**
-     * Zellbereich: Excel-Tabelle, benannter Bereich (Namensmanager) oder ein ganzes Blatt (benutzter Bereich).
+     * Cell range: Excel table, named range (Name Manager) or a whole sheet (used range).
      *
-     * @param table       Excel-Tabelle oder {@code null}
-     * @param definedName benannter Bereich oder {@code null}
+     * @param table       Excel table or {@code null}
+     * @param definedName named range or {@code null}
      */
     record Range(String name, XSSFSheet sheet, CellRangeAddress area, XSSFTable table, XSSFName definedName)
             implements XlsxTarget {
 
-        /** {@code true} für ein ganzes Blatt (weder Tabelle noch benannter Bereich). */
+        /** {@code true} for a whole sheet (neither table nor named range). */
         public boolean wholeSheet() {
             return table == null && definedName == null;
         }
@@ -57,9 +57,9 @@ public sealed interface XlsxTarget {
     }
 
     /**
-     * Objekt der Zeichnungsebene (Name aus dem Auswahlbereich): Chart, Bild oder Form.
+     * Object of the drawing layer (name from the Selection Pane): chart, image or shape.
      *
-     * @param chart Chart des Grafikrahmens oder {@code null}
+     * @param chart chart of the graphic frame or {@code null}
      */
     record Drawn(String name, XSSFSheet sheet, XSSFShape shape, XSSFChart chart) implements XlsxTarget {
 

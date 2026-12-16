@@ -36,7 +36,7 @@ import org.apache.xmlbeans.XmlOptions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** Paket I: Achse, Datenbeschriftungen, Zahlenformat, weitere Charttypen, mehrstufige Kategorien, Bilder. */
+/** Package I: axis, data labels, number format, more chart types, multi-level categories, images. */
 class ChartImageFeaturesTest {
 
     private XMLSlideShow show = new XMLSlideShow();
@@ -134,7 +134,7 @@ class ChartImageFeaturesTest {
         double max = org.apache.poi.ss.usermodel.DateUtil.getExcelDate(last);
         assertThat(ax.getScaling().getMin().getVal()).isEqualTo(min);
         assertThat(ax.getScaling().getMax().getVal()).isEqualTo(max);
-        // 364 Tage in 7 gleichen Abschnitten: erstes und letztes Datum liegen auf einem Hauptstrich
+        // 364 days in 7 equal steps: first and last date are on a major tick mark
         assertThat(ax.getMajorUnit().getVal()).isEqualTo(52.0);
         assertThat(ax.getMajorTimeUnit().getVal().toString()).isEqualTo("days");
         assertThat(ax.getBaseTimeUnit().getVal().toString()).isEqualTo("days");
@@ -172,7 +172,7 @@ class ChartImageFeaturesTest {
                 result(List.of("K", "A", "B"), new Object[] {"x", 30, 40}, new Object[] {"y", 50, 50}));
 
         reload();
-        // Summen 70 und 100, gestapelt ab 0 → 0–100
+        // sums 70 and 100, stacked from 0 → 0–100
         var valAx = ChartXml.valueAxis(chartOf());
         assertThat(valAx.getScaling().getMin().getVal()).isEqualTo(0.0);
         assertThat(valAx.getScaling().getMax().getVal()).isEqualTo(100.0);
@@ -209,7 +209,7 @@ class ChartImageFeaturesTest {
     void writesMultiLevelCategoriesWhenTemplateHasThem() throws Exception {
         barChart(ChartTypes.BAR);
         reload();
-        // Vorlage auf mehrstufige Kategorien umstellen, wie PowerPoint sie mit zwei Kategorienspalten anlegt
+        // switch the template to multi-level categories, as PowerPoint creates them with two category columns
         var cat = ChartXml.series(chartOf()).getFirst().cat();
         cat.unsetStrRef();
         cat.addNewMultiLvlStrRef().setF("Sheet0!$A$2:$B$3");
@@ -234,11 +234,11 @@ class ChartImageFeaturesTest {
                 .hasMessageContaining("mehrstufigen Kategorien");
     }
 
-    // --- Blasen- und Kursdiagramme (POI legt sie nicht an: Chart-XML umbauen) --------------------
+    // --- Bubble and stock charts (POI does not create them: rebuild the chart XML) ----------------
 
     private static final String C = "http://schemas.openxmlformats.org/drawingml/2006/chart";
 
-    /** Ersetzt die erste Diagrammgruppe durch {@code xml}; {@code AX1}/{@code AX2} werden die Achsen-IDs. */
+    /** Replaces the first chart group with {@code xml}; {@code AX1}/{@code AX2} become the axis ids. */
     private void replaceGroup(String xml) throws Exception {
         XmlObject group;
         try (var c = ChartXml.series(chartOf()).getFirst().xml().newCursor()) {
@@ -312,7 +312,7 @@ class ChartImageFeaturesTest {
         assertValid(chartOf().getCTChartSpace());
     }
 
-    // --- Bilder --------------------------------------------------------------------------------
+    // --- Images --------------------------------------------------------------------------------
 
     private static byte[] png(int w, int h) throws Exception {
         var out = new ByteArrayOutputStream();
@@ -343,7 +343,7 @@ class ChartImageFeaturesTest {
         assertThat(replaced.getPictureData().getType()).isEqualTo(
                 org.apache.poi.sl.usermodel.PictureData.PictureType.PNG);
         assertThat(replaced.getAnchor().getWidth() / replaced.getAnchor().getHeight()).isEqualTo(2.0);
-        // nur noch Vorschau und SVG im Paket, das alte PNG ist entfernt
+        // only the preview and the SVG are left in the package, the old PNG is removed
         assertThat(show.getPictureData()).hasSize(2);
         assertValid(replaced.getXmlObject());
     }

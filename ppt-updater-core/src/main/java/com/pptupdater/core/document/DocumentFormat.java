@@ -5,16 +5,16 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Dateiformat einer Vorlage und ihrer Ausgabe. Das Format ergibt sich aus der Endung der Vorlage; Vorlagen-Endungen
- * ({@code .potx}, {@code .xltx}, {@code .dotx}) werden als normales Dokument gespeichert.
+ * File format of a template and its output. The format follows from the extension of the template; template
+ * extensions ({@code .potx}, {@code .xltx}, {@code .dotx}) are saved as a normal document.
  */
 public enum DocumentFormat {
 
-    /** PowerPoint-Präsentation. */
+    /** PowerPoint presentation. */
     PPTX("PowerPoint", ".pptx", ".potx"),
-    /** Excel-Arbeitsmappe. */
+    /** Excel workbook. */
     XLSX("Excel", ".xlsx", ".xltx"),
-    /** Word-Dokument. */
+    /** Word document. */
     DOCX("Word", ".docx", ".dotx");
 
     private final String label;
@@ -27,28 +27,28 @@ public enum DocumentFormat {
         this.templateExtension = templateExtension;
     }
 
-    /** Name der Anwendung, z. B. „Excel“. */
+    /** Name of the application, e.g. "Excel". */
     public String label() {
         return label;
     }
 
-    /** Endung der Ausgabe, z. B. {@code .xlsx}. */
+    /** Extension of the output, e.g. {@code .xlsx}. */
     public String extension() {
         return extension;
     }
 
-    /** Endung der Office-Vorlage, z. B. {@code .xltx}. */
+    /** Extension of the Office template, e.g. {@code .xltx}. */
     public String templateExtension() {
         return templateExtension;
     }
 
-    /** {@code true}, wenn der Dateiname auf die Dokument- oder Vorlagen-Endung dieses Formats endet. */
+    /** {@code true} if the file name ends with the document or template extension of this format. */
     public boolean matches(String fileName) {
         String lower = fileName.toLowerCase(Locale.ROOT);
         return lower.endsWith(extension) || lower.endsWith(templateExtension);
     }
 
-    /** Format zu einem Dateinamen (Dokument oder Vorlage); leer, wenn die Endung keinem Format gehört. */
+    /** Format of a file name (document or template); empty if the extension belongs to no format. */
     public static Optional<DocumentFormat> of(String fileName) {
         if (fileName == null) {
             return Optional.empty();
@@ -61,7 +61,7 @@ public enum DocumentFormat {
         return Optional.empty();
     }
 
-    /** Format zu einer Datei; leer, wenn die Endung keinem Format gehört. */
+    /** Format of a file; empty if the extension belongs to no format. */
     public static Optional<DocumentFormat> of(Path file) {
         return file == null || file.getFileName() == null ? Optional.empty() : of(file.getFileName().toString());
     }

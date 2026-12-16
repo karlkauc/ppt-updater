@@ -18,20 +18,20 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Wandelt eine erzeugte Präsentation mit LibreOffice ({@code soffice --headless}) in eine PDF-Datei um.
- * PowerPoint wird dafür nicht gebraucht.
+ * Converts a generated presentation to a PDF file with LibreOffice ({@code soffice --headless}).
+ * PowerPoint is not needed for this.
  *
- * <p>LibreOffice wird gesucht über die Umgebungsvariable {@value #ENV}, dann an den üblichen
- * Installationsorten (Windows: {@code C:\Program Files\LibreOffice\program\soffice.exe}) und zuletzt im
- * {@code PATH}. Die Umwandlung nutzt ein eigenes LibreOffice-Profil, damit sie auch funktioniert, während
- * LibreOffice geöffnet ist.
+ * <p>LibreOffice is searched through the environment variable {@value #ENV}, then in the usual
+ * installation locations (Windows: {@code C:\Program Files\LibreOffice\program\soffice.exe}) and last in the
+ * {@code PATH}. The conversion uses its own LibreOffice profile so it also works while
+ * LibreOffice is open.
  */
 public final class PdfConverter {
 
-    /** Umgebungsvariable mit dem Pfad zu {@code soffice} bzw. {@code soffice.exe}. */
+    /** Environment variable with the path to {@code soffice} or {@code soffice.exe}. */
     public static final String ENV = "PPT_UPDATER_SOFFICE";
 
-    /** Höchstdauer einer Umwandlung. */
+    /** Maximum duration of a conversion. */
     static final long TIMEOUT_SECONDS = 180;
 
     private static final Logger LOG = LoggerFactory.getLogger(PdfConverter.class);
@@ -43,9 +43,9 @@ public final class PdfConverter {
     }
 
     /**
-     * Sucht LibreOffice auf diesem Rechner.
+     * Searches LibreOffice on this computer.
      *
-     * @throws PdfException mit Hinweis zur Installation, wenn LibreOffice nicht gefunden wird
+     * @throws PdfException with an installation hint if LibreOffice is not found
      */
     public static PdfConverter locate() throws PdfException {
         return new PdfConverter(find(System::getenv).orElseThrow(() -> new PdfException(
@@ -53,7 +53,7 @@ public final class PdfConverter {
                         + " Umgebungsvariable %s angeben", ENV))));
     }
 
-    /** Sucht {@code soffice}: Umgebungsvariable, übliche Installationsorte, {@code PATH}. */
+    /** Searches {@code soffice}: environment variable, usual installation locations, {@code PATH}. */
     public static Optional<Path> find(Function<String, String> env) {
         List<Path> candidates = new ArrayList<>();
         String configured = env.apply(ENV);
@@ -87,18 +87,18 @@ public final class PdfConverter {
     }
 
     /**
-     * Erzeugt {@code <name>.pdf} neben der Präsentation (eine vorhandene Datei wird ersetzt).
+     * Creates {@code <name>.pdf} next to the presentation (an existing file is replaced).
      *
-     * @return Pfad der PDF-Datei
-     * @throws PdfException wenn LibreOffice nicht startet, scheitert oder zu lange braucht
+     * @return path of the PDF file
+     * @throws PdfException if LibreOffice does not start, fails or takes too long
      */
     public Path convert(Path pptx) throws PdfException {
         return convert(pptx, null);
     }
 
     /**
-     * Wie {@link #convert(Path)}; eine verschlüsselte Präsentation wird mit dem Kennwort in eine temporäre Kopie
-     * entschlüsselt (die PDF selbst ist nicht geschützt).
+     * Like {@link #convert(Path)}; an encrypted presentation is decrypted with the password into a temporary copy
+     * (the PDF itself is not protected).
      */
     public Path convert(Path pptx, String password) throws PdfException {
         Path target = pdfPath(pptx);
@@ -145,7 +145,7 @@ public final class PdfConverter {
         }
     }
 
-    /** Pfad der PDF zu einer Ausgabe (PowerPoint, Excel, Word): gleiche Stelle, Endung {@code .pdf}. */
+    /** Path of the PDF for an output (PowerPoint, Excel, Word): same location, extension {@code .pdf}. */
     public static Path pdfPath(Path pptx) {
         String name = pptx.getFileName().toString();
         String base = com.pptupdater.core.document.DocumentFormat.of(name).isPresent() && name.lastIndexOf('.') > 0

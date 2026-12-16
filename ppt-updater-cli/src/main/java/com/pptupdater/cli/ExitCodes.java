@@ -1,17 +1,17 @@
 package com.pptupdater.cli;
 
-/** Exit-Codes für Batch-Läufe (F19). */
+/** Exit codes for batch runs (F19). */
 public final class ExitCodes {
 
-    /** Alle Bindings OK. */
+    /** All bindings OK. */
     public static final int OK = 0;
-    /** Ausgabe erzeugt, aber mit Warnungen. */
+    /** Output created, but with warnings. */
     public static final int WARNINGS = 1;
-    /** Ausgabe erzeugt, aber mindestens ein Binding ist fehlgeschlagen. */
+    /** Output created, but at least one binding failed. */
     public static final int BINDING_ERRORS = 2;
-    /** Kein Lauf möglich: Aufruf, Konfiguration, Parameter oder Dateien fehlerhaft. */
+    /** No run possible: invocation, configuration, parameters or files are invalid. */
     public static final int NOT_RUN = 3;
-    /** Unerwarteter interner Fehler. */
+    /** Unexpected internal error. */
     public static final int INTERNAL = 4;
 
     private ExitCodes() {

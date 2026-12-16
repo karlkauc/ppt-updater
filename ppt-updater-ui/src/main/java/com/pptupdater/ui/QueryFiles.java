@@ -11,26 +11,26 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
- * Abfrage-Dateien einer Präsentation: Pfade relativ zur Konfiguration, Inhalt von der Platte oder bearbeitet und
- * noch nicht gespeichert. {@link #writeAll()} schreibt die Änderungen beim Speichern der Präsentation.
+ * Query files of a presentation: paths relative to the configuration, content from disk or edited and
+ * not yet saved. {@link #writeAll()} writes the changes when the presentation is saved.
  */
 final class QueryFiles {
 
     private final Supplier<Path> baseDir;
-    /** Bearbeitete, noch nicht gespeicherte Dateien (Pfad → Inhalt). */
+    /** Edited, not yet saved files (path → content). */
     private final Map<Path, String> edits = new LinkedHashMap<>();
 
-    /** @param baseDir Ordner der Konfiguration; {@code null}, solange keine Präsentation offen ist */
+    /** @param baseDir folder of the configuration; {@code null} while no presentation is open */
     QueryFiles(Supplier<Path> baseDir) {
         this.baseDir = baseDir;
     }
 
-    /** Ordner der Konfiguration, falls bekannt. */
+    /** Folder of the configuration, if known. */
     Optional<Path> baseDir() {
         return Optional.ofNullable(baseDir.get()).map(p -> p.toAbsolutePath().normalize());
     }
 
-    /** Pfad zur Angabe {@code queryFile}; leer ohne Angabe oder ohne Präsentation. */
+    /** Path for {@code queryFile}; empty without a value or without a presentation. */
     Optional<Path> resolve(String queryFile) {
         Optional<Path> base = baseDir();
         if (base.isEmpty() || queryFile == null || queryFile.isBlank()) {
@@ -43,7 +43,7 @@ final class QueryFiles {
         }
     }
 
-    /** Pfad relativ zur Konfiguration mit {@code /}, wenn möglich (bleibt beim Verschieben gültig). */
+    /** Path relative to the configuration with {@code /} if possible (stays valid when moved). */
     String relativize(Path file) {
         Path absolute = file.toAbsolutePath().normalize();
         Optional<Path> base = baseDir();
@@ -53,12 +53,12 @@ final class QueryFiles {
         try {
             return base.get().relativize(absolute).toString().replace('\\', '/');
         } catch (IllegalArgumentException e) {
-            // anderes Laufwerk
+            // other drive
             return absolute.toString();
         }
     }
 
-    /** Inhalt: bearbeiteter Stand, sonst von der Platte; leer, wenn die Datei fehlt. */
+    /** Content: edited state, otherwise from disk; empty if the file is missing. */
     Optional<String> text(String queryFile) {
         Optional<Path> path = resolve(queryFile);
         if (path.isEmpty()) {
@@ -75,12 +75,12 @@ final class QueryFiles {
         }
     }
 
-    /** Datei vorhanden oder schon bearbeitet. */
+    /** File exists or has already been edited. */
     boolean exists(String queryFile) {
         return text(queryFile).isPresent();
     }
 
-    /** Neuen Inhalt merken (geschrieben beim Speichern). */
+    /** Remember new content (written when saving). */
     void edit(String queryFile, String text) {
         resolve(queryFile).ifPresent(p -> edits.put(p, text == null ? "" : text));
     }
@@ -93,7 +93,7 @@ final class QueryFiles {
         edits.clear();
     }
 
-    /** Schreibt bearbeitete Dateien (legt fehlende Ordner an). */
+    /** Writes edited files (creates missing folders). */
     void writeAll() throws IOException {
         for (var e : List.copyOf(edits.entrySet())) {
             Path parent = e.getKey().getParent();

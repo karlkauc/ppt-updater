@@ -13,7 +13,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ConfigLoaderTest {
 
-    /** Beispielkonfiguration im Projektverzeichnis; Tests laufen im Modulverzeichnis. */
+    /** Example configuration in the project folder; tests run in the module folder. */
     private static final Path EXAMPLES = Path.of("..", "examples");
 
     private final ConfigLoader loader = new ConfigLoader();
@@ -34,7 +34,7 @@ class ConfigLoaderTest {
         PresentationConfig c = p.config();
         assertThat(c.parameters().keySet()).containsExactly("asOfDate", "fundId");
         assertThat(c.parameters()).containsEntry("asOfDate", ParameterType.DATE);
-        // Folien 1 bis 5, danach die Funktionsschau (Folien 6 bis 14)
+        // slides 1 to 5, then the feature showcase (slides 6 to 14)
         assertThat(c.bindings()).extracting(BindingConfig::type).startsWith(
                 BindingType.TEXT, BindingType.TEXT, BindingType.TEXT, BindingType.TABLE,
                 BindingType.CHART, BindingType.CHART, BindingType.TEXT, BindingType.SHAPE, BindingType.SHAPE,

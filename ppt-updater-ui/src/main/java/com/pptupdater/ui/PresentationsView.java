@@ -85,9 +85,9 @@ import javafx.util.StringConverter;
 import org.kordamp.ikonli.feather.Feather;
 
 /**
- * Seite „Präsentationen“ für den Power-User (F1–F3, F8–F14 soweit Muss/Soll): Präsentationen anlegen,
- * Vorlage hinterlegen, Laufparameter definieren, Bindings bearbeiten und Abfragen mit Datenvorschau testen.
- * Änderungen werden erst mit „Speichern“ geschrieben.
+ * Page "Presentations" for the power user (F1–F3, F8–F14 as far as must/should): create presentations,
+ * set the template, define run parameters, edit bindings and test queries with a data preview.
+ * Changes are only written with "Save".
  */
 final class PresentationsView extends SplitPane implements Refreshable, PageActions, RibbonPage, UnsavedChanges {
 
@@ -98,16 +98,16 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private final Dialogs dialogs;
     private final Executor executor;
     private final PasswordResolver passwords;
-    /** Ungespeicherter Stand der Seite Datenquellen (leer ohne Änderungen). */
+    /** Unsaved state of the Data Sources page (empty without changes). */
     private final java.util.function.Supplier<Optional<DataSourcesConfig>> unsavedDataSources;
-    /** Ob die letzte Testabfrage ungespeicherte Datenquellen verwendet hat (Hinweis neben dem Ergebnis). */
+    /** Whether the last test query used unsaved data sources (note next to the result). */
     private boolean previewUsedUnsaved;
     private final Toasts toasts;
 
     private final ListView<PresentationEntry> list = new ListView<>();
     private final BooleanProperty dirty = new SimpleBooleanProperty(false);
     private final Label banner = new Label();
-    /** Höchsthöhe der Meldungsleiste; längere Prüfergebnisse scrollen. */
+    /** Maximum height of the message bar; longer check results scroll. */
     private static final double BANNER_MAX_HEIGHT = 220;
     private final VBox editor = new VBox(14);
     private final VBox emptyState = new VBox(8);
@@ -121,7 +121,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private boolean updating;
     private boolean switching;
 
-    // Allgemein
+    // General
     private final TextField name = new TextField();
     private final Label templateLabel = new Label();
     private final TextField output = new TextField();
@@ -133,7 +133,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private final CheckBox seriesEnabled = new CheckBox(tr("Serienlauf: eine Präsentation je Wert eines Parameters"));
     private final ComboBox<String> seriesParameter = new ComboBox<>();
     private final ComboBox<String> seriesSource = new ComboBox<>();
-    /** Werte-Abfrage des Serienlaufs (angelegt in {@link #buildSeries()}). */
+    /** Value query of the series run (created in {@link #buildSeries()}). */
     private QuerySourceEditor seriesQuery;
     private final TextArea seriesValues = new TextArea();
     private final Label seriesInfo = new Label();
@@ -141,12 +141,12 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
 
     // Bindings
     private final TableView<Binding> bindingTable = new TableView<>();
-    /** Suchfeld über der Binding-Tabelle (Strg+F). */
+    /** Search field above the binding table (Ctrl+F). */
     private final CustomTextField bindingFilter = new CustomTextField();
     private final Label bindingFilterCount = new Label();
-    /** Gefilterte Sicht auf {@code model.bindings}; die Tabelle zeigt nur diese. */
+    /** Filtered view of {@code model.bindings}; the table shows only these. */
     private FilteredList<Binding> visibleBindings = new FilteredList<>(FXCollections.observableArrayList());
-    /** Ein Filter ist gesetzt: Umsortieren ist dann gesperrt. */
+    /** A filter is set: reordering is locked then. */
     private final BooleanProperty filterActive = new SimpleBooleanProperty();
     private Node bindingPlaceholder;
     private final VBox bindingEditor = new VBox(12);
@@ -154,18 +154,18 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private final ComboBox<BindingType> type = new ComboBox<>(FXCollections.observableArrayList(BindingType.values()));
     private final CheckBox manual = new CheckBox(tr("Manuell gepflegt (nie überschreiben)"));
     private final ComboBox<String> source = new ComboBox<>();
-    /** Abfrage des Bindings: direkt oder aus Datei (angelegt in {@link #buildBindingEditor()}). */
+    /** Query of the binding: inline or from a file (created in {@link #buildBindingEditor()}). */
     private QuerySourceEditor bindingQuery;
-    /** Abfrage-Dateien der Präsentation mit bearbeiteten, noch nicht gespeicherten Inhalten. */
+    /** Query files of the presentation with edited, not yet saved contents. */
     private final QueryFiles queryFiles = new QueryFiles(() -> current == null || !current.isValid() ? null
             : current.presentation().baseDir());
-    /** Tabellen und Spalten je Datenquelle (Tabellen-Browser, Autovervollständigung). */
+    /** Tables and columns per data source (table browser, auto-completion). */
     private SchemaCache schema;
-    /** Abfrage-Bibliothek (lazy, siehe {@link #library()}). */
+    /** Query library (lazy, see {@link #library()}). */
     private QueryLibrary library;
     private final javafx.scene.control.TitledPane tableBrowser = new javafx.scene.control.TitledPane();
     private TableBrowser tables;
-    /** Umgebung der Abfragefelder (Bindings, Prüfregeln, Serie). */
+    /** Context of the query fields (bindings, checks, series). */
     private final QuerySourceEditor.Host queryHost = new QuerySourceEditor.Host() {
         @Override
         public QueryFiles files() {
@@ -217,15 +217,15 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
             onOpenLibrary.accept(ref);
         }
     };
-    /** „In Bibliothek öffnen“ (setzt das Hauptfenster). */
+    /** "Open in library" (set by the main window). */
     private java.util.function.Consumer<String> onOpenLibrary = ref -> { };
-    /** Tabellen-Spalten mit Format (Liste statt Freitext). */
+    /** Table columns with format (list instead of free text). */
     private final ColumnListEditor columns = new ColumnListEditor("binding-columns", true,
             tr("Keine Spalten gewählt: alle Spalten der Abfrage in ihrer Reihenfolge."), this::dialogs,
             list -> edit(b -> b.columns = new ArrayList<>(list)));
     private final Spinner<Integer> headerRows = new Spinner<>(0, 20, 1);
     private final TextField category = new TextField();
-    /** Reihen-Spalten eines Charts in der Reihenfolge der Reihen. */
+    /** Series columns of a chart in the order of the series. */
     private final ColumnListEditor series = new ColumnListEditor("binding-series", false,
             tr("Eine Spalte je Reihe, in der Reihenfolge des Charts; leer bei langer Form."), this::dialogs,
             list -> edit(b -> b.series = new ArrayList<>(list)));
@@ -244,7 +244,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private final CheckBox dynamicColumns = new CheckBox();
     private final TextArea mergeColumns = new TextArea();
     private final Spinner<Integer> footerRows = new Spinner<>(0, 20, 0);
-    /** Zeilen je Folie (Folgefolien); 0 = alle Zeilen auf einer Folie. */
+    /** Rows per slide (continuation slides); 0 = all rows on one slide. */
     private final Spinner<Integer> rowsPerSlide = new Spinner<>(0, 500, 0);
     private final TextField bubbleSize = new TextField();
     private final TextField categoryGroup = new TextField();
@@ -253,7 +253,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private final TextField axisMax = new TextField();
     private final TextField axisMajorUnit = new TextField();
     private final TextField axisFormat = new TextField();
-    /** Rand in Prozent bei Skalierung aus den Daten. */
+    /** Padding in percent for scaling from the data. */
     private final TextField axisPadding = new TextField();
     private final ComboBox<com.pptupdater.core.config.AxisPadding> axisPaddingOf = new ComboBox<>();
     private final CheckBox axisIncludeZero = new CheckBox();
@@ -266,11 +266,11 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private final TextField numberFormat = new TextField();
     private final TextArea seriesColors = new TextArea();
     private final TextArea categoryColors = new TextArea();
-    /** Farbnamen aus colors.json als Hinweis unter den Farbfeldern. */
+    /** Color names from colors.json as a hint below the color fields. */
     private final Label colorNames = new Label();
-    /** Spalten der letzten Testabfrage, für die Auswahlmenüs „Spalte“. */
+    /** Columns of the last test query, for the "Column" menus. */
     private List<String> testedColumns = List.of();
-    /** {@link #testedColumns} stammen aus {@code @column} einer Bibliotheks-Abfrage, nicht aus einem Test. */
+    /** {@link #testedColumns} come from {@code @column} of a library query, not from a test. */
     private boolean columnsFromLibrary;
     private final TextField seriesColumn = new TextField();
     private final TextField valueColumn = new TextField();
@@ -282,7 +282,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private final ComboBox<com.pptupdater.core.config.TextTarget> textTarget = new ComboBox<>(
             FXCollections.observableArrayList(com.pptupdater.core.config.TextTarget.values()));
     private final Label slideModeHint = new Label();
-    /** Dokumenteigenschaften und Schutz (Reiter Allgemein). */
+    /** Document properties and protection (General tab). */
     private final TextField docTitle = new TextField();
     private final TextField docSubject = new TextField();
     private final TextField docAuthor = new TextField();
@@ -292,7 +292,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private final TextArea docCustom = new TextArea();
     private final CheckBox markFinal = new CheckBox();
     private final TextField passwordEnv = new TextField();
-    /** Eigene CI-Farben der Präsentation (Reiter Farben). */
+    /** Own corporate colors of the presentation (Colors tab). */
     private final ColorEditor presentationColors = new ColorEditor("pres-", () -> general(m -> m.colors =
             this.presentationColors.value()), List.of(
             tr("Eigene oder geänderte Farben nur für diese Präsentation; ein Name aus colors.json wird hier "
@@ -300,7 +300,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
             tr("Leer: die Palette aus colors.json. Eine eigene Palette ersetzt sie für diese Präsentation."),
             tr("Ergänzt bzw. übersteuert die festen Farben je Reihe aus colors.json."),
             tr("Ergänzt bzw. übersteuert die festen Farben je Kategorie aus colors.json.")));
-    /** Folien anhängen (Reiter Allgemein). */
+    /** Append slides (General tab). */
     private final VBox appendRows = new VBox(8);
     private final GridPane chartFields = new GridPane();
     private final HBox testValues = new HBox(8);
@@ -308,10 +308,10 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private final Label previewInfo = new Label();
     private final TableView<List<Object>> preview = new TableView<>();
 
-    // Shapes der Vorlage
+    // Shapes of the template
     private final TableView<ShapeInfo> shapeTable = new TableView<>();
 
-    // Folienvorschau (F14)
+    // Slide preview (F14)
     private static final int PREVIEW_WIDTH = 880;
     private final javafx.scene.image.ImageView slideImage = new javafx.scene.image.ImageView();
     private final javafx.scene.layout.Pane slideOverlay = new javafx.scene.layout.Pane();
@@ -319,7 +319,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private final Label boxInfo = new Label();
     private final Button boxAction = new Button();
     private final Button boxRename = new Button();
-    /** Nach dem Neuladen der Vorschau: Folie und auszuwählendes Shape (z. B. nach dem Umbenennen). */
+    /** After reloading the preview: slide and shape to select (e.g. after renaming). */
     private int resetSlide = 1;
     private String resetSelect;
     private final Map<Integer, javafx.scene.image.Image> slideImages = new java.util.HashMap<>();
@@ -335,7 +335,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private Tab previewTab;
     private final TabPane tabs = new TabPane();
 
-    // Menüband
+    // Ribbon
     private final Button addButton = new Button();
     private final Button duplicateButton = new Button();
     private final Button deleteButton = new Button();
@@ -347,7 +347,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private final javafx.beans.property.StringProperty selection = new javafx.beans.property.SimpleStringProperty("");
     private List<RibbonGroup> ribbonGroups;
 
-    // Rückgängig/Wiederholen: Stände der Konfiguration; Tippen wird nach kurzer Pause zu einem Schritt
+    // Undo/redo: states of the configuration; typing becomes one step after a short pause
     private static final int UNDO_LIMIT = 100;
     private final java.util.Deque<PresentationConfig> undoStack = new java.util.ArrayDeque<>();
     private final java.util.Deque<PresentationConfig> redoStack = new java.util.ArrayDeque<>();
@@ -356,12 +356,12 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     private final javafx.animation.PauseTransition undoPause =
             new javafx.animation.PauseTransition(javafx.util.Duration.millis(600));
     private PresentationConfig lastSnapshot;
-    /** Stand der Konfigurationsdatei beim Laden, um fremde Änderungen zu erkennen. */
+    /** State of the configuration file when loaded, to detect changes made elsewhere. */
     private java.nio.file.attribute.FileTime loadedStamp;
     private PresentationConfig savedSnapshot;
     private boolean keepHistory;
     private Ribbon.Tab bindingTools;
-    /** Zuletzt fokussiertes Eingabefeld im Editor; nach dem Speichern bekommt es den Fokus zurück. */
+    /** Last focused input field in the editor; it gets the focus back after saving. */
     private Node lastEditorFocus;
 
     PresentationsView(Workspace workspace, AppSettings settings, Dialogs dialogs, Executor executor,
@@ -383,7 +383,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         reloadList(settings.lastPresentation().orElse(null));
     }
 
-    /** Merkt sich das zuletzt fokussierte Element im Editor (beim Klick auf „Speichern“ liegt der Fokus im Menüband). */
+    /** Remembers the last focused element in the editor (when clicking "Save" the focus is in the ribbon). */
     private void trackEditorFocus() {
         javafx.beans.value.ChangeListener<Node> focus = (o, a, node) -> {
             if (node != null && isInEditor(node)) {
@@ -409,7 +409,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return false;
     }
 
-    // --- Menüband und Statusleiste ------------------------------------------------------------
+    // --- Ribbon and status bar ----------------------------------------------------------------
 
     private List<RibbonGroup> buildRibbon() {
         RibbonGroup.large(addButton, tr("Neue Präsentation"), Feather.FILE_PLUS);
@@ -471,7 +471,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
                 new RibbonGroup(tr("Prüfen"), checkButton));
     }
 
-    /** „Bindingtools“ nur, solange der Reiter Bindings einer gültigen Präsentation offen ist. */
+    /** "Binding Tools" only while the Bindings tab of a valid presentation is open. */
     private void updateContextualTabs() {
         boolean show = bindingTools != null && editor.isVisible() && !tabs.isDisabled()
                 && "tab-bindings".equals(tabs.getSelectionModel().getSelectedItem() != null
@@ -547,7 +547,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return true;
     }
 
-    /** F2: Reiter „Allgemein“, Namensfeld markiert. */
+    /** F2: General tab, name field selected. */
     @Override
     public boolean rename() {
         if (current == null || !current.isValid()) {
@@ -564,8 +564,8 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     }
 
     /**
-     * Öffnet eine Präsentation (Rückfrage bei ungespeicherten Änderungen) und zeigt das Binding des Shapes;
-     * ohne Shape den Reiter „Allgemein“ (Prüfregeln, Serienlauf).
+     * Opens a presentation (asks about unsaved changes) and shows the binding of the shape;
+     * without a shape the General tab (checks, series run).
      */
     void openAt(String presentationId, String shape) {
         if ((current == null || !current.id().equals(presentationId)) && !leaveAllowed()) {
@@ -582,7 +582,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
                     }
                 }
             } catch (ConfigException e) {
-                // fehlerhafte Konfiguration: open() zeigt den Fehler
+                // faulty configuration: open() shows the error
             }
         }
         if (current == null || !current.id().equals(presentationId) || !dirty.get()) {
@@ -593,16 +593,16 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         tabs.getSelectionModel().select(shape != null ? 1 : 0);
     }
 
-    /** Name der geöffneten Präsentation (für Rückfragen). */
+    /** Name of the open presentation (for questions). */
     String currentName() {
         return current != null ? current.displayName() : "";
     }
 
-    // --- Liste --------------------------------------------------------------------------------
+    // --- List ---------------------------------------------------------------------------------
 
     private Node buildList() {
         list.setId("presentationEditorList");
-        // PPTX-Datei aus dem Explorer auf die Liste ziehen: neue Präsentation mit dieser Vorlage
+        // drag a PPTX file from the Explorer onto the list: new presentation with this template
         list.setOnDragOver(e -> {
             if (droppedTemplate(e.getDragboard()).isPresent()) {
                 e.acceptTransferModes(javafx.scene.input.TransferMode.COPY);
@@ -653,7 +653,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
                 switching = false;
                 return;
             }
-            // nach „Speichern“ ist die Liste neu geladen: Ziel über die ID wieder auswählen
+            // after "Save" the list is reloaded: select the target again by its ID
             PresentationEntry target = sel == null ? null : list.getItems().stream()
                     .filter(e -> e.id().equals(sel.id())).findFirst().orElse(null);
             switching = true;
@@ -687,7 +687,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
                 e.consume();
             }
         });
-        // F2 würde sonst von der Liste (Bearbeiten-Taste) verschluckt
+        // otherwise F2 would be swallowed by the list (edit key)
         list.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
             if (e.getCode() == javafx.scene.input.KeyCode.F2 && rename()) {
                 e.consume();
@@ -709,7 +709,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         reloadList(selectId, 0, "");
     }
 
-    /** Lädt die Liste neu und öffnet die Präsentation mit dem Binding an der Position und dem Filtertext. */
+    /** Reloads the list and opens the presentation with the binding at the position and the filter text. */
     private void reloadList(String selectId, int bindingIndex, String filter) {
         switching = true;
         try {
@@ -743,7 +743,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
                 .findFirst() : Optional.empty();
     }
 
-    /** Neue Präsentation aus einer Vorlage (auch per Drag &amp; Drop einer PPTX-Datei auf die Liste). */
+    /** New presentation from a template (also by drag &amp; drop of a PPTX file onto the list). */
     void createFrom(Optional<Path> template) {
         String suggested = template.get().getFileName().toString().replaceFirst("(?i)\\.p[op]tx$", "").replace('_', ' ');
         Optional<String> newName = dialogs.askText(tr("Neue Präsentation"), tr("Name:"), suggested);
@@ -794,7 +794,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         }
     }
 
-    /** Rückfrage wie in Office, wenn die geöffnete Präsentation ungespeicherte Änderungen hat. */
+    /** Asks like Office when the open presentation has unsaved changes. */
     private boolean leaveAllowed() {
         if (!dirty.get()) {
             return true;
@@ -831,7 +831,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         banner.setId("presentationBanner");
         Ui.wrap(banner);
         banner.setMaxWidth(Double.MAX_VALUE);
-        // Lange Prüfergebnisse scrollen in der Leiste, statt den Editor darunter zusammenzudrücken
+        // long check results scroll in the bar instead of squeezing the editor below
         ScrollPane bannerScroll = new ScrollPane(banner);
         bannerScroll.setId("presentationBannerScroll");
         bannerScroll.setFitToWidth(true);
@@ -933,7 +933,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         }
     }
 
-    /** Überträgt das Modell in alle Reiter; wählt das Binding an der Position (sofern vorhanden). */
+    /** Transfers the model into all tabs; selects the binding at the position (if present). */
     private void showModel(int bindingIndex) {
         updating = true;
         name.setText(model.name);
@@ -986,13 +986,13 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         }
     }
 
-    /** Änderung an der Struktur (Binding, Parameter, Prüfregel hinzugefügt, entfernt, verschoben): eigener Schritt. */
+    /** Change to the structure (binding, parameter, check added, removed, moved): a step of its own. */
     private void structuralChanged() {
         changed();
         commitUndoStep();
     }
 
-    /** Hält den aktuellen Stand als Schritt fest, wenn er sich seit dem letzten geändert hat. */
+    /** Records the current state as a step if it has changed since the last one. */
     private void commitUndoStep() {
         undoPause.stop();
         if (model == null) {
@@ -1047,7 +1047,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         updateUndoState();
     }
 
-    // --- Reiter Allgemein ---------------------------------------------------------------------
+    // --- General tab --------------------------------------------------------------------------
 
     private Node buildGeneral() {
         name.setId("pres-name");
@@ -1196,7 +1196,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return scroll;
     }
 
-    /** Reiter Farben: eigene CI-Farben der Präsentation, Vorschau mit den zentralen. */
+    /** Colors tab: own corporate colors of the presentation, preview with the central ones. */
     private Node buildColors() {
         Label hint = new Label(tr("Die CI-Farben aus colors.json gelten auch für diese Präsentation. Hier lassen "
                 + "sie sich ergänzen oder übersteuern; was leer bleibt, kommt aus colors.json. In Auswahllisten und "
@@ -1212,7 +1212,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return scroll;
     }
 
-    /** Änderung an den allgemeinen Angaben ins Modell übernehmen. */
+    /** Apply a change of the general settings to the model. */
     private void general(java.util.function.Consumer<PresentationModel> change) {
         if (model != null && !updating) {
             change.accept(model);
@@ -1220,7 +1220,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         }
     }
 
-    /** Pfad relativ zum Ordner der Konfiguration, wenn möglich (bleibt beim Verschieben des Arbeitsverzeichnisses gültig). */
+    /** Path relative to the folder of the configuration if possible (stays valid when the workspace is moved). */
     private String relativeToConfig(java.nio.file.Path file) {
         try {
             java.nio.file.Path base = current.presentation().baseDir().toAbsolutePath().normalize();
@@ -1266,7 +1266,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         }
     }
 
-    // --- Serienlauf (F20) ----------------------------------------------------------------------
+    // --- Series run (F20) ----------------------------------------------------------------------
 
     private Node buildSeries() {
         Label title = new Label(tr("Serienlauf"));
@@ -1310,7 +1310,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return new VBox(8, title, hint, seriesEnabled, seriesFields);
     }
 
-    /** Formular → Modell. */
+    /** Form → model. */
     private void seriesChanged() {
         if (model == null || updating) {
             return;
@@ -1329,7 +1329,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         changed();
     }
 
-    /** Modell → Formular. */
+    /** Model → form. */
     private void showSeries() {
         updating = true;
         seriesParameter.setItems(FXCollections.observableArrayList(model.parameters.stream()
@@ -1345,7 +1345,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         updating = false;
     }
 
-    /** Werte der Serie mit den Beispielwerten der übrigen Parameter ermitteln. */
+    /** Determine the values of the series with the example values of the other parameters. */
     private void resolveSeriesValues() {
         if (model.series == null) {
             return;
@@ -1356,7 +1356,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         PresentationConfig config = model.toConfig();
         SeriesConfig s = config.series();
         if (s != null && s.hasQueryFile()) {
-            // bearbeiteter, noch nicht gespeicherter Inhalt der Datei gilt
+            // the edited, not yet saved content of the file applies
             var text = queryFiles.text(s.queryFile());
             if (text.isPresent()) {
                 config = config.withSeries(new SeriesConfig(s.parameter(), s.values(), s.source(), text.get()));
@@ -1402,7 +1402,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         try {
             testDataSources().datasources().forEach(ds -> ids.add(ds.id()));
         } catch (ConfigException e) {
-            // Datenquellen fehlerhaft: Auswahl bleibt leer, die Prüfung meldet es
+            // data sources faulty: the selection stays empty, the check reports it
         }
         for (PresentationModel.Check k : model.checks) {
             int i = model.checks.indexOf(k);
@@ -1527,7 +1527,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         }
     }
 
-    /** Beispielwerte: gemerkte Laufwerte oder Standard-Stichtag bzw. Parametername. */
+    /** Example values: remembered run values or default reporting date or parameter name. */
     private Map<String, Object> sampleValues() {
         Map<String, Object> values = new LinkedHashMap<>();
         for (Parameter p : model.parameters) {
@@ -1592,7 +1592,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         refreshShapeChoices();
     }
 
-    // --- Reiter Bindings ----------------------------------------------------------------------
+    // --- Bindings tab -------------------------------------------------------------------------
 
     private Node buildBindings() {
         bindingTable.setId("bindingTable");
@@ -1619,7 +1619,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         slideCol.setMinWidth(60);
         slideCol.setMaxWidth(90);
         for (TableColumn<Binding, String> col : List.of(slideCol, shapeCol, typeCol, sourceCol, stateCol)) {
-            // Reihenfolge der Tabelle = Reihenfolge der Ausführung; nicht sortierbar
+            // order of the table = order of execution; not sortable
             col.setSortable(false);
         }
         bindingTable.getColumns().setAll(List.of(slideCol, shapeCol, typeCol, sourceCol, stateCol));
@@ -1674,7 +1674,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         scroll.setId("bindingScroll");
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add(Tweaks.EDGE_TO_EDGE);
-        // Liste und Editor mit verschiebbarem Teiler: bei vielen Bindings die Liste größer ziehen
+        // list and editor with a movable divider: with many bindings drag the list larger
         SplitPane split = new SplitPane(list, scroll);
         split.setId("bindingSplit");
         split.setOrientation(javafx.geometry.Orientation.VERTICAL);
@@ -1682,7 +1682,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return split;
     }
 
-    /** Suchfeld für die Binding-Tabelle: Shape, Typ, Datenquelle, Abfrage oder Folie. */
+    /** Search field for the binding table: shape, type, data source, query or slide. */
     private Node buildBindingFilter() {
         bindingFilter.setId("bindingFilter");
         bindingFilter.setPromptText(tr("Bindings filtern (Shape, Typ, Datenquelle, Abfrage, Folie) …"));
@@ -1706,7 +1706,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
                 e.consume();
             } else if (e.getCode() == javafx.scene.input.KeyCode.DOWN
                     || e.getCode() == javafx.scene.input.KeyCode.ENTER) {
-                // zur Tabelle springen, erster Treffer gewählt
+                // jump to the table, first match selected
                 if (!visibleBindings.isEmpty() && bindingTable.getSelectionModel().getSelectedItem() == null) {
                     bindingTable.getSelectionModel().select(0);
                 }
@@ -1717,7 +1717,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return bindingFilter;
     }
 
-    /** Wendet den Text im Suchfeld auf die Tabelle an und behält die Auswahl, solange sie sichtbar bleibt. */
+    /** Applies the text in the search field to the table and keeps the selection while it stays visible. */
     private void applyBindingFilter() {
         filterActive.set(!bindingFilter.getText().isBlank());
         Binding selected = bindingTable.getSelectionModel().getSelectedItem();
@@ -1726,7 +1726,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
             bindingTable.getSelectionModel().select(selected);
             bindingTable.scrollTo(selected);
         } else if (!visibleBindings.isEmpty()) {
-            // bisherige Auswahl ausgeblendet: ersten Treffer zeigen
+            // previous selection hidden: show the first match
             bindingTable.getSelectionModel().clearAndSelect(0);
             bindingTable.scrollTo(0);
         }
@@ -1741,7 +1741,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
                 : tr("%d von %d", visibleBindings.size(), model.bindings.size()));
     }
 
-    /** Alle Wörter des Suchfelds müssen vorkommen (Groß-/Kleinschreibung egal); leer = alles. */
+    /** All words of the search field must occur (case-insensitive); empty = everything. */
     private java.util.function.Predicate<Binding> bindingPredicate() {
         String text = bindingFilter.getText() == null ? "" : bindingFilter.getText().strip();
         if (text.isEmpty()) {
@@ -1754,7 +1754,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         };
     }
 
-    /** Text, in dem der Filter sucht: Shape, Typ, Datenquelle, Abfrage(-Datei) und Folien. */
+    /** Text the filter searches in: shape, type, data source, query (file) and slides. */
     private String searchText(Binding b) {
         StringBuilder text = new StringBuilder();
         for (String part : new String[] {b.shape, b.type == null ? null : typeLabel(b.type),
@@ -1771,13 +1771,13 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return text.toString().toLowerCase(java.util.Locale.ROOT);
     }
 
-    /** Folien der Vorlage, auf denen das Shape des Bindings liegt (leer, wenn nicht gefunden). */
+    /** Slides of the template that contain the shape of the binding (empty if not found). */
     private List<Integer> slidesOf(Binding b) {
         return shapes.stream().filter(s -> s.name().equals(b.shape)).findFirst()
                 .map(ShapeInfo::slides).orElse(List.of());
     }
 
-    /** Strg+F: zum Reiter Bindings wechseln und das Suchfeld fokussieren. */
+    /** Ctrl+F: switch to the Bindings tab and focus the search field. */
     @Override
     public boolean find() {
         if (model == null) {
@@ -1789,11 +1789,11 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return true;
     }
 
-    /** Format für die Position eines gezogenen Bindings. */
+    /** Format for the position of a dragged binding. */
     private static final javafx.scene.input.DataFormat BINDING_INDEX =
             new javafx.scene.input.DataFormat("application/x-pptupdater-binding");
 
-    /** Zeile der Binding-Tabelle, die sich zum Umsortieren ziehen lässt. */
+    /** Row of the binding table that can be dragged to reorder. */
     private javafx.scene.control.TableRow<Binding> draggableRow() {
         var row = new javafx.scene.control.TableRow<Binding>();
         row.setOnDragDetected(e -> {
@@ -1821,7 +1821,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return row;
     }
 
-    /** Verschiebt ein Binding an eine andere Position (Ziehen in der Tabelle). */
+    /** Moves a binding to another position (dragging in the table). */
     boolean moveBinding(int from, int to) {
         if (model == null || from < 0 || from >= model.bindings.size() || to < 0 || to >= model.bindings.size()
                 || from == to) {
@@ -2175,8 +2175,8 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     }
 
     /**
-     * Feld mit Menü „Spalte“: bietet die Spalten der letzten Testabfrage an. Vor einem Test ist das Menü
-     * leer und weist darauf hin.
+     * Field with a "Column" menu: offers the columns of the last test query. Before a test the menu is
+     * empty and says so.
      */
     private HBox withColumnMenu(javafx.scene.control.Control field, String id,
                                 java.util.function.Consumer<String> insert) {
@@ -2203,7 +2203,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return box;
     }
 
-    /** Aufklappbare Liste der Tabellen und Spalten der gewählten Datenquelle; Doppelklick fügt den Namen ein. */
+    /** Collapsible list of the tables and columns of the selected data source; double-click inserts the name. */
     private Node buildTableBrowser() {
         tableBrowser.setId("tableBrowser");
         tableBrowser.setText(tr("Tabellen und Spalten der Datenquelle"));
@@ -2236,7 +2236,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         tables.show(id, schema.state(id));
     }
 
-    /** Laden der Tabellen vorbereiten: Datenquelle aus dem (auch ungespeicherten) Stand der Datenquellen. */
+    /** Prepare loading the tables: data source from the (also unsaved) state of the data sources. */
     private java.util.concurrent.Callable<List<TableInfo>> prepareTables(String id) {
         DataSourcesConfig sourcesForTables;
         try {
@@ -2254,7 +2254,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         };
     }
 
-    /** Für Komponenten, die vor dem Konstruktor angelegt werden. */
+    /** For components that are created before the constructor. */
     private Dialogs dialogs() {
         return dialogs;
     }
@@ -2339,8 +2339,8 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     }
 
     /**
-     * Beschreibt die Bibliotheks-Abfrage des Bindings ihre Ergebnisspalten ({@code @column}), stehen diese gleich
-     * als Spalten zur Auswahl – ohne „Abfrage testen“. Ein späterer Test ersetzt sie durch das echte Ergebnis.
+     * If the library query of the binding describes its result columns ({@code @column}), they are offered
+     * as columns right away – without "Test query". A later test replaces them with the real result.
      */
     private void offerLibraryColumns(Binding b) {
         var lookup = b == null || PresentationModel.blank(b.libraryQuery) == null ? null
@@ -2348,7 +2348,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         List<String> names = lookup == null || !lookup.found() ? List.of() : lookup.query().columns().stream()
                 .map(com.pptupdater.core.library.LibraryColumn::name).toList();
         if (names.isEmpty() && !columnsFromLibrary || names.equals(testedColumns)) {
-            // keine Beschreibung: Vorschläge aus einem Test bleiben, die einer anderen Bibliotheks-Abfrage nicht
+            // no description: suggestions from a test stay, those of another library query do not
             return;
         }
         columnsFromLibrary = !names.isEmpty();
@@ -2382,7 +2382,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         bindingQuery.setDisable(!active);
     }
 
-    /** Felder der Werteachse passend zur gewählten Skalierung ein- und ausblenden. */
+    /** Show and hide the fields of the value axis according to the selected scaling. */
     private void updateAxisFields() {
         var scale = axisScale.getValue() == null ? com.pptupdater.core.config.AxisScale.TEMPLATE
                 : axisScale.getValue();
@@ -2445,7 +2445,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         } catch (ConfigException e) {
             colorNames.setText(tr("%s fehlerhaft: %s", com.pptupdater.core.config.ColorConfig.FILE_NAME,
                     String.join("; ", e.problems())));
-            // Datenquellen-Datei fehlerhaft: Auswahl bleibt leer, die Prüfung meldet es
+            // data source file faulty: the selection stays empty, the check reports it
         }
         String selected = source.getValue();
         String seriesSelected = seriesSource.getValue();
@@ -2486,7 +2486,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         });
     }
 
-    /** F12: Abfrage mit Testwerten ausführen und die ersten Zeilen zeigen. */
+    /** F12: run the query with test values and show the first rows. */
     private void testQuery() {
         Binding b = bindingTable.getSelectionModel().getSelectedItem();
         if (b == null) {
@@ -2551,7 +2551,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
             @Override
             protected QueryResult call() throws Exception {
                 try (DataSources sources = new DataSources(ds, Connectors.factory(passwords))) {
-                    // eine Zeile mehr, um „mehr als 50 Zeilen“ anzeigen zu können
+                    // one row more, to be able to show "more than 50 rows"
                     return sources.preview(sourceId, sql, queryValues, PREVIEW_ROWS + 1);
                 }
             }
@@ -2592,7 +2592,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         previewInfo.getStyleClass().add(Styles.SUCCESS);
     }
 
-    /** Hinweis auf Spalten aus dem Binding, die das Ergebnis nicht enthält. */
+    /** Note on columns of the binding that the result does not contain. */
     private String columnHints(QueryResult result) {
         Binding b = bindingTable.getSelectionModel().getSelectedItem();
         if (b == null) {
@@ -2624,7 +2624,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         previewInfo.getStyleClass().add(Styles.DANGER);
     }
 
-    // --- Reiter Shapes der Vorlage ------------------------------------------------------------
+    // --- Template shapes tab ------------------------------------------------------------------
 
     private Node buildShapes() {
         shapeTable.setId("shapeTable");
@@ -2661,7 +2661,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return box;
     }
 
-    /** Vorhandenes Binding des Shapes öffnen oder ein neues mit passendem Typ anlegen. */
+    /** Open the existing binding of the shape or create a new one with a matching type. */
     private void openOrCreateBinding(ShapeInfo info) {
         Optional<Binding> existing = model.bindings.stream().filter(b -> info.name().equals(b.shape)).findFirst();
         if (existing.isPresent()) {
@@ -2673,7 +2673,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         }
     }
 
-    // --- Folienvorschau (F14) ------------------------------------------------------------------
+    // --- Slide preview (F14) ------------------------------------------------------------------
 
     private Node buildPreview() {
         Button prev = new Button(null, Icons.of(Feather.CHEVRON_LEFT));
@@ -2723,7 +2723,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         stage.setAlignment(Pos.TOP_LEFT);
         stage.getStyleClass().add("slide-stage");
         stage.setMaxWidth(Region.USE_PREF_SIZE);
-        // Folie samt Kästen auf die verfügbare Breite skalieren (Group übernimmt die skalierten Maße ins Layout)
+        // scale the slide with its boxes to the available width (Group passes the scaled size to the layout)
         javafx.scene.Group scaled = new javafx.scene.Group(stage);
         ScrollPane scroll = new ScrollPane(scaled);
         scroll.getStyleClass().add(Tweaks.EDGE_TO_EDGE);
@@ -2771,7 +2771,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return current.presentation().baseDir().resolve(model.template == null ? "" : model.template).normalize();
     }
 
-    /** Probelauf in ein temporäres Verzeichnis mit dem aktuellen (auch ungespeicherten) Stand; Vorschau davon. */
+    /** Dry run into a temporary folder with the current (also unsaved) state; preview of it. */
     private void previewWithData() {
         Map<String, String> values = new LinkedHashMap<>();
         Map<String, Object> samples = sampleValues();
@@ -2849,7 +2849,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         }
     }
 
-    /** Rendert die Folie im Hintergrund (zwischengespeichert) und zeichnet die Shapes ein. */
+    /** Renders the slide in the background (cached) and draws the shapes on it. */
     private void showSlide(int number) {
         Path template = previewTemplate;
         double outputScale = getScene() != null && getScene().getWindow() != null
@@ -2872,7 +2872,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
             protected Object[] call() throws Exception {
                 try (TemplatePreview preview = TemplatePreview.open(template)) {
                     int n = Math.max(1, Math.min(number, preview.pageCount()));
-                    // auf HiDPI-Bildschirmen (125/150 %) mit höherer Auflösung rendern, angezeigt in PREVIEW_WIDTH
+                    // on HiDPI screens (125/150 %) render at a higher resolution, displayed at PREVIEW_WIDTH
                     int pixels = (int) Math.round(PREVIEW_WIDTH * outputScale);
                     return new Object[] {n, preview.pageCount(), toFx(preview.render(n, pixels)),
                         preview.shapes(n), preview.pageSize(n).getWidth(), preview.pageLabel(n),
@@ -2904,10 +2904,10 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         executor.execute(task);
     }
 
-    /** Maßstab je Seite (Excel-Blätter sind unterschiedlich breit), Beschriftung je Seite. */
+    /** Scale per page (Excel sheets differ in width), label per page. */
     private final Map<Integer, Double> previewScale = new java.util.HashMap<>();
     private final Map<Integer, String> pageLabels = new java.util.HashMap<>();
-    /** Ob sich Ziele der Vorschau umbenennen lassen (nur PowerPoint). */
+    /** Whether targets of the preview can be renamed (PowerPoint only). */
     private boolean previewCanRename;
     private final Label previewHint = new Label();
     private final String slideHint = tr("Vorschau mit Apache POI; Charts werden nur als Fläche angezeigt. Ein"
@@ -2945,7 +2945,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         }
     }
 
-    /** Färbt die Kästen nach Binding-Status ein. */
+    /** Colors the boxes by binding status. */
     private void refreshBoxes() {
         if (model == null) {
             return;
@@ -2972,15 +2972,15 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         boxAction.setText(b.isPresent() ? tr("Binding öffnen") : tr("Binding anlegen"));
         boxAction.setGraphic(Icons.of(b.isPresent() ? Feather.EDIT_2 : Feather.LINK));
         boxAction.setOnAction(e -> openOrCreateBinding(info));
-        // umbenennen nur in der Vorlage selbst, nicht in der Vorschau eines Probelaufs
+        // rename only in the template itself, not in the preview of a dry run
         boxRename.setVisible(previewCanRename && templatePath().equals(previewTemplate));
         boxRename.setOnAction(e -> renameShape(box));
     }
 
     /**
-     * Benennt das Shape in der Vorlage um. Befüllt ein Binding (auch einer anderen Präsentation mit derselben
-     * Vorlage) den Namen, werden alle Vorkommen umbenannt und die Bindings angepasst; sonst nur das Shape auf
-     * dieser Folie (z. B. „Titel 1“ von PowerPoint, das es auf vielen Folien gibt).
+     * Renames the shape in the template. If a binding (also of another presentation with the same template)
+     * fills the name, all occurrences are renamed and the bindings adjusted; otherwise only the shape on
+     * this slide (e.g. PowerPoint's "Title 1", which exists on many slides).
      */
     private void renameShape(SlidePreview.ShapeBox box) {
         Path template = templatePath();
@@ -3036,7 +3036,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         }
     }
 
-    /** AWT-Bild in ein JavaFX-Bild umwandeln (ohne javafx.swing). */
+    /** Convert an AWT image into a JavaFX image (without javafx.swing). */
     private static javafx.scene.image.Image toFx(java.awt.image.BufferedImage image) {
         int w = image.getWidth();
         int h = image.getHeight();
@@ -3054,9 +3054,9 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
                 .map(b -> b.manual ? tr("%s (manuell)", typeLabel(b.type)) : typeLabel(b.type)).orElse("–");
     }
 
-    // --- Speichern und Prüfen -----------------------------------------------------------------
+    // --- Save and check -----------------------------------------------------------------------
 
-    /** Datenquelle in der Binding-Tabelle; bei Bibliotheks-Abfragen ohne eigene die der Bibliothek. */
+    /** Data source in the binding table; for library queries without their own, the one of the library. */
     private String sourceLabel(Binding b) {
         if (b.source != null) {
             return b.source;
@@ -3071,8 +3071,8 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
     }
 
     /**
-     * Datenquellen zum Ausprobieren (Testabfrage, Tabellenliste, Serienwerte, Vorschau mit Daten): der ungespeicherte
-     * Stand der Seite Datenquellen, sonst die gespeicherte Datei. Lauf und Prüfung nutzen immer die Datei.
+     * Data sources for trying things out (test query, table list, series values, preview with data): the unsaved
+     * state of the Data Sources page, otherwise the saved file. Run and check always use the file.
      */
     private DataSourcesConfig testDataSources() throws ConfigException {
         Optional<DataSourcesConfig> unsaved = unsavedDataSources.get();
@@ -3084,20 +3084,20 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
                 .withLibrary(loader.loadLibrary(workspace.librariesFile()));
     }
 
-    /** Abfrage-Bibliothek des Arbeitsverzeichnisses; einmal geladen, neu nach {@link #refreshSources()}. */
+    /** Query library of the workspace; loaded once, again after {@link #refreshSources()}. */
     private QueryLibrary library() {
         if (library == null) {
             try {
                 library = new com.pptupdater.core.config.ConfigLoader().loadLibrary(workspace.librariesFile());
             } catch (ConfigException e) {
-                // libraries.json fehlerhaft: die Prüfung meldet es
+                // libraries.json faulty: the check reports it
                 library = QueryLibrary.EMPTY;
             }
         }
         return library;
     }
 
-    /** Prüfung wie beim Lauf, dazu: Shapes, die in der Vorlage fehlen. */
+    /** Check as for the run, plus: shapes missing in the template. */
     List<String> problems() {
         List<String> problems = new ArrayList<>();
         PresentationConfig config = model.toConfig();
@@ -3118,7 +3118,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return problems;
     }
 
-    /** Hinweise, die einen Lauf nicht verhindern (z. B. Spalten, die die Bibliotheks-Abfrage nicht beschreibt). */
+    /** Hints that do not prevent a run (e.g. columns the library query does not describe). */
     List<String> hints() {
         try {
             return new ConfigValidator().hints(model.toConfig(), workspace.loadDataSources());
@@ -3131,7 +3131,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         return lines.stream().map(l -> "• " + l).collect(Collectors.joining("\n"));
     }
 
-    /** Strg+Enter im Reiter Bindings: Abfrage des gewählten Bindings testen. */
+    /** Ctrl+Enter in the Bindings tab: test the query of the selected binding. */
     @Override
     public boolean run() {
         if (model == null || !"tab-bindings".equals(tabs.getSelectionModel().getSelectedItem().getId())
@@ -3161,7 +3161,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
             List<String> problems = problems();
             String id = current.id();
             PresentationConfig saved = model.toConfig();
-            // Auswahl, Filter und Eingabefeld merken, damit nach dem Neuladen direkt weitergearbeitet werden kann
+            // remember selection, filter and input field so that work can continue right after reloading
             Binding selected = bindingTable.getSelectionModel().getSelectedItem();
             int bindingIndex = selected == null ? 0 : Math.max(0, model.bindings.indexOf(selected));
             Node focusOwner = getScene() == null ? null : getScene().getFocusOwner();
@@ -3183,7 +3183,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         }
     }
 
-    /** Gibt dem Eingabefeld den Fokus zurück und stellt die Cursorposition wieder her. */
+    /** Gives the focus back to the input field and restores the caret position. */
     private void restoreFocus(Node focus, int caret) {
         if (focus == null || focus.getScene() == null) {
             return;
@@ -3243,9 +3243,9 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         banner.setManaged(false);
     }
 
-    // --- Hilfen ------------------------------------------------------------------------------
+    // --- Helpers ------------------------------------------------------------------------------
 
-    /** Prozentangabe („10“ oder „10 %“) als Anteil (0.1); leer oder ungültig: {@code null}. */
+    /** Percentage ("10" or "10 %") as a fraction (0.1); empty or invalid: {@code null}. */
     static Double percent(String text) {
         String t = PresentationModel.blank(text) == null ? null : text.replace("%", "").strip().replace(',', '.');
         try {
@@ -3255,7 +3255,7 @@ final class PresentationsView extends SplitPane implements Refreshable, PageActi
         }
     }
 
-    /** Zahl aus einem Eingabefeld (Komma oder Punkt); leer oder ungültig = {@code null}. */
+    /** Number from an input field (comma or point); empty or invalid = {@code null}. */
     private static Double number(String text) {
         try {
             return PresentationModel.blank(text) == null ? null : Double.valueOf(text.strip().replace(',', '.'));

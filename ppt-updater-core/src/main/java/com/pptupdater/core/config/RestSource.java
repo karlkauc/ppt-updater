@@ -6,26 +6,26 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * HTTP-Schnittstelle (JSON) einer Datenquelle vom Typ {@code rest}. Jeder Endpunkt wird eine Tabelle mit seinem Namen.
+ * HTTP interface (JSON) of a data source of type {@code rest}. Every endpoint becomes a table with its name.
  *
- * @param baseUrl    Basisadresse, z. B. {@code https://intern.example/api}
- * @param auth       Anmeldung: {@code none} (Standard), {@code basic} (Benutzer und Passwort), {@code bearer} (Token als
- *                   {@code Authorization: Bearer …}) oder {@code header} (Token in der Kopfzeile {@code authHeader});
- *                   Passwort bzw. Token kommen wie bei Datenbanken aus {@code passwordEnv} oder dem Passwortspeicher
- * @param authHeader bei {@code header}: Name der Kopfzeile, z. B. {@code X-API-Key}
- * @param endpoints  Endpunkte, je Tabellenname einer
- * @param proxy      Proxy: ohne Angabe oder {@code system} die Proxy-Einstellung von Windows bzw. des Systems,
- *                   {@code none} ohne Proxy, sonst {@code host:port} (auch {@code http://host:port})
+ * @param baseUrl    base address, e.g. {@code https://intern.example/api}
+ * @param auth       authentication: {@code none} (default), {@code basic} (user and password), {@code bearer} (token as
+ *                   {@code Authorization: Bearer …}) or {@code header} (token in the header {@code authHeader});
+ *                   password or token come, as for databases, from {@code passwordEnv} or the password store
+ * @param authHeader with {@code header}: name of the header, e.g. {@code X-API-Key}
+ * @param endpoints  endpoints, one per table name
+ * @param proxy      proxy: if not given or {@code system} the proxy setting of Windows or the system,
+ *                   {@code none} without proxy, otherwise {@code host:port} (also {@code http://host:port})
  */
 public record RestSource(String baseUrl, Auth auth, String authHeader, Map<String, RestEndpoint> endpoints,
                          String proxy) {
 
-    /** Wert von {@code proxy}: Einstellung des Systems (Standard). */
+    /** Value of {@code proxy}: setting of the system (default). */
     public static final String PROXY_SYSTEM = "system";
-    /** Wert von {@code proxy}: direkt verbinden, ohne Proxy. */
+    /** Value of {@code proxy}: connect directly, without proxy. */
     public static final String PROXY_NONE = "none";
 
-    /** Art der Anmeldung. */
+    /** Kind of authentication. */
     public enum Auth {
         @JsonProperty("none")
         NONE,
@@ -41,25 +41,25 @@ public record RestSource(String baseUrl, Auth auth, String authHeader, Map<Strin
         endpoints = endpoints == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(endpoints));
     }
 
-    /** Ohne Proxy-Angabe (Einstellung des Systems). */
+    /** Without a proxy setting (setting of the system). */
     public RestSource(String baseUrl, Auth auth, String authHeader, Map<String, RestEndpoint> endpoints) {
         this(baseUrl, auth, authHeader, endpoints, null);
     }
 
-    /** {@code true}, wenn die Proxy-Einstellung des Systems gilt (keine Angabe oder {@code system}). */
+    /** {@code true} if the proxy setting of the system applies (not given or {@code system}). */
     public boolean systemProxy() {
         return proxy == null || proxy.isBlank() || proxy.strip().equalsIgnoreCase(PROXY_SYSTEM);
     }
 
-    /** {@code true}, wenn ohne Proxy verbunden wird ({@code none}). */
+    /** {@code true} if connecting without proxy ({@code none}). */
     public boolean noProxy() {
         return proxy != null && proxy.strip().equalsIgnoreCase(PROXY_NONE);
     }
 
     /**
-     * Fest eingetragener Proxy als unaufgelöste Adresse; {@code null} bei {@code system} bzw. {@code none}.
+     * Fixed proxy as an unresolved address; {@code null} with {@code system} or {@code none}.
      *
-     * @throws IllegalArgumentException wenn {@code proxy} nicht die Form {@code host:port} hat
+     * @throws IllegalArgumentException if {@code proxy} does not have the form {@code host:port}
      */
     public java.net.InetSocketAddress proxyAddress() {
         if (systemProxy() || noProxy()) {
@@ -77,18 +77,18 @@ public record RestSource(String baseUrl, Auth auth, String authHeader, Map<Strin
         return java.net.InetSocketAddress.createUnresolved(m.group(1), port);
     }
 
-    /** Anmeldung, {@link Auth#NONE} ohne Angabe. */
+    /** Authentication, {@link Auth#NONE} if not given. */
     public Auth effectiveAuth() {
         return auth == null ? Auth.NONE : auth;
     }
 
     /**
-     * Ein Endpunkt.
+     * An endpoint.
      *
-     * @param path     Pfad relativ zu {@code baseUrl}, mit Parametern als {@code :name}, z. B.
+     * @param path     path relative to {@code baseUrl}, with parameters as {@code :name}, e.g.
      *                 {@code /funds/:fundId/kpis?asOf=:asOfDate}
-     * @param rowsPath Weg zu den Zeilen in der Antwort, durch Punkte getrennt, z. B. {@code data.items}; ohne Angabe
-     *                 die ganze Antwort
+     * @param rowsPath path to the rows in the response, separated by dots, e.g. {@code data.items}; if not given
+     *                 the whole response
      */
     public record RestEndpoint(String path, String rowsPath) {
     }

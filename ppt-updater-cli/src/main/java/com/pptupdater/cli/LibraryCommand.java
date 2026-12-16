@@ -29,7 +29,7 @@ import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 import picocli.CommandLine.Spec;
 
-/** Abfrage-Bibliothek ansehen und prüfen. */
+/** View and check the query library. */
 @Command(name = "library", mixinStandardHelpOptions = true,
         description = "Abfrage-Bibliothek anzeigen und prüfen.",
         subcommands = {LibraryCommand.ListQueries.class, LibraryCommand.Show.class, LibraryCommand.Check.class,
@@ -44,7 +44,7 @@ final class LibraryCommand implements Runnable {
         spec.commandLine().usage(spec.commandLine().getOut());
     }
 
-    /** Gemeinsame Option: die Datenquellen-Datei, neben der {@code libraries.json} bzw. {@code bibliothek/} liegt. */
+    /** Shared option: the data sources file next to which {@code libraries.json} or {@code library/} lies. */
     abstract static class Base implements Callable<Integer> {
 
         @Spec
@@ -66,7 +66,7 @@ final class LibraryCommand implements Runnable {
             return new ConfigLoader().loadDataSources(datasources);
         }
 
-        /** Eine Abfrage oder {@code null} (Fehler schon ausgegeben). */
+        /** A query or {@code null} (error already printed). */
         LibraryQuery find(QueryLibrary library, String ref) {
             var lookup = library.find(ref);
             if (!lookup.found()) {
@@ -272,7 +272,7 @@ final class LibraryCommand implements Runnable {
                 try {
                     c = loader.loadPresentation(file).config();
                 } catch (ConfigException e) {
-                    continue; // keine Präsentation oder fehlerhaft: hier nicht relevant
+                    continue; // not a presentation or invalid: not relevant here
                 }
                 List<String> where = new ArrayList<>();
                 for (BindingConfig b : c.bindings()) {

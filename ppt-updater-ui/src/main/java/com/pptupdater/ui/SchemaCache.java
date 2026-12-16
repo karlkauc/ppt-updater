@@ -12,17 +12,17 @@ import java.util.concurrent.Executor;
 import javafx.concurrent.Task;
 
 /**
- * Tabellen und Spalten je Datenquelle für Tabellen-Browser und Autovervollständigung; wird einmal im Hintergrund
- * geladen und dann aus dem Speicher geliefert. Alle Methoden auf dem JavaFX-Thread aufrufen.
+ * Tables and columns per data source for the table browser and auto-completion; loaded once in the background
+ * and then served from memory. Call all methods on the JavaFX thread.
  */
 final class SchemaCache {
 
-    /** Bereitet das Laden vor (JavaFX-Thread) und liefert die Arbeit für den Hintergrund. */
+    /** Prepares loading (JavaFX thread) and returns the work for the background. */
     interface Loader {
         Callable<List<TableInfo>> prepare(String sourceId) throws Exception;
     }
 
-    /** Stand einer Datenquelle: geladen, fehlgeschlagen oder noch im Gange. */
+    /** State of a data source: loaded, failed or still in progress. */
     record State(List<TableInfo> tables, String error, boolean loading) {
 
         static final State EMPTY = new State(List.of(), null, false);
@@ -42,25 +42,25 @@ final class SchemaCache {
         this.executor = executor;
     }
 
-    /** Aktueller Stand ohne Laden. */
+    /** Current state without loading. */
     State state(String sourceId) {
         return sourceId == null ? State.EMPTY : states.getOrDefault(sourceId, State.EMPTY);
     }
 
-    /** Schon angefragt (geladen, fehlgeschlagen oder im Gange). */
+    /** Already requested (loaded, failed or in progress). */
     boolean known(String sourceId) {
         return sourceId != null && states.containsKey(sourceId);
     }
 
-    /** Geladene Tabellen oder leer (startet das Laden, falls nötig). */
+    /** Loaded tables or empty (starts loading if needed). */
     List<TableInfo> tables(String sourceId) {
         request(sourceId, null);
         return state(sourceId).tables();
     }
 
     /**
-     * Lädt die Tabellen, wenn sie noch nicht da sind; {@code done} läuft danach (auch bei Fehlern) auf dem
-     * JavaFX-Thread, sofort, wenn schon geladen.
+     * Loads the tables if they are not there yet; {@code done} runs afterwards (also on errors) on the
+     * JavaFX thread, immediately if already loaded.
      */
     void request(String sourceId, Runnable done) {
         if (sourceId == null || sourceId.isBlank()) {
@@ -68,7 +68,7 @@ final class SchemaCache {
         }
         State state = states.get(sourceId);
         if (state != null && state.error() != null && done != null) {
-            // fehlgeschlagen: erneut versuchen
+            // failed: try again
             states.remove(sourceId);
             state = null;
         }
@@ -112,7 +112,7 @@ final class SchemaCache {
         }
     }
 
-    /** Alles vergessen (z. B. wenn Datenquellen geändert wurden); laufende Ladevorgänge bleiben unbeachtet. */
+    /** Forget everything (e.g. when data sources were changed); running loads are ignored. */
     void clear() {
         states.entrySet().removeIf(e -> !e.getValue().loading());
     }

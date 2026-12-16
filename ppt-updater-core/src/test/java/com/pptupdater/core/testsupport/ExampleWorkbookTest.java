@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Die Beispiel-Mappe der Demo enthält dieselben Risikodaten wie die Beispieldatenbank. */
+/** The example workbook of the demo contains the same risk data as the example database. */
 class ExampleWorkbookTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");
@@ -67,7 +67,7 @@ class ExampleWorkbookTest {
 
     @Test
     void committedWorkbookMatchesGenerator() throws Exception {
-        // über einen Stream lesen: mit einer Datei öffnet POI sie zum Schreiben und speichert sie beim Schließen neu
+        // read through a stream: with a file, POI opens it for writing and saves it again on close
         try (var generated = ExampleWorkbook.create();
              var in = java.nio.file.Files.newInputStream(EXAMPLES.resolve("sample-risk.xlsx"));
              var committed = new org.apache.poi.xssf.usermodel.XSSFWorkbook(in)) {

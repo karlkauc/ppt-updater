@@ -1,6 +1,6 @@
 package com.pptupdater.core.data;
 
-/** Eine Abfrage konnte nicht ausgeführt werden. Die Meldung ist für das Protokoll gedacht. */
+/** A query could not be run. The message is meant for the report. */
 public class QueryException extends Exception {
 
     private static final long serialVersionUID = 1L;

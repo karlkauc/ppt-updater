@@ -5,13 +5,13 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Inhalt der zentralen {@code datasources.json}, die alle Präsentationen nutzen.
+ * Content of the central {@code datasources.json} that all presentations use.
  *
- * @param datasources Datenquellen
- * @param colors      CI-Farben aus {@code colors.json} daneben (nicht Teil der {@code datasources.json}; leer, wenn
- *                    die Datei fehlt)
- * @param baseDir     Ordner der {@code datasources.json} (nicht gespeichert)
- * @param library     Abfrage-Bibliotheken aus {@code libraries.json} daneben (nicht gespeichert)
+ * @param datasources data sources
+ * @param colors      corporate colors from {@code colors.json} next to it (not part of {@code datasources.json}; empty if
+ *                    the file is missing)
+ * @param baseDir     folder of {@code datasources.json} (not saved)
+ * @param library     query libraries from {@code libraries.json} next to it (not saved)
  */
 public record DataSourcesConfig(List<DataSourceConfig> datasources, @JsonIgnore ColorConfig colors,
                                 @JsonIgnore java.nio.file.Path baseDir,
@@ -35,25 +35,25 @@ public record DataSourcesConfig(List<DataSourceConfig> datasources, @JsonIgnore 
         this(datasources, colors, null);
     }
 
-    /** Kopie mit anderen CI-Farben. */
+    /** Copy with other corporate colors. */
     public DataSourcesConfig withColors(ColorConfig newColors) {
         return new DataSourcesConfig(datasources, newColors, baseDir, library);
     }
 
     /**
-     * Kopie mit dem Ordner, gegen den relative H2-Pfade ({@code jdbc:h2:file:./daten}) aufgelöst werden – der Ordner
-     * der {@code datasources.json}; wird nicht gespeichert.
+     * Copy with the folder against which relative H2 paths ({@code jdbc:h2:file:./data}) are resolved – the folder
+     * of {@code datasources.json}; not saved.
      */
     public DataSourcesConfig withBaseDir(java.nio.file.Path dir) {
         return new DataSourcesConfig(datasources, colors, dir, library);
     }
 
-    /** Kopie mit anderen Abfrage-Bibliotheken. */
+    /** Copy with other query libraries. */
     public DataSourcesConfig withLibrary(com.pptupdater.core.library.QueryLibrary newLibrary) {
         return new DataSourcesConfig(datasources, colors, baseDir, newLibrary);
     }
 
-    /** Datenquelle mit aufgelösten relativen H2-Pfaden (zum Verbinden). */
+    /** Data source with resolved relative H2 paths (for connecting). */
     public Optional<DataSourceConfig> resolved(String id) {
         return find(id).map(ds -> ds.resolvedAgainst(baseDir));
     }

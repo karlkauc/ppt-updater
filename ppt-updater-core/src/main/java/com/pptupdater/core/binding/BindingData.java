@@ -6,12 +6,12 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Daten für ein Binding.
+ * Data for a binding.
  *
- * @param parameters Laufparameter (z. B. asOfDate als LocalDate)
- * @param result     Abfrageergebnis; {@code null}, wenn das Binding keine Abfrage hat
- * @param baseDir    Verzeichnis der Konfiguration, für relative Dateipfade (Bilder); kann {@code null} sein
- * @param colors     CI-Farben aus {@code colors.json} (leer, wenn keine definiert sind)
+ * @param parameters run parameters (e.g. asOfDate as LocalDate)
+ * @param result     query result; {@code null} if the binding has no query
+ * @param baseDir    folder of the configuration, for relative file paths (images); may be {@code null}
+ * @param colors     CI colors from {@code colors.json} (empty if none are defined)
  */
 public record BindingData(Map<String, Object> parameters, QueryResult result, java.nio.file.Path baseDir,
                           ColorConfig colors) {

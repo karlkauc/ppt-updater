@@ -27,7 +27,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Excel- und CSV-Dateien als Datenquellen, abgefragt mit SQL über H2 im Speicher. */
+/** Excel and CSV files as data sources, queried with SQL via in-memory H2. */
 class FileSourcesTest {
 
     @TempDir
@@ -37,14 +37,14 @@ class FileSourcesTest {
         return Connectors.create(ds, PasswordResolver.environmentOnly(name -> null));
     }
 
-    /** Arbeitsmappe mit Blatt „Kennzahlen 2026“ und Excel-Tabelle „Ziele“ (mit Summenzeile) auf Blatt „Planung“. */
+    /** Workbook with sheet "Kennzahlen 2026" and Excel table "Ziele" (with total row) on sheet "Planung". */
     private Path workbook() throws Exception {
         Path file = dir.resolve("planung.xlsx");
         try (XSSFWorkbook wb = new XSSFWorkbook(); OutputStream out = Files.newOutputStream(file)) {
             XSSFCellStyle date = wb.createCellStyle();
             date.setDataFormat(wb.getCreationHelper().createDataFormat().getFormat("dd.mm.yyyy"));
             XSSFSheet kpi = wb.createSheet("Kennzahlen 2026");
-            kpi.createRow(1).createCell(1).setCellValue("Fonds");   // Tabelle beginnt bei B2
+            kpi.createRow(1).createCell(1).setCellValue("Fonds");   // table starts at B2
             kpi.getRow(1).createCell(2).setCellValue("Rendite");
             kpi.getRow(1).createCell(3).setCellValue("Stichtag");
             kpi.getRow(1).createCell(4).setCellValue("Doppelt");
@@ -57,7 +57,7 @@ class FileSourcesTest {
                 row.getCell(3).setCellStyle(date);
                 row.createCell(4).setCellFormula("C" + (i + 3) + "*2");
             }
-            kpi.createRow(5); // leere Zeile wird übersprungen
+            kpi.createRow(5); // empty row is skipped
             kpi.createRow(6).createCell(1).setCellValue("F003");
 
             XSSFSheet plan = wb.createSheet("Planung");
@@ -77,7 +77,7 @@ class FileSourcesTest {
             table.setDisplayName("Ziele");
             table.getCTTable().setTotalsRowCount(1);
             wb.setForceFormulaRecalculation(false);
-            // zwischengespeicherte Formelergebnisse schreiben, wie Excel es beim Speichern tut
+            // write cached formula results, as Excel does when saving
             wb.getCreationHelper().createFormulaEvaluator().evaluateAll();
             wb.write(out);
         }
@@ -101,7 +101,7 @@ class FileSourcesTest {
                 assertThat((BigDecimal) row.get(3)).isEqualByComparingTo("-0.02");
             });
             assertThat(c.query("SELECT COUNT(*) FROM kennzahlen_2026", Map.of()).rows()).containsExactly(List.of(3L));
-            // Summenzeile der Excel-Tabelle gehört nicht zu den Daten
+            // the total row of the Excel table does not belong to the data
             assertThat(c.query("SELECT fonds, ziel FROM ziele ORDER BY fonds", Map.of()).rows())
                     .containsExactly(List.of("F001", 5L), List.of("F002", 4L));
             assertThat(c.testConnection()).isEqualTo("Excel-Datei: 3 Tabelle(n)");
@@ -136,11 +136,11 @@ class FileSourcesTest {
             name(wb, "Stichtag", "Modell!$B$8", -1);
             name(wb, "Fondsliste", "Spalten!$A:$A", -1);
             name(wb, "Zeilen", "Spalten!$1:$2", -1);
-            name(wb, "Modell", "Modell!$B$3:$C$4", -1);            // gleichnamiges Blatt: Bereich hat Vorrang
-            name(wb, "Dynamisch", "OFFSET(Modell!$B$3,0,0,3,2)", -1);  // keine feste Adresse: übersprungen
+            name(wb, "Modell", "Modell!$B$3:$C$4", -1);            // sheet with the same name: the range takes precedence
+            name(wb, "Dynamisch", "OFFSET(Modell!$B$3,0,0,3,2)", -1);  // no fixed address: skipped
             name(wb, "Konstante", "0.25", -1);
             name(wb, "Kaputt", "#REF!", -1);
-            name(wb, "NurBlatt", "Modell!$B$3:$C$5", 0);             // gilt nur für ein Blatt
+            name(wb, "NurBlatt", "Modell!$B$3:$C$5", 0);             // applies to one sheet only
             wb.write(out);
         }
         DataSourceConfig ds = DataSourceConfig.file("modell", null, SourceType.EXCEL, FileSource.of("modell.xlsx"))

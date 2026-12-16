@@ -10,19 +10,19 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 
 /**
- * Sammelt die Lizenz- und NOTICE-Dateien aller Bibliotheken, die in ein zusammengeführtes JAR (shadowJar) gehen.
+ * Collects the license and NOTICE files of all libraries that go into a merged JAR (shadowJar).
  *
- * Im zusammengeführten JAR tragen viele Bibliotheken denselben Namen (`META-INF/LICENSE`, `META-INF/NOTICE`), so
- * dass nur eine Fassung lesbar bliebe. Die Apache License 2.0 (Abschnitt 4d) verlangt aber, die NOTICE-Datei jeder
- * Bibliothek mitzugeben. Diese Aufgabe legt deshalb je Bibliothek einen Ordner `libraries/<jar-name>/` mit ihren
- * Dateien an und fasst alle NOTICE-Dateien in `NOTICE.txt` zusammen. Die Originale werden aus dem JAR
- * ausgeschlossen ([isMergedLegalFile]) und die gesammelten Dateien stattdessen unter `META-INF/third-party/` und im
- * folder `licenses` of the package ausgeliefert.
+ * In the merged JAR many libraries use the same names (`META-INF/LICENSE`, `META-INF/NOTICE`), so that only
+ * one version would remain readable. The Apache License 2.0 (section 4d), however, requires passing on the NOTICE
+ * file of every library. This task therefore creates a folder `libraries/<jar-name>/` per library with its
+ * files and combines all NOTICE files in `NOTICE.txt`. The originals are excluded from the JAR
+ * ([isMergedLegalFile]) and the collected files are shipped instead under `META-INF/third-party/` and in the
+ * folder `licenses` of the package.
  */
 @CacheableTask
 abstract class LegalFilesTask : DefaultTask() {
 
-    /** JAR-Dateien der Bibliotheken (Laufzeit-Klassenpfad). */
+    /** JAR files of the libraries (runtime classpath). */
     @get:Classpath
     abstract val classpath: ConfigurableFileCollection
 
@@ -47,7 +47,7 @@ abstract class LegalFilesTask : DefaultTask() {
                 for (entry in entries) {
                     val bytes = zip.getInputStream(entry).use { it.readBytes() }
                     val target = File(libraries, library + "/" + entry.name.removePrefix("META-INF/"))
-                    // Einträge wie „../x“ dürfen nicht aus dem Zielordner hinausführen
+                    // entries such as "../x" must not lead out of the target folder
                     check(target.canonicalPath.startsWith(libraries.canonicalPath + File.separator)) {
                         "Ungültiger Eintrag ${entry.name} in ${jar.name}"
                     }
@@ -78,9 +78,9 @@ abstract class LegalFilesTask : DefaultTask() {
         private val LEGAL_NAME = Regex("(?i)(license|licence|notice|copyright|dependencies)([._-].*)?")
 
         /**
-         * Lizenz-, NOTICE- und Copyright-Dateien, die im zusammengeführten JAR kollidieren: direkt im Wurzelordner
-         * oder in `META-INF/` (z. B. `META-INF/NOTICE`, `META-INF/LICENSE.txt`, `META-INF/DEPENDENCIES`, `LICENSE`)
-         * sowie alles in einem Ordner `license/` bzw. `licenses/` im Wurzelordner (z. B. Batik, xml-apis).
+         * License, NOTICE and copyright files that collide in the merged JAR: directly in the root folder
+         * or in `META-INF/` (e.g. `META-INF/NOTICE`, `META-INF/LICENSE.txt`, `META-INF/DEPENDENCIES`, `LICENSE`)
+         * plus everything in a folder `license/` or `licenses/` in the root folder (e.g. Batik, xml-apis).
          */
         fun isMergedLegalFile(path: String): Boolean {
             val parts = path.split('/')
@@ -97,13 +97,13 @@ abstract class LegalFilesTask : DefaultTask() {
         private val ROOT_LEGAL_DIRS = setOf("license", "licenses")
 
         /**
-         * Auszuschließen im zusammengeführten JAR: kollidierende Rechtstexte der Bibliotheken ([isMergedLegalFile]),
-         * aber nicht die eigenen `LICENSE`/`NOTICE` des Projekts ([own]), die unter `META-INF/` mitgehen.
+         * To exclude from the merged JAR: colliding legal texts of the libraries ([isMergedLegalFile]),
+         * but not the project's own `LICENSE`/`NOTICE` ([own]), which go along under `META-INF/`.
          */
         fun isExcludedLegalFile(element: FileTreeElement, own: Collection<File>): Boolean =
             isMergedLegalFile(element.relativePath.pathString) && element.file.absoluteFile !in own
 
-        /** Alle Rechtstexte eines JARs: die kollidierenden und eigene Ordner wie `META-INF/licenses/…`. */
+        /** All legal texts of a JAR: the colliding ones and own folders such as `META-INF/licenses/…`. */
         fun isLegalFile(path: String): Boolean =
             isMergedLegalFile(path) || path.lowercase().let {
                 (it.startsWith("meta-inf/licenses/") || it.startsWith("meta-inf/license/")) && !it.endsWith(".class")

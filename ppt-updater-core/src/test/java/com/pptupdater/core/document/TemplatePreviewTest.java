@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Vorschau der Beispielvorlagen aller drei Formate: Seiten, Beschriftung, Zielkästen, gerendertes Bild. */
+/** Preview of the example templates of all three formats: pages, label, target boxes, rendered image. */
 class TemplatePreviewTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");
@@ -18,7 +18,7 @@ class TemplatePreviewTest {
         return boxes.stream().map(ShapeBox::name).toList();
     }
 
-    /** Anteil nicht weißer Pixel – ein leeres Bild wäre ein Fehler beim Zeichnen. */
+    /** Share of non-white pixels – an empty image would be a drawing error. */
     private static double ink(BufferedImage image) {
         int dark = 0;
         for (int y = 0; y < image.getHeight(); y += 2) {
@@ -40,7 +40,7 @@ class TemplatePreviewTest {
             assertThat(names(p.shapes(1))).contains("tbl_key_figures", "kf_volatility", "chart_performance",
                     "chart_risk", "img_logo");
             assertThat(names(p.shapes(2))).containsExactly("positions");
-            // Bereiche zuerst (größte Fläche), damit kleinere Ziele darüber anklickbar bleiben
+            // ranges first (largest area), so smaller targets on top stay clickable
             List<ShapeBox> boxes = p.shapes(1);
             assertThat(boxes.getFirst().width() * boxes.getFirst().height())
                     .isGreaterThanOrEqualTo(boxes.getLast().width() * boxes.getLast().height());

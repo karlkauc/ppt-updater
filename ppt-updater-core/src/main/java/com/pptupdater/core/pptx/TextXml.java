@@ -14,25 +14,25 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTextCharacterProperties
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextLineBreak;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraph;
 
-/** Bausteine für Text im XML: Absätze kopieren, Läufe teilen, Zeilenumbrüche, Links; Eigenschaften von Shapes. */
+/** Building blocks for text in the XML: copying paragraphs, splitting runs, line breaks, links; shape properties. */
 public final class TextXml {
 
     private TextXml() {
     }
 
-    /** Fügt eine Kopie des Absatzes direkt dahinter ein und liefert sie. */
+    /** Inserts a copy of the paragraph directly after it and returns it. */
     public static CTTextParagraph copyAfter(CTTextParagraph paragraph) {
         return (CTTextParagraph) insertCopyAfter(paragraph, paragraph);
     }
 
-    /** Entfernt einen Absatz. */
+    /** Removes a paragraph. */
     public static void remove(XmlObject element) {
         try (XmlCursor c = element.newCursor()) {
             c.removeXml();
         }
     }
 
-    /** Kopie von {@code source} direkt hinter {@code anchor}; liefert das neue Element. */
+    /** Copy of {@code source} directly after {@code anchor}; returns the new element. */
     private static XmlObject insertCopyAfter(XmlObject anchor, XmlObject source) {
         try (XmlCursor src = source.newCursor(); XmlCursor dst = anchor.newCursor()) {
             dst.toEndToken();
@@ -44,8 +44,8 @@ public final class TextXml {
     }
 
     /**
-     * Teilt einen Lauf so, dass die Zeichen {@code [start, start + length)} einen eigenen Lauf mit derselben
-     * Formatierung bilden, und liefert diesen.
+     * Splits a run so that the characters {@code [start, start + length)} form a run of their own with the same
+     * formatting, and returns it.
      */
     public static CTRegularTextRun isolate(CTRegularTextRun run, int start, int length) {
         String text = run.getT() == null ? "" : run.getT();
@@ -64,10 +64,10 @@ public final class TextXml {
     }
 
     /**
-     * Wandelt Zeilenumbrüche ({@code \n}) in Läufen in echte Zeilenumbrüche ({@code a:br}) mit derselben
-     * Formatierung um.
+     * Converts line breaks ({@code \n}) in runs into real line breaks ({@code a:br}) with the same
+     * formatting.
      *
-     * @return Anzahl eingefügter Zeilenumbrüche
+     * @return number of line breaks inserted
      */
     public static int splitLineBreaks(List<CTTextParagraph> paragraphs) {
         int count = 0;
@@ -96,7 +96,7 @@ public final class TextXml {
         return count;
     }
 
-    /** Fügt ein frei erzeugtes Element (Factory.newInstance) als {@code a:<name>} hinter {@code anchor} ein. */
+    /** Inserts a freely created element (Factory.newInstance) as {@code a:<name>} after {@code anchor}. */
     private static XmlObject insertFragmentAfter(XmlObject anchor, XmlObject fragment, String name) {
         try (XmlCursor dst = anchor.newCursor()) {
             dst.toEndToken();
@@ -114,7 +114,7 @@ public final class TextXml {
         }
     }
 
-    /** Setzt einen Hyperlink (externe Adresse) auf einen Lauf. */
+    /** Sets a hyperlink (external address) on a run. */
     public static void link(XSLFSheet sheet, CTRegularTextRun run, String address) {
         PackageRelationship rel = sheet.getPackagePart().addExternalRelationship(address,
                 XSLFRelation.HYPERLINK.getRelation());
@@ -125,14 +125,14 @@ public final class TextXml {
         rPr.addNewHlinkClick().setId(rel.getId());
     }
 
-    /** Nicht-visuelle Eigenschaften eines Shapes ({@code p:cNvPr}: Name, Alternativtext, ausgeblendet). */
+    /** Non-visual properties of a shape ({@code p:cNvPr}: name, alternative text, hidden). */
     public static CTNonVisualDrawingProps cNvPr(XSLFShape shape) {
         XmlObject[] found = shape.getXmlObject().selectPath(
                 "declare namespace p='http://schemas.openxmlformats.org/presentationml/2006/main' ./*/p:cNvPr");
         return found.length == 0 ? null : (CTNonVisualDrawingProps) found[0];
     }
 
-    /** Klick-Hyperlink auf ein ganzes Shape. */
+    /** Click hyperlink on a whole shape. */
     public static void linkShape(XSLFShape shape, String address) {
         CTNonVisualDrawingProps props = cNvPr(shape);
         if (props == null) {

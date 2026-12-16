@@ -5,8 +5,8 @@ import static com.pptupdater.core.i18n.I18n.tr;
 import java.nio.file.Path;
 
 /**
- * Eine geladene Präsentationskonfiguration zusammen mit ihrem Speicherort,
- * gegen den relative Pfade aufgelöst werden.
+ * A loaded presentation configuration together with its location,
+ * against which relative paths are resolved.
  */
 public record LoadedPresentation(PresentationConfig config, Path configFile) {
 
@@ -14,21 +14,21 @@ public record LoadedPresentation(PresentationConfig config, Path configFile) {
         configFile = configFile.toAbsolutePath().normalize();
     }
 
-    /** Pfad der Vorlage; relativ zur Konfigurationsdatei, falls nicht absolut. */
+    /** Path of the template; relative to the configuration file if not absolute. */
     public Path templatePath() {
         return baseDir().resolve(config.template()).normalize();
     }
 
-    /** Format der Vorlage nach ihrer Endung; PowerPoint, wenn die Endung keinem Format gehört. */
+    /** Format of the template by its extension; PowerPoint if the extension belongs to no format. */
     public com.pptupdater.core.document.DocumentFormat format() {
         return config.format();
     }
 
     /**
-     * Abfrage eines Bindings: der Text aus {@code query} oder der Inhalt von {@code queryFile}
-     * (relativ zur Konfiguration, UTF-8); {@code null} ohne Abfrage.
+     * Query of a binding: the text from {@code query} or the content of {@code queryFile}
+     * (relative to the configuration, UTF-8); {@code null} without a query.
      *
-     * @throws ConfigException wenn die Datei nicht lesbar ist
+     * @throws ConfigException if the file cannot be read
      */
     public String query(BindingConfig binding) throws ConfigException {
         if (!binding.hasQueryFile()) {
@@ -44,10 +44,10 @@ public record LoadedPresentation(PresentationConfig config, Path configFile) {
     }
 
     /**
-     * Abfrage eines Bindings mit Datenquelle: aus {@code query}, {@code queryFile} oder der Abfrage-Bibliothek
-     * ({@code libraryQuery}; die Datenquelle des Bindings hat Vorrang vor {@code @source}).
+     * Query of a binding with data source: from {@code query}, {@code queryFile} or the query library
+     * ({@code libraryQuery}; the data source of the binding takes precedence over {@code @source}).
      *
-     * @throws ConfigException wenn die Datei nicht lesbar oder die Bibliotheks-Abfrage nicht vorhanden bzw. fehlerhaft ist
+     * @throws ConfigException if the file cannot be read or the library query is missing or faulty
      */
     public com.pptupdater.core.library.ResolvedQuery resolveQuery(BindingConfig binding,
             com.pptupdater.core.library.QueryLibrary library) throws ConfigException {
@@ -64,16 +64,16 @@ public record LoadedPresentation(PresentationConfig config, Path configFile) {
         return new com.pptupdater.core.library.ResolvedQuery(source, q.sql(), q, binding.arguments());
     }
 
-    /** Pfad der Abfrage-Datei eines Bindings. */
+    /** Path of the query file of a binding. */
     public Path queryFile(BindingConfig binding) {
         return resolve(binding.queryFile());
     }
 
     /**
-     * Werte-Abfrage des Serienlaufs: {@code query} oder der Inhalt von {@code queryFile}; {@code null} ohne Serie
-     * oder ohne Abfrage.
+     * Values query of the series run: {@code query} or the content of {@code queryFile}; {@code null} without a series
+     * or without a query.
      *
-     * @throws ConfigException wenn die Datei nicht lesbar ist
+     * @throws ConfigException if the file cannot be read
      */
     public String seriesQuery() throws ConfigException {
         SeriesConfig series = config.series();
@@ -89,12 +89,12 @@ public record LoadedPresentation(PresentationConfig config, Path configFile) {
         }
     }
 
-    /** Pfad relativ zur Konfiguration auflösen. */
+    /** Resolves a path relative to the configuration. */
     public Path resolve(String path) {
         return baseDir().resolve(path.strip()).normalize();
     }
 
-    /** Verzeichnis der Konfigurationsdatei. */
+    /** Folder of the configuration file. */
     public Path baseDir() {
         return configFile.getParent();
     }

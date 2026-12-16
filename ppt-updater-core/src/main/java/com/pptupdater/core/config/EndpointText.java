@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Textform der Endpunkte einer HTTP-Schnittstelle zum Bearbeiten in der Oberfläche: je Zeile
- * {@code name = pfad | zeilen}, wobei {@code | zeilen} (Weg zu den Zeilen in der Antwort) entfallen kann. Leere Zeilen
- * und Zeilen mit {@code #} am Anfang werden übergangen.
+ * Text form of the endpoints of an HTTP interface for editing in the user interface: one line
+ * {@code name = path | rows} each, where {@code | rows} (path to the rows in the response) may be omitted. Empty lines
+ * and lines starting with {@code #} are skipped.
  *
  * <pre>
  * kpis = /funds/:fundId/kpis?asOf=:asOfDate | data.items
@@ -23,10 +23,10 @@ public final class EndpointText {
     private static final String ROWS = " | ";
 
     /**
-     * Ergebnis des Einlesens.
+     * Result of reading.
      *
-     * @param endpoints gelesene Endpunkte (auch bei Problemen, soweit lesbar)
-     * @param problems  Hinweise in der gewählten Sprache; leer = fehlerfrei
+     * @param endpoints endpoints read (also with problems, as far as readable)
+     * @param problems  hints in the chosen language; empty = free of errors
      */
     public record Parsed(Map<String, RestEndpoint> endpoints, List<String> problems) {
     }
@@ -34,7 +34,7 @@ public final class EndpointText {
     private EndpointText() {
     }
 
-    /** Textform der Endpunkte. */
+    /** Text form of the endpoints. */
     public static String format(Map<String, RestEndpoint> endpoints) {
         StringBuilder out = new StringBuilder();
         for (var e : endpoints.entrySet()) {
@@ -48,7 +48,7 @@ public final class EndpointText {
         return out.toString();
     }
 
-    /** Liest die Textform; Probleme werden gemeldet, lesbare Zeilen trotzdem übernommen. */
+    /** Reads the text form; problems are reported, readable lines are still taken over. */
     public static Parsed parse(String text) {
         Map<String, RestEndpoint> endpoints = new LinkedHashMap<>();
         List<String> problems = new ArrayList<>();

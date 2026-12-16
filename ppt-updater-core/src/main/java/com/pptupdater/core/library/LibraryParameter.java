@@ -3,12 +3,12 @@ package com.pptupdater.core.library;
 import com.pptupdater.core.config.ParameterType;
 
 /**
- * Parameter einer Bibliotheks-Abfrage ({@code -- @param name typ [= standard] Beschreibung | Description}).
+ * Parameter of a library query ({@code -- @param name type [= default] Beschreibung | Description}).
  *
- * @param name         Name wie im SQL ({@code :name})
- * @param type         Typ des Werts
- * @param defaultValue Standardwert in der Eingabesyntax des Typs (z. B. {@code endOfMonth(-1)}); {@code null} = keiner
- * @param description  Beschreibung auf Deutsch und Englisch
+ * @param name         name as in the SQL ({@code :name})
+ * @param type         type of the value
+ * @param defaultValue default value in the input syntax of the type (e.g. {@code endOfMonth(-1)}); {@code null} = none
+ * @param description  description in German and English
  */
 public record LibraryParameter(String name, ParameterType type, String defaultValue, LocalizedText description) {
 

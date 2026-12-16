@@ -1,4 +1,4 @@
-# Bauen und testen unter Linux bei jedem Push auf main, bei Pull Requests und auf Knopfdruck.
+# Build and test on Linux on every push to main, for pull requests and on demand.
 name: CI
 
 on:
@@ -24,10 +24,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Bauen und testen
+      - name: Build and test
         run: ./gradlew build
 
-      - name: Testberichte bei Fehlern sichern
+      - name: Save test reports on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:

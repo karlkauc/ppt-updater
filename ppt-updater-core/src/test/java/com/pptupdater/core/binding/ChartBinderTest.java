@@ -41,11 +41,11 @@ class ChartBinderTest {
         show.close();
     }
 
-    // --- Hilfsmittel ---------------------------------------------------------------------------
+    // --- Helpers -------------------------------------------------------------------------------
 
     private void apply(String shape, String category, List<String> series, QueryResult result)
             throws Exception {
-        // Wie im echten Lauf aus einer Datei lesen: neu angelegte Chart-Rahmen kennt POI erst danach
+        // read from a file as in a real run: POI only knows newly created chart frames afterwards
         XMLSlideShow loaded = TestDecks.roundTrip(show);
         show.close();
         show = loaded;
@@ -59,7 +59,7 @@ class ChartBinderTest {
         return new QueryResult(columns, Arrays.stream(rows).map(Arrays::asList).toList());
     }
 
-    /** Performance-Daten: Datum, NAV, Benchmark. */
+    /** Performance data: date, NAV, benchmark. */
     private static QueryResult performance(int months) {
         List<Object[]> rows = new ArrayList<>();
         LocalDate date = LocalDate.of(2026, 1, 31);
@@ -70,7 +70,7 @@ class ChartBinderTest {
         return result(List.of("NAV_DATE", "NAV", "BENCHMARK"), rows.toArray(Object[][]::new));
     }
 
-    /** Schreibt, liest neu ein und liefert den Chart. */
+    /** Writes, reads again and returns the chart. */
     private XSLFChart reread(String shape) throws Exception {
         XMLSlideShow reread = TestDecks.roundTrip(show);
         show.close();
@@ -107,10 +107,10 @@ class ChartBinderTest {
     }
 
     /**
-     * Die eingebettete Arbeitsmappe muss genau ein ZIP-Archiv ohne vorangestellte Bytes sein.
-     * POI liest auch eine Datei mit zwei aneinandergehängten Kopien, PowerPoint und LibreOffice
-     * nicht. Geprüft wird wie bei {@code unzip}: Das zentrale Verzeichnis endet genau dort, wo der
-     * Endeintrag (EOCD) beginnt.
+     * The embedded workbook must be exactly one ZIP archive without leading bytes.
+     * POI also reads a file with two concatenated copies, PowerPoint and LibreOffice
+     * do not. Checked as {@code unzip} does: the central directory ends exactly where the
+     * end record (EOCD) starts.
      */
     private static void assertCleanEmbeddedWorkbook(XSLFChart chart) throws Exception {
         var rels = chart.getPackagePart().getRelationshipsByType(
@@ -134,12 +134,12 @@ class ChartBinderTest {
         assertThat(cdOffset + cdSize).as("Fremdbytes vor dem ZIP-Archiv").isEqualTo(eocd);
     }
 
-    // --- Tests mit der Beispielvorlage -----------------------------------------------------------
+    // --- Tests with the example template ---------------------------------------------------------
 
     @Test
     void replacesExternalWorkbookLinksOfSeveralChartsByEmbeddedData() throws Exception {
         show = TestDecks.roundTrip(ExampleTemplate.create());
-        // wie Charts, deren Daten in einer Arbeitsmappe auf SharePoint liegen
+        // like charts whose data is in a workbook on SharePoint
         for (String name : List.of("chart_performance", "chart_risk")) {
             XSLFChart chart = ((XSLFGraphicFrame) ShapeIndex.of(show).find(name).getFirst().shape()).getChart();
             var ext = chart.getCTChartSpace().getExternalData();
@@ -169,7 +169,7 @@ class ChartBinderTest {
         assertThat(column(risk.getWorkbook().getSheetAt(0), 1, 1, 2)).containsExactly(0.6, 0.4);
     }
 
-    /** Liniendiagramm mit Text-Kategorien wie ein Chart aus PowerPoint (sechs Monate, zwei Reihen). */
+    /** Line chart with text categories like a chart from PowerPoint (six months, two series). */
     private static org.apache.poi.xslf.usermodel.XMLSlideShow textCategoryLineChart() throws Exception {
         var deck = new org.apache.poi.xslf.usermodel.XMLSlideShow();
         var series = new java.util.LinkedHashMap<String, Double[]>();
@@ -235,7 +235,7 @@ class ChartBinderTest {
         assertThat(valCache(series.getFirst())).containsExactly("0=0.3", "1=0.5", "2=0.15", "3=0.05");
     }
 
-    // --- weitere Charttypen und Sonderfälle ----------------------------------------------------
+    // --- More chart types and special cases ----------------------------------------------------
 
     private void barChart(int seriesCount) {
         var series = new LinkedHashMap<String, Double[]>();

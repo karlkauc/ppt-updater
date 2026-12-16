@@ -36,7 +36,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Excel-Vorlage der Demo ({@code examples/risk-report.json}) mit der Beispieldatenbank befüllen. */
+/** Fills the Excel template of the demo ({@code examples/risk-report.json}) from the example database. */
 class XlsxEndToEndTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");
@@ -100,14 +100,14 @@ class XlsxEndToEndTest {
 
         try (InputStream in = Files.newInputStream(r.output()); var wb = new XSSFWorkbook(in)) {
             XSSFSheet report = wb.getSheet("Report");
-            // Text auf dem ganzen Blatt, auch in der Fußzeile
+            // text on the whole sheet, also in the footer
             assertThat(report.getRow(0).getCell(0).getStringCellValue()).isEqualTo("Risk report " + fundName);
             assertThat(report.getRow(1).getCell(0).getStringCellValue()).isEqualTo("Fund F001 · as of Oct 31, 2026");
             assertThat(report.getOddFooter().getCenter()).isEqualTo(fundName + " · as of Oct 31, 2026");
-            // benannte Einzelzelle: Zahl, nicht Text
+            // named single cell: number, not text
             assertThat(report.getRow(3).getCell(1).getNumericCellValue()).isEqualTo(volatility.doubleValue());
 
-            // Excel-Tabelle wächst, die Formel darunter wächst mit und rutscht nach unten
+            // Excel table grows, the formula below grows with it and moves down
             var table = report.getTables().getFirst();
             assertThat(table.getName()).isEqualTo("tbl_key_figures");
             assertThat(table.getEndCellReference().getRow()).isEqualTo(5 + kpis);
@@ -115,7 +115,7 @@ class XlsxEndToEndTest {
             int formulaRow = 9 + kpis - 2;
             assertThat(report.getRow(formulaRow).getCell(1).getCellFormula()).isEqualTo("COUNTA(A7:A" + (6 + kpis) + ")");
 
-            // benannter Bereich mit Summenzeile: Formeln umfassen alle Positionen
+            // named range with totals row: formulas cover all positions
             XSSFSheet sheet = wb.getSheet("Positions");
             int footer = 1 + positions;
             assertThat(sheet.getRow(footer).getCell(3).getCellFormula()).isEqualTo("SUM(D2:D" + (1 + positions) + ")");
@@ -125,7 +125,7 @@ class XlsxEndToEndTest {
                     .isEqualTo("Positions!$A$1:$E$" + (footer + 1));
             assertThat(sheet.getRow(1).getCell(3).getNumericCellValue()).isGreaterThan(0);
 
-            // Charts verweisen auf die neuen Daten
+            // charts refer to the new data
             List<String> refs = new ArrayList<>();
             for (var chart : report.getDrawingPatriarch().getCharts()) {
                 for (XmlObject f : chart.getCTChartSpace().selectPath(
@@ -140,7 +140,7 @@ class XlsxEndToEndTest {
             assertThat(refs).contains("Data!$B$2:$B$" + (days + 1), "Data!$C$2:$C$" + (days + 1));
             assertThat(wb.getSheet("Data").getRow(days).getCell(1)).isNotNull();
 
-            // Logo ersetzt (PNG-Vorschau des SVG)
+            // logo replaced (PNG preview of the SVG)
             var picture = report.getDrawingPatriarch().getShapes().stream()
                     .filter(s -> "img_logo".equals(s.getShapeName())).findFirst().orElseThrow();
             assertThat(((org.apache.poi.xssf.usermodel.XSSFPicture) picture).getPictureData().getData())
@@ -177,7 +177,7 @@ class XlsxEndToEndTest {
         return out;
     }
 
-    /** Logo der Vorlage, zum Vergleich. */
+    /** Logo of the template, for comparison. */
     private static final class ExampleXlsxTemplateBytes {
         static byte[] logo() throws Exception {
             try (var wb = ExampleXlsxTemplate.create()) {

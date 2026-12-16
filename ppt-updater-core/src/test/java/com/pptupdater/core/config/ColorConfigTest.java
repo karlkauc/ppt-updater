@@ -50,7 +50,7 @@ class ColorConfigTest {
         assertThat(CI.merge(new ColorConfig(null, List.of("ci-blue"), null, null)).effectivePalette())
                 .containsExactly("003366");
         assertThat(CI.merge(null)).isSameAs(CI);
-        // eigene Angaben dürfen zentrale Namen verwenden
+        // own entries may use central names
         assertThat(own.problems(merged)).isEmpty();
         assertThat(new ColorConfig(null, List.of("ci-purple"), null, null).problems(merged))
                 .singleElement().asString().contains("ci-purple");

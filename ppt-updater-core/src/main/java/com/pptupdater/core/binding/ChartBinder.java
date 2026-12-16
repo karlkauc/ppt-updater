@@ -32,48 +32,48 @@ import org.apache.poi.xssf.usermodel.XSSFTable;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 /**
- * Chart-Binding (F10): schreibt Kategorien und Reihen in einen nativen PowerPoint-Chart.
+ * Chart binding (F10): writes categories and series into a native PowerPoint chart.
  *
  * <ul>
- *   <li>Die Reihen des Charts werden in ihrer Reihenfolge den Spalten aus {@code mapping.series}
- *       zugeordnet. Name, Farbe und Formatierung jeder Reihe bleiben wie in der Vorlage.</li>
- *   <li>Lange Form ({@code mapping.seriesColumn}/{@code valueColumn}): eine Zeile je Kategorie und Reihe;
- *       die Reihen und ihre Namen kommen aus den Daten.</li>
- *   <li>Braucht es mehr Reihen als die Vorlage hat, werden Kopien der letzten Reihe angehängt (Farben aus der
- *       Palette in {@code colors.json}, sonst automatisch aus dem Design); überzählige Reihen der Vorlage werden
- *       entfernt.</li>
- *   <li>CI-Farben: feste Farbe je Reihenname ({@code seriesColors}, {@code colors.json → series}) und je Kategorie
- *       bei Charts mit einer Reihe ({@code categoryColors}, {@code colors.json → categories}).</li>
- *   <li>Die Daten stehen im Chart-Cache und in der eingebetteten Arbeitsmappe, damit
- *       „Daten bearbeiten“ in PowerPoint dieselben Werte zeigt. Die Zellen werden über die
- *       Bezüge der Vorlage gefunden (z. B. {@code Tabelle1!$B$2:$B$7}).</li>
- *   <li>Unterstützt: Balken/Säulen, Linie, Torte/Ring, Fläche, Netz, Punkt (auch 3D-Varianten).
- *       Nicht unterstützt: neuere Charttypen (Wasserfall, Treemap, …) und think-cell.</li>
+ *   <li>The series of the chart are assigned in their order to the columns from {@code mapping.series}.
+ *       Name, color and formatting of every series stay as in the template.</li>
+ *   <li>Long form ({@code mapping.seriesColumn}/{@code valueColumn}): one row per category and series;
+ *       the series and their names come from the data.</li>
+ *   <li>If more series are needed than the template has, copies of the last series are appended (colors from the
+ *       palette in {@code colors.json}, otherwise automatic from the theme); surplus series of the template are
+ *       removed.</li>
+ *   <li>CI colors: fixed color per series name ({@code seriesColors}, {@code colors.json → series}) and per category
+ *       for charts with one series ({@code categoryColors}, {@code colors.json → categories}).</li>
+ *   <li>The data is stored in the chart cache and in the embedded workbook, so that
+ *       "Edit Data" in PowerPoint shows the same values. The cells are found through the
+ *       references of the template (e.g. {@code Sheet1!$B$2:$B$7}).</li>
+ *   <li>Supported: bar/column, line, pie/doughnut, area, radar, scatter (also 3D variants).
+ *       Not supported: newer chart types (waterfall, treemap, …) and think-cell.</li>
  * </ul>
  */
 public final class ChartBinder implements Binder<NamedShape> {
 
-    /** Wo eine Reihe in der Arbeitsmappe steht. */
+    /** Where a series is located in the workbook. */
     private record Layout(String sheet, int catCol, int valCol, int firstRow, int oldLastRow, String titleCell) {
     }
 
-    /** Vorbereitete Werte einer Reihe; {@code name} = {@code null}: Name der Vorlage bleibt. */
+    /** Prepared values of a series; {@code name} = {@code null}: the name of the template stays. */
     private record Planned(ChartXml.Series series, Layout layout, List<Double> values, String name) {
     }
 
     /**
-     * Reihen für den Chart.
+     * Series for the chart.
      *
-     * @param names         Name je Reihe (Spaltenname bzw. Wert aus den Daten)
-     * @param values        Werte je Reihe, eine Liste je Reihe in Kategorienreihenfolge
-     * @param namesFromData true: auch Reihen der Vorlage erhalten den Namen aus den Daten (lange Form)
+     * @param names         name per series (column name or value from the data)
+     * @param values        values per series, one list per series in category order
+     * @param namesFromData true: series of the template also get their name from the data (long form)
      */
     private record SeriesData(List<String> names, List<List<Double>> values, boolean namesFromData) {
     }
 
     /**
-     * Arbeitsmappe mit den Daten eines Charts; {@code null}, wenn keine lesbar ist (dann werden nur die Chartdaten
-     * aktualisiert).
+     * Workbook with the data of a chart; {@code null} if none is readable (then only the chart data is
+     * updated).
      */
     @FunctionalInterface
     public interface Workbooks {
@@ -104,11 +104,11 @@ public final class ChartBinder implements Binder<NamedShape> {
     }
 
     /**
-     * Schreibt die Daten in Charts eines beliebigen Formats.
+     * Writes the data into charts of any format.
      *
-     * @param wheres    Ortsangabe je Chart für Meldungen (z. B. {@code " (Folie 3)"}; leer bei einem Chart)
-     * @param workbooks Arbeitsmappe mit den Daten je Chart (eingebettet oder die Arbeitsmappe selbst)
-     * @param several   Meldung für mehrere Charts, mit Platzhaltern für Kategorien, Reihen und Charts
+     * @param wheres    location per chart for messages (e.g. {@code " (slide 3)"}; empty for a single chart)
+     * @param workbooks workbook with the data per chart (embedded, or the workbook itself)
+     * @param several   message for several charts, with placeholders for categories, series and charts
      */
     public void write(List<? extends XDDFChart> charts, List<String> wheres, Workbooks workbooks,
                       BindingConfig binding, BindingData data, ValueFormatter formatter, BindingReport report,
@@ -162,8 +162,8 @@ public final class ChartBinder implements Binder<NamedShape> {
     }
 
     /**
-     * Lange Form: eine Zeile je Kategorie und Reihe. Kategorien und Reihen in der Reihenfolge ihres ersten
-     * Auftretens; fehlende Kombinationen bleiben leer.
+     * Long form: one row per category and series. Categories and series in the order of their first
+     * occurrence; missing combinations stay empty.
      */
     private static SeriesData pivot(QueryResult result, int categoryIndex, int seriesIndex, int valueIndex,
                                     ChartMapping mapping, List<Object> rawCategories, ValueFormatter formatter)
@@ -200,7 +200,7 @@ public final class ChartBinder implements Binder<NamedShape> {
         return new SeriesData(List.copyOf(names.keySet()), values, true);
     }
 
-    /** Äußere Kategorienebene je Kategorie (erste Zeile der Kategorie zählt). */
+    /** Outer category level per category (the first row of the category counts). */
     private static List<String> groups(QueryResult result, int categoryIndex, int groupIndex, List<Object> categories,
                                        ValueFormatter formatter) {
         java.util.Map<Object, String> byCategory = new java.util.LinkedHashMap<>();
@@ -210,7 +210,7 @@ public final class ChartBinder implements Binder<NamedShape> {
         return categories.stream().map(c -> byCategory.getOrDefault(c, "")).toList();
     }
 
-    /** Blasengröße je Kategorie (erste Zeile der Kategorie zählt). */
+    /** Bubble size per category (the first row of the category counts). */
     private static List<Double> sizes(QueryResult result, int categoryIndex, int sizeIndex, List<Object> categories,
                                       String column) throws BindingException {
         java.util.Map<Object, Double> byCategory = new java.util.LinkedHashMap<>();
@@ -276,7 +276,7 @@ public final class ChartBinder implements Binder<NamedShape> {
         return values;
     }
 
-    /** Kategorien als Text; Ganzzahlen (z. B. Jahre) ohne Tausenderpunkt. */
+    /** Categories as text; integers (e.g. years) without thousands separator. */
     private static List<String> textCategories(List<Object> raw, String format, ValueFormatter formatter)
             throws BindingException {
         List<String> texts = new ArrayList<>();
@@ -295,8 +295,8 @@ public final class ChartBinder implements Binder<NamedShape> {
     }
 
     /**
-     * Datumsachse: erstes und letztes Datum immer beschriftet. Gilt, wenn die Kategorien Datumswerte sind und als
-     * Zahlen (nicht als Text mit Format) in einen Chart mit Datumsachse geschrieben wurden.
+     * Date axis: first and last date are always labeled. Applies if the categories are dates and were written
+     * as numbers (not as text with a format) into a chart with a date axis.
      */
     private static void dateAxisEnds(XDDFChart chart, List<Object> rawCategories, List<Planned> planned,
                                       BindingReport report, String where) {
@@ -328,7 +328,7 @@ public final class ChartBinder implements Binder<NamedShape> {
         }
     }
 
-    /** Kategorien als Zahlen (Datum als Excel-Seriennummer); {@code null}, wenn ein Wert nicht passt. */
+    /** Categories as numbers (dates as Excel serial numbers); {@code null} if a value does not fit. */
     private static List<Double> numericCategories(List<Object> raw) {
         List<Double> numbers = new ArrayList<>();
         for (Object v : raw) {
@@ -359,7 +359,7 @@ public final class ChartBinder implements Binder<NamedShape> {
                     + " der Vorlage (in PowerPoint unter „Daten bearbeiten“ zwei Kategorienspalten markieren)") + where);
         }
 
-        // Vorab prüfen, damit bei einem Fehler nichts verändert ist
+        // check beforehand so nothing is changed on an error
         AxisPlan axisPlan = planAxis(chart, all, data, binding.axis(), report, where);
         for (int i = 0; i < Math.max(used, 1); i++) {
             if (all.get(Math.min(i, templateCount - 1)).isScatter() && numericCategories == null) {
@@ -372,7 +372,7 @@ public final class ChartBinder implements Binder<NamedShape> {
         for (int i = 0; i < used; i++) {
             layouts.add(layout(all.get(i), i, workbook));
         }
-        // Zusätzliche Reihen: Kopien der letzten Reihe, in der Arbeitsmappe jeweils eine Spalte weiter rechts
+        // additional series: copies of the last series, each one column further right in the workbook
         if (needed > templateCount) {
             Layout last = layouts.getLast();
             CellReference lastTitle = new CellReference(last.titleCell());
@@ -450,7 +450,7 @@ public final class ChartBinder implements Binder<NamedShape> {
         }
         dateAxisEnds(chart, rawCategories, planned, report, where);
 
-        // Lücken als Lücken zeigen, wenn die Vorlage nichts festlegt (sonst zeichnet z. B. LibreOffice 0)
+        // show gaps as gaps if the template does not specify anything (otherwise e.g. LibreOffice draws 0)
         boolean gaps = planned.stream().anyMatch(p -> p.values().contains(null));
         if (gaps && !chart.getCTChart().isSetDispBlanksAs()) {
             chart.getCTChart().addNewDispBlanksAs().setVal(
@@ -480,13 +480,13 @@ public final class ChartBinder implements Binder<NamedShape> {
             }
         }
 
-        // Kein saveWorkbook(): POI schreibt die geladene Arbeitsmappe beim Speichern der Präsentation
-        // selbst (XDDFChart.commit). Ein zusätzlicher Aufruf hängt eine zweite Kopie an den Part an
-        // und macht die eingebettete Datei für PowerPoint und LibreOffice unlesbar.
+        // No saveWorkbook(): POI writes the loaded workbook itself when the presentation is saved
+        // (XDDFChart.commit). An additional call appends a second copy to the part
+        // and makes the embedded file unreadable for PowerPoint and LibreOffice.
     }
 
     /**
-     * Geplante Werteachse. {@code clear}: feste Grenzen der Vorlage entfernen (PowerPoint skaliert selbst).
+     * Planned value axis. {@code clear}: remove fixed bounds of the template (PowerPoint scales by itself).
      */
     private record AxisPlan(boolean clear, Double min, Double max, Double majorUnit, String format) {
 
@@ -499,8 +499,8 @@ public final class ChartBinder implements Binder<NamedShape> {
     }
 
     /**
-     * Plant Skalierung und Format der Werteachse nach {@code axis}. Bei {@code data} zählen die Werte aller Reihen,
-     * deren Diagrammgruppe an der Werteachse hängt; bei gestapelten Gruppen die Summen je Kategorie.
+     * Plans scaling and format of the value axis according to {@code axis}. With {@code data} the values of all series
+     * whose chart group is attached to the value axis count; for stacked groups the sums per category.
      */
     private static AxisPlan planAxis(XDDFChart chart, List<ChartXml.Series> template, SeriesData data,
                                      AxisConfig axis, BindingReport report, String where) throws BindingException {
@@ -519,7 +519,7 @@ public final class ChartBinder implements Binder<NamedShape> {
                 return new AxisPlan(true, null, null, null, format);
             }
             default -> {
-                // DATA, weiter unten
+                // DATA, further below
             }
         }
         var valueAxis = ChartXml.valueAxis(chart);
@@ -531,7 +531,7 @@ public final class ChartBinder implements Binder<NamedShape> {
         List<Double> values = new ArrayList<>();
         java.util.Map<String, List<List<Double>>> stacked = new java.util.LinkedHashMap<>();
         for (int i = 0; i < data.values().size(); i++) {
-            // Zusätzliche Reihen sind Kopien der letzten Reihe der Vorlage
+            // additional series are copies of the last series of the template
             ChartXml.Series s = template.get(Math.min(i, template.size() - 1));
             if (!ChartXml.onAxis(s, axId)) {
                 continue;
@@ -586,8 +586,8 @@ public final class ChartBinder implements Binder<NamedShape> {
     }
 
     /**
-     * Geplante Farben: je Reihe (Position im Chart → RRGGBB) und je Datenpunkt der einzigen Reihe. Wird vor allen
-     * Änderungen ermittelt, damit eine unbekannte Farbe nichts verändert.
+     * Planned colors: per series (position in the chart → RRGGBB) and per data point of the only series. Determined
+     * before any change, so an unknown color changes nothing.
      */
     private record Colors(java.util.Map<Integer, String> series, java.util.Map<Integer, String> points) {
     }
@@ -637,7 +637,7 @@ public final class ChartBinder implements Binder<NamedShape> {
         }
     }
 
-    /** Eingebettete Arbeitsmappe eines Charts (PowerPoint, Word); {@code null}, wenn sie nicht lesbar ist. */
+    /** Embedded workbook of a chart (PowerPoint, Word); {@code null} if it cannot be read. */
     public static XSSFWorkbook workbook(XDDFChart chart, BindingReport report, String where) {
         try {
             embedExternalWorkbook(chart, report, where);
@@ -650,10 +650,10 @@ public final class ChartBinder implements Binder<NamedShape> {
     }
 
     /**
-     * Charts, deren Daten mit einer externen Arbeitsmappe verknüpft sind (z. B. auf SharePoint), erhalten stattdessen
-     * eine eingebettete Arbeitsmappe mit den neuen Daten. Sonst würde PowerPoint beim Bearbeiten oder Aktualisieren
-     * die alten Werte aus der externen Datei holen. Die neue Arbeitsmappe bekommt einen eindeutigen Namen (POI würde
-     * sonst für mehrere solche Charts denselben Teil anlegen).
+     * Charts whose data is linked to an external workbook (e.g. on SharePoint) get an embedded workbook with the
+     * new data instead. Otherwise PowerPoint would fetch the old values from the external file when editing or
+     * refreshing. The new workbook gets a unique name (otherwise POI would create the same part for several such
+     * charts).
      */
     static void embedExternalWorkbook(XDDFChart chart, BindingReport report, String where) throws Exception {
         var space = chart.getCTChartSpace();
@@ -682,8 +682,8 @@ public final class ChartBinder implements Binder<NamedShape> {
     }
 
     /**
-     * Ermittelt die Zellen der Reihe aus den Bezügen der Vorlage. Ohne Bezüge gilt der Standardaufbau
-     * von PowerPoint: Kategorien in Spalte A, Reihe i in Spalte i+2, Daten ab Zeile 2.
+     * Determines the cells of the series from the references of the template. Without references PowerPoint's
+     * default layout applies: categories in column A, series i in column i+2, data from row 2.
      */
     private static Layout layout(ChartXml.Series s, int index, XSSFWorkbook workbook) {
         String sheet = workbook != null && workbook.getNumberOfSheets() > 0 ? workbook.getSheetName(0) : "Sheet1";
@@ -757,7 +757,7 @@ public final class ChartBinder implements Binder<NamedShape> {
         }
     }
 
-    /** Zelle holen oder anlegen; neue Zellen übernehmen das Format der ersten Datenzeile. */
+    /** Gets or creates a cell; new cells take over the format of the first data row. */
     private static Cell cell(XSSFSheet sheet, int row, int col, int styleRow) {
         Row r = sheet.getRow(row) != null ? sheet.getRow(row) : sheet.createRow(row);
         Cell c = r.getCell(col);
@@ -780,7 +780,7 @@ public final class ChartBinder implements Binder<NamedShape> {
         }
     }
 
-    /** Excel-Tabellen (ListObjects), die die Daten umfassen, auf die neue Zeilenzahl bringen. */
+    /** Resizes Excel tables (ListObjects) that contain the data to the new row count. */
     private static void resizeTables(XSSFSheet sheet, Layout l, int lastRow) {
         for (XSSFTable table : sheet.getTables()) {
             var start = table.getStartCellReference();

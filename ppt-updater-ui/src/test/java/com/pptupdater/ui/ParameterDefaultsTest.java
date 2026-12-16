@@ -18,7 +18,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** Vorschlagswerte der Laufparameter: im Laufformular und im Parameter-Editor. */
+/** Suggested values of the run parameters: in the run form and in the parameter editor. */
 class ParameterDefaultsTest {
 
     @TempDir

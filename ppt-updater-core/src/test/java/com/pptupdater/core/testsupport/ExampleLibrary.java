@@ -4,7 +4,7 @@ import com.pptupdater.core.library.LibrariesConfig;
 import com.pptupdater.core.library.QueryLibrary;
 import java.nio.file.Path;
 
-/** Die Abfrage-Bibliothek der Beispiele ({@code examples/bibliothek}), für Tests mit eigenen Datenquellen. */
+/** The query library of the examples ({@code examples/library}), for tests with their own data sources. */
 public final class ExampleLibrary {
 
     private ExampleLibrary() {

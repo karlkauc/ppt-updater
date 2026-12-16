@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** Tastenkürzel, Toasts und gemerkter Fensterzustand im laufenden Programm. */
+/** Keyboard shortcuts, toasts and remembered window state in the running program. */
 class ShortcutsTest {
 
     @TempDir
@@ -85,13 +85,13 @@ class ShortcutsTest {
         robot.push(KeyCode.SHORTCUT, KeyCode.D);
         assertThat(list.getItems()).hasSize(before + 2);
 
-        // Entf in der Liste löscht (nach Rückfrage)
+        // Del in the list deletes (after asking)
         robot.clickOn("#dataSourceList");
         robot.interact(() -> list.getSelectionModel().selectLast());
         robot.push(KeyCode.DELETE);
         assertThat(list.getItems()).hasSize(before + 1);
 
-        // F2: ID-Feld zum Umbenennen
+        // F2: ID field for renaming
         robot.push(KeyCode.F2);
         assertThat(robot.lookup("#ds-id").queryAs(TextField.class).isFocused()).isTrue();
     }

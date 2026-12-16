@@ -1,6 +1,6 @@
 package com.pptupdater.ui;
 
-/** Seite, die beim erneuten Anzeigen ihre Daten neu lädt (z. B. nach Änderungen auf anderen Seiten). */
+/** Page that reloads its data when shown again (e.g. after changes on other pages). */
 interface Refreshable {
 
     void refresh();

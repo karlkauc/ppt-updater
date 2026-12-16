@@ -14,16 +14,16 @@ dependencies {
     implementation(libs.jna)
     implementation(libs.batik.all)
 
-    // Quellen ohne eigene Datenbank (z. B. feste Werte) werden in H2 im Speicher abgefragt
+    // sources without their own database (e.g. fixed values) are queried in an in-memory H2
     runtimeOnly(libs.h2)
     testImplementation(libs.h2)
-    // nur für den PostgreSQL-Integrationstest (scripts/postgres-test.sh)
+    // only for the PostgreSQL integration test (scripts/postgres-test.sh)
     testRuntimeOnly(libs.postgresql)
     testRuntimeOnly(libs.slf4j.simple)
     testRuntimeOnly(libs.log4j.to.slf4j)
 }
 
-// Version der App für Laufzeit und Protokolle (eine Quelle: gradle.properties)
+// version of the app for runtime and reports (single source: gradle.properties)
 tasks.processResources {
     val appVersion = project.version.toString()
     inputs.property("version", appVersion)
@@ -32,47 +32,47 @@ tasks.processResources {
     }
 }
 
-// Erzeugt die Beispielvorlage examples/MonthlyReport_Template.pptx
+// Generates the example template examples/MonthlyReport_Template.pptx
 tasks.register<JavaExec>("exampleTemplate") {
     group = "examples"
-    description = "Erzeugt examples/MonthlyReport_Template.pptx"
+    description = "Generates examples/MonthlyReport_Template.pptx"
     classpath = sourceSets["test"].runtimeClasspath
     mainClass = "com.pptupdater.core.testsupport.ExampleTemplate"
     args(rootDir.resolve("examples/MonthlyReport_Template.pptx").absolutePath)
 }
 
-// Erzeugt die Excel-Vorlage examples/RiskReport_Template.xlsx (Demo risk-report.json)
+// Generates the Excel template examples/RiskReport_Template.xlsx (demo risk-report.json)
 tasks.register<JavaExec>("exampleXlsxTemplate") {
     group = "examples"
-    description = "Erzeugt examples/RiskReport_Template.xlsx"
+    description = "Generates examples/RiskReport_Template.xlsx"
     classpath = sourceSets["test"].runtimeClasspath
     mainClass = "com.pptupdater.core.testsupport.ExampleXlsxTemplate"
     args(rootDir.resolve("examples/RiskReport_Template.xlsx").absolutePath)
 }
 
-// Erzeugt die Word-Vorlage examples/Factsheet_Template.docx (Demo factsheet.json)
+// Generates the Word template examples/Factsheet_Template.docx (demo factsheet.json)
 tasks.register<JavaExec>("exampleDocxTemplate") {
     group = "examples"
-    description = "Erzeugt examples/Factsheet_Template.docx"
+    description = "Generates examples/Factsheet_Template.docx"
     classpath = sourceSets["test"].runtimeClasspath
     mainClass = "com.pptupdater.core.testsupport.ExampleDocxTemplate"
     args(rootDir.resolve("examples/Factsheet_Template.docx").absolutePath)
 }
 
-// Erzeugt die Beispiel-Arbeitsmappe examples/sample-risk.xlsx (Datenquelle „risiko“ der Demo)
+// Generates the example workbook examples/sample-risk.xlsx (data source "risk" of the demo)
 tasks.register<JavaExec>("exampleWorkbook") {
     group = "examples"
-    description = "Erzeugt examples/sample-risk.xlsx"
+    description = "Generates examples/sample-risk.xlsx"
     classpath = sourceSets["test"].runtimeClasspath
     mainClass = "com.pptupdater.core.testsupport.ExampleWorkbook"
     args(rootDir.resolve("examples/sample-risk.xlsx").absolutePath)
 }
 
-// Erzeugt die Beispieldaten: den markierten Teil von examples/sample-database.sql (tägliche Kurse und alles,
-// was daraus abgeleitet ist) und examples/sample-annual-returns.csv
+// Generates the example data: the marked part of examples/sample-database.sql (daily prices and everything
+// derived from them) and examples/sample-annual-returns.csv
 tasks.register<JavaExec>("exampleDatabase") {
     group = "examples"
-    description = "Erzeugt die Beispieldaten in examples/sample-database.sql und sample-annual-returns.csv"
+    description = "Generates the example data in examples/sample-database.sql and sample-annual-returns.csv"
     classpath = sourceSets["test"].runtimeClasspath
     mainClass = "com.pptupdater.core.testsupport.ExampleDatabase"
     args(rootDir.resolve("examples/sample-database.sql").absolutePath)

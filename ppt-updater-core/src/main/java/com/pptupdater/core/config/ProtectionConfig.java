@@ -1,9 +1,9 @@
 package com.pptupdater.core.config;
 
 /**
- * Kennwortschutz der Ausgabe (Verschlüsselung wie „Mit Kennwort verschlüsseln“ in PowerPoint).
+ * Password protection of the output (encryption like "Encrypt with Password" in PowerPoint).
  *
- * @param passwordEnv Umgebungsvariable mit dem Kennwort; das Kennwort steht nie in der Konfiguration
+ * @param passwordEnv environment variable with the password; the password is never in the configuration
  */
 public record ProtectionConfig(String passwordEnv) {
 }

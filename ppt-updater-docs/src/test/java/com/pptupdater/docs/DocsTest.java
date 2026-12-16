@@ -64,7 +64,7 @@ class DocsTest {
         for (var page : expected.entrySet()) {
             String actual = Files.readString(ROOT.resolve("docs").resolve(page.getKey()), StandardCharsets.UTF_8);
             if (!actual.equals(page.getValue())) {
-                // Zum Vergleichen: erwartete Fassung ablegen
+                // for comparison: store the expected version
                 Path expectedFile = ROOT.resolve("ppt-updater-docs/build/docs-expected").resolve(page.getKey());
                 Files.createDirectories(expectedFile.getParent());
                 Files.writeString(expectedFile, page.getValue(), StandardCharsets.UTF_8);
@@ -212,7 +212,7 @@ class DocsTest {
         assertThat(broken).as("links without target in docs/").isEmpty();
     }
 
-    /** Das IT-Handbuch nennt alle Exit-Codes, die Formatversion und die Felder zu Benutzer und Rechner. */
+    /** The IT handbook names all exit codes, the format version and the fields about user and host. */
     @ParameterizedTest
     @MethodSource("languages")
     void itHandbookCoversOperationsFacts(String lang) throws Exception {

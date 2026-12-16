@@ -3,15 +3,15 @@ package com.pptupdater.core.config;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Größe einer Form nach einem Wert, z. B. Fortschrittsbalken: Breite = Vorlagenbreite × Wert / {@code max}.
+ * Size of a shape according to a value, e.g. a progress bar: width = template width × value / {@code max}.
  *
- * @param column    Spalte mit dem Wert
- * @param max       Wert für die volle Größe der Vorlage (Standard 1, z. B. 100 für Prozentzahlen)
- * @param direction {@code width} (Standard) oder {@code height}
+ * @param column    column with the value
+ * @param max       value for the full size of the template (default 1, e.g. 100 for percentages)
+ * @param direction {@code width} (default) or {@code height}
  */
 public record SizeConfig(String column, Double max, Direction direction) {
 
-    /** Richtung, in der die Form wächst. */
+    /** Direction in which the shape grows. */
     public enum Direction {
         @JsonProperty("width")
         WIDTH,

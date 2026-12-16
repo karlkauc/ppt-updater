@@ -5,18 +5,18 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Eine Abfrage der Abfrage-Bibliothek: eine {@code .sql}-Datei mit beschreibendem Kopf.
+ * A query of the query library: an {@code .sql} file with a descriptive header.
  *
- * @param library     ID der Bibliothek (aus {@code libraries.json})
- * @param id          ID innerhalb der Bibliothek: Pfad relativ zur Bibliothek ohne {@code .sql}, mit {@code /}
- * @param file        Datei
- * @param title       Titel
- * @param description Beschreibung
- * @param source      Standard-Datenquelle; {@code null} = das Binding muss eine angeben
- * @param tags        Schlagworte für die Suche
- * @param parameters  Parameter in der Reihenfolge des Kopfs
- * @param columns     beschriebene Ergebnisspalten (optional)
- * @param sql         die Abfrage selbst (ohne Kopf)
+ * @param library     id of the library (from {@code libraries.json})
+ * @param id          id within the library: path relative to the library without {@code .sql}, with {@code /}
+ * @param file        file
+ * @param title       title
+ * @param description description
+ * @param source      default data source; {@code null} = the binding has to name one
+ * @param tags        keywords for the search
+ * @param parameters  parameters in the order of the header
+ * @param columns     described result columns (optional)
+ * @param sql         the query itself (without header)
  */
 public record LibraryQuery(String library, String id, Path file, LocalizedText title, LocalizedText description,
                            String source, List<String> tags, List<LibraryParameter> parameters,
@@ -37,12 +37,12 @@ public record LibraryQuery(String library, String id, Path file, LocalizedText t
         return library + ":" + id;
     }
 
-    /** Parameter mit diesem Namen. */
+    /** Parameter with this name. */
     public Optional<LibraryParameter> parameter(String name) {
         return parameters.stream().filter(p -> p.name().equals(name)).findFirst();
     }
 
-    /** Kopie mit anderer Bibliothek, ID und Datei (Duplizieren, Umbenennen). */
+    /** Copy with a different library, id and file (duplicate, rename). */
     public LibraryQuery withLocation(String newLibrary, String newId, Path newFile) {
         return new LibraryQuery(newLibrary, newId, newFile, title, description, source, tags, parameters, columns,
                 sql);

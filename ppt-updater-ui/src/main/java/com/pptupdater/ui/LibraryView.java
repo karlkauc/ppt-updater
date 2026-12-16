@@ -80,18 +80,18 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.feather.Feather;
 
 /**
- * Seite „Bibliothek“: Abfragen der Abfrage-Bibliotheken ansehen, bearbeiten, testen, anlegen, duplizieren,
- * umbenennen (mit den Verweisen in allen Präsentationen) und löschen; dazu die Liste der Bibliotheken
- * ({@code libraries.json}). Jede Abfrage ist eine eigene {@code .sql}-Datei und wird einzeln gespeichert.
+ * Page "Library": view, edit, test, create, duplicate, rename (with the references in all presentations) and
+ * delete the queries of the query libraries; plus the list of libraries
+ * ({@code libraries.json}). Every query is its own {@code .sql} file and is saved individually.
  */
 final class LibraryView extends SplitPane implements Refreshable, PageActions, RibbonPage, UnsavedChanges {
 
     private static final int PREVIEW_ROWS = 50;
 
-    /** Knoten im Baum: Bibliothek ({@code folder} und {@code query} leer), Ordner oder Abfrage. */
+    /** Node in the tree: library ({@code folder} and {@code query} empty), folder or query. */
     record Item(QueryLibrary.Library library, String folder, LibraryQuery query) {
 
-        /** Ordner, in dem eine neue Abfrage vorgeschlagen wird. */
+        /** Folder in which a new query is proposed. */
         String folderForNew() {
             if (query != null) {
                 int slash = query.id().lastIndexOf('/');
@@ -101,11 +101,11 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         }
     }
 
-    /** Eingabefelder eines Parameters. */
+    /** Input fields of a parameter. */
     private record ParamRow(ComboBox<ParameterType> type, TextField defaultValue, TextField de, TextField en) {
     }
 
-    /** Eingabefelder einer Ergebnisspalte. */
+    /** Input fields of a result column. */
     private record ColumnRow(TextField name, ComboBox<ParameterType> type, TextField de, TextField en) {
     }
 
@@ -121,7 +121,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
 
     private QueryLibrary library = QueryLibrary.EMPTY;
     private String libraryError;
-    /** Gespeicherter Stand der gezeigten Abfrage (bei {@link #currentIsNew} der noch nicht gespeicherte Entwurf). */
+    /** Saved state of the shown query (for {@link #currentIsNew} the draft that is not saved yet). */
     private LibraryQuery current;
     private boolean currentIsNew;
     private FileTime loadedStamp;
@@ -132,12 +132,12 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
     private final BooleanProperty hasCurrent = new SimpleBooleanProperty(false);
     private final StringProperty detail = new SimpleStringProperty("");
 
-    // Liste
+    // list
     private final TextField search = new TextField();
     private final TreeView<Item> tree = new TreeView<>();
     private final Label listProblems = new Label();
 
-    // Formular
+    // form
     private final Label title = new Label();
     private final Label subtitle = new Label();
     private final Label banner = new Label();
@@ -168,7 +168,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
     private final VBox empty = new VBox();
     private final SchemaCache schema;
 
-    // Menüband
+    // ribbon
     private final Button newButton = new Button();
     private final Button duplicateButton = new Button();
     private final Button renameButton = new Button();
@@ -203,7 +203,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         show(null, false);
     }
 
-    // --- Menüband, Statusleiste, Tastenkürzel --------------------------------------------------
+    // --- Ribbon, status bar, keyboard shortcuts --------------------------------------------------
 
     private List<RibbonGroup> buildRibbon() {
         RibbonGroup.large(newButton, tr("Neue Abfrage"), Feather.PLUS_CIRCLE);
@@ -355,12 +355,12 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         return true;
     }
 
-    /** Gezeigte Abfrage (gespeicherter Stand); für Tests. */
+    /** Shown query (saved state); for tests. */
     LibraryQuery current() {
         return current;
     }
 
-    // --- Liste ---------------------------------------------------------------------------------
+    // --- List ----------------------------------------------------------------------------------
 
     private Node buildList() {
         Label heading = new Label(tr("Abfrage-Bibliothek"));
@@ -408,7 +408,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         return left;
     }
 
-    /** Baumzeile: Symbol und Name; Abfragen mit Titel und ID, schreibgeschützte Bibliotheken mit Schloss. */
+    /** Tree row: icon and name; queries with title and ID, read-only libraries with a lock. */
     private final class ItemCell extends TreeCell<Item> {
         @Override
         protected void updateItem(Item item, boolean isEmpty) {
@@ -474,7 +474,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         detail.set(tr("%d Abfragen in %d Bibliotheken", library.all().size(), library.libraries().size()));
     }
 
-    /** Baum neu aufbauen (Suchtext beachten) und die Abfrage {@code selectRef} markieren. */
+    /** Rebuild the tree (respecting the search text) and select the query {@code selectRef}. */
     private void rebuildTree(String selectRef) {
         switching = true;
         try {
@@ -521,7 +521,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         }
     }
 
-    /** Ordnerknoten zu einer Abfrage-ID (verschachtelt, bei Bedarf angelegt). */
+    /** Folder node for a query ID (nested, created if needed). */
     private static TreeItem<Item> folder(TreeItem<Item> libItem, Map<String, TreeItem<Item>> folders,
                                          QueryLibrary.Library lib, String queryId) {
         TreeItem<Item> parent = libItem;
@@ -558,13 +558,13 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         }
         show(q, false);
         if (rebuild) {
-            // Entwurf gespeichert oder verworfen: Baum neu, aber erst nach diesem Auswahl-Ereignis
+            // draft saved or discarded: rebuild the tree, but only after this selection event
             String ref = q.ref();
             javafx.application.Platform.runLater(() -> rebuildTree(ref));
         }
     }
 
-    /** Zeigt die Abfrage {@code ref} (z. B. „In Bibliothek öffnen“ im Abfrage-Editor). */
+    /** Shows the query {@code ref} (e.g. "Open in library" in the query editor). */
     void select(String ref) {
         LibraryQuery q = find(ref);
         if (q == null) {
@@ -591,7 +591,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         return lookup.found() ? lookup.query() : null;
     }
 
-    // --- Formular ------------------------------------------------------------------------------
+    // --- Form ----------------------------------------------------------------------------------
 
     private Node buildDetail() {
         Label unsaved = new Label(tr("Ungespeicherte Änderungen"));
@@ -615,7 +615,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         readOnlyHint.visibleProperty().bind(readOnly);
         readOnlyHint.managedProperty().bind(readOnly);
 
-        // Beschreibung
+        // description
         titleDe.setId("lib-titleDe");
         titleEn.setId("lib-titleEn");
         area(descDe, "lib-descDe");
@@ -637,7 +637,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
                 + "in der Sprache der Oberfläche; die Datenquelle gilt, wenn das Binding keine eigene angibt."),
                 general);
 
-        // SQL und Parameter
+        // SQL and parameters
         sql.setId("lib-sql");
         sql.setPrefRowCount(10);
         double remembered = settings.size("sql.library", -1);
@@ -677,7 +677,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
                 + "Präsentation einen Wert liefern (gleichnamiger Parameter oder Zuordnung)."),
                 sql, paramsGrid, paramsHint);
 
-        // Ergebnisspalten
+        // result columns
         columnsGrid.setId("lib-columns");
         columnsGrid.setHgap(10);
         columnsGrid.setVgap(6);
@@ -697,7 +697,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
                 + "alle, die die Abfrage verwenden (Tabellen- und Chart-Bindings)."),
                 columnsGrid, new HBox(8, addColumn, adoptColumns));
 
-        // Test
+        // test
         testGrid.setHgap(10);
         testGrid.setVgap(6);
         testButton.setId("testLibraryQuery");
@@ -711,7 +711,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         VBox testCard = Ui.card(tr("Abfrage testen"), tr("Leere Testwerte: Standardwert des Parameters. Datumswerte "
                 + "auch relativ, z. B. endOfMonth(-1)."), testGrid, new HBox(10, testButton, previewInfo), preview);
 
-        // Verwendungen
+        // usages
         usages.setId("libraryUsages");
         usages.setPrefHeight(130);
         usages.setPlaceholder(new Label(tr("Von keiner Präsentation verwendet.")));
@@ -799,7 +799,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         return type;
     }
 
-    /** Zeigt eine Abfrage im Formular; {@code null} = leerer Zustand. */
+    /** Shows a query in the form; {@code null} = empty state. */
     private void show(LibraryQuery q, boolean isNew) {
         updating = true;
         try {
@@ -885,7 +885,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         try {
             testDataSources().datasources().forEach(ds -> ids.add(ds.id()));
         } catch (ConfigException e) {
-            // fehlerhafte datasources.json: Datenquelle bleibt frei eingebbar
+            // faulty datasources.json: the data source can still be typed freely
         }
         return ids;
     }
@@ -920,7 +920,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         return text == null || text.isBlank() ? null : text.strip();
     }
 
-    // --- Parameter und Spalten -----------------------------------------------------------------
+    // --- Parameters and columns -----------------------------------------------------------------
 
     private ParamRow paramRow(LibraryParameter p) {
         TextField def = new TextField(p.defaultValue() == null ? "" : p.defaultValue());
@@ -937,7 +937,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         return new ParamRow(type, def, de, en);
     }
 
-    /** Parameter in Anzeigereihenfolge: bisherige Reihenfolge, dann neue in der Reihenfolge im SQL. */
+    /** Parameters in display order: previous order, then new ones in the order in the SQL. */
     private List<String> displayedParameters() {
         Collection<String> inSql;
         try {
@@ -955,7 +955,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         return List.copyOf(names);
     }
 
-    /** Parameterraster an die {@code :name} im SQL anpassen; Eingaben entfernter Parameter bleiben gemerkt. */
+    /** Adapt the parameter grid to the {@code :name} in the SQL; input of removed parameters is remembered. */
     private void syncParameters() {
         List<String> names = displayedParameters();
         for (String n : names) {
@@ -988,7 +988,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         rebuildTestInputs();
     }
 
-    /** Typvorschlag für einen neuen Parameter nach seinem Namen. */
+    /** Type proposal for a new parameter by its name. */
     static ParameterType guessType(String name) {
         String n = name.toLowerCase(Locale.ROOT);
         if (n.contains("datum") || n.contains("date") || n.contains("asOfDate") || n.contains("tag")
@@ -1043,7 +1043,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         }
     }
 
-    /** Spalten des letzten Testergebnisses ergänzen (Typ nach dem ersten Wert). */
+    /** Add the columns of the last test result (type from the first value). */
     private void adoptTestedColumns() {
         if (lastResult == null) {
             return;
@@ -1075,7 +1075,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         return ParameterType.STRING;
     }
 
-    /** Abfrage aus dem Formular (Bibliothek, ID und Datei der gezeigten Abfrage). */
+    /** Query from the form (library, ID and file of the shown query). */
     private LibraryQuery formValue() {
         List<LibraryParameter> params = new ArrayList<>();
         for (String n : displayedParameters()) {
@@ -1104,7 +1104,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
                 sql.getText());
     }
 
-    // --- Speichern, Verwerfen, Anlegen, Umbenennen, Löschen ------------------------------------
+    // --- Save, discard, create, rename, delete -------------------------------------------------
 
     @Override
     public boolean save() {
@@ -1169,7 +1169,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         }
     }
 
-    /** Rückfrage wie in Office, wenn die gezeigte Abfrage ungespeicherte Änderungen hat. */
+    /** Question as in Office when the shown query has unsaved changes. */
     private boolean leaveAllowed() {
         if (!dirty.get()) {
             return true;
@@ -1198,7 +1198,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         return sel == null ? null : sel.getValue();
     }
 
-    /** Bibliothek für neue Abfragen und Kopien: die gewählte, wenn beschreibbar, sonst die erste beschreibbare. */
+    /** Library for new queries and copies: the selected one if writable, otherwise the first writable one. */
     private Optional<QueryLibrary.Library> targetLibrary(String preferred) {
         List<QueryLibrary.Library> writable = writable();
         if (writable.isEmpty()) {
@@ -1210,7 +1210,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
                 writable.getFirst()));
     }
 
-    /** Fragt eine ID ab und prüft sie; leer, wenn abgebrochen oder ungültig (Meldung im Banner). */
+    /** Asks for an ID and checks it; empty if cancelled or invalid (message in the banner). */
     private Optional<String> askId(String dialogTitle, String text, String suggestion, QueryLibrary.Library lib) {
         Optional<String> answer = dialogs.askText(dialogTitle, text, suggestion).map(String::strip)
                 .map(s -> s.endsWith(".sql") ? s.substring(0, s.length() - 4) : s);
@@ -1292,7 +1292,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
             return;
         }
         if (currentIsNew) {
-            // Entwurf: nur die ID ändern
+            // draft: only change the ID
             QueryLibrary.Library lib = library.library(current.library()).orElseThrow();
             askId(tr("Abfrage umbenennen"), tr("Neue ID (Ordner/Name):"), current.id(), lib).ifPresent(id -> {
                 LibraryQuery moved = formValueAt(lib, id);
@@ -1341,7 +1341,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         toasts.success(changed == 0 ? tr("Umbenannt.") : tr("Umbenannt; %d Präsentationen angepasst.", changed));
     }
 
-    /** Entwurf aus dem Formular unter einer anderen ID. */
+    /** Draft from the form under another ID. */
     private LibraryQuery formValueAt(QueryLibrary.Library lib, String id) {
         return formValue().withLocation(lib.id(), id, lib.file(id));
     }
@@ -1386,7 +1386,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         show(null, false);
     }
 
-    // --- Bibliotheken --------------------------------------------------------------------------
+    // --- Libraries ---------------------------------------------------------------------------
 
     private void manageLibraries() {
         if (!leaveAllowed()) {
@@ -1416,12 +1416,12 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         }
         loadLibrary();
         for (QueryLibrary.Library lib : library.libraries()) {
-            // eigene Bibliotheken anlegen, damit man gleich Abfragen speichern kann
+            // create own libraries so that queries can be saved right away
             if (!lib.readOnly() && !Files.exists(lib.dir())) {
                 try {
                     Files.createDirectories(lib.dir());
                 } catch (IOException e) {
-                    // fehlender Ordner erscheint unter den Problemen der Liste
+                    // a missing folder appears among the problems of the list
                 }
             }
         }
@@ -1441,7 +1441,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
                 () -> showBanner(tr("Ordner der Bibliothek nicht gefunden."), Styles.DANGER));
     }
 
-    // --- Testen --------------------------------------------------------------------------------
+    // --- Testing -------------------------------------------------------------------------------
 
     private void rebuildTestInputs() {
         Map<String, String> previous = new LinkedHashMap<>();
@@ -1562,7 +1562,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         previewInfo.getStyleClass().removeAll(Styles.DANGER, Styles.SUCCESS);
     }
 
-    /** Datenquellen zum Ausprobieren: ungespeicherter Stand der Seite Datenquellen, sonst die Datei. */
+    /** Data sources for trying out: unsaved state of the Data sources page, otherwise the file. */
     private DataSourcesConfig testDataSources() throws ConfigException {
         Optional<DataSourcesConfig> unsaved = unsavedDataSources.get();
         return unsaved.isPresent() ? unsaved.get() : workspace.loadDataSources();
@@ -1585,7 +1585,7 @@ final class LibraryView extends SplitPane implements Refreshable, PageActions, R
         };
     }
 
-    // --- Meldungen -----------------------------------------------------------------------------
+    // --- Messages -----------------------------------------------------------------------------
 
     private void showBanner(String text, String style) {
         banner.setText(text);

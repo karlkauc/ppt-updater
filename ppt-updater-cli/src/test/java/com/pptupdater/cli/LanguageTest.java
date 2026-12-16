@@ -8,7 +8,7 @@ import java.io.StringWriter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** Englische Hilfe und Meldungen mit {@code --lang en}; ohne Angabe bleibt alles deutsch. */
+/** English help and messages with {@code --lang en}; without it everything stays German. */
 class LanguageTest {
 
     private final StringWriter out = new StringWriter();
@@ -59,7 +59,7 @@ class LanguageTest {
         assertThat(out.toString()).contains("Aktualisiert PowerPoint-Präsentationen").contains("Exit-Codes:");
     }
 
-    /** Das JAR der Kommandozeile enthält die Übersetzungen der Oberfläche nicht: Hilfetexte müssen hier stehen. */
+    /** The command line JAR does not contain the translations of the user interface: help texts must be here. */
     @Test
     void everyHelpTextHasATranslationWithoutTheUserInterface() {
         assertThat(HelpTranslation.texts()).allSatisfy(t -> assertThat(I18n.table()).containsKey(t));

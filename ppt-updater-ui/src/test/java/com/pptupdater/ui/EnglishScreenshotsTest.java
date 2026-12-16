@@ -30,8 +30,8 @@ import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
 /**
- * Screenshots der englischen Oberfläche für das englische Handbuch ({@code en-<name>.png}). Die Abläufe entsprechen
- * den Tests, die die deutschen Screenshots gleichen Namens erzeugen.
+ * Screenshots of the English user interface for the English manual ({@code en-<name>.png}). The flows match
+ * the tests that create the German screenshots of the same name.
  */
 class EnglishScreenshotsTest {
 
@@ -98,7 +98,7 @@ class EnglishScreenshotsTest {
         });
     }
 
-    // ---- Hauptfenster und Datei-Ansicht ----
+    // ---- Main window and File view ----
 
     @Test
     void welcomeRecent() throws Exception {
@@ -179,13 +179,13 @@ class EnglishScreenshotsTest {
         robot.clickOn("#view-theme-dark");
         robot.clickOn("#nav-presentations");
         UiTestSupport.screenshot("en-dark-presentations");
-        // zurück auf hell, damit andere Tests nicht dunkel starten
+        // back to light so that other tests do not start dark
         robot.clickOn("#ribbon-view");
         robot.clickOn("#view-theme-light");
         assertThat(new AppSettings(prefs).theme()).isEqualTo(ThemeManager.Mode.LIGHT);
     }
 
-    // ---- Datenquellen ----
+    // ---- Data sources ----
 
     @Test
     void dataSources() throws Exception {
@@ -287,7 +287,7 @@ class EnglishScreenshotsTest {
         }
     }
 
-    // ---- Ausführen ----
+    // ---- Run ----
 
     @Test
     void runFormResultHistory() throws Exception {
@@ -334,7 +334,7 @@ class EnglishScreenshotsTest {
         UiTestSupport.screenshot("en-run-series");
     }
 
-    // ---- Präsentationen ----
+    // ---- Presentations ----
 
     private void startPresentations() throws Exception {
         UiTestSupport.start(prefs, demo().root(), path -> { }, new TestDialogs(), name -> null);
@@ -382,7 +382,7 @@ class EnglishScreenshotsTest {
         set("test-asOfDate", "31.10.2026");
         set("test-fundId", "F001");
         fire("testQuery");
-        // ein Jahr tägliche Kurse: die Vorschau zeigt die ersten 50 Zeilen
+        // one year of daily prices: the preview shows the first 50 rows
         String rows = tr("Mehr als %d Zeilen (die ersten %d angezeigt)", 50, 50);
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS, () -> label("previewInfo").getText().startsWith(rows));
         var scroll = robot.lookup("#bindingScroll").queryAs(ScrollPane.class);
@@ -404,7 +404,7 @@ class EnglishScreenshotsTest {
         Label info = label("previewDataInfo");
         String withData = tr("Mit Daten: %s · %s", "", "").split(":")[0];
         WaitForAsyncUtils.waitFor(60, TimeUnit.SECONDS, () -> info.getText().startsWith(withData));
-        // Ergebnis: Folgefolie, Folie je Anteilsklasse und Anhang
+        // result: follow-up slide, slide per share class and appendix
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS, () -> previewLabel().equals(tr("Folie %d von %d", 1, 26)));
         fire("previewNext");
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS,
@@ -462,7 +462,7 @@ class EnglishScreenshotsTest {
         UiTestSupport.screenshot("en-presentations-series");
     }
 
-    /** Binding-Editor so scrollen, dass {@code node} oben sichtbar ist. */
+    /** Scroll the binding editor so that {@code node} is visible at the top. */
     private void scrollTo(javafx.scene.Node node) {
         var scroll = robot.lookup("#bindingScroll").queryAs(ScrollPane.class);
         robot.interact(() -> {
@@ -485,7 +485,7 @@ class EnglishScreenshotsTest {
         selectBinding("chart_performance");
         SqlEditor q = robot.lookup("#binding-query").queryAs(SqlEditor.class);
 
-        // Vorschläge
+        // suggestions
         robot.interact(() -> {
             q.setText("SELECT p. FROM fund_performance p");
             q.requestFocus();
@@ -499,14 +499,14 @@ class EnglishScreenshotsTest {
         UiTestSupport.screenshotWithPopups("en-sql-completion");
         robot.interact(q::hideCompletion);
 
-        // Abfrage aus Datei
+        // query from a file
         robot.interact(() -> q.setText("SELECT p.nav_date, p.nav\nFROM fund_performance p\nWHERE p.fund_id = :fundId"));
         dialogs.fileAnswers.add(workspace.root().resolve("presentations/sql/performance.sql"));
         robot.interact(() -> robot.lookup("#binding-queryModeFile").queryAs(ToggleButton.class).fire());
         scrollTo(robot.lookup("#binding-queryMode").query());
         UiTestSupport.screenshot("en-binding-query-file");
 
-        // großes Editorfenster
+        // large editor window
         var schema = new SchemaCache(id -> () -> List.of(
                 new com.pptupdater.core.data.TableInfo("FUND", List.of("FUND_ID", "FUND_NAME", "CURRENCY")),
                 new com.pptupdater.core.data.TableInfo("FUND_PERFORMANCE", List.of("FUND_ID", "NAV_DATE", "NAV"))),

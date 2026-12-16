@@ -19,24 +19,24 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTable;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTableRow;
 
 /**
- * Tabellen-Binding (F9): schreibt das Abfrageergebnis zeilenweise in eine Tabelle.
+ * Table binding (F9): writes the query result row by row into a table.
  *
  * <ul>
- *   <li>Die ersten {@code headerRows} Zeilen der Vorlage bleiben unverändert.</li>
- *   <li>Jede Zelle behält das Format der Vorlagenzelle.</li>
- *   <li>Mehr Ergebniszeilen als Datenzeilen: Die letzte Datenzeile wird kopiert.
- *       Weniger: Überzählige Zeilen werden entfernt. Beides erzeugt eine Warnung.</li>
- *   <li>Werte werden mit dem {@link ValueFormatter} geschrieben, optional mit Format je Spalte.</li>
- *   <li>Bedingte Formatierung ({@code rules}, siehe {@link StyleRule}) färbt einzelne Zellen ein.</li>
+ *   <li>The first {@code headerRows} rows of the template stay unchanged.</li>
+ *   <li>Every cell keeps the format of the template cell.</li>
+ *   <li>More result rows than data rows: the last data row is copied.
+ *       Fewer: surplus rows are removed. Both create a warning.</li>
+ *   <li>Values are written with the {@link ValueFormatter}, optionally with a format per column.</li>
+ *   <li>Conditional formatting ({@code rules}, see {@link StyleRule}) colors single cells.</li>
  * </ul>
  */
 public final class TableBinder implements Binder<NamedShape> {
 
-    /** Tabellenspalte: Spalte des Abfrageergebnisses und optionales Format. */
+    /** Table column: column of the query result and optional format. */
     public record Column(int resultIndex, String format) {
     }
 
-    /** Ergebnis aller Regeln für eine Zelle. */
+    /** Result of all rules for a cell. */
     public record CellStyle(String color, String fill, boolean bold, boolean italic) {
 
         CellStyle merge(StyleRule rule) {
@@ -55,7 +55,7 @@ public final class TableBinder implements Binder<NamedShape> {
         List<Column> columns = resolveColumns(binding, result);
         int headerRows = binding.effectiveHeaderRows();
 
-        // Erst alles prüfen, dann ändern: bei einem Fehler bleibt jedes Shape wie in der Vorlage
+        // check everything first, then change: on an error every shape stays as in the template
         List<XSLFTable> tables = new ArrayList<>();
         for (NamedShape target : targets) {
             if (!(target.shape() instanceof XSLFTable table)) {
@@ -129,8 +129,8 @@ public final class TableBinder implements Binder<NamedShape> {
     }
 
     /**
-     * Wertet die Regeln aus; Spalten müssen in der Tabelle vorkommen, außer bei Regeln mit {@code row} (dann genügt
-     * eine Spalte des Abfrageergebnisses). Spätere Regeln gewinnen.
+     * Evaluates the rules; columns must be in the table, except for rules with {@code row} (then a
+     * column of the query result is enough). Later rules win.
      */
     public static CellStyle[][] styles(BindingConfig binding, QueryResult result, List<Column> columns,
                                         com.pptupdater.core.config.ColorConfig colors) throws BindingException {
@@ -150,7 +150,7 @@ public final class TableBinder implements Binder<NamedShape> {
                     break;
                 }
             }
-            // Ganze Zeilen dürfen auch nach einer Spalte formatiert werden, die nicht angezeigt wird (z. B. ebene)
+            // whole rows may also be formatted by a column that is not shown (e.g. level)
             if (tableColumn < 0 && !(rule.row() && index.isPresent())) {
                 throw new BindingException(tr("Regel '%s': Spalte '%s' wird in der Tabelle nicht angezeigt", text,
                         rule.column()));
@@ -172,7 +172,7 @@ public final class TableBinder implements Binder<NamedShape> {
         return styles;
     }
 
-    /** Formatiert alle Werte vorab; ein ungültiges Format ist ein Fehler, bevor etwas geändert wird. */
+    /** Formats all values beforehand; an invalid format is an error before anything is changed. */
     private static String[][] format(QueryResult result, List<Column> columns, ValueFormatter formatter,
                                      BindingReport report) throws BindingException {
         String[][] cells = new String[result.rowCount()][columns.size()];
@@ -191,7 +191,7 @@ public final class TableBinder implements Binder<NamedShape> {
         return cells;
     }
 
-    /** Spalten mit {@code mergeColumns} als Tabellenspalten; unbekannte Namen sind ein Fehler. */
+    /** Columns with {@code mergeColumns} as table columns; unknown names are an error. */
     public static List<Integer> mergeColumns(BindingConfig binding, QueryResult result, List<Column> columns)
             throws BindingException {
         List<Integer> merge = new ArrayList<>();
@@ -211,7 +211,7 @@ public final class TableBinder implements Binder<NamedShape> {
         return merge;
     }
 
-    /** Kopfzeile (letzte der Kopfzeilen) mit den Spaltennamen des Ergebnisses, bei {@code dynamicColumns}. */
+    /** Header row (last of the header rows) with the column names of the result, for {@code dynamicColumns}. */
     private static void writeHeaders(XSLFTable table, int headerRows, QueryResult result, List<Column> columns) {
         if (headerRows == 0) {
             return;
@@ -223,8 +223,8 @@ public final class TableBinder implements Binder<NamedShape> {
     }
 
     /**
-     * Werte für Platzhalter in Fußzeilen: {@code {spalte}} ist die Summe der Spalte über alle Zeilen
-     * (Name wie in der Abfrage und klein geschrieben), dazu die Laufparameter.
+     * Values for placeholders in footer rows: {@code {column}} is the sum of the column over all rows
+     * (name as in the query and in lower case), plus the run parameters.
      */
     public static Map<String, Object> totals(QueryResult result, Map<String, Object> parameters) {
         Map<String, Object> values = new java.util.LinkedHashMap<>(parameters);
@@ -306,7 +306,7 @@ public final class TableBinder implements Binder<NamedShape> {
             report.warn(tr("Letzte Datenzeile enthält verbundene Zellen; ergänzte Zeilen prüfen") + where);
         }
 
-        // Zeilenzahl anpassen: kopieren bzw. von hinten entfernen
+        // adjust the row count: copy or remove from the end
         CTTableRow rowTemplate = (CTTableRow) lastDataRow.copy();
         for (int i = templateRows; i < needed; i++) {
             if (footerRows == 0) {

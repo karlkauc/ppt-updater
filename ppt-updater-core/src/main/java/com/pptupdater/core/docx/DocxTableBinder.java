@@ -27,10 +27,10 @@ import org.openxmlformats.schemas.wordprocessingml.x2006.main.STMerge;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.STShd;
 
 /**
- * Tabellen-Binding für Word, wie bei PowerPoint: Die ersten {@code headerRows} Zeilen (Standard 1) und die letzten
- * {@code footerRows} Zeilen bleiben stehen; die letzte Datenzeile dazwischen ist die Formatvorlage für alle Zeilen.
- * Fehlende Zeilen werden als Kopie dahinter eingefügt, überzählige entfernt. Platzhalter in Fußzeilen erhalten
- * Summen ({@code {spalte}}) und die Anzahl ({@code {anzahl}}).
+ * Table binding for Word, as in PowerPoint: the first {@code headerRows} rows (default 1) and the last
+ * {@code footerRows} rows stay; the last data row in between is the format template for all rows.
+ * Missing rows are inserted as a copy behind it, surplus rows are removed. Placeholders in footer rows get
+ * sums ({@code {column}}) and the count ({@code {count}}).
  */
 final class DocxTableBinder implements Binder<DocxTarget> {
 
@@ -86,7 +86,7 @@ final class DocxTableBinder implements Binder<DocxTarget> {
         }
     }
 
-    /** Formatiert alle Werte vorab; ein ungültiges Format ist ein Fehler, bevor etwas geändert wird. */
+    /** Formats all values in advance; an invalid format is an error before anything is changed. */
     private static String[][] format(QueryResult result, List<TableBinder.Column> columns, ValueFormatter formatter)
             throws BindingException {
         String[][] cells = new String[result.rowCount()][columns.size()];
@@ -157,9 +157,9 @@ final class DocxTableBinder implements Binder<DocxTarget> {
     }
 
     /**
-     * Setzt den Text einer Zelle: im ersten Absatz mit dessen Formatierung, weitere Absätze werden entfernt.
+     * Sets the text of a cell: in the first paragraph with its formatting, further paragraphs are removed.
      *
-     * @return die Runs mit dem Text
+     * @return the runs with the text
      */
     static List<org.openxmlformats.schemas.wordprocessingml.x2006.main.CTR> setCellText(CTTc cell, String text) {
         while (cell.sizeOfPArray() > 1) {
@@ -175,7 +175,7 @@ final class DocxTableBinder implements Binder<DocxTarget> {
         return List.of(DocxText.setAll(texts, text));
     }
 
-    /** Zeichenformat der Absatzmarke als Zeichenformat eines Runs (gleiche Kindelemente). */
+    /** Character format of the paragraph mark as the character format of a run (same child elements). */
     private static org.openxmlformats.schemas.wordprocessingml.x2006.main.CTRPr rPr(
             org.openxmlformats.schemas.wordprocessingml.x2006.main.CTParaRPr paragraph) {
         try {
@@ -187,7 +187,7 @@ final class DocxTableBinder implements Binder<DocxTarget> {
         }
     }
 
-    /** Verbindet gleiche aufeinanderfolgende Werte einer Spalte senkrecht ({@code w:vMerge}). */
+    /** Merges equal consecutive values of a column vertically ({@code w:vMerge}). */
     private static void mergeEqual(CTTbl table, int column, int header, String[][] values) {
         int start = 0;
         for (int r = 1; r <= values.length; r++) {

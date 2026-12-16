@@ -2,7 +2,7 @@ package com.pptupdater.core.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/** Art des Shapes, das befüllt wird. */
+/** Kind of shape that is filled. */
 public enum BindingType {
 
     @JsonProperty("text")
@@ -14,15 +14,15 @@ public enum BindingType {
     @JsonProperty("chart")
     CHART,
 
-    /** Steuert die Folie des Shapes: Sie wird entfernt, wenn die Abfrage nichts (oder 0, falsch) liefert. */
+    /** Controls the slide of the shape: it is removed when the query returns nothing (or 0, false). */
     @JsonProperty("slide")
     SLIDE,
 
-    /** Ersetzt ein Bild durch Binärdaten oder eine Bilddatei aus der Abfrage. */
+    /** Replaces a picture with binary data or an image file from the query. */
     @JsonProperty("image")
     IMAGE,
 
-    /** Färbt, versteckt, verlinkt oder skaliert eine Form nach Regeln und Werten aus der Abfrage. */
+    /** Colors, hides, links or resizes a shape according to rules and values from the query. */
     @JsonProperty("shape")
     SHAPE
 }

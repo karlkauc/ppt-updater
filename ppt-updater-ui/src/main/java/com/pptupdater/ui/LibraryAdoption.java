@@ -12,23 +12,23 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Vorschlag für „In Bibliothek übernehmen“: eine Abfrage eines Bindings wird zur Bibliotheks-Abfrage.
+ * Proposal for "Add to library": the query of a binding becomes a library query.
  *
- * @param draft     Vorschlag (Bibliothek, ID, SQL, Parameter aus {@code :name} mit den Typen der Präsentation)
- * @param libraries beschreibbare Bibliotheken (IDs), in die übernommen werden kann
- * @param library   alle Bibliotheken (Dateipfade, vorhandene Abfragen)
+ * @param draft     proposal (library, ID, SQL, parameters from {@code :name} with the types of the presentation)
+ * @param libraries writable libraries (IDs) the query can be added to
+ * @param library   all libraries (file paths, existing queries)
  */
 record LibraryAdoption(LibraryQuery draft, List<String> libraries, QueryLibrary library) {
 
-    /** ID innerhalb der Bibliothek: Ordner und Name aus Buchstaben, Ziffern, {@code _} und {@code -}. */
+    /** ID within the library: folder and name of letters, digits, {@code _} and {@code -}. */
     private static final Pattern ID = Pattern.compile("[\\p{L}\\p{N}_-]+(/[\\p{L}\\p{N}_-]+)*");
 
-    /** true, wenn {@code id} eine gültige ID innerhalb einer Bibliothek ist (z. B. {@code funds/master-data}). */
+    /** true if {@code id} is a valid ID within a library (e.g. {@code funds/master-data}). */
     static boolean validId(String id) {
         return id != null && ID.matcher(id).matches();
     }
 
-    /** Meldung zu einer ungültigen ID. */
+    /** Message about an invalid ID. */
     static String invalidId(String id) {
         return tr("Ungültige ID '%s': Ordner und Name aus Buchstaben, Ziffern, _ und -, getrennt mit /, "
                 + "z. B. funds/master-data", id);
@@ -38,7 +38,7 @@ record LibraryAdoption(LibraryQuery draft, List<String> libraries, QueryLibrary 
         libraries = List.copyOf(libraries);
     }
 
-    /** Abfrage mit der Datei, die zu Bibliothek und ID gehört. */
+    /** Query with the file that belongs to library and ID. */
     LibraryQuery locate(LibraryQuery query) {
         var lib = library.library(query.library());
         if (lib.isEmpty() || !ID.matcher(query.id()).matches()) {
@@ -47,7 +47,7 @@ record LibraryAdoption(LibraryQuery draft, List<String> libraries, QueryLibrary 
         return query.withLocation(query.library(), query.id(), lib.get().file(query.id()));
     }
 
-    /** Was gegen das Anlegen spricht; leer = in Ordnung. */
+    /** What speaks against creating it; empty = fine. */
     List<String> problems(LibraryQuery query) {
         List<String> problems = new ArrayList<>();
         if (!libraries.contains(query.library())) {
@@ -74,8 +74,8 @@ record LibraryAdoption(LibraryQuery draft, List<String> libraries, QueryLibrary 
     }
 
     /**
-     * Referenz, mit der das Binding die neue Abfrage verwendet: kurz, wenn sie damit eindeutig gefunden wird,
-     * sonst voll qualifiziert.
+     * Reference with which the binding uses the new query: short if that finds it unambiguously,
+     * otherwise fully qualified.
      */
     String reference(LibraryQuery saved) {
         var lookup = library.find(saved.id());

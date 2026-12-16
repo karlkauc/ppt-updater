@@ -3,9 +3,9 @@ package com.pptupdater.core.pptx;
 import org.apache.poi.xslf.usermodel.XSLFShape;
 
 /**
- * Ein benanntes Shape mit seiner Folie.
+ * A named shape with its slide.
  *
- * @param slideNumber Foliennummer ab 1, wie in PowerPoint angezeigt
+ * @param slideNumber slide number from 1, as shown in PowerPoint
  */
 public record NamedShape(int slideNumber, XSLFShape shape) {
 
@@ -13,7 +13,7 @@ public record NamedShape(int slideNumber, XSLFShape shape) {
         return shape.getShapeName();
     }
 
-    /** Lesbare Art des Shapes für Meldungen und die spätere Shape-Liste (F2). */
+    /** Readable kind of the shape for messages and the shape list (F2). */
     public String kind() {
         return ShapeIndex.kindOf(shape);
     }

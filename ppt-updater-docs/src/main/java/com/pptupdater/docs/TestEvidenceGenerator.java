@@ -28,16 +28,16 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 /**
- * Erzeugt den Testnachweis einer Version ({@code build/testnachweis/testnachweis-de.html} und {@code -en.html}).
+ * Generates the test evidence of a version ({@code build/testnachweis/testnachweis-de.html} and {@code -en.html}).
  *
- * <p>Er liest, was der Build hinterlassen hat: JUnit-Ergebnisse ({@code build/test-results/test}), Abdeckung
- * ({@code jacocoTestReport.xml}), SpotBugs ({@code build/reports/spotbugs/main.xml}), die geprüfte Lizenzliste und,
- * falls gelaufen, den Bericht von OWASP Dependency-Check. Der Nachweis wird nicht eingecheckt, weil sich Zahlen und
- * Dauer mit jedem Lauf ändern. Aufruf: {@code ./gradlew testNachweis}.
+ * <p>It reads what the build left behind: JUnit results ({@code build/test-results/test}), coverage
+ * ({@code jacocoTestReport.xml}), SpotBugs ({@code build/reports/spotbugs/main.xml}), the checked license list and,
+ * if it ran, the report of OWASP Dependency-Check. The evidence is not committed because numbers and
+ * durations change with every run. Run: {@code ./gradlew testNachweis}.
  */
 public final class TestEvidenceGenerator {
 
-    /** Module, deren Ergebnisse in den Nachweis eingehen (in dieser Reihenfolge). */
+    /** Modules whose results go into the evidence (in this order). */
     static final List<String> MODULES = List.of("ppt-updater-core", "ppt-updater-cli", "ppt-updater-ui",
             "ppt-updater-docs");
 
@@ -46,16 +46,16 @@ public final class TestEvidenceGenerator {
 
     // --- Daten ---------------------------------------------------------------------------------
 
-    /** Ein Testfall, der fehlgeschlagen ist oder übersprungen wurde. */
+    /** A test case that failed or was skipped. */
     record Case(String className, String name, String message) {
     }
 
-    /** Ergebnis einer Testklasse (eine JUnit-XML-Datei). */
+    /** Result of a test class (one JUnit XML file). */
     record Suite(String name, int tests, int failed, int skipped, double seconds, List<Case> failures,
                  List<Case> skips) {
     }
 
-    /** Abdeckung aus JaCoCo: abgedeckt und gesamt je Zähler. */
+    /** Coverage from JaCoCo: covered and total per counter. */
     record Coverage(long linesCovered, long lines, long branchesCovered, long branches) {
 
         static String percent(long covered, long total, Locale locale) {
@@ -63,7 +63,7 @@ public final class TestEvidenceGenerator {
         }
     }
 
-    /** Ergebnisse eines Moduls. */
+    /** Results of a module. */
     record Module(String name, List<Suite> suites, Optional<Coverage> coverage, Optional<Integer> spotbugs) {
 
         int tests() {
@@ -83,11 +83,11 @@ public final class TestEvidenceGenerator {
         }
     }
 
-    /** Ergebnis des Schwachstellen-Scans. */
+    /** Result of the vulnerability scan. */
     record Scan(String date, int dependencies, int vulnerable, int vulnerabilities) {
     }
 
-    /** Alles, was im Nachweis steht. */
+    /** Everything that is in the evidence. */
     record Evidence(String version, ZonedDateTime created, String commit, boolean localChanges, String java,
                     String os, List<Module> modules, Optional<Integer> licenses, Optional<Scan> scan) {
 
@@ -198,7 +198,7 @@ public final class TestEvidenceGenerator {
         Element report = parse(file).getDocumentElement();
         long[] lines = {0, 0};
         long[] branches = {0, 0};
-        // nur die Zähler direkt unter <report> (Summe des Moduls), nicht die je Paket oder Klasse
+        // only the counters directly under <report> (sum of the module), not those per package or class
         for (Node n = report.getFirstChild(); n != null; n = n.getNextSibling()) {
             if (n instanceof Element e && e.getTagName().equals("counter")) {
                 long missed = Long.parseLong(e.getAttribute("missed"));
@@ -255,7 +255,7 @@ public final class TestEvidenceGenerator {
         }
     }
 
-    /** Liest XML ohne externe Entitäten und ohne DTD (JaCoCo verweist auf {@code report.dtd}). */
+    /** Reads XML without external entities and without DTD (JaCoCo refers to {@code report.dtd}). */
     static Document parse(Path file) throws IOException {
         try (InputStream in = Files.newInputStream(file)) {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -307,7 +307,7 @@ public final class TestEvidenceGenerator {
 
     // --- HTML ----------------------------------------------------------------------------------
 
-    /** Texte des Nachweises in einer Sprache. */
+    /** Texts of the evidence in one language. */
     private record Texts(String lang, String title, String intro, String head, String version, String created,
                          String commit, String localChanges, String java, String os, String result, String passed,
                          String failedResult, String totals, String module, String tests, String failed,

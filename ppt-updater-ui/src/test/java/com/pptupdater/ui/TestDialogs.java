@@ -7,7 +7,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 
-/** Rückfragen mit vorgegebenen Antworten; protokolliert alle Fragen. */
+/** Questions with predefined answers; records all questions. */
 final class TestDialogs implements Dialogs {
 
     final List<String> questions = new ArrayList<>();
@@ -16,13 +16,13 @@ final class TestDialogs implements Dialogs {
     final Deque<String> textAnswers = new ArrayDeque<>();
     final Deque<Path> fileAnswers = new ArrayDeque<>();
     final Deque<String> passwordAnswers = new ArrayDeque<>();
-    /** Antworten auf „Abfrage aus der Bibliothek wählen“: Referenz oder ID; leer = abgebrochen. */
+    /** Answers to "Choose query from library": reference or ID; empty = cancelled. */
     final Deque<String> libraryAnswers = new ArrayDeque<>();
-    /** Antwort auf „In Bibliothek übernehmen“: ergänzt den Vorschlag; {@code null} = abgebrochen. */
+    /** Answer to "Add to library": completes the suggestion; {@code null} = cancelled. */
     java.util.function.UnaryOperator<com.pptupdater.core.library.LibraryQuery> adoptAnswer = q -> null;
-    /** Meldungen des Übernehmen-Dialogs zum zuletzt beantworteten Vorschlag. */
+    /** Messages of the adopt dialog for the last answered suggestion. */
     List<String> adoptProblems = List.of();
-    /** Antwort auf „Bibliotheken verwalten“: ändert die Liste; {@code null} = abgebrochen. */
+    /** Answer to "Manage libraries": changes the list; {@code null} = cancelled. */
     java.util.function.UnaryOperator<com.pptupdater.core.library.LibrariesConfig> librariesAnswer = c -> null;
 
     @Override
@@ -60,7 +60,7 @@ final class TestDialogs implements Dialogs {
         return Optional.ofNullable(passwordAnswers.poll());
     }
 
-    /** Speichern: vorgegebene Antwort oder, wenn keine vorgegeben ist, der vorgeschlagene Pfad. */
+    /** Save: predefined answer or, if none is given, the suggested path. */
     @Override
     public Optional<Path> chooseSaveFile(String title, Path initial, String description, String... patterns) {
         questions.add(title + " | " + initial.getFileName());

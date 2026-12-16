@@ -27,16 +27,16 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFTable;
 
 /**
- * Tabellen-Binding für Excel: schreibt das Abfrageergebnis in eine Excel-Tabelle oder einen benannten Bereich.
+ * Table binding for Excel: writes the query result into an Excel table or a named range.
  *
  * <ul>
- *   <li>Kopf- und Ergebniszeile einer Excel-Tabelle bleiben; bei benannten Bereichen gelten {@code headerRows} und
- *       {@code footerRows}.</li>
- *   <li>Die letzte Datenzeile der Vorlage ist die Formatvorlage. Fehlende Zeilen werden dahinter eingefügt;
- *       Formeln, Namen, bedingte Formatierung, Tabellenbereich und Charts, deren Bereich bei ihr endet, wachsen mit.
- *       Überzählige Zeilen werden am Ende entfernt.</li>
- *   <li>Werte werden mit Typ geschrieben (Zahl, Datum); Spalten mit Format (z. B. {@code "wert:0,0 %"}) als Text.
- *       Spalten rechts der Abfrage (z. B. Formeln) bleiben unverändert.</li>
+ *   <li>Header and totals row of an Excel table stay; for named ranges {@code headerRows} and
+ *       {@code footerRows} apply.</li>
+ *   <li>The last data row of the template is the format template. Missing rows are inserted after it;
+ *       formulas, names, conditional formatting, table range and charts whose range ends at it grow with it.
+ *       Surplus rows are removed at the end.</li>
+ *   <li>Values are written with their type (number, date); columns with a format (e.g. {@code "value:0.0 %"}) as text.
+ *       Columns to the right of the query (e.g. formulas) stay unchanged.</li>
  * </ul>
  */
 final class XlsxTableBinder implements Binder<XlsxTarget> {
@@ -44,14 +44,14 @@ final class XlsxTableBinder implements Binder<XlsxTarget> {
     private static final CellCopyPolicy COPY = new CellCopyPolicy.Builder().cellStyle(true).cellValue(true)
             .cellFormula(true).mergedRegions(true).rowHeight(true).build();
 
-    /** Baut das Verzeichnis der Ziele neu auf (Bereiche haben sich verschoben). */
+    /** Rebuilds the index of the targets (ranges have moved). */
     private final Runnable reindex;
 
     XlsxTableBinder(Runnable reindex) {
         this.reindex = reindex;
     }
 
-    /** Aufbau eines Ziels: Kopfzeilen oben, Datenzeilen, Fußzeilen unten. */
+    /** Layout of a target: header rows at the top, data rows, footer rows at the bottom. */
     private record Layout(XlsxTarget.Range range, int headerRows, int footerRows) {
 
         int dataFirst() {
@@ -80,7 +80,7 @@ final class XlsxTableBinder implements Binder<XlsxTarget> {
         }
         List<TableBinder.Column> columns = TableBinder.resolveColumns(binding, result);
 
-        // Erst alles prüfen, dann ändern
+        // check everything first, then change
         List<Layout> layouts = new ArrayList<>();
         for (XlsxTarget target : targets) {
             if (!(target instanceof XlsxTarget.Range range) || range.wholeSheet()) {
@@ -129,7 +129,7 @@ final class XlsxTableBinder implements Binder<XlsxTarget> {
         }
     }
 
-    /** Werte je Zelle: mit Format als Text, sonst der Wert selbst. Ein ungültiges Format ist ein Fehler. */
+    /** Values per cell: with a format as text, otherwise the value itself. An invalid format is an error. */
     private static Object[][] values(QueryResult result, List<TableBinder.Column> columns, ValueFormatter formatter)
             throws BindingException {
         Object[][] values = new Object[result.rowCount()][columns.size()];
@@ -177,7 +177,7 @@ final class XlsxTableBinder implements Binder<XlsxTarget> {
         int dataLast = layout.dataLast();
         var workbook = sheet.getWorkbook();
         if (delta > 0) {
-            // hinter der letzten Datenzeile einfügen; Bereiche, die bei ihr enden, wachsen mit (wie in Excel)
+            // insert after the last data row; ranges that end at it grow with it (as in Excel)
             int below = dataLast + 1;
             if (below <= sheet.getLastRowNum()) {
                 sheet.shiftRows(below, sheet.getLastRowNum(), delta, true, false);
@@ -193,7 +193,7 @@ final class XlsxTableBinder implements Binder<XlsxTarget> {
             XlsxRefs.formulas(workbook, sheet, grow);
             XlsxRefs.charts(workbook, sheet, grow);
         } else if (delta < 0) {
-            // die letzten Datenzeilen entfernen; Bereiche, die in ihnen enden, enden vorher
+            // remove the last data rows; ranges that end in them end earlier
             int keep = dataLast + delta;
             XlsxRefs.Rule shrink = XlsxRefs.shrink(keep + 1, dataLast);
             XlsxRefs.formulas(workbook, sheet, shrink);
@@ -238,7 +238,7 @@ final class XlsxTableBinder implements Binder<XlsxTarget> {
         }
     }
 
-    /** Neuer Umfang für Excel-Tabelle bzw. benannten Bereich. */
+    /** New extent of the Excel table or named range. */
     private static void resizeArea(XlsxTarget.Range range, CellRangeAddress area) {
         AreaReference ref = new AreaReference(new CellReference(area.getFirstRow(), area.getFirstColumn()),
                 new CellReference(area.getLastRow(), area.getLastColumn()), SpreadsheetVersion.EXCEL2007);
@@ -258,8 +258,8 @@ final class XlsxTableBinder implements Binder<XlsxTarget> {
     }
 
     /**
-     * {@code dynamicColumns}: Spaltenzahl an die Abfrage anpassen (neue Spalten übernehmen das Format der letzten)
-     * und die Spaltennamen in die (letzte) Kopfzeile schreiben.
+     * {@code dynamicColumns}: adjusts the number of columns to the query (new columns take over the format of the last
+     * one) and writes the column names into the (last) header row.
      */
     private static Layout resizeColumns(Layout layout, QueryResult result, List<TableBinder.Column> columns) {
         XlsxTarget.Range range = layout.range();
@@ -309,7 +309,7 @@ final class XlsxTableBinder implements Binder<XlsxTarget> {
                 layout.headerRows(), layout.footerRows());
     }
 
-    /** Verbindet gleiche aufeinanderfolgende Werte einer Spalte über die Datenzeilen. */
+    /** Merges equal consecutive values of a column across the data rows. */
     private static void mergeEqual(Layout layout, int column, int rows) {
         XSSFSheet sheet = layout.range().sheet();
         int col = layout.range().area().getFirstColumn() + column;
@@ -345,7 +345,7 @@ final class XlsxTableBinder implements Binder<XlsxTarget> {
         };
     }
 
-    /** Platzhalter in Fußzeilen: Summen der Spalten, Anzahl und Laufparameter. */
+    /** Placeholders in footer rows: sums of the columns, count and run parameters. */
     private static void fillFooter(Layout layout, int rows, Map<String, Object> values, ValueFormatter formatter,
                                    BindingReport report) {
         if (layout.footerRows() == 0) {

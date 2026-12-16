@@ -6,14 +6,14 @@ import java.nio.file.Path;
 import java.util.Map;
 
 /**
- * Auftrag für einen Lauf.
+ * Request for a run.
  *
- * @param presentation geladene Präsentationskonfiguration
- * @param dataSources  zentrale Datenquellen
- * @param parameters   Parameterwerte wie eingegeben (z. B. {@code asOfDate=31.10.2026}); fehlende oder leere
- *                     Werte werden durch die Vorschlagswerte der Präsentation ({@code defaults}) ergänzt
- * @param outputDir    Zielverzeichnis; {@code null} = Verzeichnis der Konfiguration
- * @param preview      {@code true}: Vorschau in der Oberfläche – die Ausgabe wird nicht verschlüsselt
+ * @param presentation loaded presentation configuration
+ * @param dataSources  central data sources
+ * @param parameters   parameter values as entered (e.g. {@code asOfDate=31.10.2026}); missing or empty
+ *                     values are completed with the default values of the presentation ({@code defaults})
+ * @param outputDir    target folder; {@code null} = folder of the configuration
+ * @param preview      {@code true}: preview in the user interface – the output is not encrypted
  */
 public record RunRequest(LoadedPresentation presentation, DataSourcesConfig dataSources,
                          Map<String, String> parameters, Path outputDir, boolean preview) {

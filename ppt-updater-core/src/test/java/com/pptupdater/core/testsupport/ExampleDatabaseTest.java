@@ -9,7 +9,7 @@ import java.sql.DriverManager;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Die eingecheckten Beispieldaten passen zum Generator und sind in sich stimmig. */
+/** The committed example data matches the generator and is consistent in itself. */
 class ExampleDatabaseTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");
@@ -28,7 +28,7 @@ class ExampleDatabaseTest {
         String url = "jdbc:h2:mem:" + UUID.randomUUID() + ";INIT=RUNSCRIPT FROM '"
                 + EXAMPLES.resolve("sample-database.sql").toAbsolutePath().toString().replace('\\', '/') + "'";
         try (var con = DriverManager.getConnection(url); var st = con.createStatement()) {
-            // ein Jahr täglicher Kurse für die Wertentwicklung (rund 255 Handelstage)
+            // one year of daily prices for the performance (about 255 trading days)
             var rs = st.executeQuery("SELECT COUNT(*) FROM fund_performance WHERE fund_id = 'F001'"
                     + " AND nav_date > DATE '2025-10-31' AND nav_date <= DATE '2026-10-31'");
             rs.next();
@@ -42,13 +42,13 @@ class ExampleDatabaseTest {
                     + " AND p.position = h.position AND p.weight = h.weight");
             rs.next();
             assertThat(rs.getInt(1)).isEqualTo(20);
-            // Kennzahl seit Jahresbeginn = Performanceübersicht der Klasse A
+            // year-to-date key figure = performance overview of class A
             rs = st.executeQuery("SELECT k.value_ytd, r.r_ytd FROM fund_kpi k JOIN fund_period_return r"
                     + " ON r.fund_id = k.fund_id AND r.share_class = 'A' WHERE k.label = 'Performance'");
             while (rs.next()) {
                 assertThat(rs.getBigDecimal(1)).isEqualByComparingTo(rs.getBigDecimal(2));
             }
-            // Warnfolie: Drawdown von F001 über 5 %
+            // warning slide: drawdown of F001 above 5 %
             rs = st.executeQuery("SELECT value_ytd FROM fund_kpi WHERE fund_id = 'F001' AND label = 'Max. Drawdown'");
             rs.next();
             assertThat(rs.getDouble(1)).isLessThan(-0.05);

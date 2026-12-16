@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Bewusst unterdrückte Funde des Schwachstellen-Scans (./gradlew securityCheck), jeweils mit Grund und Prüfdatum.
-  Nur für Funde, die PPT Updater nachweislich nicht betreffen (z. B. falsch zugeordnete Bibliothek, Funktion wird
-  nicht genutzt). Unterdrückungen mit until="JJJJ-MM-TT" befristen, damit sie erneut geprüft werden.
+  Deliberately suppressed findings of the vulnerability scan (./gradlew securityCheck), each with reason and review date.
+  Only for findings that demonstrably do not affect PPT Updater (e.g. wrongly matched library, function not
+  used). Limit suppressions with until="YYYY-MM-DD" so that they are reviewed again.
 -->
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
 </suppressions>

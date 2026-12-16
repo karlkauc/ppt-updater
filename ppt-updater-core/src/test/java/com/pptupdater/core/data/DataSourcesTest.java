@@ -13,10 +13,10 @@ import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
-/** Verbindungen je Datenquelle: Grenze für gleichzeitige Abfragen, Wiederverwendung, Abbruch. */
+/** Connections per data source: limit for concurrent queries, reuse, cancellation. */
 class DataSourcesTest {
 
-    /** Connector, der jede Abfrage kurz aufhält und mitzählt, wie viele gleichzeitig laufen. */
+    /** Connector that holds up every query briefly and counts how many run at the same time. */
     private static final class SlowConnector implements DataSourceConnector {
         static final AtomicInteger RUNNING = new AtomicInteger();
         static final AtomicInteger PEAK = new AtomicInteger();

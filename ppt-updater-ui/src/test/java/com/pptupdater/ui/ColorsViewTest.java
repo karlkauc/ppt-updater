@@ -19,7 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** Seite „Farben“ (colors.json) gegen das Demo-Arbeitsverzeichnis. */
+/** Page "Colors" (colors.json) against the demo workspace. */
 class ColorsViewTest {
 
     @TempDir
@@ -73,7 +73,7 @@ class ColorsViewTest {
         assertThat(robot.lookup("#paletteStrip").queryAs(javafx.scene.layout.HBox.class).getChildren()).hasSize(5);
         UiTestSupport.screenshot("colors");
 
-        // Umbenennen zieht Palette und Zuordnungen mit
+        // renaming carries palette and assignments along
         set("color-name-2", "ci-silber");
         assertThat(robot.lookup("#palette-color-1").queryAs(ComboBox.class).getEditor().getText())
                 .isEqualTo("ci-silber");

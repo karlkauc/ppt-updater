@@ -2,22 +2,22 @@ package com.pptupdater.core.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/** Wie die Werteachse eines Charts skaliert wird. */
+/** How the value axis of a chart is scaled. */
 public enum AxisScale {
 
-    /** Skalierung der Vorlage bleibt unverändert. */
+    /** The scaling of the template stays unchanged. */
     @JsonProperty("template")
     TEMPLATE,
 
-    /** Feste Werte aus {@code min}, {@code max} und {@code majorUnit}. */
+    /** Fixed values from {@code min}, {@code max} and {@code majorUnit}. */
     @JsonProperty("fixed")
     FIXED,
 
-    /** Feste Grenzen der Vorlage entfernen; PowerPoint skaliert selbst. */
+    /** Remove the fixed bounds of the template; PowerPoint scales by itself. */
     @JsonProperty("auto")
     AUTO,
 
-    /** Aus den Werten berechnen: kleinster und größter Wert mit Rand, auf runde Werte gerundet. */
+    /** Calculated from the values: smallest and largest value with margin, rounded to round values. */
     @JsonProperty("data")
     DATA
 }

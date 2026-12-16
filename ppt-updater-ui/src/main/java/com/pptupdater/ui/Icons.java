@@ -3,7 +3,7 @@ package com.pptupdater.ui;
 import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.javafx.FontIcon;
 
-/** Icons aus dem Feather-Set. */
+/** Icons from the Feather set. */
 final class Icons {
 
     private Icons() {

@@ -4,16 +4,16 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Benannte Ziele einer Vorlage (Shapes einer Präsentation, Bereiche einer Arbeitsmappe, Steuerelemente eines
- * Word-Dokuments).
+ * Named targets of a template (shapes of a presentation, ranges of a workbook, controls of a
+ * Word document).
  *
- * @param <T> Ziel-Typ des Formats
+ * @param <T> target type of the format
  */
 public interface TargetIndex<T> {
 
-    /** Alle Ziele mit diesem Namen, in Dokumentreihenfolge; leer, wenn keines. */
+    /** All targets with this name, in document order; empty if there is none. */
     List<T> find(String name);
 
-    /** Namen aller Ziele. */
+    /** Names of all targets. */
     Set<String> names();
 }

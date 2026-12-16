@@ -197,12 +197,12 @@ final class RunCommand implements Callable<Integer> {
         return withPdfProblem(exitCode(result.status()), pdfFailed);
     }
 
-    /** Eine fehlgeschlagene PDF zählt mindestens als Warnung. */
+    /** A failed PDF counts at least as a warning. */
     static int withPdfProblem(int exitCode, boolean pdfFailed) {
         return pdfFailed ? Math.max(exitCode, ExitCodes.WARNINGS) : exitCode;
     }
 
-    /** Exit-Code zum Gesamtstatus eines Laufs. */
+    /** Exit code for the overall status of a run. */
     static int exitCode(BindingStatus status) {
         return switch (status) {
             case OK, SKIPPED -> ExitCodes.OK;
@@ -218,7 +218,7 @@ final class RunCommand implements Callable<Integer> {
         return ExitCodes.NOT_RUN;
     }
 
-    /** Präsentation; mit {@code --password-env} wird die Ausgabe verschlüsselt. */
+    /** Presentation; with {@code --password-env} the output is encrypted. */
     private com.pptupdater.core.config.LoadedPresentation presentation()
             throws com.pptupdater.core.config.ConfigException {
         var loaded = options.presentation();

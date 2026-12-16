@@ -21,12 +21,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** HTTP-Schnittstelle (JSON) als Datenquelle gegen einen lokalen Testserver auf 127.0.0.1. */
+/** HTTP interface (JSON) as a data source against a local test server on 127.0.0.1. */
 class RestSourceTest {
 
     private HttpServer server;
     private String base;
-    /** Abgerufene Pfade mit Abfrage und Authorization-Kopfzeile. */
+    /** Fetched paths with query and Authorization header. */
     private final List<String> requests = new CopyOnWriteArrayList<>();
 
     @BeforeEach
@@ -113,7 +113,7 @@ class RestSourceTest {
             assertThat((BigDecimal) r.rows().get(1).get(1)).isEqualByComparingTo("1200");
             assertThat(requests).containsExactly("/api/funds/F%201/kpis?asOf=2026-12-31");
 
-            // gleiche Adresse: kein neuer Abruf; anderer Fonds: neuer Abruf
+            // same address: no new fetch; other fund: new fetch
             c.query("SELECT COUNT(*) FROM kpis", params);
             c.query("SELECT COUNT(*) FROM kpis", Map.of("fundId", "F002", "stichtag", LocalDate.of(2026, 12, 31)));
             assertThat(requests).hasSize(2);

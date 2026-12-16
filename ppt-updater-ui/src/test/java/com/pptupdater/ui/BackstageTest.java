@@ -13,7 +13,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** Datei-Ansicht (Backstage): Start, Öffnen, Info, Optionen. */
+/** File view (backstage): Start, Open, About, Options. */
 class BackstageTest {
 
     @TempDir
@@ -67,7 +67,7 @@ class BackstageTest {
         robot.clickOn("#bs-info");
         assertThat(robot.lookup("#infoFacts").tryQuery()).isPresent();
         assertThat(robot.lookup("#openLogFolder").tryQuery()).isPresent();
-        // Drittlizenzen aus der Stückliste (Task thirdPartyLicenses)
+        // third-party licenses from the bill of materials (task thirdPartyLicenses)
         javafx.scene.control.TableView<?> licenses = robot.lookup("#thirdPartyLicenses").queryAs(
                 javafx.scene.control.TableView.class);
         assertThat(licenses.getItems()).isNotEmpty().anySatisfy(item -> assertThat(item.toString())

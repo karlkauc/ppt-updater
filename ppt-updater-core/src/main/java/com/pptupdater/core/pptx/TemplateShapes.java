@@ -11,18 +11,18 @@ import java.util.ArrayList;
 import java.util.List;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
 
-/** Liest die benannten Shapes einer Vorlage (F2), z. B. für die Auswahl im Binding-Editor. */
+/** Reads the named shapes of a template (F2), e.g. for the selection in the binding editor. */
 public final class TemplateShapes {
 
     private TemplateShapes() {
     }
 
     /**
-     * Ein benanntes Shape mit Art und allen Folien, auf denen es vorkommt.
+     * A named shape with its kind and all slides it appears on.
      *
-     * @param kind     Art wie „Text“, „Tabelle“, „Chart“ (siehe {@link NamedShape#kind()})
-     * @param slides   Folien (Excel: Blattnummer, Word: leer)
-     * @param location Ort als Text (Excel und Word, z. B. {@code Risiko!B4:D9}); {@code null} bei PowerPoint
+     * @param kind     kind such as "Text", "Table", "Chart" (see {@link NamedShape#kind()})
+     * @param slides   slides (Excel: sheet number, Word: empty)
+     * @param location location as text (Excel and Word, e.g. {@code Risk!B4:D9}); {@code null} for PowerPoint
      */
     public record ShapeInfo(String name, String kind, List<Integer> slides, String location) {
 
@@ -34,7 +34,7 @@ public final class TemplateShapes {
             this(name, kind, slides, null);
         }
 
-        /** Passender Binding-Typ oder {@code null}, wenn sich das Shape nicht binden lässt. */
+        /** Matching binding type or {@code null} if the shape cannot be bound. */
         public BindingType suggestedType() {
             return switch (kind) {
                 case "Text", "SmartArt", "Textmarke", "Dokument", "Blatt" -> BindingType.TEXT;
@@ -48,8 +48,8 @@ public final class TemplateShapes {
     }
 
     /**
-     * Alle benannten Shapes in Folienreihenfolge. Bei Excel-Vorlagen die Ziele (Excel-Tabellen, benannte Bereiche,
-     * Objekte, Blätter; {@code slides} enthält dann die Blattnummern), bei Word-Vorlagen die Ziele aus
+     * All named shapes in slide order. For Excel templates the targets (Excel tables, named ranges,
+     * objects, sheets; {@code slides} then holds the sheet numbers), for Word templates the targets from
      * {@link com.pptupdater.core.docx.DocxIndex}.
      */
     public static List<ShapeInfo> read(Path template) throws IOException {

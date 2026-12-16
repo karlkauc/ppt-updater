@@ -15,7 +15,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 /**
- * Tabellen und Spalten einer Datenquelle mit Filter; Doppelklick (oder Enter) fügt den Namen in die Abfrage ein.
+ * Tables and columns of a data source with a filter; double-click (or Enter) inserts the name into the query.
  */
 final class TableBrowser extends VBox {
 
@@ -26,8 +26,8 @@ final class TableBrowser extends VBox {
     private List<TableInfo> tables = List.of();
 
     /**
-     * @param idPrefix Präfix der IDs ({@code table} → {@code tableTree}, {@code tableFilter}, {@code tableStatus})
-     * @param insert   fügt den gewählten Namen ein
+     * @param idPrefix prefix of the IDs ({@code table} → {@code tableTree}, {@code tableFilter}, {@code tableStatus})
+     * @param insert   inserts the selected name
      */
     TableBrowser(String idPrefix, Consumer<String> insert) {
         super(6);
@@ -71,7 +71,7 @@ final class TableBrowser extends VBox {
         return tree;
     }
 
-    /** Stand aus dem Cache anzeigen. */
+    /** Show the state from the cache. */
     void show(String sourceId, SchemaCache.State state) {
         if (sourceId == null) {
             status.setText(tr("Zuerst eine Datenquelle wählen."));

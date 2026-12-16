@@ -15,26 +15,26 @@ import java.time.temporal.TemporalAccessor;
 import java.util.Locale;
 
 /**
- * Schreibt Werte einheitlich, standardmäßig im deutschen Format; mit anderer Ländereinstellung
- * (z. B. {@code en-GB}) mit deren Dezimal- und Tausendertrennzeichen, Datumsformat und Monatsnamen.
+ * Writes values uniformly, by default in German format; with another locale
+ * (e.g. {@code en-GB}) with its decimal and thousands separators, date format and month names.
  *
  * <ul>
- *   <li>Ganzzahlen: {@code 1.234}</li>
- *   <li>Dezimalzahlen: {@code 1.234,50} (zwei Nachkommastellen, kaufmännisch gerundet)</li>
- *   <li>Datum: {@code 31.10.2026}, Zeitstempel: {@code 31.10.2026 14:30}</li>
- *   <li>{@code null}: leerer Text</li>
+ *   <li>Integers: {@code 1.234}</li>
+ *   <li>Decimal numbers: {@code 1.234,50} (two decimal places, rounded half up)</li>
+ *   <li>Date: {@code 31.10.2026}, timestamp: {@code 31.10.2026 14:30}</li>
+ *   <li>{@code null}: empty text</li>
  * </ul>
  *
- * <p>Ein eigenes Muster überschreibt den Standard, z. B. {@code #,##0.0 %} für Zahlen
- * (Java {@link DecimalFormat}) oder {@code MMMM yyyy} für Datumswerte
- * ({@link DateTimeFormatter}, deutsche Monatsnamen).
+ * <p>An own pattern overrides the default, e.g. {@code #,##0.0 %} for numbers
+ * (Java {@link DecimalFormat}) or {@code MMMM yyyy} for dates
+ * ({@link DateTimeFormatter}, month names of the locale).
  *
- * <p>Nach {@code |} folgt der Text für leere Werte, z. B. {@code 0.00 %|-} schreibt „-“, wenn der Wert fehlt
- * ({@code null} oder leerer Text).
+ * <p>After {@code |} follows the text for empty values, e.g. {@code 0.00 %|-} writes "-" if the value is missing
+ * ({@code null} or empty text).
  */
 public final class ValueFormatter {
 
-    /** Standard: Deutsch (Deutschland). */
+    /** Default: German (Germany). */
     public static final Locale LOCALE = Locale.GERMANY;
 
     private static final String INTEGER_PATTERN = "#,##0";
@@ -46,14 +46,14 @@ public final class ValueFormatter {
     private final String yes;
     private final String no;
 
-    /** Deutsches Format. */
+    /** German format. */
     public ValueFormatter() {
         this(LOCALE);
     }
 
     /**
-     * Format für eine Ländereinstellung. Deutschsprachige Länder schreiben Datumswerte als
-     * {@code 31.10.2026}, andere im mittleren Format des Landes (z. B. {@code 31 Oct 2026} für en-GB).
+     * Format for a locale. German-speaking countries write dates as
+     * {@code 31.10.2026}, others in the medium format of the country (e.g. {@code 31 Oct 2026} for en-GB).
      */
     public ValueFormatter(Locale locale) {
         this.locale = locale;
@@ -71,15 +71,15 @@ public final class ValueFormatter {
         return locale;
     }
 
-    /** Formatiert mit dem Standardformat des Typs. */
+    /** Formats with the default format of the type. */
     public String format(Object value) {
         return format(value, null);
     }
 
     /**
-     * Formatiert mit einem eigenen Muster; {@code null} oder leer = Standardformat.
+     * Formats with an own pattern; {@code null} or empty = default format.
      *
-     * @throws IllegalArgumentException wenn das Muster ungültig ist oder nicht zum Wert passt
+     * @throws IllegalArgumentException if the pattern is invalid or does not fit the value
      */
     public String format(Object value, String pattern) {
         if (pattern != null && pattern.indexOf('|') >= 0) {
@@ -103,7 +103,7 @@ public final class ValueFormatter {
         };
     }
 
-    /** true für Ganzzahlen, die ohne Nachkommastellen geschrieben werden. */
+    /** true for integers that are written without decimal places. */
     public static boolean isIntegral(Number n) {
         return n instanceof Integer || n instanceof Long || n instanceof Short || n instanceof Byte
                 || n instanceof BigInteger
@@ -122,7 +122,7 @@ public final class ValueFormatter {
             throw new IllegalArgumentException(tr("Ungültiges Zahlenformat '%s'", pattern), e);
         }
         df.setRoundingMode(RoundingMode.HALF_UP);
-        // BigDecimal direkt formatieren, damit keine Genauigkeit über double verloren geht
+        // format BigDecimal directly, so that no precision is lost via double
         return n instanceof BigInteger || n instanceof BigDecimal ? df.format(n) : df.format(n.doubleValue());
     }
 

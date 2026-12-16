@@ -29,7 +29,7 @@ class JdbcConnectorTest {
     @BeforeEach
     void createDatabase() throws Exception {
         url = "jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1";
-        // Die erste Verbindung legt die Datenbank mit Benutzer sa und Passwort an
+        // the first connection creates the database with user sa and a password
         setup = DriverManager.getConnection(url, "sa", PASSWORD);
         try (var st = setup.createStatement()) {
             st.execute("""

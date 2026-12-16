@@ -23,28 +23,28 @@ class AxisScalingTest {
 
     @Test
     void paddingOfRangeIsRoundedToNiceSteps() throws Exception {
-        // 95–110, Rand 10 % der Spannweite → 93,5–111,5 → Intervall 5 → 90–115
+        // 95–110, padding 10 % of the range → 93.5–111.5 → interval 5 → 90–115
         assertThat(compute(data(null, null, null, null, null, false), 95.0, 110.0, 100.0))
                 .isEqualTo(new AxisScaling.Range(90, 115, 5));
     }
 
     @Test
     void paddingOfValue() throws Exception {
-        // 95–110, 10 % des Werts → 85,5–121 → Intervall 10 → 80–130
+        // 95–110, 10 % of the value → 85.5–121 → interval 10 → 80–130
         assertThat(compute(data(null, null, null, 0.1, AxisPadding.VALUE, false), 95.0, 110.0))
                 .isEqualTo(new AxisScaling.Range(80, 130, 10));
     }
 
     @Test
     void paddingOfValueRespectsSign() throws Exception {
-        // −20 bis −10, 10 % des Werts → −22 bis −9 → Intervall 2 → −22 bis −8
+        // −20 to −10, 10 % of the value → −22 to −9 → interval 2 → −22 to −8
         assertThat(compute(data(null, null, null, 0.1, AxisPadding.VALUE, false), -20.0, -10.0))
                 .isEqualTo(new AxisScaling.Range(-22, -8, 2));
     }
 
     @Test
     void paddingDoesNotCrossZero() throws Exception {
-        // 0–100: der Rand würde −10 ergeben, die Achse beginnt aber bei 0
+        // 0–100: the padding would give −10, but the axis starts at 0
         assertThat(compute(data(null, null, null, null, null, false), 0.0, 100.0))
                 .isEqualTo(new AxisScaling.Range(0, 120, 20));
     }
@@ -70,7 +70,7 @@ class AxisScalingTest {
 
     @Test
     void smallFractionsWithoutRoundingErrors() throws Exception {
-        // 1,2 % bis 4,7 % → Intervall 1 % ohne 0.30000000000000004
+        // 1.2 % to 4.7 % → interval 1 % without 0.30000000000000004
         var range = compute(data(null, null, null, null, null, false), 0.012, 0.047);
         assertThat(range).isEqualTo(new AxisScaling.Range(0.0, 0.06, 0.01));
     }

@@ -13,7 +13,7 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Typ eines Laufparameters. */
+/** Type of a run parameter. */
 public enum ParameterType {
 
     @JsonProperty("date")
@@ -42,9 +42,9 @@ public enum ParameterType {
     private static final Pattern GERMAN_NUMBER = Pattern.compile("[+-]?\\d{1,3}(\\.\\d{3})*(,\\d+)?|[+-]?\\d+,\\d+");
 
     /**
-     * Wandelt einen eingegebenen Wert in den Typ um; relative Datumsangaben gelten ab heute.
+     * Converts an entered value into the type; relative dates are based on today.
      *
-     * @throws IllegalArgumentException wenn der Wert nicht passt
+     * @throws IllegalArgumentException if the value does not match
      * @see #parse(String, LocalDate)
      */
     public Object parse(String raw) {
@@ -52,17 +52,17 @@ public enum ParameterType {
     }
 
     /**
-     * Wandelt einen eingegebenen Wert in den Typ um.
+     * Converts an entered value into the type.
      *
      * <ul>
      *   <li>Date: {@code 2026-10-31}, {@code 31.10.2026} or relative to {@code today}:
      *       {@code today}, {@code startOfMonth}, {@code endOfMonth}, {@code endOfQuarter},
      *       {@code endOfYear} (German aliases accepted), each optionally with an offset in days, months,
      *       quarters or years, e.g. {@code endOfMonth(-1)}.</li>
-     *   <li>Zahl: {@code 1234.5}, {@code 1234,5} oder {@code 1.234,5}.</li>
+     *   <li>Number: {@code 1234.5}, {@code 1234,5} or {@code 1.234,5}.</li>
      * </ul>
      *
-     * @throws IllegalArgumentException wenn der Wert nicht passt
+     * @throws IllegalArgumentException if the value does not match
      */
     public Object parse(String raw, LocalDate today) {
         if (raw == null || raw.isBlank()) {

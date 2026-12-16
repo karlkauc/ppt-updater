@@ -8,7 +8,7 @@ import org.kordamp.ikonli.javafx.FontIcon;
 
 import static com.pptupdater.core.i18n.I18n.tr;
 
-/** Einheitliche Darstellung der Status OK, Warnung, Fehler und Übersprungen. */
+/** Uniform display of the statuses OK, warning, error and skipped. */
 final class StatusLabels {
 
     private StatusLabels() {
@@ -20,7 +20,7 @@ final class StatusLabels {
         return label;
     }
 
-    /** Anzeigetext des Status (wie {@link BindingStatus#label()}, aber übersetzt). */
+    /** Display text of the status (like {@link BindingStatus#label()}, but translated). */
     static String text(BindingStatus status) {
         return switch (status) {
             case OK -> tr("OK");
@@ -50,7 +50,7 @@ final class StatusLabels {
         };
     }
 
-    /** Art eines Shapes aus dem Core ({@code TemplateShapes}, {@code SlidePreview}) in der Sprache der Oberfläche. */
+    /** Kind of a shape from the core ({@code TemplateShapes}, {@code SlidePreview}) in the language of the user interface. */
     static String kind(String coreKind) {
         return com.pptupdater.core.pptx.ShapeIndex.kindLabel(coreKind);
     }

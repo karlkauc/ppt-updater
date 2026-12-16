@@ -1,6 +1,6 @@
 @echo off
-rem PPT Updater fuer Windows bauen: Programmverzeichnis mit EXE, Portable-ZIP und (mit WiX 3) MSI.
-rem Doppelklick oder in der Eingabeaufforderung: bauen-windows.bat
+rem Build PPT Updater for Windows: program folder with EXE, portable ZIP and (with WiX 3) MSI.
+rem Double-click or run in the command prompt: bauen-windows.bat
 setlocal
 cd /d "%~dp0"
 call gradlew.bat :ppt-updater-ui:packageWindows

@@ -4,43 +4,43 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 
 /**
- * Verknüpft ein benanntes Shape der Vorlage mit einer Abfrage.
+ * Links a named shape of the template to a query.
  *
- * @param shape      Name des Shapes im Auswahlbereich von PowerPoint
- * @param type       text, table oder chart
- * @param source     ID der Datenquelle; bei reinen Parameter-Texten leer
- * @param query      SQL-Abfrage mit Parametern als {@code :name}
- * @param mapping    nur für Charts: Kategorie- und Reihenspalten
- * @param columns    nur für Tabellen: Spalten in Reihenfolge, optional mit Format ({@code "nav:#,##0.0"});
- *                   leer = alle Spalten des Ergebnisses
- * @param headerRows nur für Tabellen: Anzahl der Kopfzeilen der Vorlage, die erhalten bleiben (Standard 1)
- * @param manual     manuell gepflegt: das Shape wird nie überschrieben
- * @param rules      nur für Tabellen: bedingte Formatierung je Zelle, z. B. {@code "value_month < 0: color=C00000"}
- *                   (siehe {@link StyleRule})
- * @param queryFile  statt {@code query}: Datei mit der Abfrage, relativ zur Konfiguration (z. B. {@code sql/kpi.sql})
- * @param seriesColors   nur für Charts: Farbe je Reihenname (Farbname aus {@code colors.json} oder RRGGBB); ergänzt
- *                       und übersteuert {@code series} aus {@code colors.json}
- * @param categoryColors nur für Charts: Farbe je Kategorie (Datenpunkte bei Charts mit einer Reihe)
- * @param mode           nur für Folien: {@code remove} (Standard), {@code hide}, {@code repeat} oder {@code move}
- * @param target         nur für Texte: {@code shape} (Standard) oder {@code notes} (Sprechernotizen der Folie)
- * @param rows           nur für Texte: {@code first} (Standard) oder {@code paragraphs} (Absatz je Zeile)
- * @param links          nur für Texte: Platzhalter → Spalte mit der Link-Adresse
- * @param link           nur für Formen: Spalte mit der Adresse für einen Klick auf die Form
- * @param size           nur für Formen: Breite oder Höhe nach einem Wert
- * @param altText        Alternativtext (Barrierefreiheit) mit Platzhaltern, für alle Shapes des Bindings
- * @param dynamicColumns nur für Tabellen: Spalten nach dem Ergebnis ergänzen bzw. entfernen
- * @param mergeColumns   nur für Tabellen: gleiche Werte untereinander verbinden (Spaltennamen)
- * @param footerRows     nur für Tabellen: letzte Zeilen der Vorlage bleiben als Fußzeilen (z. B. Summe)
- * @param axis           nur für Charts: Skalierung und Format der Werteachse
- * @param dataLabels     nur für Charts: Datenbeschriftungen ({@code value}, {@code percent}, {@code category},
- *                       {@code none}); leer = wie in der Vorlage
- * @param numberFormat   nur für Charts: Zahlenformat der Werte im Excel-Format, z. B. {@code 0.0 %}
- * @param rowsPerSlide   nur für Tabellen: höchstens so viele Zeilen je Folie; weitere Zeilen kommen auf Kopien der
- *                       Folie direkt dahinter (Folgefolien, Platzhalter {@code {seite}} und {@code {seiten}})
- * @param libraryQuery   statt {@code query}/{@code queryFile}: Abfrage aus der Abfrage-Bibliothek, z. B.
- *                       {@code wertentwicklung/fonds-kurse} oder {@code firma:wertentwicklung/fonds-kurse}
- * @param arguments      nur mit {@code libraryQuery}: Parameter der Bibliotheks-Abfrage → {@code ":parameter"} der
- *                       Präsentation oder fester Wert; ohne Eintrag gilt der gleichnamige Parameter
+ * @param shape      name of the shape in the PowerPoint Selection Pane
+ * @param type       text, table or chart
+ * @param source     ID of the data source; empty for texts with parameters only
+ * @param query      SQL query with parameters as {@code :name}
+ * @param mapping    charts only: category and series columns
+ * @param columns    tables only: columns in order, optionally with format ({@code "nav:#,##0.0"});
+ *                   empty = all columns of the result
+ * @param headerRows tables only: number of header rows of the template that are kept (default 1)
+ * @param manual     maintained manually: the shape is never overwritten
+ * @param rules      tables only: conditional formatting per cell, e.g. {@code "value_month < 0: color=C00000"}
+ *                   (see {@link StyleRule})
+ * @param queryFile  instead of {@code query}: file with the query, relative to the configuration (e.g. {@code sql/kpi.sql})
+ * @param seriesColors   charts only: color per series name (color name from {@code colors.json} or RRGGBB); adds to
+ *                       and overrides {@code series} from {@code colors.json}
+ * @param categoryColors charts only: color per category (data points of charts with one series)
+ * @param mode           slides only: {@code remove} (default), {@code hide}, {@code repeat} or {@code move}
+ * @param target         texts only: {@code shape} (default) or {@code notes} (speaker notes of the slide)
+ * @param rows           texts only: {@code first} (default) or {@code paragraphs} (one paragraph per row)
+ * @param links          texts only: placeholder → column with the link address
+ * @param link           shapes only: column with the address for a click on the shape
+ * @param size           shapes only: width or height according to a value
+ * @param altText        alternative text (accessibility) with placeholders, for all shapes of the binding
+ * @param dynamicColumns tables only: add or remove columns according to the result
+ * @param mergeColumns   tables only: merge equal values below each other (column names)
+ * @param footerRows     tables only: the last rows of the template stay as footer rows (e.g. total)
+ * @param axis           charts only: scaling and format of the value axis
+ * @param dataLabels     charts only: data labels ({@code value}, {@code percent}, {@code category},
+ *                       {@code none}); empty = as in the template
+ * @param numberFormat   charts only: number format of the values in Excel format, e.g. {@code 0.0 %}
+ * @param rowsPerSlide   tables only: at most this many rows per slide; further rows go to copies of the
+ *                       slide right after it (continuation slides, placeholders {@code {page}} and {@code {pages}})
+ * @param libraryQuery   instead of {@code query}/{@code queryFile}: query from the query library, e.g.
+ *                       {@code performance/since-inception} or {@code company:performance/since-inception}
+ * @param arguments      with {@code libraryQuery} only: parameter of the library query → {@code ":parameter"} of the
+ *                       presentation or a fixed value; without an entry the parameter of the same name applies
  */
 public record BindingConfig(
         String shape,
@@ -86,7 +86,7 @@ public record BindingConfig(
         mergeColumns = mergeColumns == null ? List.of() : List.copyOf(mergeColumns);
     }
 
-    /** Ohne Abfrage-Bibliothek. */
+    /** Without query library. */
     public BindingConfig(String shape, BindingType type, String source, String query, ChartMapping mapping,
                          List<String> columns, Integer headerRows, boolean manual, List<String> rules,
                          String queryFile, java.util.Map<String, String> seriesColors,
@@ -99,7 +99,7 @@ public record BindingConfig(
                 footerRows, axis, dataLabels, numberFormat, rowsPerSlide, null, null);
     }
 
-    /** Ohne Folgefolien. */
+    /** Without continuation slides. */
     public BindingConfig(String shape, BindingType type, String source, String query, ChartMapping mapping,
                          List<String> columns, Integer headerRows, boolean manual, List<String> rules,
                          String queryFile, java.util.Map<String, String> seriesColors,
@@ -112,7 +112,7 @@ public record BindingConfig(
                 footerRows, axis, dataLabels, numberFormat, null);
     }
 
-    /** Ohne die Angaben für Text-Zeilen, Links, Formen und erweiterte Tabellen. */
+    /** Without the settings for text rows, links, shapes and extended tables. */
     public BindingConfig(String shape, BindingType type, String source, String query, ChartMapping mapping,
                          List<String> columns, Integer headerRows, boolean manual, List<String> rules,
                          String queryFile, java.util.Map<String, String> seriesColors,
@@ -121,7 +121,7 @@ public record BindingConfig(
                 categoryColors, mode, target, null, null, null, null, null, false, null, null, null, null, null);
     }
 
-    /** Ohne Achse, Datenbeschriftungen und Zahlenformat. */
+    /** Without axis, data labels and number format. */
     public BindingConfig(String shape, BindingType type, String source, String query, ChartMapping mapping,
                          List<String> columns, Integer headerRows, boolean manual, List<String> rules,
                          String queryFile, java.util.Map<String, String> seriesColors,
@@ -133,7 +133,7 @@ public record BindingConfig(
                 footerRows, null, null, null);
     }
 
-    /** Ohne Farben je Reihe und Kategorie. */
+    /** Without colors per series and category. */
     public BindingConfig(String shape, BindingType type, String source, String query, ChartMapping mapping,
                          List<String> columns, Integer headerRows, boolean manual, List<String> rules,
                          String queryFile) {
@@ -141,7 +141,7 @@ public record BindingConfig(
                 null);
     }
 
-    /** Ohne Folienmodus und Textziel. */
+    /** Without slide mode and text target. */
     public BindingConfig(String shape, BindingType type, String source, String query, ChartMapping mapping,
                          List<String> columns, Integer headerRows, boolean manual, List<String> rules,
                          String queryFile, java.util.Map<String, String> seriesColors,
@@ -150,33 +150,33 @@ public record BindingConfig(
                 categoryColors, null, null);
     }
 
-    /** Ohne Formatregeln. */
+    /** Without formatting rules. */
     public BindingConfig(String shape, BindingType type, String source, String query, ChartMapping mapping,
                          List<String> columns, Integer headerRows, boolean manual) {
         this(shape, type, source, query, mapping, columns, headerRows, manual, null, null, null, null, null, null);
     }
 
-    /** Ohne Abfrage-Datei. */
+    /** Without query file. */
     public BindingConfig(String shape, BindingType type, String source, String query, ChartMapping mapping,
                          List<String> columns, Integer headerRows, boolean manual, List<String> rules) {
         this(shape, type, source, query, mapping, columns, headerRows, manual, rules, null, null, null, null, null);
     }
 
-    /** Kopie mit anderer Datenquelle; alle übrigen Angaben bleiben. */
+    /** Copy with another data source; everything else stays. */
     public BindingConfig withSource(String newSource) {
         return new BindingConfig(shape, type, newSource, query, mapping, columns, headerRows, manual, rules, queryFile,
                 seriesColors, categoryColors, mode, target, rows, links, link, size, altText, dynamicColumns,
                 mergeColumns, footerRows, axis, dataLabels, numberFormat, rowsPerSlide, libraryQuery, arguments);
     }
 
-    /** Kopie mit anderem Shape-Namen (umbenanntes Shape); alle übrigen Angaben bleiben. */
+    /** Copy with another shape name (renamed shape); everything else stays. */
     public BindingConfig withShape(String newShape) {
         return new BindingConfig(newShape, type, source, query, mapping, columns, headerRows, manual, rules, queryFile,
                 seriesColors, categoryColors, mode, target, rows, links, link, size, altText, dynamicColumns,
                 mergeColumns, footerRows, axis, dataLabels, numberFormat, rowsPerSlide, libraryQuery, arguments);
     }
 
-    /** Kopie mit anderer Abfrage: genau eine von {@code query}, {@code queryFile}, {@code libraryQuery} ist belegt. */
+    /** Copy with another query: exactly one of {@code query}, {@code queryFile}, {@code libraryQuery} is set. */
     public BindingConfig withQuery(String newQuery, String newQueryFile, String newLibraryQuery,
                                    java.util.Map<String, String> newArguments) {
         return new BindingConfig(shape, type, source, newQuery, mapping, columns, headerRows, manual, rules,
@@ -185,42 +185,42 @@ public record BindingConfig(
                 newLibraryQuery, newArguments);
     }
 
-    /** Folienmodus; Standard {@link SlideMode#REMOVE}. */
+    /** Slide mode; default {@link SlideMode#REMOVE}. */
     public SlideMode effectiveMode() {
         return mode == null ? SlideMode.REMOVE : mode;
     }
 
-    /** Ziel eines Text-Bindings; Standard {@link TextTarget#SHAPE}. */
+    /** Target of a text binding; default {@link TextTarget#SHAPE}. */
     public TextTarget effectiveTarget() {
         return target == null ? TextTarget.SHAPE : target;
     }
 
-    /** Zeilen eines Text-Bindings; Standard {@link TextRows#FIRST}. */
+    /** Rows of a text binding; default {@link TextRows#FIRST}. */
     public TextRows effectiveRows() {
         return rows == null ? TextRows.FIRST : rows;
     }
 
-    /** Fußzeilen einer Tabelle; Standard 0. */
+    /** Footer rows of a table; default 0. */
     public int effectiveFooterRows() {
         return footerRows == null ? 0 : footerRows;
     }
 
-    /** true, wenn die Abfrage in einer eigenen Datei steht. */
+    /** true if the query is in a file of its own. */
     public boolean hasQueryFile() {
         return queryFile != null && !queryFile.isBlank();
     }
 
-    /** Kopfzeilen der Tabelle; Standard ist 1. */
+    /** Header rows of the table; default 1. */
     public int effectiveHeaderRows() {
         return headerRows == null ? 1 : headerRows;
     }
 
-    /** true, wenn die Abfrage aus der Abfrage-Bibliothek kommt. */
+    /** true if the query comes from the query library. */
     public boolean hasLibraryQuery() {
         return libraryQuery != null && !libraryQuery.isBlank();
     }
 
-    /** true, wenn das Binding eine Abfrage ausführt. */
+    /** true if the binding runs a query. */
     public boolean hasQuery() {
         return query != null && !query.isBlank() || hasQueryFile() || hasLibraryQuery();
     }

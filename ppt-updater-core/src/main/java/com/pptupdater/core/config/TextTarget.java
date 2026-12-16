@@ -2,14 +2,14 @@ package com.pptupdater.core.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/** Wo ein Text-Binding Platzhalter ersetzt. */
+/** Where a text binding replaces placeholders. */
 public enum TextTarget {
 
-    /** Im Shape selbst (Textfeld, Tabellenzellen, Chart-Titel); Standard. */
+    /** In the shape itself (text box, table cells, chart title); default. */
     @JsonProperty("shape")
     SHAPE,
 
-    /** In den Sprechernotizen der Folie(n), auf denen das Shape liegt. */
+    /** In the speaker notes of the slide(s) the shape is on. */
     @JsonProperty("notes")
     NOTES
 }

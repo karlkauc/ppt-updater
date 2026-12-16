@@ -26,7 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** Abfrage-Editor im Modus „Aus Bibliothek“ und „In Bibliothek übernehmen“ (Demo-Arbeitsverzeichnis). */
+/** Query editor in the mode "From library" and "Add to library" (demo workspace). */
 class LibraryModeTest {
 
     @TempDir
@@ -110,10 +110,10 @@ class LibraryModeTest {
                 .contains("Datenquelle der Bibliothek: funddata");
         assertThat(argument("fund").getEditor().getText()).isEqualTo(":fundId");
         assertThat(argument("until").getEditor().getText()).isEqualTo(":asOfDate");
-        // nur Parameter passenden Typs zur Auswahl
+        // only parameters of a matching type to choose from
         assertThat(argument("until").getItems()).containsExactly(":asOfDate");
         assertThat(robot.lookup("#binding-queryToLibrary").queryButton().isVisible()).isFalse();
-        // Datenquelle aus der Bibliothek in der Tabelle
+        // data source from the library in the table
         assertThat(bindings().getItems().stream().filter(b -> b.shape.equals("chart_since_inception")).findFirst()
                 .orElseThrow().source).isNull();
 
@@ -128,7 +128,7 @@ class LibraryModeTest {
         TableView<List<Object>> preview = robot.lookup("#queryPreview").queryAs(TableView.class);
         assertThat(preview.getColumns()).extracting(c -> c.getText()).containsExactly("NAV_DATE", "NAV", "BENCHMARK");
 
-        // für den Screenshot die Binding-Liste verkleinern, damit Zuordnung und SQL zu sehen sind
+        // for the screenshot make the binding list smaller so that mapping and SQL are visible
         var split = robot.lookup("#bindingSplit").queryAs(javafx.scene.control.SplitPane.class);
         var list = (javafx.scene.layout.Region) split.getItems().getFirst();
         robot.interact(() -> {
@@ -143,7 +143,7 @@ class LibraryModeTest {
             split.setDividerPositions(0.45);
         });
 
-        // feste Werte statt Parameter; leer = gleichnamiger Parameter bzw. Standardwert
+        // fixed values instead of parameters; empty = parameter of the same name or default value
         robot.interact(() -> {
             argument("fund").getEditor().setText("F002");
             argument("until").getEditor().setText("");
@@ -159,11 +159,11 @@ class LibraryModeTest {
     @SuppressWarnings("unchecked")
     void offersDescribedColumnsWithoutTestAndHintsAtUnknownOnes() throws Exception {
         selectBinding("tbl_positions");
-        // @column der Bibliotheks-Abfrage: Spalten stehen ohne „Abfrage testen“ zur Auswahl
+        // @column of the library query: columns are offered without "Test query"
         assertThat(robot.lookup("#binding-columns-fromQuery").queryButton().isDisabled()).isFalse();
         ComboBox<String> first = robot.lookup("#binding-columns-name-0").queryAs(ComboBox.class);
         assertThat(first.getItems()).contains("asset_class", "position", "isin", "weight", "market_value", "esg");
-        // ein Binding ohne Bibliotheks-Abfrage übernimmt die Vorschläge nicht
+        // a binding without library query does not take over the suggestions
         selectBinding("tbl_key_figures");
         assertThat(robot.lookup("#binding-columns-fromQuery").queryButton().isDisabled()).isTrue();
 
@@ -182,7 +182,7 @@ class LibraryModeTest {
         SqlEditor q = robot.lookup("#binding-query").queryAs(SqlEditor.class);
         String inline = q.getText();
 
-        // abgebrochen: bleibt bei „Abfrage hier“
+        // cancelled: stays at "Query here"
         robot.interact(toggle("binding-queryModeLibrary")::fire);
         assertThat(toggle("binding-queryModeInline").isSelected()).isTrue();
         assertThat(dialogs.questions).contains("Abfrage aus der Bibliothek wählen | ");
@@ -194,7 +194,7 @@ class LibraryModeTest {
         assertThat(argument("fundId").getPromptText()).isEqualTo("automatisch: :fundId");
         assertThat(q.getText()).contains("FROM fund_kpi");
 
-        // zurück zu „Abfrage hier“ bringt die eigene Abfrage wieder
+        // back to "Query here" brings back the own query
         robot.interact(toggle("binding-queryModeInline")::fire);
         assertThat(q.getText()).isEqualTo(inline);
         assertThat(q.isEditable()).isTrue();
@@ -206,7 +206,7 @@ class LibraryModeTest {
         assertThat(config.query()).isNull();
         assertThat(config.arguments()).isEmpty();
 
-        // andere Abfrage wählen; „Abfrage hier“ übernimmt dann deren SQL zum Anpassen
+        // choose another query; "Query here" then takes over its SQL for adjusting
         selectBinding("tbl_key_figures");
         dialogs.libraryAnswers.add("library:funds/master-data");
         fire("binding-queryLibraryPick");
@@ -214,7 +214,7 @@ class LibraryModeTest {
         robot.interact(toggle("binding-queryModeInline")::fire);
         assertThat(q.getText()).startsWith("SELECT fund_name");
 
-        // unbekannte Referenz: Meldung statt Abfrage
+        // unknown reference: message instead of query
         robot.interact(toggle("binding-queryModeLibrary")::fire);
         robot.interact(() -> robot.lookup("#binding-queryLibrary").queryAs(TextField.class).setText("gibt/es-nicht"));
         assertThat(robot.lookup("#binding-queryLibraryInfo").queryAs(Label.class).getText())
@@ -227,18 +227,18 @@ class LibraryModeTest {
         selectBinding("tbl_key_figures");
         assertThat(robot.lookup("#binding-queryToLibrary").queryButton().isVisible()).isTrue();
 
-        // abgebrochen: nichts passiert
+        // cancelled: nothing happens
         fire("binding-queryToLibrary");
         assertThat(dialogs.questions).contains("In Bibliothek übernehmen | library:tbl_key_figures "
                 + "[fundId STRING, asOfDate DATE]");
         assertThat(toggle("binding-queryModeInline").isSelected()).isTrue();
 
-        // ohne Titel: der Dialog meldet es
+        // without title: the dialog reports it
         dialogs.adoptAnswer = d -> d;
         fire("binding-queryToLibrary");
         assertThat(dialogs.adoptProblems).contains("'@title.de' fehlt (Titel auf Deutsch)");
 
-        // vorhandene ID wird abgelehnt
+        // an existing ID is rejected
         dialogs.adoptAnswer = d -> new LibraryQuery(d.library(), "funds/key-figures", null,
                 new LocalizedText("Kennzahlen", "Key figures"), null, d.source(), null, d.parameters(), null, d.sql());
         fire("binding-queryToLibrary");
@@ -272,7 +272,7 @@ class LibraryModeTest {
         dialogScreenshots(robot, workspace, "");
     }
 
-    /** Auswahl- und Übernehmen-Dialog prüfen und als Screenshot ablegen ({@code prefix} "en-" für Englisch). */
+    /** Check the choose and adopt dialogs and save them as screenshots ({@code prefix} "en-" for English). */
     @SuppressWarnings("unchecked")
     static void dialogScreenshots(FxRobot robot, Workspace workspace, String prefix) throws Exception {
         var library = workspace.loadDataSources().library();
@@ -288,7 +288,7 @@ class LibraryModeTest {
         assertThat(list.getItems()).hasSize(27);
         assertThat(list.getSelectionModel().getSelectedItem().id()).isEqualTo("funds/key-figures");
         UiTestSupport.screenshot(prefix + "library-picker", scene);
-        // Suche über Titel, Beschreibung und Schlagworte (beide Sprachen)
+        // search across title, description and tags (both languages)
         robot.interact(() -> ((TextField) scene.lookup("#libraryPickerSearch")).setText("chart anleihen"));
         assertThat(list.getItems()).extracting(LibraryQuery::id).containsExactly("bonds/breakdown");
         robot.interact(() -> dialog[0].close());
@@ -311,7 +311,7 @@ class LibraryModeTest {
         WaitForAsyncUtils.waitForFxEvents();
         var adoptScene = dialog[0].getDialogPane().getScene();
         UiTestSupport.screenshot(prefix + "library-adopt", adoptScene);
-        // vorhandene ID: der Dialog bleibt offen und nennt den Grund
+        // existing ID: the dialog stays open and names the reason
         robot.interact(() -> ((TextField) adoptScene.lookup("#adoptId")).setText("funds/key-figures"));
         var ok = dialog[0].getDialogPane().getButtonTypes().getFirst();
         robot.interact(() -> ((javafx.scene.control.Button) dialog[0].getDialogPane().lookupButton(ok)).fire());

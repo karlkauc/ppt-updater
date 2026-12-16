@@ -24,12 +24,12 @@ import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.feather.Feather;
 
 /**
- * Hauptfenster im Stil von Office: Menüband oben, Inhalt der gewählten Seite, Statusleiste unten.
+ * Main window in the style of Office: ribbon at the top, content of the chosen page, status bar at the bottom.
  *
  * <ul>
- *   <li><b>Start</b> (Fachbereich): Präsentation wählen, Parameter setzen, Lauf starten, Protokoll prüfen</li>
- *   <li><b>Präsentationen</b> und <b>Datenquellen</b> (Power-User): Einrichten</li>
- *   <li><b>Ansicht</b> und <b>Hilfe</b>: Design, Menüband, Dokumentation</li>
+ *   <li><b>Home</b> (business users): choose a presentation, set parameters, start the run, check the report</li>
+ *   <li><b>Presentations</b> and <b>Data sources</b> (power users): setup</li>
+ *   <li><b>View</b> and <b>Help</b>: theme, ribbon, documentation</li>
  * </ul>
  */
 final class MainView extends BorderPane {
@@ -37,7 +37,7 @@ final class MainView extends BorderPane {
     enum Page {
         RUN, PRESENTATIONS, DATASOURCES, COLORS, LIBRARY;
 
-        /** Beschriftung der Registerkarte in der Sprache der Oberfläche. */
+        /** Label of the tab in the language of the user interface. */
         String label() {
             return switch (this) {
                 case RUN -> tr("Start");
@@ -148,9 +148,9 @@ final class MainView extends BorderPane {
         return statusBar;
     }
 
-    // --- Menüband ------------------------------------------------------------------------------
+    // --- Ribbon -------------------------------------------------------------------------------
 
-    /** Schnellzugriff: Speichern, Erzeugen, Aktualisieren – wirken auf die aktuelle Seite. */
+    /** Quick Access Toolbar: save, create, refresh – act on the current page. */
     private void quickAccess() {
         ribbon.quickAccess().getChildren().addAll(
                 qat("qat-save", Feather.SAVE, tr("Speichern"), tr("Strg+S"), this::save),
@@ -239,14 +239,14 @@ final class MainView extends BorderPane {
         return () -> groups;
     }
 
-    // --- Seiten -------------------------------------------------------------------------------
+    // --- Pages --------------------------------------------------------------------------------
 
-    /** true, wenn eine Seite ungespeicherte Änderungen hat. */
+    /** true if a page has unsaved changes. */
     boolean hasUnsavedChanges() {
         return created.values().stream().anyMatch(n -> n instanceof UnsavedChanges u && u.isDirty());
     }
 
-    /** Was ungespeichert ist, für die Rückfrage („Präsentation „X“, Datenquellen“). */
+    /** What is unsaved, for the question ("Presentation "X", data sources"). */
     String unsavedDescription() {
         List<String> parts = new java.util.ArrayList<>();
         created.values().forEach(n -> {
@@ -257,7 +257,7 @@ final class MainView extends BorderPane {
         return String.join(", ", parts);
     }
 
-    /** Alle Seiten mit ungespeicherten Änderungen speichern; false, wenn etwas nicht gespeichert werden konnte. */
+    /** Save all pages with unsaved changes; false if something could not be saved. */
     boolean saveAll() {
         boolean ok = true;
         for (Map.Entry<Page, Node> e : created.entrySet()) {
@@ -279,12 +279,12 @@ final class MainView extends BorderPane {
         return current;
     }
 
-    /** true, solange auf der Seite „Erzeugen“ ein Lauf läuft. */
+    /** true while a run is running on the page "Create". */
     boolean isRunning() {
         return created.get(Page.RUN) instanceof RunView run && run.isRunning();
     }
 
-    /** Seiten werden einmal erzeugt; beim erneuten Anzeigen laden sie ihre Daten neu. */
+    /** Pages are created once; when shown again they reload their data. */
     private void display(Page page) {
         current = page;
         Node existing = created.get(page);
@@ -313,7 +313,7 @@ final class MainView extends BorderPane {
         ribbon.setContextualTabs(contextual == null ? List.of() : List.copyOf(contextual));
     }
 
-    /** Breite der Listenspalte je Seite merken. */
+    /** Remember the width of the list column per page. */
     private void rememberDivider(Page page, Node node) {
         if (node instanceof javafx.scene.control.SplitPane split && !split.getDividers().isEmpty()) {
             String key = page.name().toLowerCase();
@@ -327,7 +327,7 @@ final class MainView extends BorderPane {
         return toasts;
     }
 
-    /** „In Bibliothek öffnen“ im Abfrage-Editor: Seite Bibliothek mit der Abfrage. */
+    /** "Open in library" in the query editor: page Library with the query. */
     void openInLibrary(String ref) {
         show(Page.LIBRARY);
         if (created.get(Page.LIBRARY) instanceof LibraryView library) {
@@ -335,7 +335,7 @@ final class MainView extends BorderPane {
         }
     }
 
-    /** Verwendung einer Bibliotheks-Abfrage: Präsentation öffnen, beim Binding bzw. im Reiter Allgemein. */
+    /** Usage of a library query: open the presentation, at the binding or in the tab General. */
     void openUsage(com.pptupdater.core.workspace.Workspace.LibraryUsage usage) {
         show(Page.PRESENTATIONS);
         if (created.get(Page.PRESENTATIONS) instanceof PresentationsView presentations) {
@@ -365,9 +365,9 @@ final class MainView extends BorderPane {
     }
 
     /**
-     * Tastenkürzel wie in Office: Strg+1 bis Strg+5 Seiten, Strg+S Speichern, Strg+Enter Erzeugen, F5 Aktualisieren,
-     * F1 Hilfe, Strg+F1 Menüband reduzieren, Strg+O Öffnen, Strg+N Neu, Strg+D Duplizieren, Strg+F Bindings filtern,
-     * F2 Umbenennen (Entf löscht in den Listen, siehe Seiten).
+     * Keyboard shortcuts as in Office: Ctrl+1 to Ctrl+5 pages, Ctrl+S save, Ctrl+Enter create, F5 refresh,
+     * F1 help, Ctrl+F1 collapse the ribbon, Ctrl+O open, Ctrl+N new, Ctrl+D duplicate, Ctrl+F filter bindings,
+     * F2 rename (Del deletes in the lists, see the pages).
      */
     private void installShortcuts(javafx.scene.Scene scene) {
         var accelerators = scene.getAccelerators();
@@ -377,14 +377,14 @@ final class MainView extends BorderPane {
         accelerators.put(KeyCombination.keyCombination("Shortcut+4"), () -> show(Page.COLORS));
         accelerators.put(KeyCombination.keyCombination("Shortcut+5"), () -> show(Page.LIBRARY));
         accelerators.put(KeyCombination.keyCombination("Shortcut+S"), this::save);
-        // Strg+Enter: die Seite entscheidet (Start: erzeugen, Bindings: Abfrage testen); sonst wie „Erzeugen“
+        // Ctrl+Enter: the page decides (Home: create, bindings: test query); otherwise like "Create"
         accelerators.put(KeyCombination.keyCombination("Shortcut+Enter"), () -> {
             if (!(created.get(current) instanceof PageActions a && a.run())) {
                 runCurrent();
             }
         });
         accelerators.put(KeyCombination.keyCombination("F5"), this::refreshCurrent);
-        // Textfelder verarbeiten Strg+Z selbst; hier kommt es nur an, wenn kein Textfeld den Fokus hat
+        // text fields handle Ctrl+Z themselves; it only arrives here when no text field has the focus
         accelerators.put(KeyCombination.keyCombination("Shortcut+Z"), () -> {
             if (created.get(current) instanceof PageActions a) {
                 a.undo();
@@ -395,14 +395,14 @@ final class MainView extends BorderPane {
                 a.redo();
             }
         });
-        // F1: Hilfe zum Abschnitt der aktuellen Seite
+        // F1: help for the section of the current page
         accelerators.put(KeyCombination.keyCombination("F1"), () -> Help.uiDocumentation()
                 .ifPresent(doc -> opener.openAt(doc, Help.anchor(current, doc))));
         accelerators.put(KeyCombination.keyCombination("Shortcut+F1"),
                 () -> ribbon.collapsedProperty().set(!ribbon.collapsedProperty().get()));
         accelerators.put(KeyCombination.keyCombination("Shortcut+O"), () -> backstage.accept(Backstage.Section.OPEN));
         accelerators.put(KeyCombination.keyCombination("Shortcut+N"), () -> {
-            // auf „Start“ legt Strg+N eine neue Präsentation an (wie Datei → Neu)
+            // on "Home", Ctrl+N creates a new presentation (like File → New)
             if (current == Page.RUN) {
                 show(Page.PRESENTATIONS);
             }
@@ -415,7 +415,7 @@ final class MainView extends BorderPane {
                 a.duplicateSelected();
             }
         });
-        // Strg+F: Präsentationen → Bindings filtern
+        // Ctrl+F: Presentations → filter bindings
         accelerators.put(KeyCombination.keyCombination("Shortcut+F"), () -> {
             if (created.get(current) instanceof PageActions a) {
                 a.find();

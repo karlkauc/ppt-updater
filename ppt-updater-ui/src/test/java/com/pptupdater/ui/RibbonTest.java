@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** Menüband, Schnellzugriff und Statusleiste. */
+/** Ribbon, quick access and status bar. */
 class RibbonTest {
 
     @TempDir
@@ -55,7 +55,7 @@ class RibbonTest {
         assertThat(groups()).containsExactly("Datenquelle", "Speichern", "Verbindung");
         robot.clickOn("#ribbon-view");
         assertThat(groups()).containsExactly("Design", "Menüband", "Seiten");
-        // Ansicht wechselt nicht die Seite
+        // View does not switch the page
         assertThat(main().current()).isEqualTo(MainView.Page.DATASOURCES);
         robot.clickOn("#ribbon-help");
         assertThat(groups()).containsExactly("Hilfe", "Support");
@@ -80,7 +80,7 @@ class RibbonTest {
         assertThat(robot.lookup("#statusText").queryAs(javafx.scene.control.Label.class).getText())
                 .isEqualTo("Ungespeicherte Änderungen");
 
-        // anderer Reiter: kontextbezogene Registerkarte verschwindet, Menüband zeigt wieder die Seite
+        // other tab: the contextual tab disappears, the ribbon shows the page again
         robot.interact(() -> tabs.getSelectionModel().select(0));
         assertThat(robot.lookup("#ribbon-bindingtools").tryQuery()).isEmpty();
         assertThat(main().ribbon().selectedProperty().get()).isEqualTo("nav-presentations");
@@ -95,7 +95,7 @@ class RibbonTest {
         assertThat(body.isVisible()).isFalse();
         assertThat(new AppSettings(prefs).ribbonCollapsed()).isTrue();
 
-        // Klick auf Registerkarte klappt vorübergehend auf, Klick in den Inhalt wieder zu
+        // a click on a tab opens it temporarily, a click into the content closes it again
         robot.clickOn("#nav-run");
         assertThat(body.isVisible()).isTrue();
         robot.clickOn("#presentationTitle");

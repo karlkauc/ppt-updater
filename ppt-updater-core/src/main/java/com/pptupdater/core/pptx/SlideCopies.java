@@ -9,16 +9,16 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBody;
 import org.openxmlformats.schemas.presentationml.x2006.main.CTShape;
 
 /**
- * Kopiert Folien – innerhalb einer Präsentation (Folie je Datenzeile) oder aus einer anderen Datei (Anhang).
- * Formen, Bilder, Tabellen und Charts (mit eigener Arbeitsmappe) werden über POIs {@code importContent}
- * übernommen, ebenso Hintergrund, Ausblenden und Sprechernotizen.
+ * Copies slides – within a presentation (slide per data row) or from another file (append).
+ * Shapes, images, tables and charts (with their own workbook) are taken over through POI's {@code importContent},
+ * as are background, hiding and speaker notes.
  */
 public final class SlideCopies {
 
     private SlideCopies() {
     }
 
-    /** Kopie der Folie mit demselben Layout, am Ende angefügt (Position danach selbst setzen). */
+    /** Copy of the slide with the same layout, appended at the end (set the position yourself afterwards). */
     public static XSLFSlide copy(XMLSlideShow show, XSLFSlide source) {
         XSLFSlide copy = show.createSlide(source.getSlideLayout());
         fill(show, copy, source);
@@ -26,8 +26,8 @@ public final class SlideCopies {
     }
 
     /**
-     * Folie aus einer anderen Präsentation am Ende anhängen. Das Layout wird nach Namen im Folienmaster der
-     * Zielpräsentation gesucht, sonst gilt das erste Layout.
+     * Appends a slide from another presentation at the end. The layout is looked up by name in the slide master of
+     * the target presentation, otherwise the first layout applies.
      */
     public static XSLFSlide append(XMLSlideShow show, XSLFSlide source) {
         XSLFSlideLayout layout = layout(show, source.getSlideLayout() == null ? null
@@ -53,7 +53,7 @@ public final class SlideCopies {
         }
     }
 
-    /** Textplatzhalter der Sprechernotizen, sonst {@code null}. */
+    /** Text placeholder of the speaker notes, otherwise {@code null}. */
     private static XSLFTextShape notesBody(org.apache.poi.xslf.usermodel.XSLFNotes notes) {
         for (var shape : notes.getShapes()) {
             if (shape instanceof XSLFTextShape t && t.getPlaceholderDetails() != null
@@ -78,16 +78,16 @@ public final class SlideCopies {
     private static final String DRAWING_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
 
     /**
-     * POI macht beim Kopieren aus Zeilenumbrüchen ({@code a:br}) Textläufe ohne Text ({@code a:r} ohne {@code a:t})
-     * und aus Feldern ({@code a:fld}, z. B. Foliennummer) Textläufe mit Feld-Attributen; PowerPoint meldet beides als
-     * fehlerhaft. Solche Läufe werden wieder zu Zeilenumbrüchen bzw. Feldern.
+     * When copying, POI turns line breaks ({@code a:br}) into text runs without text ({@code a:r} without {@code a:t})
+     * and fields ({@code a:fld}, e.g. slide number) into text runs with field attributes; PowerPoint reports both as
+     * corrupt. Such runs become line breaks or fields again.
      */
     static void restoreLineBreaks(XSLFSlide slide) {
         var runs = slide.getXmlObject().selectPath("declare namespace a='" + DRAWING_NS + "' .//a:r");
         for (var run : runs) {
             try (var cursor = run.newCursor()) {
                 if (cursor.getAttributeText(new javax.xml.namespace.QName("type")) != null) {
-                    // Feld (Foliennummer, Datum), das POI zu einem Textlauf gemacht hat
+                    // field (slide number, date) that POI turned into a text run
                     cursor.setName(new javax.xml.namespace.QName(DRAWING_NS, "fld", "a"));
                 } else if (run instanceof org.openxmlformats.schemas.drawingml.x2006.main.CTRegularTextRun r
                         && r.getT() == null) {
@@ -98,9 +98,9 @@ public final class SlideCopies {
     }
 
     /**
-     * Schreibt in Foliennummer-Felder ({@code a:fld type="slidenum"}) die tatsächliche Nummer. PowerPoint rechnet
-     * sie beim Öffnen ohnehin neu, LibreOffice und damit der PDF-Export zeigen aber den gespeicherten Text – nach
-     * Kopieren, Entfernen oder Verschieben von Folien wäre er falsch.
+     * Writes the actual number into slide number fields ({@code a:fld type="slidenum"}). PowerPoint recalculates
+     * it on opening anyway, but LibreOffice and thus the PDF export show the stored text – after copying,
+     * removing or moving slides it would be wrong.
      */
     public static void refreshSlideNumbers(XMLSlideShow show) {
         var slides = show.getSlides();

@@ -1,4 +1,4 @@
-// Gemeinsame Einstellungen für alle Java-Module
+// Shared settings for all Java modules
 plugins {
     java
     jacoco
@@ -17,8 +17,8 @@ repositories {
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
-        // Temurin wie in den Workflows; JDKs mit eingebautem JavaFX (z. B. Liberica full) würden die
-        // JavaFX-Bibliotheken der Oberfläche verdecken
+        // Temurin as in the workflows; JDKs with built-in JavaFX (e.g. Liberica full) would hide the
+        // JavaFX libraries of the user interface
         vendor = JvmVendorSpec.ADOPTIUM
     }
 }
@@ -35,7 +35,7 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.addAll(listOf("-Xlint:all", "-Xlint:-serial", "-Xlint:-processing"))
 }
 
-// Statische Analyse: findet typische Fehler (null, Ressourcen, Gleichheit, Nebenläufigkeit)
+// Static analysis: finds typical bugs (null, resources, equality, concurrency)
 spotbugs {
     ignoreFailures = false
     effort = com.github.spotbugs.snom.Effort.DEFAULT
@@ -43,7 +43,7 @@ spotbugs {
     excludeFilter = rootProject.file("config/spotbugs/exclude.xml")
 }
 
-// Tests werden nicht analysiert (Testcode darf z. B. Pfade fest verdrahten)
+// Tests are not analyzed (test code may e.g. hard-wire paths)
 tasks.named("spotbugsTest") { enabled = false }
 
 tasks.withType<com.github.spotbugs.snom.SpotBugsTask>().configureEach {
@@ -51,7 +51,7 @@ tasks.withType<com.github.spotbugs.snom.SpotBugsTask>().configureEach {
     reports.create("xml") { required = true }
 }
 
-// Testabdeckung: ./gradlew test jacocoTestReport → build/reports/jacoco/test/html
+// Test coverage: ./gradlew test jacocoTestReport → build/reports/jacoco/test/html
 tasks.jacocoTestReport {
     dependsOn(tasks.test)
     reports {
@@ -62,14 +62,14 @@ tasks.jacocoTestReport {
 
 tasks.test {
     useJUnitPlatform()
-    // Meldungen in Tests deutsch (Prüfungen vergleichen Texte); englische Tests schalten selbst um
+    // messages in tests in German (assertions compare texts); English tests switch themselves
     systemProperty("pptupdater.language", "de")
-    // feste Angaben im Protokoll, damit Screenshots und Doku keine echten Benutzer- und Rechnernamen zeigen
+    // fixed values in the report so that screenshots and docs show no real user and host names
     systemProperty("pptupdater.user", "MUSTER\\mmuster")
     systemProperty("pptupdater.host", "PC-4711")
-    // Viele Tests lesen examples/ (Konfiguration, Vorlage, Beispieldatenbank): Änderungen dort müssen die
-    // Tests neu auslösen, sonst nimmt Gradle veraltete Ergebnisse aus dem Cache
-    // examples/echtdaten (echte Präsentationen, nicht im Git) gehört nicht dazu
+    // Many tests read examples/ (configuration, template, example database): changes there must
+    // trigger the tests again, otherwise Gradle takes outdated results from the cache
+    // examples/echtdaten (real presentations, not in Git) is not part of it
     inputs.files(fileTree(rootDir.resolve("examples")) { exclude("echtdaten/**") }).withPropertyName("examples")
     testLogging {
         events("failed", "skipped")

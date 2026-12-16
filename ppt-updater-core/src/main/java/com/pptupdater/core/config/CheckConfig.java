@@ -3,20 +3,20 @@ package com.pptupdater.core.config;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * Prüfregel einer Präsentation: eine Abfrage, die Auffälligkeiten liefert. Jede Ergebniszeile ist
- * ein Befund; ohne Zeilen ist die Prüfung bestanden.
+ * Check rule of a presentation: a query that returns anomalies. Every result row is
+ * a finding; without rows the check has passed.
  *
- * <p>Beispiel „Risikoallokation ergibt 100 %“: {@code SELECT SUM(share) AS summe FROM risk_allocation
+ * <p>Example "risk allocation adds up to 100 %": {@code SELECT SUM(share) AS total FROM risk_allocation
  * WHERE … HAVING ABS(SUM(share) - 1) > 0.0001}.
  *
- * @param name      Bezeichnung für Protokoll und Meldungen
- * @param source    ID der Datenquelle
- * @param query     Abfrage mit Parametern als {@code :name}
- * @param queryFile statt {@code query}: Datei mit der Abfrage, relativ zur Konfiguration
- * @param blocking  {@code true}: Befunde verhindern den Lauf (es wird nichts geschrieben);
- *                  {@code false} (Standard): Befunde sind Warnungen im Protokoll
- * @param libraryQuery statt {@code query}/{@code queryFile}: Abfrage aus der Abfrage-Bibliothek
- * @param arguments    nur mit {@code libraryQuery}: Zuordnung der Parameter (wie bei Bindings)
+ * @param name      label for report and messages
+ * @param source    ID of the data source
+ * @param query     query with parameters as {@code :name}
+ * @param queryFile instead of {@code query}: file with the query, relative to the configuration
+ * @param blocking  {@code true}: findings prevent the run (nothing is written);
+ *                  {@code false} (default): findings are warnings in the report
+ * @param libraryQuery instead of {@code query}/{@code queryFile}: query from the query library
+ * @param arguments    with {@code libraryQuery} only: mapping of the parameters (as for bindings)
  */
 public record CheckConfig(
         String name,
@@ -32,18 +32,18 @@ public record CheckConfig(
                 : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(arguments));
     }
 
-    /** Ohne Abfrage-Bibliothek. */
+    /** Without query library. */
     public CheckConfig(String name, String source, String query, String queryFile, boolean blocking) {
         this(name, source, query, queryFile, blocking, null, null);
     }
 
-    /** Als Binding ausgedrückt, damit Abfrage-Dateien und Prüfungen der Bindings mitgenutzt werden. */
+    /** Expressed as a binding, so that query files and the checks of bindings are reused. */
     public BindingConfig asBinding() {
         return new BindingConfig(name, BindingType.TEXT, source, query, null, null, null, false, null, queryFile)
                 .withQuery(query, queryFile, libraryQuery, arguments);
     }
 
-    /** Dieselbe Prüfung mit anderer Datenquelle. */
+    /** The same check with another data source. */
     public CheckConfig withSource(String newSource) {
         return new CheckConfig(name, newSource, query, queryFile, blocking, libraryQuery, arguments);
     }

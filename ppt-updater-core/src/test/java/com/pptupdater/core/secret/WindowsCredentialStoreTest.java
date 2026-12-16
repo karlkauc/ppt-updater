@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
-/** Läuft nur unter Windows (lokal oder im Windows-Lauf von GitHub Actions). */
+/** Runs on Windows only (locally or in the Windows run of GitHub Actions). */
 @EnabledOnOs(OS.WINDOWS)
 class WindowsCredentialStoreTest {
 

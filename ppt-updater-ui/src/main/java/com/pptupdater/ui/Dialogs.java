@@ -12,64 +12,64 @@ import javafx.scene.control.TextInputDialog;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
-/** Rückfragen an den Anwender; austauschbar, damit Tests sie beantworten können. */
+/** Questions to the user; replaceable so that tests can answer them. */
 public interface Dialogs {
 
-    /** @return true, wenn der Anwender bestätigt */
+    /** @return true if the user confirms */
     boolean confirm(String title, String text, String confirmLabel);
 
-    /** Hinweis mit nur einem Knopf „OK“. */
+    /** Message with a single "OK" button. */
     void inform(String title, String text);
 
-    /** Antwort auf die Rückfrage zu ungespeicherten Änderungen. */
+    /** Answer to the question about unsaved changes. */
     enum SaveChoice { SAVE, DONT_SAVE, CANCEL }
 
     /**
-     * Rückfrage wie in Office: „Möchten Sie die Änderungen an … speichern?“ mit Speichern, Nicht speichern und
-     * Abbrechen.
+     * Question as in Office: "Do you want to save the changes to …?" with Save, Don't Save and
+     * Cancel.
      */
     SaveChoice askSave(String question, String text);
 
-    /** Texteingabe, z. B. ein Name; leer, wenn abgebrochen. */
+    /** Text input, e.g. a name; empty if cancelled. */
     Optional<String> askText(String title, String label, String initial);
 
-    /** Datei wählen; leer, wenn abgebrochen. */
+    /** Choose a file; empty if cancelled. */
     Optional<Path> chooseFile(String title, String description, String... patterns);
 
-    /** Datei wählen, beginnend im Ordner {@code initialDir} (falls vorhanden); leer, wenn abgebrochen. */
+    /** Choose a file, starting in the folder {@code initialDir} (if present); empty if cancelled. */
     default Optional<Path> chooseFile(String title, Path initialDir, String description, String... patterns) {
         return chooseFile(title, description, patterns);
     }
 
-    /** Verdeckte Passworteingabe; leer, wenn abgebrochen oder leer. */
+    /** Hidden password input; empty if cancelled or empty. */
     Optional<String> askPassword(String title, String label);
 
-    /** Ziel zum Speichern wählen, vorbelegt mit {@code initial}; leer, wenn abgebrochen. */
+    /** Choose a target for saving, prefilled with {@code initial}; empty if cancelled. */
     Optional<Path> chooseSaveFile(String title, Path initial, String description, String... patterns);
 
-    /** Abfrage aus der Abfrage-Bibliothek wählen, vorausgewählt {@code current}; leer, wenn abgebrochen. */
+    /** Choose a query from the query library, preselected {@code current}; empty if cancelled. */
     Optional<com.pptupdater.core.library.LibraryQuery> chooseLibraryQuery(
             java.util.List<com.pptupdater.core.library.LibraryQuery> queries,
             com.pptupdater.core.library.LibraryQuery current);
 
     /**
-     * „In Bibliothek übernehmen“: Titel, Beschreibung und Parameter zum Vorschlag ergänzen lassen.
+     * "Add to library": let the user complete title, description and parameters of the proposal.
      *
-     * @return die anzulegende Abfrage (mit Datei, geprüft); leer, wenn abgebrochen
+     * @return the query to create (with file, checked); empty if cancelled
      */
     Optional<com.pptupdater.core.library.LibraryQuery> adoptLibraryQuery(LibraryAdoption adoption);
 
     /**
-     * „Bibliotheken verwalten“: Liste der Abfrage-Bibliotheken ({@code libraries.json}) bearbeiten.
+     * "Manage libraries": edit the list of query libraries ({@code libraries.json}).
      *
-     * @param config  aktuelle Liste
-     * @param baseDir Ordner der {@code libraries.json} (relative Pfade, Ordnerauswahl)
-     * @return geänderte, fehlerfreie Liste; leer, wenn abgebrochen
+     * @param config  current list
+     * @param baseDir folder of {@code libraries.json} (relative paths, folder choice)
+     * @return changed list without errors; empty if cancelled
      */
     Optional<com.pptupdater.core.library.LibrariesConfig> editLibraries(
             com.pptupdater.core.library.LibrariesConfig config, Path baseDir);
 
-    /** Standard: JavaFX-Dialoge über dem Hauptfenster. */
+    /** Default: JavaFX dialogs over the main window. */
     static Dialogs javafx(Window owner) {
         return new Dialogs() {
             @Override
@@ -112,7 +112,7 @@ public interface Dialogs {
                 dialog.initOwner(owner);
                 dialog.setHeaderText(title);
                 dialog.setContentText(label);
-                // eigene Knöpfe statt der JavaFX-Standardtexte (die folgen der Sprache von Windows)
+                // own buttons instead of the JavaFX default texts (those follow the Windows language)
                 ButtonType ok = new ButtonType(tr("OK"), ButtonBar.ButtonData.OK_DONE);
                 dialog.getDialogPane().getButtonTypes().setAll(ok,
                         new ButtonType(tr("Abbrechen"), ButtonBar.ButtonData.CANCEL_CLOSE));

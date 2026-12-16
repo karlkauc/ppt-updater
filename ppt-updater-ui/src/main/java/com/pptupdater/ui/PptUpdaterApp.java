@@ -17,7 +17,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
-/** JavaFX-Anwendung. Startet mit dem zuletzt genutzten Arbeitsverzeichnis oder der Startseite. */
+/** JavaFX application. Starts with the most recently used workspace or the start screen. */
 public class PptUpdaterApp extends Application {
 
     private AppSettings settings;
@@ -28,10 +28,10 @@ public class PptUpdaterApp extends Application {
     private final javafx.beans.property.BooleanProperty ribbonCollapsed =
             new javafx.beans.property.SimpleBooleanProperty();
     private Backstage backstage;
-    /** Startbildschirm, solange kein Arbeitsverzeichnis offen ist. */
+    /** Start screen while no workspace is open. */
     private Backstage welcome;
 
-    /** Für Tests: eigene Einstellungen statt der Benutzereinstellungen. */
+    /** For tests: own preferences instead of the user preferences. */
     protected AppSettings createSettings() {
         return new AppSettings();
     }
@@ -53,14 +53,14 @@ public class PptUpdaterApp extends Application {
         stage.setMaximized(window.maximized());
         scene.getStylesheets().add(PptUpdaterApp.class.getResource("app.css").toExternalForm());
         stage.setTitle("PPT Updater");
-        // alle Größen: Windows nimmt je nach Skalierung 16-48 px für Titelleiste und Taskbar
+        // all sizes: depending on scaling, Windows takes 16-48 px for title bar and taskbar
         stage.getIcons().setAll(Branding.windowIcons());
         stage.setMinWidth(900);
         stage.setMinHeight(600);
         stage.setScene(scene);
 
         settings.workspace().filter(Files::isDirectory).ifPresentOrElse(this::openWorkspace, this::showWelcome);
-        // Schließen mit ungespeicherten Änderungen nur nach Rückfrage
+        // closing with unsaved changes only after asking
         stage.setOnCloseRequest(e -> {
             if (!leaveAllowed()) {
                 e.consume();
@@ -72,8 +72,8 @@ public class PptUpdaterApp extends Application {
     }
 
     /**
-     * Öffnet Dateien mit dem Standardprogramm (unter Windows z. B. PowerPoint bzw. Explorer); nur die Hilfe mit
-     * Sprungmarke geht an den Browser.
+     * Opens files with the default program (on Windows e.g. PowerPoint or Explorer); only the help with an
+     * anchor goes to the browser.
      */
     protected FileOpener fileOpener() {
         return new FileOpener() {
@@ -89,7 +89,7 @@ public class PptUpdaterApp extends Application {
         };
     }
 
-    /** Läufe im Hintergrund, damit die Oberfläche bedienbar bleibt. */
+    /** Runs in the background so that the user interface stays responsive. */
     protected Executor executor() {
         return command -> {
             Thread thread = new Thread(command, "ppt-updater-lauf");
@@ -98,22 +98,22 @@ public class PptUpdaterApp extends Application {
         };
     }
 
-    /** Rückfragen an den Anwender. */
+    /** Questions to the user. */
     protected Dialogs dialogs() {
         return Dialogs.javafx(stage);
     }
 
-    /** Passwortspeicher (unter Windows die Anmeldeinformationsverwaltung). */
+    /** Password store (on Windows the Credential Manager). */
     protected SecretStore secretStore() {
         return SecretStore.system();
     }
 
-    /** Umgebungsvariablen (Passwörter der Datenquellen). */
+    /** Environment variables (passwords of the data sources). */
     protected java.util.function.Function<String, String> environment() {
         return System::getenv;
     }
 
-    /** Fenstergröße und -position merken (bei maximiertem Fenster die Größe davor). */
+    /** Remember window size and position (for a maximized window the size before). */
     void saveWindowState() {
         if (stage == null || stage.isIconified()) {
             return;
@@ -134,7 +134,7 @@ public class PptUpdaterApp extends Application {
         }
     }
 
-    /** Startbildschirm ohne Arbeitsverzeichnis (Backstage „Start“ ohne Zurück). */
+    /** Start screen without a workspace (Backstage "Start" without Back). */
     void showWelcome() {
         showWelcome(Backstage.Section.HOME);
     }
@@ -150,9 +150,9 @@ public class PptUpdaterApp extends Application {
     }
 
     /**
-     * Sprache sofort umschalten: Die Oberfläche wird in der neuen Sprache neu aufgebaut; Seite, gewählte
-     * Präsentation und offene Datei-Ansicht bleiben. Ungespeicherte Änderungen vorher wie beim Schließen
-     * speichern oder verwerfen; während eines Laufs geht es nicht.
+     * Switch the language immediately: the user interface is rebuilt in the new language; page, selected
+     * presentation and open File view stay. Unsaved changes are saved or discarded first, as when closing;
+     * not possible during a run.
      */
     void switchLanguage(I18n.Language language) {
         if (language.resolved() == I18n.current()) {
@@ -187,7 +187,7 @@ public class PptUpdaterApp extends Application {
         }
     }
 
-    /** Sprachwahl in Statusleiste und Optionen wieder auf die gespeicherte Einstellung setzen. */
+    /** Reset the language choice in status bar and options to the saved setting. */
     private void restoreLanguageChoice() {
         if (mainView != null) {
             mainView.statusBar().showLanguage(settings.language());
@@ -198,7 +198,7 @@ public class PptUpdaterApp extends Application {
         }
     }
 
-    /** Datei-Ansicht über dem Hauptfenster öffnen. */
+    /** Open the File view on top of the main window. */
     void showBackstage(Backstage.Section section) {
         if (mainView == null) {
             return;
@@ -220,8 +220,8 @@ public class PptUpdaterApp extends Application {
     }
 
     /**
-     * true, wenn das Arbeitsverzeichnis verlassen bzw. das Fenster geschlossen werden darf. Bei ungespeicherten
-     * Änderungen fragt die App wie Office: Speichern, Nicht speichern oder Abbrechen.
+     * true if the workspace may be left or the window closed. With unsaved changes the app asks like
+     * Office: Save, Don't Save or Cancel.
      */
     private boolean leaveAllowed() {
         if (mainView == null || !mainView.hasUnsavedChanges()) {
@@ -283,7 +283,7 @@ public class PptUpdaterApp extends Application {
     void createDemo(Path dir) {
         try {
             Path root = DemoWorkspace.create(dir).root();
-            // alte Eingaben (z. B. ein falscher Fonds) würden die Vorschlagswerte der Demo überdecken
+            // old inputs (e.g. a wrong fund) would override the suggested values of the demo
             settings.clearLastParameters(DemoWorkspace.PRESENTATION_ID);
             openWorkspace(root);
         } catch (IOException e) {

@@ -25,7 +25,7 @@ import org.apache.poi.xslf.usermodel.XSLFTextShape;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** Paket H: Absätze je Zeile, Zeilenumbrüche, Links, Regeln für Texte und Formen, Formen, Tabellen. */
+/** Package H: paragraphs per row, line breaks, links, rules for texts and shapes, shapes, tables. */
 class TextShapeTableFeaturesTest {
 
     private XMLSlideShow show = new XMLSlideShow();
@@ -60,7 +60,7 @@ class TextShapeTableFeaturesTest {
                 report);
     }
 
-    /** Prüft das XML gegen das OOXML-Schema (PowerPoint ist strenger als LibreOffice). */
+    /** Checks the XML against the OOXML schema (PowerPoint is stricter than LibreOffice). */
     private static void assertValid(org.apache.xmlbeans.XmlObject xml) {
         List<org.apache.xmlbeans.XmlError> errors = new java.util.ArrayList<>();
         boolean valid = xml.validate(new org.apache.xmlbeans.XmlOptions().setErrorListener(errors));

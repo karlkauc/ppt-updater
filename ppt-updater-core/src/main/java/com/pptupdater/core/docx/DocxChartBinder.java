@@ -18,8 +18,8 @@ import java.util.Set;
 import org.apache.poi.xwpf.usermodel.XWPFChart;
 
 /**
- * Chart-Binding für Word: wie in PowerPoint (gleiches {@code mapping}, gleiche Optionen); die Daten stehen in der
- * eingebetteten Arbeitsmappe des Charts.
+ * Chart binding for Word: as in PowerPoint (same {@code mapping}, same options); the data is in the
+ * embedded workbook of the chart.
  */
 final class DocxChartBinder implements Binder<DocxTarget> {
 

@@ -9,13 +9,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
 
-/** Erzeugt den passenden Connector je Art der Datenquelle ({@link DataSourceConfig#effectiveType()}). */
+/** Creates the matching connector per kind of data source ({@link DataSourceConfig#effectiveType()}). */
 public final class Connectors {
 
     private Connectors() {
     }
 
-    /** Connector für die Datenquelle; Passwörter über {@code passwords}. */
+    /** Connector for the data source; passwords via {@code passwords}. */
     public static DataSourceConnector create(DataSourceConfig config, PasswordResolver passwords) {
         return switch (config.effectiveType()) {
             case JDBC -> new JdbcConnector(config, passwords);
@@ -26,7 +26,7 @@ public final class Connectors {
         };
     }
 
-    /** Fabrik für {@link DataSources}. */
+    /** Factory for {@link DataSources}. */
     public static Function<DataSourceConfig, DataSourceConnector> factory(PasswordResolver passwords) {
         return config -> create(config, passwords);
     }
@@ -42,7 +42,7 @@ public final class Connectors {
         }
     }
 
-    /** Feste Werte als Tabellen; jede Zeile muss so viele Werte haben wie die Tabelle Spalten. */
+    /** Fixed values as tables; every row must have as many values as the table has columns. */
     static Map<String, QueryResult> inlineTables(DataSourceConfig config) throws QueryException {
         Map<String, QueryResult> result = new LinkedHashMap<>();
         for (Map.Entry<String, InlineTable> e : config.tables().entrySet()) {

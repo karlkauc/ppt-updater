@@ -2,14 +2,14 @@ package com.pptupdater.core.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/** Wie ein Text-Binding mehrere Ergebniszeilen verwendet. */
+/** How a text binding uses several result rows. */
 public enum TextRows {
 
-    /** Nur die erste Zeile (Standard). */
+    /** Only the first row (default). */
     @JsonProperty("first")
     FIRST,
 
-    /** Jeder Absatz mit Spalten-Platzhaltern wird je Zeile wiederholt (z. B. Aufzählung). */
+    /** Every paragraph with column placeholders is repeated per row (e.g. bullet list). */
     @JsonProperty("paragraphs")
     PARAGRAPHS
 }

@@ -258,7 +258,7 @@ class ConfigValidatorTest {
                 "Datenquelle 'c', Endpunkt 'x': 'path' ist relativ zu 'rest.baseUrl' anzugeben",
                 "Datenquelle 'c', Endpunkt 'x': Zugangsdaten nicht in die Adresse schreiben, sondern über 'auth' und den"
                         + " Passwortspeicher bzw. 'passwordEnv' angeben",
-                // welcher der beiden Namen als doppelt gilt, hängt von der Reihenfolge in Map.of ab
+                // which of the two names counts as duplicate depends on the order in Map.of
                 validator.validate(bad).stream().filter(p -> p.contains("doppelt vergeben")).findFirst().orElseThrow(),
                 "Datenquelle 'd': 'rest.baseUrl' fehlt");
     }
@@ -301,7 +301,7 @@ class ConfigValidatorTest {
 
     @Test
     void missingQueryFileIsReportedAlsoWithRepeatedSlides(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) {
-        // Mit „repeat“ prüft erst der Lauf die Parameter; eine fehlende Datei fällt trotzdem schon vorab auf
+        // with "repeat" only the run checks the parameters; a missing file is still noticed up front
         var repeat = new BindingConfig("txt", BindingType.SLIDE, "db", "SELECT fund_id FROM t", null, null, null,
                 false, null, null, null, null, SlideMode.REPEAT, null);
         var fromFile = new BindingConfig("txt", BindingType.TEXT, "db", null, null, null, null, false, null,

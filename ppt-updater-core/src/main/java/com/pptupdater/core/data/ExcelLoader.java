@@ -25,28 +25,28 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFTable;
 
 /**
- * Liest eine Excel-Arbeitsmappe ({@code .xlsx}, {@code .xlsm}, {@code .xls}) als Tabellen: je Blatt eine Tabelle
- * (erste nicht leere Zeile = Spaltennamen) und je benannter Excel-Tabelle („Als Tabelle formatieren“) eine Tabelle mit
- * deren Namen. Dazu kommt je benanntem Bereich der Arbeitsmappe (Namensmanager, Bereich „Arbeitsmappe“) eine Tabelle
- * mit dessen Namen: erste Zeile = Spaltennamen; eine einzelne Zelle ergibt eine Zeile mit der Spalte {@code VALUE}.
- * Bei gleichen Namen gilt: Excel-Tabelle vor benanntem Bereich vor Blatt.
+ * Reads an Excel workbook ({@code .xlsx}, {@code .xlsm}, {@code .xls}) as tables: one table per sheet
+ * (first non-empty row = column names) and one table per named Excel table ("Format as Table") with
+ * its name. In addition one table per named range of the workbook (Name Manager, scope "Workbook")
+ * with its name: first row = column names; a single cell gives one row with the column {@code VALUE}.
+ * For equal names: Excel table before named range before sheet.
  *
- * <p>Benannte Bereiche, die keinen festen Zellbereich beschreiben (Formeln wie {@code BEREICH.VERSCHIEBEN}/{@code
- * OFFSET}, Konstanten, mehrere Bereiche, Verweise auf {@code #BEZUG!}), werden übersprungen und im Log vermerkt;
- * ebenso Namen, die nur für ein Blatt gelten, und die internen Namen von Excel (Druckbereich, Filter).
+ * <p>Named ranges that do not describe a fixed cell range (formulas such as {@code OFFSET}/{@code
+ * BEREICH.VERSCHIEBEN}, constants, several ranges, references to {@code #REF!}) are skipped and logged;
+ * likewise names that apply to one sheet only and Excel's internal names (print area, filter).
  *
- * <p>Formeln werden nicht neu berechnet; es gilt der Wert, den Excel zuletzt gespeichert hat.
+ * <p>Formulas are not recalculated; the value Excel saved last applies.
  */
 final class ExcelLoader {
 
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(ExcelLoader.class);
 
-    /** Spaltenname für einen benannten Bereich aus einer einzelnen Zelle. */
+    /** Column name for a named range from a single cell. */
     static final String SINGLE_CELL_COLUMN = "VALUE";
 
     private final DataFormatter formatter = new DataFormatter();
 
-    /** Liest alle Blätter und Excel-Tabellen. */
+    /** Reads all sheets and Excel tables. */
     Map<String, QueryResult> read(Path file) throws QueryException {
         if (!Files.isRegularFile(file)) {
             throw new QueryException(tr("Datei nicht gefunden: %s", file));
@@ -72,7 +72,7 @@ final class ExcelLoader {
         } catch (IOException | RuntimeException e) {
             throw new QueryException(tr("Excel-Datei nicht lesbar: %s (%s)", file, e.getMessage()), e);
         }
-        // Vorrang bei gleichem Namen: Excel-Tabelle vor benanntem Bereich vor Blatt
+        // precedence for equal names: Excel table before named range before sheet
         Map<String, QueryResult> result = new LinkedHashMap<>();
         java.util.Set<String> taken = new java.util.HashSet<>();
         tables.keySet().forEach(name -> taken.add(H2TableWriter.identifier(name, "TABELLE")));
@@ -92,7 +92,7 @@ final class ExcelLoader {
         return result;
     }
 
-    /** Benannter Bereich als Tabelle; leer, wenn er keinen festen Zellbereich der Arbeitsmappe beschreibt. */
+    /** Named range as a table; empty if it does not describe a fixed cell range of the workbook. */
     private java.util.Optional<QueryResult> readName(Workbook workbook, Name name, Path file) {
         String n = name.getNameName();
         if (n == null || n.startsWith("_xlnm.") || n.startsWith("_xlfn.") || name.isFunctionName() || name.isHidden()) {
@@ -122,7 +122,7 @@ final class ExcelLoader {
                     file.getFileName(), formula);
             return java.util.Optional.empty();
         }
-        // ganze Spalten ($A:$C): POI liefert Zeile -1; Spaltennamen in der ersten belegten Zeile
+        // whole columns (:): POI returns row -1; column names in the first used row
         boolean wholeColumns = area.isWholeColumnReference() || area.getFirstCell().getRow() < 0;
         int firstCol = Math.max(0, area.getFirstCell().getCol());
         int lastCol = area.getLastCell().getCol();
@@ -139,14 +139,14 @@ final class ExcelLoader {
                 : Math.min(area.getLastCell().getRow(), sheet.getLastRowNum());
         if (area.getFirstCell().getCol() < 0 || lastCol < firstCol
                 || lastCol >= workbook.getSpreadsheetVersion().getLastColumnIndex()) {
-            // ganze Zeilen ($1:$5): Spalten bis zur letzten belegten Zelle der Kopfzeile
+            // whole rows (:): columns up to the last used cell of the header row
             Row header = sheet.getRow(firstRow);
             lastCol = header == null ? firstCol : Math.max(firstCol, header.getLastCellNum() - 1);
         }
         return java.util.Optional.of(read(sheet, firstRow, Math.max(firstRow, lastRow), firstCol, lastCol));
     }
 
-    /** Ganzes Blatt ab der ersten nicht leeren Zeile; {@code null} bei leerem Blatt. */
+    /** Whole sheet from the first non-empty row; {@code null} for an empty sheet. */
     private QueryResult readSheet(Sheet sheet) {
         Row header = null;
         for (Row row : sheet) {
@@ -160,7 +160,7 @@ final class ExcelLoader {
         }
         int first = Math.max(0, header.getFirstCellNum());
         int last = header.getLastCellNum() - 1;
-        // rechts abschließende leere Überschriften ignorieren
+        // ignore trailing empty headings on the right
         while (last > first && text(header.getCell(last)).isEmpty()) {
             last--;
         }
@@ -174,7 +174,7 @@ final class ExcelLoader {
         return read(sheet, firstRow, lastRow, area.getFirstCell().getCol(), area.getLastCell().getCol());
     }
 
-    /** Spaltennamen aus {@code headerRow}, Daten darunter bis {@code lastRow}; leere Zeilen werden übersprungen. */
+    /** Column names from {@code headerRow}, data below up to {@code lastRow}; empty rows are skipped. */
     private QueryResult read(Sheet sheet, int headerRow, int lastRow, int firstCol, int lastCol) {
         List<String> columns = new ArrayList<>();
         Row header = sheet.getRow(headerRow);
@@ -209,7 +209,7 @@ final class ExcelLoader {
         return cell == null ? "" : formatter.formatCellValue(cell).strip();
     }
 
-    /** Wert einer Zelle: Zahl als BigDecimal, Datum, Text, Wahrheitswert; leer und Fehler = {@code null}. */
+    /** Value of a cell: number as BigDecimal, date, text, boolean; empty and errors = {@code null}. */
     static Object value(Cell cell) {
         if (cell == null) {
             return null;

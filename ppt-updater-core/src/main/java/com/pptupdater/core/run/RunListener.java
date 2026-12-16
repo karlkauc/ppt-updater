@@ -2,7 +2,7 @@ package com.pptupdater.core.run;
 
 import com.pptupdater.core.config.BindingConfig;
 
-/** Fortschritt eines Laufs, z. B. für eine Fortschrittsanzeige. Aufrufe kommen aus dem Thread des Laufs. */
+/** Progress of a run, e.g. for a progress bar. Calls come from the thread of the run. */
 public interface RunListener {
 
     RunListener NONE = new RunListener() {

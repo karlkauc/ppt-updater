@@ -23,16 +23,16 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTValAx;
 import org.openxmlformats.schemas.drawingml.x2006.chart.STTimeUnit;
 
 /**
- * Liest und schreibt die Datenreihen eines Charts direkt im Chart-XML ({@code c:ser}).
+ * Reads and writes the data series of a chart directly in the chart XML ({@code c:ser}).
  *
- * <p>Alle Reihen aller Diagrammgruppen werden in Dokumentreihenfolge behandelt; bei
- * kombinierten Charts (z. B. Balken + Linie) zählen sie fortlaufend.
+ * <p>All series of all chart groups are handled in document order; in
+ * combined charts (e.g. bar + line) they are numbered consecutively.
  */
 public final class ChartXml {
 
     static final String NS = "http://schemas.openxmlformats.org/drawingml/2006/chart";
 
-    /** Unterstützte Diagrammgruppen (F10: Balken, Linie, Torte, Punkt, dazu verwandte Typen). */
+    /** Supported chart groups (F10: bar, line, pie, scatter, plus related types). */
     public static final Set<String> SUPPORTED_GROUPS = Set.of(
             "barChart", "bar3DChart", "lineChart", "line3DChart", "pieChart", "pie3DChart",
             "doughnutChart", "ofPieChart", "areaChart", "area3DChart", "scatterChart", "radarChart",
@@ -42,32 +42,32 @@ public final class ChartXml {
     }
 
     /**
-     * Eine Datenreihe im Chart-XML.
+     * A data series in the chart XML.
      *
-     * @param group  Diagrammgruppe, z. B. {@code lineChart}
-     * @param xml    das {@code c:ser}-Element
-     * @param title  {@code c:tx}, kann fehlen
-     * @param cat    Kategorien ({@code c:cat}) bzw. X-Werte ({@code c:xVal} bei Punktdiagrammen)
-     * @param val    Werte ({@code c:val}) bzw. Y-Werte ({@code c:yVal})
+     * @param group  chart group, e.g. {@code lineChart}
+     * @param xml    the {@code c:ser} element
+     * @param title  {@code c:tx}, may be missing
+     * @param cat    categories ({@code c:cat}) or X values ({@code c:xVal} in scatter charts)
+     * @param val    values ({@code c:val}) or Y values ({@code c:yVal})
      */
     public record Series(String group, XmlObject xml, CTSerTx title, CTAxDataSource cat, CTNumDataSource val) {
 
-        /** Punkt- und Blasendiagramme: X-Werte sind Zahlen. */
+        /** Scatter and bubble charts: X values are numbers. */
         public boolean isScatter() {
             return group.equals("scatterChart") || group.equals("bubbleChart");
         }
 
-        /** Blasengrößen ({@code c:bubbleSize}) bei Blasendiagrammen, sonst {@code null}. */
+        /** Bubble sizes ({@code c:bubbleSize}) in bubble charts, otherwise {@code null}. */
         public CTNumDataSource bubbleSize() {
             return (CTNumDataSource) child(xml, "bubbleSize");
         }
 
-        /** true, wenn die Kategorien der Vorlage mehrstufig sind ({@code c:multiLvlStrRef}). */
+        /** true if the categories of the template are multi-level ({@code c:multiLvlStrRef}). */
         public boolean multiLevelCategories() {
             return cat != null && cat.isSetMultiLvlStrRef();
         }
 
-        /** Name der Reihe aus dem Cache, sonst leer. */
+        /** Name of the series from the cache, otherwise empty. */
         public String name() {
             if (title == null) {
                 return "";
@@ -79,7 +79,7 @@ public final class ChartXml {
             return title.isSetV() ? title.getV() : "";
         }
 
-        /** Bezug des Reihennamens, z. B. {@code Tabelle1!$B$1}, sonst {@code null}. */
+        /** Reference of the series name, e.g. {@code Sheet1!$B$1}, otherwise {@code null}. */
         public String titleFormula() {
             return title != null && title.isSetStrRef() ? title.getStrRef().getF() : null;
         }
@@ -101,19 +101,19 @@ public final class ChartXml {
             return val != null && val.isSetNumRef() ? val.getNumRef().getF() : null;
         }
 
-        /** true, wenn die Kategorien in der Vorlage als Zahlen (z. B. Datumswerte) gespeichert sind. */
+        /** true if the categories are stored as numbers (e.g. dates) in the template. */
         public boolean numericCategories() {
             return cat != null && cat.isSetNumRef();
         }
 
-        /** Zahlenformat des Kategorie-Caches, z. B. {@code m/d/yyyy}, sonst {@code null}. */
+        /** Number format of the category cache, e.g. {@code m/d/yyyy}, otherwise {@code null}. */
         public String categoryFormatCode() {
             return numericCategories() && cat.getNumRef().isSetNumCache()
                     ? cat.getNumRef().getNumCache().getFormatCode() : null;
         }
     }
 
-    /** Alle Diagrammgruppen im Zeichnungsbereich, z. B. {@code [lineChart]} oder {@code [barChart, lineChart]}. */
+    /** All chart groups in the plot area, e.g. {@code [lineChart]} or {@code [barChart, lineChart]}. */
     public static List<String> groups(XDDFChart chart) {
         List<String> groups = new ArrayList<>();
         try (XmlCursor c = chart.getCTChart().getPlotArea().newCursor()) {
@@ -147,7 +147,7 @@ public final class ChartXml {
         return result;
     }
 
-    /** Entfernt eine Reihe aus dem Chart. */
+    /** Removes a series from the chart. */
     public static void remove(Series series) {
         try (XmlCursor c = series.xml().newCursor()) {
             c.removeXml();
@@ -155,11 +155,11 @@ public final class ChartXml {
     }
 
     /**
-     * Fügt eine Kopie der Reihe direkt dahinter ein (gleiche Diagrammgruppe). Die Kopie erhält neue
-     * Nummern ({@code c:idx}, {@code c:order}) und verliert ihre eigene Füllung, Linie und
-     * Datenpunkt-Farben, damit PowerPoint automatische Farben verwendet.
+     * Inserts a copy of the series directly after it (same chart group). The copy gets new
+     * numbers ({@code c:idx}, {@code c:order}) and loses its own fill, line and
+     * data point colors, so PowerPoint uses automatic colors.
      *
-     * @param idx neue, im Chart eindeutige Nummer
+     * @param idx new number, unique in the chart
      */
     public static void insertCopyAfter(Series series, long idx) {
         XmlObject copy;
@@ -192,38 +192,38 @@ public final class ChartXml {
         }
     }
 
-    // --- Farben ------------------------------------------------------------------------------
+    // --- Colors ------------------------------------------------------------------------------
 
     static final String DRAWING_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
 
-    /** Reihenfolge der Kindelemente von {@code c:ser} (alle Charttypen zusammen). */
+    /** Order of the child elements of {@code c:ser} (all chart types together). */
     private static final List<String> SER_ORDER = List.of("idx", "order", "tx", "spPr", "invertIfNegative",
             "pictureOptions", "marker", "explosion", "dPt", "dLbls", "trendline", "errBars", "cat", "xVal", "val",
             "yVal", "smooth", "shape", "bubbleSize", "bubble3D", "extLst");
-    /** Reihenfolge in {@code c:dPt}. */
+    /** Order in {@code c:dPt}. */
     private static final List<String> DPT_ORDER = List.of("idx", "invertIfNegative", "marker", "bubble3D",
             "explosion", "spPr", "pictureOptions", "extLst");
-    /** Reihenfolge in {@code c:marker}. */
+    /** Order in {@code c:marker}. */
     private static final List<String> MARKER_ORDER = List.of("symbol", "size", "spPr", "extLst");
-    /** Reihenfolge in {@code a:spPr}; alle Füllarten stehen an derselben Stelle. */
+    /** Order in {@code a:spPr}; all fill kinds are at the same position. */
     private static final List<String> SPPR_ORDER = List.of("xfrm", "custGeom", "prstGeom", "noFill", "solidFill",
             "gradFill", "blipFill", "pattFill", "grpFill", "ln", "effectLst", "effectDag", "scene3d", "sp3d", "extLst");
-    /** Reihenfolge in {@code a:ln}. */
+    /** Order in {@code a:ln}. */
     private static final List<String> LN_ORDER = List.of("noFill", "solidFill", "gradFill", "pattFill", "prstDash",
             "custDash", "round", "bevel", "miter", "headEnd", "tailEnd", "extLst");
     private static final List<String> FILLS = List.of("noFill", "solidFill", "gradFill", "blipFill", "pattFill",
             "grpFill");
-    /** Diagrammgruppen, deren Reihen als Linie gezeichnet werden. */
+    /** Chart groups whose series are drawn as lines. */
     private static final Set<String> LINE_GROUPS = Set.of("lineChart", "line3DChart", "scatterChart", "radarChart");
-    /** Diagrammgruppen, deren Datenpunkte eigene Farben haben können (Balken, Torte, Ring). */
+    /** Chart groups whose data points can have their own colors (bar, pie, doughnut). */
     public static final Set<String> POINT_COLOR_GROUPS = Set.of("barChart", "bar3DChart", "pieChart", "pie3DChart",
             "doughnutChart", "ofPieChart");
 
     /**
-     * Färbt eine Reihe ein: Linien (und Markierungen) bei Linien-, Punkt- und Netzdiagrammen, sonst die Füllung.
-     * Linienstärke, Strichart und Effekte der Vorlage bleiben.
+     * Colors a series: lines (and markers) in line, scatter and radar charts, otherwise the fill.
+     * Line width, dash style and effects of the template stay.
      *
-     * @param hex Farbe als RRGGBB
+     * @param hex color as RRGGBB
      */
     public static void setSeriesColor(Series s, String hex) {
         XmlObject spPr = ensure(s.xml(), NS, "spPr", SER_ORDER);
@@ -241,9 +241,9 @@ public final class ChartXml {
     }
 
     /**
-     * Färbt einen Datenpunkt ({@code c:dPt}) ein, z. B. ein Tortenstück oder einen Balken.
+     * Colors a data point ({@code c:dPt}), e.g. a pie slice or a bar.
      *
-     * @param point Nummer des Datenpunkts (Kategorie, ab 0)
+     * @param point number of the data point (category, from 0)
      */
     public static void setPointColor(Series s, int point, String hex) {
         XmlObject dPt = null;
@@ -281,7 +281,7 @@ public final class ChartXml {
         }
     }
 
-    /** Ersetzt jede Füllung im Element durch eine Volltonfarbe. */
+    /** Replaces every fill in the element with a solid color. */
     private static void setFill(XmlObject parent, String hex, List<String> order) {
         for (String fill : FILLS) {
             for (XmlObject old : parent.selectChildren(new QName(DRAWING_NS, fill))) {
@@ -298,15 +298,15 @@ public final class ChartXml {
         }
     }
 
-    /** Vorhandenes Kindelement oder ein neues an der richtigen Stelle. */
+    /** Existing child element or a new one at the right position. */
     private static XmlObject ensure(XmlObject parent, String ns, String name, List<String> order) {
         XmlObject[] existing = parent.selectChildren(new QName(ns, name));
         return existing.length > 0 ? existing[0] : insert(parent, ns, name, order);
     }
 
     /**
-     * Legt ein Kindelement an: vor dem ersten vorhandenen Element, das laut {@code order} später kommt, sonst am
-     * Ende (gleichnamige Elemente bleiben davor, z. B. weitere {@code c:dPt}).
+     * Creates a child element: before the first existing element that comes later according to {@code order},
+     * otherwise at the end (elements with the same name stay before it, e.g. more {@code c:dPt}).
      */
     private static XmlObject insert(XmlObject parent, String ns, String name, List<String> order) {
         int position = order.indexOf(name);
@@ -332,7 +332,7 @@ public final class ChartXml {
         }
     }
 
-    /** Größte Reihennummer ({@code c:idx}) im Chart, -1 ohne Reihen. */
+    /** Largest series number ({@code c:idx}) in the chart, -1 without series. */
     public static long maxIndex(XDDFChart chart) {
         long max = -1;
         for (Series s : series(chart)) {
@@ -345,7 +345,7 @@ public final class ChartXml {
         return max;
     }
 
-    /** Setzt den Namen der Reihe mit Bezug auf die Zelle in der Arbeitsmappe ({@code c:tx/c:strRef}). */
+    /** Sets the name of the series with a reference to the cell in the workbook ({@code c:tx/c:strRef}). */
     public static void setName(Series s, String formula, String name) {
         CTSerTx tx = s.title();
         if (tx == null) {
@@ -372,7 +372,7 @@ public final class ChartXml {
         pt.setV(name);
     }
 
-    /** Legt die Kategorien als Texte ab ({@code c:strRef}). */
+    /** Stores the categories as texts ({@code c:strRef}). */
     public static void setCategories(Series s, String formula, List<String> values) {
         CTAxDataSource cat = s.cat();
         clearCategory(cat, false);
@@ -390,7 +390,7 @@ public final class ChartXml {
         }
     }
 
-    /** Legt die Kategorien bzw. X-Werte als Zahlen ab ({@code c:numRef}); Format der Vorlage bleibt. */
+    /** Stores the categories or X values as numbers ({@code c:numRef}); the format of the template stays. */
     public static void setNumericCategories(Series s, String formula, List<Double> values) {
         CTAxDataSource cat = s.cat();
         clearCategory(cat, true);
@@ -409,7 +409,7 @@ public final class ChartXml {
         fill(ref.isSetNumCache() ? ref.getNumCache() : ref.addNewNumCache(), values);
     }
 
-    /** Schreibt die Blasengrößen einer Reihe (Bezug und Cache). */
+    /** Writes the bubble sizes of a series (reference and cache). */
     public static void setBubbleSizes(Series s, String formula, List<Double> values) {
         CTNumDataSource size = s.bubbleSize();
         if (size == null) {
@@ -424,8 +424,8 @@ public final class ChartXml {
     }
 
     /**
-     * Mehrstufige Kategorien: innere Ebene (z. B. Monat) und äußere (z. B. Jahr, nur beim ersten Auftreten
-     * eingetragen, wie Excel es speichert).
+     * Multi-level categories: inner level (e.g. month) and outer level (e.g. year, entered only at its first
+     * occurrence, as Excel stores it).
      */
     public static void setMultiLevelCategories(Series s, String formula, List<String> inner, List<String> outer) {
         CTAxDataSource cat = s.cat();
@@ -459,7 +459,7 @@ public final class ChartXml {
         }
     }
 
-    /** Zahlenformat (Excel-Format) im Werte-Cache einer Reihe; Beschriftungen ohne eigenes Format übernehmen es. */
+    /** Number format (Excel format) in the value cache of a series; labels without their own format use it. */
     public static void setNumberFormat(Series s, String format) {
         if (s.val() != null && s.val().isSetNumRef()) {
             var ref = s.val().getNumRef();
@@ -468,8 +468,8 @@ public final class ChartXml {
     }
 
     /**
-     * Die Werteachse, auf die sich {@code axis} bezieht: bei mehreren Werteachsen (Punktdiagramm, Sekundärachse)
-     * die senkrechte bzw. erste. {@code null}, wenn der Chart keine Werteachse hat (Torte, Ring).
+     * The value axis that {@code axis} refers to: with several value axes (scatter chart, secondary axis)
+     * the vertical or first one. {@code null} if the chart has no value axis (pie, doughnut).
      */
     public static CTValAx valueAxis(XDDFChart chart) {
         var plot = chart.getCTChart().getPlotArea();
@@ -485,7 +485,7 @@ public final class ChartXml {
     }
 
     /**
-     * Setzt Skalierung und Format der Werteachse ({@link #valueAxis}); {@code null} lässt die Angabe der Vorlage.
+     * Sets scaling and format of the value axis ({@link #valueAxis}); {@code null} keeps the setting of the template.
      */
     public static void setValueAxis(XDDFChart chart, Double min, Double max, Double majorUnit, String format) {
         CTValAx target = valueAxis(chart);
@@ -509,27 +509,27 @@ public final class ChartXml {
         }
     }
 
-    /** Angestrebte Zahl der Abschnitte einer Datumsachse. */
+    /** Desired number of steps of a date axis. */
     private static final int DATE_TARGET_STEPS = 6;
 
-    /** Höchstens so viele Abschnitte auf einer Datumsachse. */
+    /** At most this many steps on a date axis. */
     private static final int DATE_MAX_STEPS = 10;
 
-    /** Mindestens so viele Abschnitte, bevor auf mehr als {@value #DATE_MAX_STEPS} ausgewichen wird. */
+    /** At least this many steps before falling back to more than {@value #DATE_MAX_STEPS}. */
     private static final int DATE_MIN_STEPS = 3;
 
-    /** Höchstens so viele Abschnitte, wenn bis {@value #DATE_MAX_STEPS} keine passende Teilung existiert. */
+    /** At most this many steps if there is no matching division up to {@value #DATE_MAX_STEPS}. */
     private static final int DATE_FALLBACK_MAX_STEPS = 20;
 
     /**
-     * Datumsachse vom ersten bis zum letzten Datum: Grenzen auf die beiden Daten, Hauptstriche so, dass beide
-     * beschriftet sind (gleiche Abstände, die die Spanne genau teilen). Die Zeiteinheit der Vorlage bleibt
-     * (Tage, Monate oder Jahre); ohne Angabe gelten Tage.
+     * Date axis from the first to the last date: bounds on both dates, major tick marks so that both
+     * are labeled (equal distances that divide the span exactly). The time unit of the template stays
+     * (days, months or years); without a setting days apply.
      *
-     * @param chart der Chart
-     * @param first erstes Datum
-     * @param last  letztes Datum
-     * @return Zahl der Abschnitte, oder {@code 0}, wenn der Chart keine Datumsachse hat oder die Spanne leer ist
+     * @param chart the chart
+     * @param first first date
+     * @param last  last date
+     * @return number of steps, or {@code 0} if the chart has no date axis or the span is empty
      */
     public static int setDateAxisEnds(XDDFChart chart, java.time.LocalDate first, java.time.LocalDate last) {
         var plot = chart.getCTChart().getPlotArea();
@@ -544,7 +544,7 @@ public final class ChartXml {
                     : java.time.temporal.ChronoUnit.DAYS;
             long span = unit.between(first, last);
             if (span <= 0) {
-                // z. B. zwei Daten im selben Monat bei Monatseinheit: auf Tage ausweichen
+                // e.g. two dates in the same month with month unit: fall back to days
                 base = STTimeUnit.DAYS;
                 span = java.time.temporal.ChronoUnit.DAYS.between(first, last);
             }
@@ -569,10 +569,10 @@ public final class ChartXml {
     }
 
     /**
-     * Zahl der Abschnitte, die {@code span} ganzzahlig teilt: möglichst nah an {@value #DATE_TARGET_STEPS}
-     * (bei Gleichstand mehr), höchstens {@value #DATE_MAX_STEPS}. Ergibt das weniger als {@value #DATE_MIN_STEPS},
-     * die kleinste Teilung bis {@value #DATE_FALLBACK_MAX_STEPS} (z. B. 289 Tage: 17 Abschnitte zu 17 Tagen);
-     * notfalls 1 (nur erstes und letztes Datum). Bruchteile als Abstand verfehlen das letzte Datum.
+     * Number of steps that divides {@code span} exactly: as close as possible to {@value #DATE_TARGET_STEPS}
+     * (on a tie more), at most {@value #DATE_MAX_STEPS}. If that gives fewer than {@value #DATE_MIN_STEPS},
+     * the smallest division up to {@value #DATE_FALLBACK_MAX_STEPS} (e.g. 289 days: 17 steps of 17 days);
+     * if need be 1 (only first and last date). Fractional distances would miss the last date.
      */
     static int dateSteps(long span) {
         int best = 1;
@@ -591,7 +591,7 @@ public final class ChartXml {
         return best;
     }
 
-    /** Entfernt feste Grenzen und Intervall der Werteachse: PowerPoint skaliert dann selbst. */
+    /** Removes fixed bounds and interval of the value axis: PowerPoint then scales by itself. */
     public static void clearValueAxisScaling(XDDFChart chart) {
         CTValAx target = valueAxis(chart);
         if (target == null) {
@@ -609,7 +609,7 @@ public final class ChartXml {
         }
     }
 
-    /** true, wenn die Diagrammgruppe der Reihe an der Achse {@code axId} hängt. */
+    /** true if the chart group of the series is attached to the axis {@code axId}. */
     public static boolean onAxis(Series s, long axId) {
         for (XmlObject id : group(s).selectChildren(new QName(NS, "axId"))) {
             if (id instanceof CTUnsignedInt u && u.getVal() == axId) {
@@ -620,8 +620,8 @@ public final class ChartXml {
     }
 
     /**
-     * Stapelung der Diagrammgruppe der Reihe ({@code c:grouping}): {@code standard}, {@code clustered},
-     * {@code stacked}, {@code percentStacked}; leer, wenn die Gruppe keine Stapelung kennt.
+     * Stacking of the chart group of the series ({@code c:grouping}): {@code standard}, {@code clustered},
+     * {@code stacked}, {@code percentStacked}; empty if the group has no stacking.
      */
     public static String grouping(Series s) {
         XmlObject grouping = child(group(s), "grouping");
@@ -641,7 +641,7 @@ public final class ChartXml {
         }
     }
 
-    /** Datenbeschriftungen einer Reihe setzen (ersetzt die der Vorlage). */
+    /** Sets the data labels of a series (replaces those of the template). */
     public static void setDataLabels(Series s, com.pptupdater.core.config.DataLabels labels, String format) {
         for (XmlObject old : s.xml().selectChildren(new QName(NS, "dLbls"))) {
             try (XmlCursor c = old.newCursor()) {
@@ -661,8 +661,8 @@ public final class ChartXml {
                 c.insertAttributeWithValue("sourceLinked", "0");
             }
         }
-        // Gruppierte Balken/Säulen: Beschriftung außen am Balkenende, nicht der Standard des Programms
-        // (PowerPoint setzt sie sonst je nach Chart z. B. an die Achse)
+        // clustered bars/columns: label outside at the end of the bar, not the program's default
+        // (otherwise PowerPoint places it e.g. at the axis depending on the chart)
         if (group(s).getDomNode().getLocalName().equals("barChart")
                 && (grouping(s).isEmpty() || grouping(s).equals("clustered"))) {
             try (XmlCursor c = dLbls.newCursor()) {
@@ -688,7 +688,7 @@ public final class ChartXml {
         }
     }
 
-    /** Baut einen Bereichsbezug wie {@code Tabelle1!$B$2:$B$7}. */
+    /** Builds a range reference like {@code Sheet1!$B$2:$B$7}. */
     public static String formula(String sheet, int col, int firstRow, int lastRow) {
         var first = new CellReference(sheet, firstRow, col, true, true);
         var last = new CellReference(sheet, lastRow, col, true, true);

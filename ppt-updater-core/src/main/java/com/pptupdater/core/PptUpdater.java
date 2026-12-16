@@ -56,17 +56,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Update-Engine: führt alle Bindings einer Präsentation aus und schreibt eine neue Datei.
+ * Update engine: runs all bindings of a presentation and writes a new file.
  *
  * <ul>
- *   <li>Die Vorlage wird nur gelesen (F15, Nachvollziehbarkeit); ihre Prüfsumme steht im Protokoll.</li>
- *   <li>Ein Fehler in einem Binding bricht den Lauf nicht ab; das Shape bleibt wie in der Vorlage (F16).</li>
- *   <li>Jedes Binding erhält einen Protokolleintrag mit OK, Warnung oder Fehler (F17).</li>
+ *   <li>The template is only read (F15, traceability); its checksum is in the report.</li>
+ *   <li>An error in one binding does not stop the run; the shape stays as in the template (F16).</li>
+ *   <li>Every binding gets a report entry with OK, warning or error (F17).</li>
  * </ul>
  */
 public final class PptUpdater {
 
-    /** Version der App aus {@code version.properties} (beim Build aus gradle.properties erzeugt). */
+    /** Version of the app from {@code version.properties} (generated from gradle.properties during the build). */
     public static final String VERSION = loadVersion();
 
     /** Suffix of the run report next to the output. */
@@ -78,10 +78,10 @@ public final class PptUpdater {
 
     private final Function<DataSourcesConfig, DataSources> dataSourcesFactory;
     private final Clock clock;
-    /** Umgebungsvariablen (Kennwort für den Schutz der Ausgabe); in Tests ersetzbar. */
+    /** Environment variables (password for protecting the output); replaceable in tests. */
     private Function<String, String> environment = System::getenv;
 
-    /** Kopie mit eigenen Umgebungsvariablen (Tests). */
+    /** Copy with its own environment variables (tests). */
     public PptUpdater withEnvironment(Function<String, String> env) {
         PptUpdater copy = new PptUpdater(dataSourcesFactory, clock);
         copy.environment = Objects.requireNonNull(env);
@@ -89,49 +89,49 @@ public final class PptUpdater {
     }
     private final ValueFormatter formatter = new ValueFormatter();
     private final ObjectMapper mapper = new ConfigLoader().mapper();
-    /** JDBC-Datenquellen mit Passwörtern aus Umgebungsvariablen. */
+    /** JDBC data sources with passwords from environment variables. */
     public PptUpdater() {
         this(DataSources::new, Clock.systemDefaultZone());
     }
 
-    /** Mit eigenen Datenquellen (z. B. für Tests) und Uhr. */
+    /** With its own data sources (e.g. for tests) and clock. */
     public PptUpdater(Function<DataSourcesConfig, DataSources> dataSourcesFactory, Clock clock) {
         this.dataSourcesFactory = Objects.requireNonNull(dataSourcesFactory);
         this.clock = Objects.requireNonNull(clock);
     }
 
     /**
-     * Führt einen Lauf aus.
+     * Executes a run.
      *
-     * @throws RunException wenn der Lauf nicht starten oder die Ausgabe nicht geschrieben werden kann
+     * @throws RunException if the run cannot start or the output cannot be written
      */
     public RunResult run(RunRequest request) throws RunException {
         return run(request, RunListener.NONE);
     }
 
     /**
-     * Führt einen Lauf aus und meldet den Fortschritt je Binding.
+     * Executes a run and reports the progress per binding.
      *
-     * @throws RunException wenn der Lauf nicht starten oder die Ausgabe nicht geschrieben werden kann
+     * @throws RunException if the run cannot start or the output cannot be written
      */
     public RunResult run(RunRequest request, RunListener listener) throws RunException {
         return run(request, listener, Cancellation.none());
     }
 
     /**
-     * Führt einen Lauf aus, der sich über {@code cancellation} abbrechen lässt. Ein abgebrochener Lauf
-     * schreibt weder Ausgabe noch Protokoll.
+     * Executes a run that can be cancelled through {@code cancellation}. A cancelled run writes neither output nor
+     * report.
      *
-     * @throws RunException wenn der Lauf nicht starten kann, abgebrochen wurde oder die Ausgabe nicht
-     *                      geschrieben werden kann
+     * @throws RunException if the run cannot start, was cancelled or the output cannot be
+     *                      written
      */
     public RunResult run(RunRequest request, RunListener listener, Cancellation cancellation) throws RunException {
         return execute(request, listener, cancellation, null, true);
     }
 
     /**
-     * Wie {@link #run(RunRequest, RunListener, Cancellation)}, nutzt aber offene Datenquellen, die der
-     * Aufrufer verwaltet und schließt (z. B. für alle Läufe einer Serie).
+     * Like {@link #run(RunRequest, RunListener, Cancellation)}, but uses open data sources that the caller
+     * manages and closes (e.g. for all runs of a series).
      */
     public RunResult run(RunRequest request, RunListener listener, Cancellation cancellation, DataSources shared)
             throws RunException {
@@ -139,11 +139,11 @@ public final class PptUpdater {
     }
 
     /**
-     * Probelauf: führt alle Abfragen und Bindings aus wie ein echter Lauf, schreibt aber weder
-     * Präsentation noch Protokoll. Das Ergebnis enthält den geplanten Ausgabepfad, aber keine
-     * Protokolldatei ({@link RunResult#reportFile()} ist {@code null}).
+     * Dry run: runs all queries and bindings like a real run, but writes neither the presentation nor the
+     * report. The result contains the planned output path, but no report file
+     * ({@link RunResult#reportFile()} is {@code null}).
      *
-     * @throws RunException wenn der Lauf nicht starten kann
+     * @throws RunException if the run cannot start
      */
     public RunResult dryRun(RunRequest request, RunListener listener) throws RunException {
         return execute(request, listener, Cancellation.none(), null, false);
@@ -209,7 +209,7 @@ public final class PptUpdater {
         Map<String, String> shownParameters = new LinkedHashMap<>();
         presentation.config().parameters().forEach((name, type) -> {
             String raw = request.parameters().get(name).strip();
-            // relative Datumsangaben mit dem aufgelösten Datum zeigen
+            // show relative dates with the resolved date
             shownParameters.put(name, type == ParameterType.DATE && ParameterType.isRelativeDate(raw)
                     ? raw + " = " + formatter.format(parameters.get(name)) : raw);
         });
@@ -245,7 +245,7 @@ public final class PptUpdater {
         }
     }
 
-    /** Pfad der Protokolldatei zu einer Ausgabe. */
+    /** Path of the report file for an output. */
     public static Path reportPath(Path output) {
         String name = output.getFileName().toString();
         String base = com.pptupdater.core.document.DocumentFormat.of(name).isPresent() && name.lastIndexOf('.') > 0
@@ -316,7 +316,7 @@ public final class PptUpdater {
 
     // --- Bindings -----------------------------------------------------------------------------
 
-    /** Öffnet die Vorlage im Format ihrer Endung. */
+    /** Opens the template in the format of its file extension. */
     private static TemplateDocument<?> open(byte[] template, LoadedPresentation presentation) throws IOException {
         return switch (presentation.format()) {
             case PPTX -> com.pptupdater.core.pptx.PptxDocument.open(template, presentation);
@@ -326,8 +326,8 @@ public final class PptUpdater {
     }
 
     /**
-     * Befüllt ein Dokument: Prüfungen, Strukturschritte, alle Abfragen vorab starten, Bindings nacheinander,
-     * Strukturschritte danach.
+     * Fills a document: checks, structure steps, start all queries in advance, bindings one after another,
+     * structure steps afterwards.
      */
     private <T> void fill(TemplateDocument<T> document, RunRequest request, LoadedPresentation presentation,
                           DataSources sources, Map<String, Object> parameters, Cancellation cancellation,
@@ -341,7 +341,7 @@ public final class PptUpdater {
                     java.time.LocalDate.now(clock));
             checks.addAll(runChecks(presentation, sources, parameters, valueFormatter, cancellation, queries));
             List<BindingConfig> bindings = presentation.config().bindings();
-            // Strukturschritte (PowerPoint: Folien je Zeile vervielfältigen, Tabellen auf Folgefolien verteilen);
+            // structure steps (PowerPoint: repeat slides per row, spread tables over following slides);
             // Kopien bekommen eigene Parameter
             Map<Integer, BindingResult> prepared = document.prepare(new com.pptupdater.core.document.Preparation() {
                 @Override
@@ -364,8 +364,8 @@ public final class PptUpdater {
                     return queries.run(sources, query, params);
                 }
             });
-            // Alle Abfragen vorab gleichzeitig starten (je Datenquelle höchstens maxConnections); die Bindings
-            // werden danach wie gewohnt nacheinander geschrieben und holen sich ihr Ergebnis
+            // start all queries in advance at the same time (at most maxConnections per data source); the bindings
+            // are then written one after another as usual and fetch their result
             Map<QueryKey, java.util.concurrent.CompletableFuture<QueryResult>> prefetched =
                     prefetch(queryPool, document, bindings, sources, parameters, prepared, queries);
             var colors = presentation.config().effectiveColors(request.dataSources());
@@ -389,8 +389,8 @@ public final class PptUpdater {
     }
 
     /**
-     * Führt ein Binding aus; liegen seine Ziele auf vervielfältigten Folien, einmal je Kopie mit deren Parametern
-     * (ein Protokolleintrag je Gruppe).
+     * Runs a binding; if its targets are on repeated slides, once per copy with its parameters
+     * (one report entry per group).
      */
     private <T> List<BindingResult> executeGrouped(TemplateDocument<T> document, int bindingIndex,
                                                    BindingConfig binding, LoadedPresentation presentation,
@@ -431,12 +431,12 @@ public final class PptUpdater {
     }
 
     /**
-     * Löst die Abfragen der Bindings auf (auch aus der Abfrage-Bibliothek) und führt sie mit den zugeordneten
-     * Parametern aus.
+     * Resolves the queries of the bindings (also from the query library) and runs them with the mapped
+     * parameters.
      *
-     * @param presentation Präsentation (relative Abfrage-Dateien)
-     * @param library      Abfrage-Bibliotheken
-     * @param today        Bezugstag für relative Datumsangaben in festen Werten und Standardwerten
+     * @param presentation presentation (relative query files)
+     * @param library      query libraries
+     * @param today        reference day for relative dates in fixed values and default values
      */
     record Queries(LoadedPresentation presentation, QueryLibrary library, java.time.LocalDate today) {
 
@@ -456,7 +456,7 @@ public final class PptUpdater {
             return sources.query(query.source(), query.sql(), parameters(query, base));
         }
 
-        /** Protokolleinträge eines Bindings mit Bibliotheks-Abfrage um Referenz und Prüfsumme ergänzen. */
+        /** Adds reference and checksum to the report entries of a binding with a library query. */
         List<BindingResult> withLibrary(BindingConfig binding, List<BindingResult> results) {
             if (!binding.hasLibraryQuery() || binding.manual()) {
                 return results;
@@ -470,14 +470,14 @@ public final class PptUpdater {
         }
     }
 
-    /** Abfrage mit Datenquelle und Parametern; gleiche Abfragen eines Laufs werden nur einmal ausgeführt. */
+    /** Query with data source and parameters; identical queries of a run are executed only once. */
     record QueryKey(String source, String sql, Map<String, Object> parameters) {
     }
 
     /**
-     * Startet die Abfragen aller Bindings (je Parametergruppe, d. h. auch für Folienkopien) im Hintergrund. Bindings
-     * ohne Abfrage, manuelle, vervielfältigende (repeat, Folgefolien) und fehlerhafte werden übergangen; sie verhalten
-     * sich wie bisher.
+     * Starts the queries of all bindings (per parameter group, i.e. also for slide copies) in the background.
+     * Bindings without a query, manual ones, repeating ones (repeat, following slides) and faulty ones are skipped;
+     * they behave as before.
      */
     private static <T> Map<QueryKey, java.util.concurrent.CompletableFuture<QueryResult>> prefetch(
             java.util.concurrent.ExecutorService executor, TemplateDocument<T> document,
@@ -508,7 +508,7 @@ public final class PptUpdater {
                 try {
                     effective = queries.parameters(resolved, params);
                 } catch (QueryException e) {
-                    continue; // Fehler meldet das Binding selbst
+                    continue; // the binding reports errors itself
                 }
                 futures.computeIfAbsent(new QueryKey(resolved.source(), resolved.sql(), effective),
                         key -> java.util.concurrent.CompletableFuture.supplyAsync(() -> {
@@ -523,7 +523,7 @@ public final class PptUpdater {
         return futures;
     }
 
-    /** Wartet auf eine vorab gestartete Abfrage; ihr Fehler wird wie eine direkte Abfrage gemeldet. */
+    /** Waits for a query started in advance; its error is reported like a direct query. */
     private static QueryResult awaitQuery(java.util.concurrent.CompletableFuture<QueryResult> future)
             throws QueryException {
         try {
@@ -537,7 +537,7 @@ public final class PptUpdater {
         }
     }
 
-    /** Vorab ermittelter Zeilenausschnitt einer Folgefolie für eine Gruppe; {@code null}, wenn keiner. */
+    /** Row range of a following slide for a group, determined in advance; {@code null} if there is none. */
     private static <T> QueryResult preset(TemplateDocument<T> document, int bindingIndex, List<List<T>> groups,
                                           int k) {
         if (groups.isEmpty() || groups.get(k).isEmpty()) {
@@ -635,8 +635,8 @@ public final class PptUpdater {
     static final String PPTX_CONTENT_TYPE = com.pptupdater.core.pptx.PptxDocument.PPTX_CONTENT_TYPE;
 
     /**
-     * Dokumenteigenschaften (Titel, Autor, benutzerdefinierte Eigenschaften mit Platzhaltern) und die Kennzeichnung
-     * „abgeschlossen“ setzen.
+     * Sets the document properties (title, author, custom properties with placeholders) and the "final"
+     * marking.
      */
     private void applyDocumentProperties(org.apache.poi.ooxml.POIXMLDocument show, com.pptupdater.core.config.PresentationConfig config,
                                          Map<String, Object> parameters) {
@@ -644,7 +644,7 @@ public final class PptUpdater {
         var core = properties.getCoreProperties();
         var p = config.properties();
         if (p != null) {
-            // wie die Bindings im Zahlenformat der Präsentation ('locale')
+            // like the bindings, in the number format of the presentation ('locale')
             ValueFormatter local = new ValueFormatter(config.effectiveLocale());
             java.util.function.Function<String, String> fill = text -> fillText(text, null, parameters, local);
             if (p.title() != null) {
@@ -693,7 +693,7 @@ public final class PptUpdater {
         custom.addProperty(name, value);
     }
 
-    /** Platzhalter in einem Text (z. B. Alternativtext) aus der ersten Zeile und den Laufparametern füllen. */
+    /** Fills placeholders in a text (e.g. alternative text) from the first row and the run parameters. */
     private static String fillText(String pattern, QueryResult result, Map<String, Object> parameters,
                                    ValueFormatter formatter) {
         java.util.regex.Matcher m = com.pptupdater.core.pptx.Placeholder.PATTERN.matcher(pattern);
@@ -732,12 +732,12 @@ public final class PptUpdater {
         return all.contains(BindingStatus.WARNING) ? BindingStatus.WARNING : BindingStatus.OK;
     }
 
-    /** Höchstzahl Befunde je Prüfung, die im Protokoll einzeln erscheinen. */
+    /** Maximum number of findings per check that appear individually in the report. */
     private static final int SHOWN_FINDINGS = 5;
 
     /**
-     * Führt die Prüfregeln aus. Befunde einer blockierenden Prüfung (oder ihr Abfragefehler) beenden den
-     * Lauf, bevor ein Binding ausgeführt oder etwas geschrieben wird.
+     * Runs the checks. Findings of a blocking check (or its query error) end the run before a binding is
+     * run or anything is written.
      */
     private static List<CheckResult> runChecks(LoadedPresentation presentation, DataSources sources,
                                                Map<String, Object> parameters, ValueFormatter formatter,
@@ -810,7 +810,7 @@ public final class PptUpdater {
         void write(OutputStream out) throws IOException;
     }
 
-    /** Schreibt erst in eine temporäre Datei und benennt dann um, damit nie eine halbe Datei entsteht. */
+    /** Writes to a temporary file first and then renames it, so that a half-written file never exists. */
     private static void writeAtomically(Path target, Writer writer) throws IOException {
         AtomicFiles.write(target, writer::write);
     }

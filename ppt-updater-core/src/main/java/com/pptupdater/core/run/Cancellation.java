@@ -7,15 +7,15 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Abbruch eines Laufs aus einem anderen Thread (z. B. Knopf „Abbrechen“ der Oberfläche).
+ * Cancellation of a run from another thread (e.g. the "Cancel" button of the user interface).
  *
- * <p>{@link #cancel()} bricht laufende Abfragen der angemeldeten Datenquellen ab. Der Lauf prüft vor
- * jedem Binding und vor jedem Wert einer Serie und endet dann mit {@link #message()}, ohne eine
- * Ausgabe zu schreiben.
+ * <p>{@link #cancel()} cancels running queries of the registered data sources. The run checks before
+ * every binding and before every value of a series and then ends with {@link #message()}, without writing
+ * any output.
  */
 public final class Cancellation {
 
-    /** Meldung eines abgebrochenen Laufs in der gewählten Sprache. */
+    /** Message of a cancelled run in the selected language. */
     public static String message() {
         return tr("Lauf abgebrochen");
     }
@@ -23,7 +23,7 @@ public final class Cancellation {
     private final List<DataSources> active = new CopyOnWriteArrayList<>();
     private volatile boolean cancelled;
 
-    /** Ein neuer, nicht abgebrochener Zustand. */
+    /** A new, not cancelled state. */
     public static Cancellation none() {
         return new Cancellation();
     }
@@ -49,7 +49,7 @@ public final class Cancellation {
         active.remove(sources);
     }
 
-    /** @throws RunException mit {@link #message()} und {@link RunException#isCancelled()}, wenn abgebrochen wurde */
+    /** @throws RunException with {@link #message()} and {@link RunException#isCancelled()} if cancelled */
     public void throwIfCancelled() throws RunException {
         if (cancelled) {
             throw RunException.cancelled(message());

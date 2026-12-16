@@ -97,7 +97,7 @@ final class ValidateCommand implements Callable<Integer> {
         return RunCommand.exitCode(result.report().status());
     }
 
-    /** Jedes Binding muss ein Shape in der Vorlage finden. */
+    /** Every binding must find a shape in the template. */
     private static List<String> checkTemplate(LoadedPresentation p) {
         if (!Files.isRegularFile(p.templatePath())) {
             return List.of(tr("Vorlage nicht gefunden: %s", p.templatePath()));

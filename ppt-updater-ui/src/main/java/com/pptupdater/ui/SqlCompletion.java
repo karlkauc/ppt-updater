@@ -14,24 +14,24 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Vorschläge für die Autovervollständigung im {@link SqlEditor}: Spalten, Tabellen, Schlüsselwörter und
- * Parameter passend zum Wort vor dem Cursor. Reine Logik ohne Oberfläche, damit sie sich testen lässt.
+ * Suggestions for auto-completion in the {@link SqlEditor}: columns, tables, keywords and
+ * parameters matching the word before the caret. Pure logic without user interface so that it can be tested.
  *
- * <p>Regeln: nach {@code alias.} bzw. {@code tabelle.} nur die Spalten dieser Tabelle (Aliase aus
- * {@code FROM/JOIN tabelle [AS] alias}); nach {@code :} nur Parameter; direkt nach {@code FROM}/{@code JOIN}
- * zuerst Tabellen; sonst Spalten der genannten Tabellen, dann Tabellen, Schlüsselwörter und alle übrigen Spalten.
+ * <p>Rules: after {@code alias.} or {@code table.} only the columns of that table (aliases from
+ * {@code FROM/JOIN table [AS] alias}); after {@code :} only parameters; directly after {@code FROM}/{@code JOIN}
+ * tables first; otherwise columns of the named tables, then tables, keywords and all other columns.
  */
 final class SqlCompletion {
 
-    /** Art eines Vorschlags (für die Anzeige im Popup). */
+    /** Kind of a suggestion (for display in the popup). */
     enum Kind { COLUMN, TABLE, KEYWORD, PARAMETER }
 
-    /** Ein Vorschlag: eingefügter Text, Art und Zusatz (z. B. die Tabelle einer Spalte). */
+    /** A suggestion: inserted text, kind and detail (e.g. the table of a column). */
     record Suggestion(String text, Kind kind, String detail) {
     }
 
     /**
-     * Ergebnis: Vorschläge und der Bereich des Textes, den ein gewählter Vorschlag ersetzt (das angefangene Wort).
+     * Result: suggestions and the range of text that a chosen suggestion replaces (the word begun).
      */
     record Result(int replaceFrom, int replaceTo, String prefix, List<Suggestion> suggestions) {
 
@@ -40,7 +40,7 @@ final class SqlCompletion {
         }
     }
 
-    /** Höchstzahl der Vorschläge im Popup. */
+    /** Maximum number of suggestions in the popup. */
     static final int LIMIT = 200;
 
     private static final Pattern TABLE_REF = Pattern.compile(
@@ -58,12 +58,12 @@ final class SqlCompletion {
     }
 
     /**
-     * Vorschläge für die Cursorposition.
+     * Suggestions for the caret position.
      *
-     * @param text       gesamter Text des Editors
-     * @param caret      Cursorposition
-     * @param tables     Tabellen der Datenquelle (leer, solange nicht geladen)
-     * @param parameters Namen der Parameter der Präsentation (ohne Doppelpunkt)
+     * @param text       whole text of the editor
+     * @param caret      caret position
+     * @param tables     tables of the data source (empty while not loaded)
+     * @param parameters names of the parameters of the presentation (without colon)
      */
     static Result complete(String text, int caret, List<TableInfo> tables, Collection<String> parameters) {
         caret = Math.max(0, Math.min(caret, text.length()));
@@ -80,7 +80,7 @@ final class SqlCompletion {
 
         List<Suggestion> result = new ArrayList<>();
         if (before == ':' && (start < 2 || text.charAt(start - 2) != ':')) {
-            // Parameter: der Doppelpunkt bleibt stehen
+            // parameter: the colon stays
             parameters.stream().filter(p -> p.toLowerCase(Locale.ROOT).startsWith(lowerPrefix)).sorted()
                     .forEach(p -> result.add(new Suggestion(p, Kind.PARAMETER, null)));
             return new Result(start, caret, prefix, limit(result));
@@ -105,7 +105,7 @@ final class SqlCompletion {
                     }
                 }
             } else {
-                // Schema davor: Tabellen dieses Schemas lassen sich nicht unterscheiden, also alle Tabellen
+                // schema before: tables of this schema cannot be told apart, so all tables
                 addTables(result, tables, lowerPrefix);
             }
             return new Result(start, caret, prefix, limit(result));
@@ -148,14 +148,14 @@ final class SqlCompletion {
         return new Result(start, caret, prefix, limit(result));
     }
 
-    /** Tabellen der Abfrage nach Name und Alias (klein geschrieben). */
+    /** Tables of the query by name and alias (lower case). */
     static Map<String, TableInfo> referencedTables(String text, Map<String, TableInfo> byName) {
         Map<String, TableInfo> result = new java.util.LinkedHashMap<>();
         String sql = stripCommentsAndStrings(text);
         Matcher m = TABLE_REF.matcher(sql);
         while (m.find()) {
             addReference(result, byName, m.group(1), m.group(2));
-            // weitere Tabellen mit Komma: FROM a x, b y
+            // further tables with a comma: FROM a x, b y
             int pos = m.end();
             Matcher extra = EXTRA_TABLE_REF.matcher(sql);
             while (extra.find(pos) && extra.start() == skipSpaces(sql, pos)) {
@@ -198,7 +198,7 @@ final class SqlCompletion {
         }
     }
 
-    /** Das Wort vor dem angefangenen Wort ist FROM oder JOIN (auch nach Komma in der FROM-Liste). */
+    /** The word before the word begun is FROM or JOIN (also after a comma in the FROM list). */
     private static boolean afterTableKeyword(String text, int start) {
         int i = start;
         while (i > 0 && Character.isWhitespace(text.charAt(i - 1))) {
@@ -212,7 +212,7 @@ final class SqlCompletion {
         return word.equals("from") || word.equals("join") || word.equals("update") || word.equals("into");
     }
 
-    /** true, wenn die Position in einer Zeichenkette oder einem Kommentar liegt. */
+    /** true if the position is inside a string or a comment. */
     static boolean insideStringOrComment(String text, int pos) {
         boolean string = false;
         for (int i = 0; i < pos; i++) {
@@ -245,7 +245,7 @@ final class SqlCompletion {
                 .replaceAll("'(?:[^']|'')*'?", "''");
     }
 
-    /** Schlüsselwörter in der Schreibweise des angefangenen Worts (klein, wenn klein begonnen). */
+    /** Keywords in the case of the word begun (lower case if begun in lower case). */
     private static String keywordCase(String keyword, String prefix) {
         return !prefix.isEmpty() && Character.isLowerCase(prefix.charAt(0)) ? keyword.toLowerCase(Locale.ROOT)
                 : keyword;

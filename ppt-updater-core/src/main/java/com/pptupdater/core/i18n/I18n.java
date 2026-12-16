@@ -11,19 +11,19 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Sprache von Meldungen, Kommandozeile und Oberfläche. Texte stehen im Code auf Deutsch und werden mit {@link #tr}
- * übersetzt; die englischen Entsprechungen liegen je Modul in {@code i18n/<modul>-en.txt} (Paare aus {@code de: …}
- * und {@code en: …}). Fehlt eine Übersetzung, bleibt der deutsche Text stehen ({@code I18nTest} verhindert das).
+ * Language of messages, command line and user interface. Texts are written in German in the code and translated
+ * with {@link #tr}; the English equivalents are in {@code i18n/<module>-en.txt} per module (pairs of {@code de: …}
+ * and {@code en: …}). If a translation is missing, the German text stays ({@code I18nTest} prevents that).
  * Without a call to {@link #use} the system property {@value #PROPERTY} applies, otherwise the system language
  * (German for a German system, English otherwise).
  */
 public final class I18n {
 
-    /** Gewählte Sprache; {@link #SYSTEM} folgt der Sprache von Windows (Deutsch, sonst Englisch). */
+    /** Chosen language; {@link #SYSTEM} follows the language of Windows (German, otherwise English). */
     public enum Language {
         SYSTEM, GERMAN, ENGLISH;
 
-        /** Tatsächliche Sprache: Deutsch oder Englisch. */
+        /** Actual language: German or English. */
         public Language resolved() {
             if (this != SYSTEM) {
                 return this;
@@ -32,9 +32,9 @@ public final class I18n {
         }
     }
 
-    /** Systemeigenschaft für Tests und Aufrufe von Hand: {@code de}, {@code en} oder {@code system}. */
+    /** System property for tests and manual calls: {@code de}, {@code en} or {@code system}. */
     public static final String PROPERTY = "pptupdater.language";
-    /** Übersetzungen je Modul (fehlende Module, z. B. die Oberfläche in der Kommandozeile, werden übersprungen). */
+    /** Translations per module (missing modules, e.g. the user interface in the command line, are skipped). */
     static final java.util.List<String> RESOURCES = java.util.List.of("/com/pptupdater/core/i18n/core-en.txt",
             "/com/pptupdater/cli/i18n/cli-en.txt", "/com/pptupdater/ui/i18n/ui-en.txt");
 
@@ -50,7 +50,7 @@ public final class I18n {
         return (forced == null ? Language.SYSTEM : parse(forced).orElse(Language.SYSTEM)).resolved();
     }
 
-    /** Legt die Sprache fest; die Systemeigenschaft {@value #PROPERTY} hat Vorrang. */
+    /** Sets the language; the system property {@value #PROPERTY} takes precedence. */
     public static void use(Language language) {
         String forced = System.getProperty(PROPERTY);
         Language chosen = forced == null || forced.isBlank() ? language : parse(forced).orElse(Language.SYSTEM);
@@ -58,8 +58,8 @@ public final class I18n {
     }
 
     /**
-     * Sprache aus einem Kürzel ({@code de}, {@code en}, {@code system}, auch {@code deutsch}/{@code english});
-     * leer bei unbekanntem Kürzel.
+     * Language from a code ({@code de}, {@code en}, {@code system}, also {@code deutsch}/{@code english});
+     * empty for an unknown code.
      */
     public static java.util.Optional<Language> parse(String code) {
         if (code == null) {
@@ -73,7 +73,7 @@ public final class I18n {
         };
     }
 
-    /** Sprache ohne Rücksicht auf die Systemeigenschaft setzen (Tests, Dokumentationsgenerator). */
+    /** Sets the language regardless of the system property (tests, documentation generator). */
     public static void force(Language language) {
         current = language.resolved();
     }
@@ -87,8 +87,8 @@ public final class I18n {
     }
 
     /**
-     * Übersetzt einen deutschen Text. Mit Argumenten wird er anschließend wie {@link String#format} befüllt
-     * ({@code %s}, {@code %d}; ein Prozentzeichen dann als {@code %%}).
+     * Translates a German text. With arguments it is then filled like {@link String#format}
+     * ({@code %s}, {@code %d}; a percent sign then as {@code %%}).
      */
     public static String tr(String german, Object... args) {
         String text = german;
@@ -98,7 +98,7 @@ public final class I18n {
         return args.length == 0 ? text : String.format(Locale.ROOT, text, args);
     }
 
-    /** Alle englischen Übersetzungen (deutscher Text → englischer Text). */
+    /** All English translations (German text → English text). */
     public static Map<String, String> table() {
         Map<String, String> t = english;
         if (t == null) {
@@ -118,7 +118,7 @@ public final class I18n {
         return t;
     }
 
-    /** Liest Paare aus {@code de: …}/{@code en: …}; {@code \n} steht für einen Zeilenumbruch. */
+    /** Reads pairs of {@code de: …}/{@code en: …}; {@code \n} stands for a line break. */
     public static Map<String, String> parse(InputStream in) throws IOException {
         Map<String, String> result = new LinkedHashMap<>();
         BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));

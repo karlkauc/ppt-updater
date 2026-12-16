@@ -22,18 +22,18 @@ import org.apache.poi.xslf.usermodel.XSLFShape;
 import org.apache.poi.xslf.usermodel.XSLFSlide;
 
 /**
- * Folienvorschau (F14): rendert Folien der Vorlage als Bild und liefert die Positionen der benannten
- * Shapes, damit die Oberfläche sie anklickbar einzeichnen kann.
+ * Slide preview (F14): renders slides of the template as images and returns the positions of the named
+ * shapes so the user interface can draw them as clickable areas.
  *
- * <p>Gerendert wird mit Apache POI. Das ist eine Vorschau, keine exakte PowerPoint-Darstellung; Charts
- * zeichnet POI nicht, ihre Fläche wird trotzdem als Shape geliefert.
+ * <p>Rendering uses Apache POI. It is a preview, not an exact PowerPoint rendering; POI does not draw
+ * charts, but their area is still returned as a shape.
  */
 public final class SlidePreview implements com.pptupdater.core.document.TemplatePreview {
 
     /**
-     * Ein benanntes Shape auf einer Folie; Koordinaten in Punkt (1/72 Zoll) auf der Folie.
+     * A named shape on a slide; coordinates in points (1/72 inch) on the slide.
      *
-     * @param kind Art wie „Text“, „Tabelle“, „Chart“
+     * @param kind kind such as "Text", "Table", "Chart"
      */
     public record ShapeBox(String name, String kind, double x, double y, double width, double height) {
     }
@@ -76,16 +76,16 @@ public final class SlidePreview implements com.pptupdater.core.document.Template
         return true;
     }
 
-    /** Foliengröße in Punkt. */
+    /** Slide size in points. */
     public Dimension pageSize() {
         return show.getPageSize();
     }
 
     /**
-     * Rendert eine Folie.
+     * Renders a slide.
      *
-     * @param number Foliennummer ab 1
-     * @param width  Breite des Bildes in Pixel; die Höhe ergibt sich aus dem Seitenverhältnis
+     * @param number slide number from 1
+     * @param width  width of the image in pixels; the height follows from the aspect ratio
      */
     @Override
     public BufferedImage render(int number, int width) {
@@ -106,7 +106,7 @@ public final class SlidePreview implements com.pptupdater.core.document.Template
             try {
                 slide(number).draw(g);
             } catch (RuntimeException e) {
-                // Vorschau ist best effort: unvollständig gerenderte Folie statt Abbruch
+                // the preview is best effort: an incompletely rendered slide instead of failing
             }
         } finally {
             g.dispose();
@@ -114,7 +114,7 @@ public final class SlidePreview implements com.pptupdater.core.document.Template
         return image;
     }
 
-    /** Benannte Shapes einer Folie in Zeichenreihenfolge, auch aus Gruppen. */
+    /** Named shapes of a slide in drawing order, also from groups. */
     @Override
     public List<ShapeBox> shapes(int number) {
         List<ShapeBox> boxes = new ArrayList<>();
@@ -129,7 +129,7 @@ public final class SlidePreview implements com.pptupdater.core.document.Template
         return show.getSlides().get(number - 1);
     }
 
-    /** Sammelt benannte Shapes; Gruppen rechnen ihre Kind-Koordinaten in Folienkoordinaten um. */
+    /** Collects named shapes; groups convert the coordinates of their children into slide coordinates. */
     private static void collect(List<XSLFShape> shapes, AffineTransform toSlide, List<ShapeBox> boxes) {
         for (XSLFShape shape : shapes) {
             Rectangle2D anchor = shape.getAnchor();

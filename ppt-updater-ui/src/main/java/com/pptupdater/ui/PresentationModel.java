@@ -15,10 +15,10 @@ import java.util.Map;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
-/** Veränderbare Arbeitskopie einer Präsentation für den Editor. */
+/** Editable working copy of a presentation for the editor. */
 final class PresentationModel {
 
-    /** Ein Laufparameter (Name, Typ, Vorschlagswert). */
+    /** A run parameter (name, type, suggested value). */
     static final class Parameter {
         String name;
         ParameterType type;
@@ -35,7 +35,7 @@ final class PresentationModel {
         }
     }
 
-    /** Ein Binding; Spalten und Reihen als Liste (eine je Zeile im Editor). */
+    /** A binding; columns and series as a list (one per line in the editor). */
     static final class Binding {
         String shape;
         BindingType type;
@@ -50,19 +50,19 @@ final class PresentationModel {
         String seriesColumn;
         String valueColumn;
         String queryFile;
-        /** Abfrage aus der Abfrage-Bibliothek; hat Vorrang vor {@code query} und {@code queryFile}. */
+        /** Query from the query library; takes precedence over {@code query} and {@code queryFile}. */
         String libraryQuery;
-        /** Zuordnung der Parameter der Bibliotheks-Abfrage (Name → ":parameter" oder fester Wert). */
+        /** Mapping of the parameters of the library query (name → ":parameter" or fixed value). */
         java.util.Map<String, String> arguments = new java.util.LinkedHashMap<>();
-        /** Farben je Reihe bzw. Kategorie, eine Zeile „Name = Farbe“ je Eintrag. */
+        /** Colors per series or category, one line "name = color" per entry. */
         List<String> seriesColors = new ArrayList<>();
         List<String> categoryColors = new ArrayList<>();
-        /** Folienmodus (nur Folien-Bindings); {@code null} = entfernen. */
+        /** Slide mode (slide bindings only); {@code null} = remove. */
         com.pptupdater.core.config.SlideMode mode;
-        /** Ziel eines Text-Bindings; {@code null} = Shape. */
+        /** Target of a text binding; {@code null} = shape. */
         com.pptupdater.core.config.TextTarget target;
         com.pptupdater.core.config.TextRows rows;
-        /** Links als Zeilen „Platzhalter = Spalte“. */
+        /** Links as lines "placeholder = column". */
         List<String> links = new ArrayList<>();
         String link;
         String sizeColumn;
@@ -75,13 +75,13 @@ final class PresentationModel {
         Integer rowsPerSlide;
         String bubbleSize;
         String categoryGroup;
-        /** Art der Skalierung; {@code null} = wie in der Vorlage. */
+        /** Kind of scaling; {@code null} = as in the template. */
         com.pptupdater.core.config.AxisScale axisScale;
         Double axisMin;
         Double axisMax;
         Double axisMajorUnit;
         String axisFormat;
-        /** Rand bei Skalierung aus den Daten als Anteil (0.1 = 10 %); {@code null} = Standard. */
+        /** Padding for scaling from the data as a fraction (0.1 = 10 %); {@code null} = default. */
         Double axisPadding;
         com.pptupdater.core.config.AxisPadding axisPaddingOf;
         boolean axisIncludeZero;
@@ -144,7 +144,7 @@ final class PresentationModel {
         BindingConfig toConfig() {
             boolean chart = type == BindingType.CHART;
             boolean table = type == BindingType.TABLE;
-            // Mapping nur für Charts, und nur wenn etwas eingetragen ist (sonst meldet die Prüfung „fehlt“)
+            // mapping only for charts, and only if something was entered (otherwise the check reports "missing")
             ChartMapping mapping = chart && (blank(category) != null || !clean(series).isEmpty()
                     || blank(seriesColumn) != null || blank(valueColumn) != null)
                     ? new ChartMapping(blank(category), clean(series), blank(seriesColumn), blank(valueColumn),
@@ -176,14 +176,14 @@ final class PresentationModel {
                     library ? blank(libraryQuery) : null, library ? cleanArguments(arguments) : null);
         }
 
-        /** Achse nach der gewählten Skalierung; Angaben, die zu ihr nicht passen, entfallen. */
+        /** Axis according to the selected scaling; values that do not fit it are dropped. */
         private com.pptupdater.core.config.AxisConfig axisConfig() {
             String format = blank(axisFormat);
             var scale = axisScale == null ? com.pptupdater.core.config.AxisScale.TEMPLATE : axisScale;
             return switch (scale) {
                 case TEMPLATE -> format == null ? null
                         : new com.pptupdater.core.config.AxisConfig(null, null, null, format);
-                // Feste Werte ohne "scale" speichern, wie bisher
+                // save fixed values without "scale", as before
                 case FIXED -> axisMin != null || axisMax != null || axisMajorUnit != null
                         ? new com.pptupdater.core.config.AxisConfig(axisMin, axisMax, axisMajorUnit, format)
                         : new com.pptupdater.core.config.AxisConfig(scale, null, null, null, format, null, null,
@@ -202,19 +202,19 @@ final class PresentationModel {
         }
     }
 
-    /** Zahl ohne überflüssige Nachkommastellen (z. B. 100 statt 100.0). */
+    /** Number without superfluous decimals (e.g. 100 instead of 100.0). */
     static String number(double value) {
         return value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value);
     }
 
-    /** Zuordnung als Zeilen „Name = Farbe“. */
+    /** Mapping as lines "name = color". */
     static List<String> colorLines(java.util.Map<String, String> map) {
         List<String> lines = new ArrayList<>();
         map.forEach((name, color) -> lines.add(name + " = " + color));
         return lines;
     }
 
-    /** Zeilen „Name = Farbe“ als Zuordnung; Zeilen ohne „=“ oder mit leerem Teil werden übersprungen. */
+    /** Lines "name = color" as a mapping; lines without "=" or with an empty part are skipped. */
     static java.util.Map<String, String> colorMap(List<String> lines) {
         java.util.Map<String, String> map = new java.util.LinkedHashMap<>();
         for (String line : lines) {
@@ -230,7 +230,7 @@ final class PresentationModel {
         return map;
     }
 
-    /** Zuordnung ohne leere Einträge (leer = gleichnamiger Parameter bzw. Standardwert). */
+    /** Mapping without empty entries (empty = parameter of the same name or default value). */
     static java.util.Map<String, String> cleanArguments(java.util.Map<String, String> arguments) {
         java.util.Map<String, String> clean = new java.util.LinkedHashMap<>();
         arguments.forEach((name, value) -> {
@@ -241,7 +241,7 @@ final class PresentationModel {
         return clean;
     }
 
-    /** Eine Prüfregel; Abfrage-Dateien werden nur übernommen, nicht bearbeitet. */
+    /** A check; query files are only kept, not edited. */
     static final class Check {
         String name;
         String source;
@@ -274,16 +274,16 @@ final class PresentationModel {
     String name;
     String template;
     String output;
-    /** Ländereinstellung für Formate, z. B. {@code en-GB}; {@code null} = Deutsch (Deutschland). */
+    /** Locale for formats, e.g. {@code en-GB}; {@code null} = German (Germany). */
     String locale;
-    /** Serienlauf (F20); {@code null} = keiner. */
+    /** Series run (F20); {@code null} = none. */
     SeriesConfig series;
     final ObservableList<Parameter> parameters = FXCollections.observableArrayList();
     final ObservableList<Binding> bindings = FXCollections.observableArrayList();
     final ObservableList<Check> checks = FXCollections.observableArrayList();
-    /** Angehängte Folien aus anderen Dateien. */
+    /** Appended slides from other files. */
     final ObservableList<com.pptupdater.core.config.AppendConfig> append = FXCollections.observableArrayList();
-    /** Dokumenteigenschaften; benutzerdefinierte als Zeilen „Name = Wert“. */
+    /** Document properties; custom ones as lines "name = value". */
     String title;
     String subject;
     String author;
@@ -293,7 +293,7 @@ final class PresentationModel {
     List<String> customProperties = new ArrayList<>();
     boolean markFinal;
     String passwordEnv;
-    /** Eigene CI-Farben (ergänzen die zentrale colors.json); {@code null} = keine. */
+    /** Own corporate colors (in addition to the central colors.json); {@code null} = none. */
     com.pptupdater.core.config.ColorConfig colors;
 
     static PresentationModel of(PresentationConfig c) {
@@ -341,7 +341,7 @@ final class PresentationModel {
                 colors == null || colors.isEmpty() ? null : colors, defaults);
     }
 
-    /** Dokumenteigenschaften; {@code null}, wenn nichts eingetragen ist. */
+    /** Document properties; {@code null} if nothing was entered. */
     private com.pptupdater.core.config.DocumentProperties properties() {
         var custom = colorMap(customProperties);
         if (blank(title) == null && blank(subject) == null && blank(author) == null && blank(keywords) == null
@@ -356,12 +356,12 @@ final class PresentationModel {
         return s == null || s.isBlank() ? null : s.strip();
     }
 
-    /** Leere Zeilen entfernen, Leerraum abschneiden. */
+    /** Remove empty lines, trim whitespace. */
     static List<String> clean(List<String> lines) {
         return lines.stream().map(String::strip).filter(s -> !s.isEmpty()).toList();
     }
 
-    /** Text mit einer Angabe je Zeile in eine Liste. */
+    /** Text with one entry per line as a list. */
     static List<String> lines(String text) {
         return text == null ? List.of() : clean(Arrays.asList(text.split("\\R")));
     }

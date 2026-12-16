@@ -25,9 +25,9 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Liest eine CSV-Datei als eine Tabelle: erste Zeile = Spaltennamen, Felder optional in Anführungszeichen (auch mit
- * Zeilenumbrüchen, {@code ""} = Anführungszeichen). Zahlen ({@code 1.234,5} bzw. {@code 1,234.5}) und deutsche
- * Datumswerte ({@code 31.12.2026}) werden umgewandelt; ISO-Datumswerte ({@code 2026-12-31}) erkennt
+ * Reads a CSV file as one table: first line = column names, fields optionally in quotes (also with
+ * line breaks, {@code ""} = quote). Numbers ({@code 1.234,5} or {@code 1,234.5}) and German
+ * dates ({@code 31.12.2026}) are converted; ISO dates ({@code 2026-12-31}) are recognized by
  * {@link H2TableWriter}.
  */
 final class CsvLoader {
@@ -42,7 +42,7 @@ final class CsvLoader {
     private static final DateTimeFormatter GERMAN_DATE_TIME = DateTimeFormatter.ofPattern("d.M.uuuu H:mm[:ss]")
             .withResolverStyle(ResolverStyle.STRICT);
 
-    /** Liest die Datei als Tabelle mit dem Namen aus {@code file.table} bzw. dem Dateinamen. */
+    /** Reads the file as a table with the name from {@code file.table} or the file name. */
     Map<String, QueryResult> read(FileSource file) throws QueryException {
         if (file == null || file.path() == null) {
             throw new QueryException(tr("Ungültiger Dateipfad: %s", (Object) null));
@@ -76,7 +76,7 @@ final class CsvLoader {
         for (int i = 1; i < records.size(); i++) {
             List<String> record = records.get(i);
             if (record.size() == 1 && record.getFirst().isBlank()) {
-                continue; // Leerzeile
+                continue; // empty line
             }
             if (record.size() > columns.size()) {
                 throw new QueryException(tr("CSV-Datei %s, Zeile %d: %d Werte, erwartet %d", path.getFileName(), i + 1,
@@ -92,14 +92,14 @@ final class CsvLoader {
         return Map.of(table, new QueryResult(columns, rows));
     }
 
-    /** Dateiname ohne Endung. */
+    /** File name without extension. */
     static String baseName(Path path) {
         String name = path.getFileName().toString();
         int dot = name.lastIndexOf('.');
         return dot > 0 ? name.substring(0, dot) : name;
     }
 
-    /** Angegebener Zeichensatz, sonst UTF-8 und bei ungültigem UTF-8 windows-1252 (Excel unter Windows). */
+    /** The given character set, otherwise UTF-8 and with invalid UTF-8 windows-1252 (Excel on Windows). */
     static String decode(byte[] bytes, String charset) throws QueryException {
         if (charset != null && !charset.isBlank()) {
             try {
@@ -116,7 +116,7 @@ final class CsvLoader {
         }
     }
 
-    /** Angegebenes Trennzeichen, sonst das häufigste aus {@code ; , Tab |} in der ersten Zeile. */
+    /** The given delimiter, otherwise the most frequent of {@code ; , Tab |} in the first line. */
     static char delimiter(String configured, String text) throws QueryException {
         if (configured != null && !configured.isEmpty()) {
             String d = configured.equals("\\t") || configured.equalsIgnoreCase("tab") ? "\t" : configured;
@@ -139,7 +139,7 @@ final class CsvLoader {
         return best;
     }
 
-    /** Zerlegt den Text in Datensätze (RFC 4180, beliebiges Trennzeichen). */
+    /** Splits the text into records (RFC 4180, any delimiter). */
     static List<List<String>> parse(String text, char delimiter) throws QueryException {
         List<List<String>> records = new ArrayList<>();
         List<String> record = new ArrayList<>();
@@ -196,7 +196,7 @@ final class CsvLoader {
         return records;
     }
 
-    /** Wandelt einen Feldinhalt um: leer = {@code null}, Zahl, deutsches Datum, sonst Text. */
+    /** Converts a field content: empty = {@code null}, number, German date, otherwise text. */
     static Object value(String raw, boolean decimalComma) {
         String s = raw.strip();
         if (s.isEmpty()) {
@@ -213,19 +213,19 @@ final class CsvLoader {
             try {
                 return LocalDate.parse(s, GERMAN_DATE);
             } catch (DateTimeParseException e) {
-                // kein Datum
+                // not a date
             }
         } else if (s.indexOf('.') > 0 && s.indexOf(':') > 0) {
             try {
                 return LocalDateTime.parse(s, GERMAN_DATE_TIME);
             } catch (DateTimeParseException e) {
-                // kein Datum mit Uhrzeit
+                // not a date with time
             }
         }
         return s;
     }
 
-    /** Zahl mit Dezimalkomma ({@code -1.234,5}) bzw. -punkt ({@code -1,234.5}); {@code null}, wenn keine Zahl. */
+    /** Number with decimal comma ({@code -1.234,5}) or point ({@code -1,234.5}); {@code null} if not a number. */
     static BigDecimal number(String s, boolean decimalComma) {
         String group = decimalComma ? "\\." : ",";
         String decimal = decimalComma ? "," : "\\.";

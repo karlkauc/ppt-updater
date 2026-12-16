@@ -11,13 +11,13 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * Hält die Connectoren eines Laufs (bzw. einer Serie). Je Datenquelle werden bei Bedarf bis zu
- * {@link DataSourceConfig#effectiveMaxConnections()} Verbindungen geöffnet und wiederverwendet; so viele Abfragen
- * laufen gleichzeitig, weitere warten. {@link #close()} schließt alle.
+ * Holds the connectors of a run (or a series). Per data source up to
+ * {@link DataSourceConfig#effectiveMaxConnections()} connections are opened when needed and reused; that many queries
+ * run at the same time, further ones wait. {@link #close()} closes all.
  */
 public final class DataSources implements AutoCloseable {
 
-    /** Verbindungen einer Datenquelle: freie Connectoren und eine Grenze für gleichzeitige Nutzung. */
+    /** Connections of a data source: free connectors and a limit for concurrent use. */
     private static final class Pool {
         final DataSourceConfig config;
         final java.util.concurrent.Semaphore permits;
@@ -35,12 +35,12 @@ public final class DataSources implements AutoCloseable {
     private final Map<String, Pool> pools = new LinkedHashMap<>();
     private volatile boolean cancelled;
 
-    /** Standard: Connector je Art der Quelle, Passwörter aus Umgebungsvariablen oder dem Passwortspeicher. */
+    /** Default: connector per kind of source, passwords from environment variables or the password store. */
     public DataSources(DataSourcesConfig config) {
         this(config, Connectors.factory(com.pptupdater.core.secret.PasswordResolver.system()));
     }
 
-    /** Mit eigener Fabrik, z. B. für Tests oder weitere Quelltypen. */
+    /** With an own factory, e.g. for tests or further source types. */
     public DataSources(DataSourcesConfig config, Function<DataSourceConfig, DataSourceConnector> factory) {
         this.config = Objects.requireNonNull(config);
         this.factory = Objects.requireNonNull(factory);
@@ -60,7 +60,7 @@ public final class DataSources implements AutoCloseable {
         return pool;
     }
 
-    /** Arbeit mit einem Connector der Datenquelle; wartet, solange alle Verbindungen belegt sind. */
+    /** Work with a connector of the data source; waits while all connections are in use. */
     private <T> T withConnector(String id, QueryWork<T> work) throws QueryException {
         Pool pool = pool(id);
         try {
@@ -98,20 +98,20 @@ public final class DataSources implements AutoCloseable {
     }
 
     /**
-     * Ein Connector der Datenquelle für eigene Zugriffe (z. B. Verbindungstest); er bleibt Teil des Pools und wird mit
-     * {@link #close()} geschlossen. Für Abfragen {@link #query} verwenden.
+     * A connector of the data source for own access (e.g. connection test); it stays part of the pool and is
+     * closed by {@link #close()}. Use {@link #query} for queries.
      */
     public DataSourceConnector get(String id) throws QueryException {
         return withConnector(id, c -> c);
     }
 
-    /** Vorschau mit höchstens {@code maxRows} Zeilen, siehe {@link DataSourceConnector#preview}. */
+    /** Preview with at most {@code maxRows} rows, see {@link DataSourceConnector#preview}. */
     public QueryResult preview(String sourceId, String query, Map<String, Object> parameters, int maxRows)
             throws QueryException {
         return withConnector(sourceId, c -> c.preview(query, parameters, maxRows));
     }
 
-    /** Bricht laufende Abfragen ab (aus einem anderen Thread); weitere Abfragen schlagen fehl. */
+    /** Cancels running queries (from another thread); further queries fail. */
     public void cancel() {
         cancelled = true;
         List<DataSourceConnector> connectors = new java.util.ArrayList<>();
@@ -125,12 +125,12 @@ public final class DataSources implements AutoCloseable {
         return cancelled;
     }
 
-    /** Führt eine Abfrage gegen die genannte Datenquelle aus (gleichzeitig aus mehreren Threads möglich). */
+    /** Runs a query against the named data source (possible from several threads at the same time). */
     public QueryResult query(String sourceId, String query, Map<String, Object> parameters) throws QueryException {
         return withConnector(sourceId, c -> c.query(query, parameters));
     }
 
-    /** Anzahl geöffneter Connectoren einer Datenquelle (für Tests und Protokoll). */
+    /** Number of open connectors of a data source (for tests and the report). */
     public synchronized int connectorCount(String id) {
         Pool pool = pools.get(id);
         return pool == null ? 0 : pool.all.size();

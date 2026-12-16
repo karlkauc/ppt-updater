@@ -9,15 +9,15 @@ import java.nio.file.attribute.FileTime;
 import java.util.Objects;
 
 /**
- * Erkennt, ob eine Datei seit dem Laden von jemand anderem geändert wurde (z. B. ein Kollege auf demselben
- * Netzlaufwerk), damit Speichern dessen Änderungen nicht unbemerkt überschreibt.
+ * Detects whether a file was changed by someone else since it was loaded (e.g. a colleague on the same
+ * network drive), so that saving does not silently overwrite their changes.
  */
 final class FileStamps {
 
     private FileStamps() {
     }
 
-    /** Zeitpunkt der letzten Änderung; {@code null}, wenn die Datei fehlt. */
+    /** Time of the last change; {@code null} if the file is missing. */
     static FileTime of(Path file) {
         try {
             return Files.exists(file) ? Files.getLastModifiedTime(file) : null;
@@ -26,12 +26,12 @@ final class FileStamps {
         }
     }
 
-    /** true, wenn sich die Datei seit {@code loaded} geändert hat. */
+    /** true if the file has changed since {@code loaded}. */
     static boolean changedSince(Path file, FileTime loaded) {
         return !Objects.equals(of(file), loaded);
     }
 
-    /** Rückfrage vor dem Überschreiben; {@code true} = trotzdem speichern. */
+    /** Question before overwriting; {@code true} = save anyway. */
     static boolean confirmOverwrite(Dialogs dialogs, String what) {
         return dialogs.confirm(tr("%s wurde inzwischen geändert", what),
                 tr("%s wurde seit dem Laden außerhalb dieses Fensters geändert, z. B. von jemand anderem im selben"

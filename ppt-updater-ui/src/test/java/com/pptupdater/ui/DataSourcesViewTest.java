@@ -20,7 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** Seite „Datenquellen“ gegen das Demo-Arbeitsverzeichnis. */
+/** Page "Data sources" against the demo workspace. */
 class DataSourcesViewTest {
 
     @TempDir
@@ -70,7 +70,7 @@ class DataSourcesViewTest {
 
     @Test
     void showsDemoSourcesAndTestsConnection() throws Exception {
-        // Demo: Datenbank, Excel-Mappe, CSV-Datei und feste Werte
+        // demo: database, Excel workbook, CSV file and fixed values
         assertThat(list().getItems()).hasSize(4);
         assertThat(field("id").getText()).isEqualTo("funddata");
         assertThat(field("url").getText()).startsWith("jdbc:h2:mem:demo_funddata");
@@ -109,7 +109,7 @@ class DataSourcesViewTest {
         WaitForAsyncUtils.waitFor(30, TimeUnit.SECONDS,
                 () -> label("previewInfo").contains("ungespeicherte Datenquellen"));
         assertThat(label("previewInfo")).startsWith("1 Zeile");
-        // gespeichert ist weiterhin nichts
+        // still nothing is saved
         assertThat(workspace.loadDataSources().find("neu")).isEmpty();
     }
 
@@ -345,7 +345,7 @@ class DataSourcesViewTest {
                 "Möchten Sie die Änderungen im Arbeitsverzeichnis „Demo“ speichern? | Ungespeichert: Datenquellen.");
         assertThat(robot.lookup("#dataSourceList").tryQuery()).isPresent();
 
-        // Datei-Ansicht bleibt nach „Abbrechen“ offen; „Speichern“ speichert und schließt
+        // the File view stays open after "Cancel"; "Save" saves and closes
         dialogs.saveAnswer = Dialogs.SaveChoice.SAVE;
         robot.clickOn("#changeWorkspace");
         assertThat(robot.lookup("#openWorkspace").tryQuery()).isPresent();

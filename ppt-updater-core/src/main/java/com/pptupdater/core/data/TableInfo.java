@@ -3,10 +3,10 @@ package com.pptupdater.core.data;
 import java.util.List;
 
 /**
- * Tabelle oder Sicht mit ihren Spalten (für die Auswahl beim Schreiben von Abfragen).
+ * Table or view with its columns (for the selection while writing queries).
  *
- * @param name    Name, bei fremdem Schema mit Schema-Präfix
- * @param columns Spaltennamen in Tabellenreihenfolge
+ * @param name    name, with schema prefix for a foreign schema
+ * @param columns column names in table order
  */
 public record TableInfo(String name, List<String> columns) {
 }

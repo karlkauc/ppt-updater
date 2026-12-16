@@ -24,14 +24,14 @@ class AtomicFilesTest {
 
         assertThat(target).hasContent("Inhalt");
         try (var files = Files.list(target.getParent())) {
-            assertThat(files).containsExactly(target);   // keine temporäre Datei übrig
+            assertThat(files).containsExactly(target);   // no temporary file left
         }
     }
 
     @Test
     void newFileGetsPermissionsOfANormalNewFileNotOwnerOnly() throws IOException {
         assumeTrue(FileSystems.getDefault().supportedFileAttributeViews().contains("posix"));
-        Path reference = Files.createFile(dir.resolve("referenz.txt"));   // umask wie bei jeder neuen Datei
+        Path reference = Files.createFile(dir.resolve("referenz.txt"));   // umask as for any new file
         Path target = dir.resolve("ausgabe.pptx");
 
         AtomicFiles.write(target, out -> out.write(1));

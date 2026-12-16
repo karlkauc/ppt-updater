@@ -12,64 +12,64 @@ import java.util.Map;
 import org.apache.poi.ooxml.POIXMLDocument;
 
 /**
- * Geöffnete Vorlage eines Formats. Die Engine ({@code PptUpdater}) führt Parameter, Prüfungen, Abfragen und
- * Protokoll für alle Formate gleich aus; was vom Format abhängt, liefert das Dokument.
+ * Opened template of a format. The engine ({@code PptUpdater}) handles parameters, checks, queries and
+ * report the same way for all formats; whatever depends on the format is provided by the document.
  *
- * @param <T> Ziel-Typ des Formats (z. B. ein benanntes Shape)
+ * @param <T> target type of the format (e.g. a named shape)
  */
 public interface TemplateDocument<T> extends Closeable {
 
     DocumentFormat format();
 
-    /** Aktuelle Ziele; nach {@link #prepare} neu aufgebaut, falls sich die Struktur geändert hat. */
+    /** Current targets; rebuilt after {@link #prepare} if the structure has changed. */
     TargetIndex<T> index();
 
-    /** Binder für einen Binding-Typ; {@code null}, wenn das Format den Typ nicht kennt. */
+    /** Binder for a binding type; {@code null} if the format does not know the type. */
     Binder<T> binder(BindingType type);
 
     /**
-     * Strukturschritte vor dem Befüllen (PowerPoint: Folien je Zeile vervielfältigen, Tabellen auf Folgefolien
-     * verteilen).
+     * Structural steps before filling (PowerPoint: repeat slides per row, distribute tables over following
+     * slides).
      *
-     * @return Protokolleinträge der Bindings, die damit schon erledigt sind (Index in der Binding-Liste)
+     * @return report entries of the bindings already done by this (index in the binding list)
      */
     default Map<Integer, BindingResult> prepare(Preparation preparation) {
         return Map.of();
     }
 
     /**
-     * Parameter, die für ein Ziel gelten. Ziele mit demselben (identischen) Objekt bilden eine Gruppe, die ein
-     * Binding gemeinsam befüllt; ohne Vervielfältigung ist das {@code base}.
+     * Parameters that apply to a target. Targets with the same (identical) object form a group that one
+     * binding fills together; without repetition this is {@code base}.
      */
     default Map<String, Object> parameters(T target, Map<String, Object> base) {
         return base;
     }
 
-    /** Vorab ermittelter Zeilenausschnitt eines Ziels (Folgefolien); {@code null}, wenn keiner. */
+    /** Row slice of a target determined beforehand (following slides); {@code null} if there is none. */
     default QueryResult preset(int bindingIndex, T target) {
         return null;
     }
 
-    /** Orte der Ziele für das Protokoll (Foliennummern; 0 = ohne Ort). */
+    /** Locations of the targets for the report (slide numbers; 0 = without location). */
     List<Integer> locations(List<T> targets);
 
-    /** Sichert die Ziele, damit ein Fehler mitten im Binding nichts halb verändert zurücklässt. */
+    /** Backs up the targets so an error in the middle of a binding leaves nothing half changed. */
     List<Runnable> snapshot(List<T> targets);
 
-    /** Setzt den Alternativtext eines Ziels; {@code false}, wenn das Ziel keinen hat. */
+    /** Sets the alternative text of a target; {@code false} if the target has none. */
     boolean altText(T target, String text);
 
-    /** Meldung, wenn kein Ziel des Namens existiert. */
+    /** Message if no target with the name exists. */
     String notFound(String name);
 
-    /** Übernimmt Strukturänderungen eines Bindings (z. B. Folien entfernen) für {@link #finish}. */
+    /** Takes over structural changes of a binding (e.g. removing slides) for {@link #finish}. */
     default void collect(BindingReport report) {
     }
 
-    /** Strukturschritte nach dem Befüllen (Folien entfernen, verschieben, anhängen). */
+    /** Structural steps after filling (remove, move, append slides). */
     default void finish() throws RunException {
     }
 
-    /** Das POI-Dokument (Eigenschaften, Schreiben). */
+    /** The POI document (properties, writing). */
     POIXMLDocument document();
 }

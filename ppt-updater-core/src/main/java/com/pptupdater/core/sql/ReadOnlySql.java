@@ -8,22 +8,22 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Prüft, ob eine Abfrage nur liest.
+ * Checks whether a query only reads.
  *
- * <p>Verlangt wird genau eine Anweisung, die mit SELECT oder WITH beginnt (ein abschließendes
- * Semikolon ist erlaubt). Schlüsselwörter, die schreiben, sperren oder Objekte anlegen (z. B.
- * {@code DELETE} in {@code WITH … DELETE}, {@code FOR UPDATE}, {@code SELECT … INTO}), werden
- * abgelehnt. String-Literale, Bezeichner in Anführungszeichen und Kommentare werden dabei
- * übergangen. Die Prüfung ergänzt den Benutzer mit reinen Leserechten, ersetzt ihn aber nicht.
+ * <p>Exactly one statement is required that starts with SELECT or WITH (a trailing
+ * semicolon is allowed). Keywords that write, lock or create objects (e.g.
+ * {@code DELETE} in {@code WITH … DELETE}, {@code FOR UPDATE}, {@code SELECT … INTO}) are
+ * rejected. String literals, quoted identifiers and comments are skipped
+ * for this. The check supplements a user with read permissions only, but does not replace it.
  */
 public final class ReadOnlySql {
 
-    /** Meldung, wenn die Abfrage nicht mit SELECT oder WITH beginnt. */
+    /** Message when the query does not start with SELECT or WITH. */
     public static String notAQuery() {
         return tr("Nur lesende Abfragen erlaubt (SELECT oder WITH)");
     }
 
-    /** Meldung bei mehreren Anweisungen. */
+    /** Message for several statements. */
     public static String multipleStatements() {
         return tr("Nur eine Anweisung je Abfrage erlaubt (kein ';' in der Mitte)");
     }
@@ -36,7 +36,7 @@ public final class ReadOnlySql {
     private ReadOnlySql() {
     }
 
-    /** Leeres Ergebnis, wenn die Abfrage zulässig ist, sonst eine Meldung für den Anwender. */
+    /** Empty result if the query is allowed, otherwise a message for the user. */
     public static Optional<String> check(String sql) {
         if (sql == null) {
             return Optional.of(notAQuery());
@@ -60,7 +60,7 @@ public final class ReadOnlySql {
         return Optional.empty();
     }
 
-    /** Ersetzt Literale, Bezeichner in Anführungszeichen und Kommentare durch Leerzeichen. */
+    /** Replaces literals, quoted identifiers and comments with spaces. */
     static String mask(String sql) {
         StringBuilder out = new StringBuilder(sql.length());
         int n = sql.length();

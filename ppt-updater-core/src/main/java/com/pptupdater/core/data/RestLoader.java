@@ -34,25 +34,25 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Lädt die Endpunkte einer HTTP-Schnittstelle (JSON) als Tabellen. Geladen werden nur die Endpunkte, deren
- * Tabellenname in der Abfrage vorkommt, mit den Laufparametern der Abfrage im Pfad; dieselbe Adresse wird je Connector
- * nur einmal abgerufen. Weiterleitungen werden nicht verfolgt, damit Zugangsdaten nicht an fremde Server gehen.
+ * Loads the endpoints of an HTTP interface (JSON) as tables. Only the endpoints whose table name occurs in the
+ * query are loaded, with the run parameters of the query in the path; the same address is fetched only once per
+ * connector. Redirects are not followed, so that credentials do not go to foreign servers.
  */
 final class RestLoader implements TableLoader {
 
-    /** Parameter im Pfad, z. B. {@code :fundId}. */
+    /** Parameter in the path, e.g. {@code :fundId}. */
     static final Pattern PARAMETER = Pattern.compile(":([A-Za-z_][A-Za-z0-9_]*)");
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    /** Höchstlänge des Antworttexts in Fehlermeldungen. */
+    /** Maximum length of the response text in error messages. */
     private static final int ERROR_BODY = 200;
 
     private final DataSourceConfig config;
     private final RestSource rest;
     private final PasswordResolver passwords;
     private final HttpClient client;
-    /** Tabellenname (SQL) → zuletzt geladene Adresse. */
+    /** Table name (SQL) → address loaded last. */
     private final Map<String, String> loaded = new HashMap<>();
     private Optional<String> secret;
     private volatile CompletableFuture<HttpResponse<String>> running;
@@ -62,7 +62,7 @@ final class RestLoader implements TableLoader {
         this(config, passwords, client(config));
     }
 
-    /** HTTP-Client mit Zeitlimit, ohne Weiterleitungen und mit dem Proxy aus {@code rest.proxy}. */
+    /** HTTP client with time limit, without redirects and with the proxy from {@code rest.proxy}. */
     static HttpClient client(DataSourceConfig config) {
         HttpClient.Builder builder = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(config.effectiveQueryTimeoutSeconds()))
@@ -72,8 +72,8 @@ final class RestLoader implements TableLoader {
     }
 
     /**
-     * Proxy für {@code rest.proxy}: leer bei {@code system} (Standard-Proxy von Java, mit
-     * {@link com.pptupdater.core.net.SystemProxy} die Einstellung des Systems), sonst ohne bzw. mit festem Proxy.
+     * Proxy for {@code rest.proxy}: empty with {@code system} (Java's default proxy, with
+     * {@link com.pptupdater.core.net.SystemProxy} the setting of the system), otherwise without or with a fixed proxy.
      */
     static Optional<ProxySelector> proxy(RestSource rest) {
         if (rest == null || rest.systemProxy()) {
@@ -122,7 +122,7 @@ final class RestLoader implements TableLoader {
         }
     }
 
-    /** Endpunkte, die erst mit Laufparametern abrufbar sind (für den Verbindungstest). */
+    /** Endpoints that can only be fetched with run parameters (for the connection test). */
     int parameterizedEndpoints() {
         int count = 0;
         for (RestSource.RestEndpoint endpoint : rest.endpoints().values()) {
@@ -133,13 +133,13 @@ final class RestLoader implements TableLoader {
         return count;
     }
 
-    /** {@code true}, wenn der Tabellenname als eigenes Wort in der Abfrage vorkommt. */
+    /** {@code true} if the table name occurs as a word of its own in the query. */
     static boolean mentions(String query, String table) {
         return Pattern.compile("(?<![A-Z0-9_])" + Pattern.quote(table) + "(?![A-Z0-9_])")
                 .matcher(query.toUpperCase(Locale.ROOT)).find();
     }
 
-    /** Vollständige Adresse mit eingesetzten (URL-kodierten) Parametern. */
+    /** Complete address with the (URL-encoded) parameters inserted. */
     String url(String path, Map<String, Object> parameters) throws QueryException {
         String base = rest.baseUrl() == null ? "" : rest.baseUrl();
         String p = path == null ? "" : path;
@@ -247,12 +247,12 @@ final class RestLoader implements TableLoader {
             case BEARER -> request.header("Authorization", "Bearer " + secret.get());
             case HEADER -> request.header(rest.authHeader(), secret.get());
             default -> {
-                // NONE oben behandelt
+                // NONE handled above
             }
         }
     }
 
-    /** Zeilen aus der Antwort: Liste von Objekten, Liste von Werten oder ein einzelnes Objekt. */
+    /** Rows from the response: list of objects, list of values or a single object. */
     static QueryResult rows(JsonNode root, String rowsPath, String endpoint) throws QueryException {
         JsonNode node = root;
         String path = rowsPath == null ? "" : rowsPath.strip();
@@ -298,7 +298,7 @@ final class RestLoader implements TableLoader {
         return new QueryResult(names, rows);
     }
 
-    /** Verschachtelte Objekte werden zu Spalten {@code a.b}; Listen bleiben als JSON-Text. */
+    /** Nested objects become columns {@code a.b}; lists stay as JSON text. */
     private static void flatten(String prefix, JsonNode node, Map<String, Object> row) {
         for (var it = node.properties().iterator(); it.hasNext(); ) {
             var field = it.next();

@@ -1,11 +1,11 @@
 package com.pptupdater.core.net;
 
 /**
- * Übernimmt die Proxy-Einstellung des Systems (unter Windows die Internetoptionen) für HTTP-Verbindungen.
+ * Takes over the proxy setting of the system (on Windows the Internet Options) for HTTP connections.
  *
- * <p>Java liest {@code java.net.useSystemProxies} nur einmal, beim ersten Zugriff auf den Standard-Proxy. Deshalb
- * ruft jeder Programmstart {@link #enable()} so früh wie möglich auf. Eine ausdrückliche Angabe (z. B.
- * {@code -Djava.net.useSystemProxies=false} oder {@code -Dhttps.proxyHost=…}) hat Vorrang.
+ * <p>Java reads {@code java.net.useSystemProxies} only once, on the first access to the default proxy. That is why
+ * every program start calls {@link #enable()} as early as possible. An explicit setting (e.g.
+ * {@code -Djava.net.useSystemProxies=false} or {@code -Dhttps.proxyHost=…}) takes precedence.
  */
 public final class SystemProxy {
 
@@ -14,7 +14,7 @@ public final class SystemProxy {
     private SystemProxy() {
     }
 
-    /** Schaltet die Proxy-Einstellung des Systems ein, wenn nichts anderes angegeben ist. */
+    /** Switches on the proxy setting of the system unless something else is given. */
     public static void enable() {
         if (System.getProperty(PROPERTY) == null) {
             System.setProperty(PROPERTY, "true");

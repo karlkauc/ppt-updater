@@ -1,14 +1,14 @@
 package com.pptupdater.core.config;
 
 /**
- * Folien aus einer anderen Präsentation, die am Ende angehängt werden (z. B. Disclaimer oder Anhang).
+ * Slides from another presentation that are appended at the end (e.g. disclaimer or appendix).
  *
- * @param file   PowerPoint-Datei, relativ zur Konfiguration oder absolut
- * @param slides Auswahl wie {@code 1-3,5}; leer = alle Folien
+ * @param file   PowerPoint file, relative to the configuration or absolute
+ * @param slides selection such as {@code 1-3,5}; empty = all slides
  */
 public record AppendConfig(String file, String slides) {
 
-    /** Gewählte Foliennummern (1-basiert) bei {@code count} Folien; wirft bei ungültiger Angabe. */
+    /** Selected slide numbers (1-based) for {@code count} slides; throws for an invalid selection. */
     public java.util.List<Integer> selection(int count) {
         java.util.List<Integer> result = new java.util.ArrayList<>();
         if (slides == null || slides.isBlank()) {

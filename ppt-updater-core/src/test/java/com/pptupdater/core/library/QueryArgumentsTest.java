@@ -55,7 +55,7 @@ class QueryArgumentsTest {
                         + "gleichnamigen Parameter definieren",
                 "Parameter :asOfDate der Bibliotheks-Abfrage hat keinen Wert: in 'arguments' zuordnen oder einen "
                         + "gleichnamigen Parameter definieren");
-        // vervielfältigte Folien: Spalten kommen erst zur Laufzeit dazu
+        // repeated slides: columns are only added at run time
         assertThat(QueryArguments.check(query, Map.of("fund", ":fund_id"), Map.of(), true)).isEmpty();
     }
 

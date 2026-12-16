@@ -5,7 +5,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.prefs.Preferences;
 
-/** Benutzereinstellungen (unter Windows in der Registry unter HKCU). */
+/** User settings (on Windows in the registry under HKCU). */
 public final class AppSettings {
 
     private static final String WORKSPACE = "workspace";
@@ -21,7 +21,7 @@ public final class AppSettings {
         this.prefs = prefs;
     }
 
-    /** Zuletzt verwendetes Arbeitsverzeichnis. */
+    /** Last used workspace. */
     public Optional<Path> workspace() {
         String value = prefs.get(WORKSPACE, null);
         return value == null || value.isBlank() ? Optional.empty() : Optional.of(Path.of(value));
@@ -36,7 +36,7 @@ public final class AppSettings {
         prefs.put("recentWorkspaces", String.join("\n", recent.subList(0, Math.min(MAX_RECENT, recent.size()))));
     }
 
-    /** Zuletzt verwendete Arbeitsverzeichnisse, neueste zuerst (höchstens fünf). */
+    /** Recently used workspaces, newest first (at most five). */
     public java.util.List<Path> recentWorkspaces() {
         String value = prefs.get("recentWorkspaces", "");
         return value.isBlank() ? java.util.List.of()
@@ -47,7 +47,7 @@ public final class AppSettings {
         prefs.remove(WORKSPACE);
     }
 
-    /** Gemerkter Fensterzustand oder leer beim ersten Start. */
+    /** Remembered window state, or empty on the first start. */
     public Optional<WindowState> window() {
         double w = prefs.getDouble("window.width", -1);
         if (w <= 0) {
@@ -66,7 +66,7 @@ public final class AppSettings {
         prefs.putBoolean("window.maximized", state.maximized());
     }
 
-    /** Gemerkte Teilerposition einer Seite (Breite der Liste), sonst {@code fallback}. */
+    /** Remembered divider position of a page (width of the list), otherwise {@code fallback}. */
     public double divider(String page, double fallback) {
         return prefs.getDouble("divider." + page, fallback);
     }
@@ -75,7 +75,7 @@ public final class AppSettings {
         prefs.putDouble("divider." + page, position);
     }
 
-    /** Gemerkte Größe (z. B. Höhe eines SQL-Felds), sonst {@code fallback}. */
+    /** Remembered size (e.g. height of an SQL field), otherwise {@code fallback}. */
     public double size(String key, double fallback) {
         return prefs.getDouble("size." + key, fallback);
     }
@@ -84,7 +84,7 @@ public final class AppSettings {
         prefs.putDouble("size." + key, value);
     }
 
-    /** Design: wie Windows, hell oder dunkel. */
+    /** Theme: like Windows, light or dark. */
     public ThemeManager.Mode theme() {
         try {
             return ThemeManager.Mode.valueOf(prefs.get("theme", ThemeManager.Mode.SYSTEM.name()));
@@ -97,7 +97,7 @@ public final class AppSettings {
         prefs.put("theme", mode.name());
     }
 
-    /** Sprache der Oberfläche (wird beim Umschalten sofort übernommen). */
+    /** Language of the user interface (applied immediately when switched). */
     public I18n.Language language() {
         try {
             return I18n.Language.valueOf(prefs.get("language", I18n.Language.SYSTEM.name()));
@@ -110,7 +110,7 @@ public final class AppSettings {
         prefs.put("language", language.name());
     }
 
-    /** Zuletzt ausgewählte Präsentation (ID). */
+    /** Last selected presentation (ID). */
     public Optional<String> lastPresentation() {
         return Optional.ofNullable(prefs.get("lastPresentation", null));
     }
@@ -119,7 +119,7 @@ public final class AppSettings {
         prefs.put("lastPresentation", id);
     }
 
-    /** Zuletzt verwendeter Wert eines Laufparameters je Präsentation. */
+    /** Last used value of a run parameter per presentation. */
     public Optional<String> lastParameter(String presentationId, String name) {
         return Optional.ofNullable(prefs.node("parameter").node(presentationId).get(name, null));
     }
@@ -128,7 +128,7 @@ public final class AppSettings {
         prefs.node("parameter").node(presentationId).put(name, value);
     }
 
-    /** Vergisst die zuletzt verwendeten Laufparameter einer Präsentation; danach gelten ihre Vorschlagswerte. */
+    /** Forgets the last used run parameters of a presentation; afterwards its default values apply. */
     public void clearLastParameters(String presentationId) {
         try {
             Preferences parameters = prefs.node("parameter");
@@ -136,11 +136,11 @@ public final class AppSettings {
                 parameters.node(presentationId).removeNode();
             }
         } catch (java.util.prefs.BackingStoreException e) {
-            // Einstellungen nicht erreichbar: dann bleiben die alten Werte, die Demo lässt sich trotzdem anlegen
+            // settings not reachable: the old values stay, the demo can still be created
         }
     }
 
-    /** Menüband reduziert (nur Registerkarten sichtbar). */
+    /** Ribbon collapsed (only the tabs visible). */
     public boolean ribbonCollapsed() {
         return prefs.getBoolean("ribbon.collapsed", false);
     }

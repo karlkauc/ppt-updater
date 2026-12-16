@@ -31,22 +31,22 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Connector für relationale Datenbanken über JDBC (Oracle, PostgreSQL, im Test H2).
+ * Connector for relational databases via JDBC (Oracle, PostgreSQL, H2 in tests).
  *
- * <p>Sicherheit: Parameter werden ausschließlich über {@link PreparedStatement} gebunden.
- * Die Verbindung ist read-only, Autocommit ist aus und am Ende wird zurückgerollt. Zusätzlich
- * werden nur einzelne lesende Abfragen akzeptiert ({@link ReadOnlySql}) und JDBC-URLs geprüft
- * ({@link JdbcUrls}). Der eigentliche Schutz bleibt ein Datenbankbenutzer, der nur Leserechte hat.
+ * <p>Security: parameters are bound exclusively via {@link PreparedStatement}.
+ * The connection is read-only, autocommit is off and everything is rolled back at the end. In addition
+ * only single read-only queries are accepted ({@link ReadOnlySql}) and JDBC URLs are checked
+ * ({@link JdbcUrls}). The actual protection remains a database user with read permissions only.
  *
- * <p>Grenzen: höchstens {@link DataSourceConfig#effectiveMaxRows()} Zeilen je Abfrage, Zeitlimit für
- * Abfrage und Verbindungsaufbau. Eine laufende Abfrage lässt sich mit {@link #cancel()} aus einem
- * anderen Thread abbrechen.
+ * <p>Limits: at most {@link DataSourceConfig#effectiveMaxRows()} rows per query, time limit for
+ * query and connecting. A running query can be cancelled with {@link #cancel()} from another
+ * thread.
  */
 public final class JdbcConnector implements DataSourceConnector {
 
     private static final Logger LOG = LoggerFactory.getLogger(JdbcConnector.class);
 
-    /** Zeilen, die der Treiber je Rundreise holt (Oracle holt sonst nur 10). */
+    /** Rows the driver fetches per round trip (Oracle fetches only 10 otherwise). */
     private static final int FETCH_SIZE = 500;
 
     private final DataSourceConfig config;
@@ -55,12 +55,12 @@ public final class JdbcConnector implements DataSourceConnector {
     private volatile PreparedStatement running;
     private volatile boolean cancelled;
 
-    /** Passwort aus Umgebungsvariable oder Passwortspeicher des Systems. */
+    /** Password from an environment variable or the password store of the system. */
     public JdbcConnector(DataSourceConfig config) {
         this(config, PasswordResolver.system());
     }
 
-    /** Nur Umgebungsvariablen (z. B. für Tests). */
+    /** Environment variables only (e.g. for tests). */
     public JdbcConnector(DataSourceConfig config, Function<String, String> environment) {
         this(config, PasswordResolver.environmentOnly(environment));
     }
@@ -71,8 +71,8 @@ public final class JdbcConnector implements DataSourceConnector {
     }
 
     /**
-     * Mit bereits geöffneter Verbindung (z. B. H2 im Speicher mit geladenen Daten); {@link #close()} schließt sie.
-     * Autocommit wird ausgeschaltet.
+     * With an already open connection (e.g. in-memory H2 with loaded data); {@link #close()} closes it.
+     * Autocommit is switched off.
      */
     JdbcConnector(DataSourceConfig config, Connection connection) throws SQLException {
         this(config, PasswordResolver.environmentOnly(name -> null));
@@ -90,7 +90,7 @@ public final class JdbcConnector implements DataSourceConnector {
         return execute(query, parameters, Math.min(maxRows, config.effectiveMaxRows()), false);
     }
 
-    /** Bricht die laufende Abfrage ab (aus einem anderen Thread); weitere Abfragen schlagen fehl. */
+    /** Cancels the running query (from another thread); further queries fail. */
     @Override
     public void cancel() {
         cancelled = true;
@@ -105,8 +105,8 @@ public final class JdbcConnector implements DataSourceConnector {
     }
 
     /**
-     * @param limit       Höchstzahl Zeilen
-     * @param failOnLimit {@code true}: mehr Zeilen sind ein Fehler; {@code false}: Ergebnis wird gekürzt
+     * @param limit       maximum number of rows
+     * @param failOnLimit {@code true}: more rows are an error; {@code false}: the result is truncated
      */
     private QueryResult execute(String query, Map<String, Object> parameters, int limit, boolean failOnLimit)
             throws QueryException {
@@ -125,7 +125,7 @@ public final class JdbcConnector implements DataSourceConnector {
         checkCancelled();
         try (PreparedStatement stmt = connection().prepareStatement(sql.jdbcSql())) {
             stmt.setQueryTimeout(config.effectiveQueryTimeoutSeconds());
-            // eine Zeile mehr holen, um eine Überschreitung zu erkennen
+            // fetch one row more to detect an overflow
             stmt.setMaxRows(limit == Integer.MAX_VALUE ? 0 : limit + 1);
             stmt.setFetchSize(Math.min(FETCH_SIZE, limit + 1));
             int index = 1;
@@ -148,7 +148,7 @@ public final class JdbcConnector implements DataSourceConnector {
                 return result;
             }
         } catch (SQLException e) {
-            // PostgreSQL verwirft nach einem Fehler alle weiteren Abfragen der Transaktion
+            // PostgreSQL rejects all further queries of the transaction after an error
             rollbackQuietly();
             checkCancelled();
             throw new QueryException(describe(e), e);
@@ -173,16 +173,16 @@ public final class JdbcConnector implements DataSourceConnector {
         }
     }
 
-    /** Meldung einer abgebrochenen Abfrage in der gewählten Sprache. */
+    /** Message of a cancelled query in the chosen language. */
     public static String cancelledMessage() {
         return tr("Abfrage abgebrochen");
     }
 
     /**
-     * Prüft die Verbindung (F7): verbindet, fragt die Gültigkeit ab und liefert Datenbankprodukt und
-     * Version, z. B. „PostgreSQL 16.2“.
+     * Checks the connection (F7): connects, checks validity and returns the database product and
+     * version, e.g. "PostgreSQL 16.2".
      *
-     * @throws QueryException mit verständlicher Meldung, wenn keine Verbindung zustande kommt
+     * @throws QueryException with an understandable message if no connection can be made
      */
     @Override
     public String testConnection() throws QueryException {
@@ -199,10 +199,10 @@ public final class JdbcConnector implements DataSourceConnector {
     }
 
     /**
-     * Tabellen und Sichten des aktuellen Schemas mit ihren Spalten, alphabetisch; höchstens
-     * {@code maxTables} Tabellen.
+     * Tables and views of the current schema with their columns, alphabetical; at most
+     * {@code maxTables} tables.
      *
-     * @throws QueryException wenn die Metadaten nicht lesbar sind
+     * @throws QueryException if the metadata cannot be read
      */
     @Override
     public List<TableInfo> tables(int maxTables) throws QueryException {
@@ -255,7 +255,7 @@ public final class JdbcConnector implements DataSourceConnector {
         }
     }
 
-    /** Öffnet die Verbindung beim ersten Zugriff und hält sie für weitere Abfragen offen. */
+    /** Opens the connection on first access and keeps it open for further queries. */
     private Connection connection() throws QueryException {
         if (connection != null) {
             return connection;
@@ -270,7 +270,7 @@ public final class JdbcConnector implements DataSourceConnector {
         }
         passwords.password(config).ifPresent(password -> props.setProperty("password", password));
         try {
-            // gilt global für DriverManager; Oracle und PostgreSQL beachten den Wert beim Verbindungsaufbau
+            // applies globally to DriverManager; Oracle and PostgreSQL use the value when connecting
             DriverManager.setLoginTimeout(config.effectiveQueryTimeoutSeconds());
             Connection con = DriverManager.getConnection(config.jdbcUrl(), props);
             setReadOnly(con);
@@ -284,9 +284,9 @@ public final class JdbcConnector implements DataSourceConnector {
     }
 
     /**
-     * Schaltet die Verbindung schreibgeschützt. Manche Treiber (z. B. DuckDB) können das nicht nachträglich; dann
-     * bleiben die Nur-Lese-Prüfung der Abfragen ({@link ReadOnlySql}), das Zurückrollen und die Rechte des
-     * Datenbankbenutzers.
+     * Switches the connection to read-only. Some drivers (e.g. DuckDB) cannot do that afterwards; then
+     * the read-only check of the queries ({@link ReadOnlySql}), the rollback and the permissions of the
+     * database user remain.
      */
     private void setReadOnly(Connection con) {
         try {
@@ -307,7 +307,7 @@ public final class JdbcConnector implements DataSourceConnector {
         }
     }
 
-    /** Liest höchstens {@code limit + 1} Zeilen (auch wenn der Treiber {@code setMaxRows} nicht beachtet). */
+    /** Reads at most {@code limit + 1} rows (even if the driver ignores {@code setMaxRows}). */
     private static QueryResult read(ResultSet rs, int limit) throws SQLException {
         ResultSetMetaData meta = rs.getMetaData();
         int count = meta.getColumnCount();
@@ -326,14 +326,14 @@ public final class JdbcConnector implements DataSourceConnector {
         return new QueryResult(columns, rows);
     }
 
-    /** Vereinheitlicht die treiberspezifischen Typen. */
+    /** Normalizes the driver-specific types. */
     private static Object readValue(ResultSet rs, int i, int sqlType) throws SQLException {
         Object value = switch (sqlType) {
             case Types.DATE -> rs.getObject(i, LocalDate.class);
             case Types.TIMESTAMP -> rs.getObject(i, LocalDateTime.class);
             case Types.TIMESTAMP_WITH_TIMEZONE -> rs.getObject(i, OffsetDateTime.class);
             case Types.CLOB, Types.NCLOB -> readClob(rs.getClob(i));
-            // Binärdaten (z. B. Bilder) sofort lesen; Blob-Objekte gelten nur bei offener Verbindung
+            // read binary data (e.g. images) right away; Blob objects are only valid while the connection is open
             case Types.BLOB, Types.BINARY, Types.VARBINARY, Types.LONGVARBINARY -> rs.getBytes(i);
             case Types.CHAR, Types.NCHAR -> {
                 String s = rs.getString(i);
@@ -344,7 +344,7 @@ public final class JdbcConnector implements DataSourceConnector {
         return rs.wasNull() ? null : value;
     }
 
-    /** Liest einen CLOB als Strom (auch über 2 GB Länge ohne Überlauf beim Umwandeln der Länge). */
+    /** Reads a CLOB as a stream (also beyond 2 GB without overflow when converting the length). */
     private static String readClob(Clob clob) throws SQLException {
         if (clob == null) {
             return null;

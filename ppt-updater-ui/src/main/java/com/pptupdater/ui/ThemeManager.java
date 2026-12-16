@@ -13,19 +13,19 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 
 /**
- * Hell/Dunkel-Design im Stil von Microsoft Office: AtlantaFX Primer Light bzw. Dark mit Office-Farben
- * ({@code office-light.css} bzw. {@code office-dark.css}, Akzent PowerPoint-Orangerot). Beide werden zu einem
- * Stylesheet zusammengefügt und als Standard-Stylesheet gesetzt, damit auch Dialoge, Menüs und Tooltips die
- * Office-Farben bekommen. Im Modus SYSTEM folgt die App der Einstellung des
- * Betriebssystems (unter Windows „Standard-App-Modus“), auch wenn sie sich während des Betriebs ändert.
+ * Light/dark theme in the style of Microsoft Office: AtlantaFX Primer Light or Dark with Office colors
+ * ({@code office-light.css} or {@code office-dark.css}, accent PowerPoint orange-red). Both are merged into one
+ * stylesheet and set as the user agent stylesheet so that dialogs, menus and tooltips also get the
+ * Office colors. In SYSTEM mode the app follows the setting of the
+ * operating system (on Windows "Default app mode"), also when it changes while running.
  */
 final class ThemeManager {
 
-    /** Gewählter Modus. */
+    /** Selected mode. */
     enum Mode {
         SYSTEM, LIGHT, DARK;
 
-        /** Beschriftung in der Sprache der Oberfläche. */
+        /** Label in the language of the user interface. */
         String label() {
             return switch (this) {
                 case SYSTEM -> tr("Wie Windows");
@@ -40,7 +40,7 @@ final class ThemeManager {
     private final ObjectProperty<Boolean> dark = new SimpleObjectProperty<>(false);
     private final ChangeListener<ColorScheme> systemListener = (o, a, scheme) -> apply();
 
-    /** Benutzereinstellungen (auch für die Optionen, z. B. die Sprache). */
+    /** User preferences (also for the options, e.g. the language). */
     AppSettings settings() {
         return settings;
     }
@@ -60,12 +60,12 @@ final class ThemeManager {
         return mode;
     }
 
-    /** true, wenn gerade das dunkle Design aktiv ist. */
+    /** true if the dark theme is currently active. */
     ObjectProperty<Boolean> darkProperty() {
         return dark;
     }
 
-    /** Wirksames Design für einen Modus und die Systemeinstellung. */
+    /** Effective theme for a mode and the system setting. */
     static boolean isDark(Mode mode, ColorScheme system) {
         return switch (mode) {
             case LIGHT -> false;
@@ -82,7 +82,7 @@ final class ThemeManager {
 
     private static final String[] STYLESHEETS = new String[2];
 
-    /** Zusammengefügtes Stylesheet (Primer + Office-Farben) als data-URI; einmal je Variante erzeugt. */
+    /** Merged stylesheet (Primer + Office colors) as a data URI; created once per variant. */
     static synchronized String userAgentStylesheet(boolean dark) {
         int index = dark ? 1 : 0;
         if (STYLESHEETS[index] == null) {

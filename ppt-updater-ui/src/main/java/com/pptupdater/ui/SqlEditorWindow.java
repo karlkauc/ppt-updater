@@ -16,8 +16,8 @@ import javafx.stage.Modality;
 import javafx.stage.Window;
 
 /**
- * Großes Fenster zum Bearbeiten einer Abfrage: SQL-Editor mit Zeilennummern und Autovervollständigung, daneben die
- * Tabellen und Spalten der Datenquelle. Größe wird gemerkt.
+ * Large window for editing a query: SQL editor with line numbers and auto-completion, next to it the
+ * tables and columns of the data source. The size is remembered.
  */
 final class SqlEditorWindow {
 
@@ -28,9 +28,9 @@ final class SqlEditorWindow {
     }
 
     /**
-     * Zeigt das Fenster und wartet.
+     * Shows the window and waits.
      *
-     * @return der bearbeitete Text bei „Übernehmen“, sonst leer
+     * @return the edited text on "Apply", otherwise empty
      */
     static Optional<String> edit(Window owner, String title, String text, SqlEditor.CompletionSource completion,
                                  SchemaCache schema, String sourceId, AppSettings settings) {
@@ -38,7 +38,7 @@ final class SqlEditorWindow {
         return dialog.showAndWait();
     }
 
-    /** Dialog anlegen, ohne ihn zu zeigen (auch für Tests). */
+    /** Create the dialog without showing it (also for tests). */
     static Dialog<String> create(Window owner, String title, String text, SqlEditor.CompletionSource completion,
                                  SchemaCache schema, String sourceId, AppSettings settings) {
         Dialog<String> dialog = new Dialog<>();

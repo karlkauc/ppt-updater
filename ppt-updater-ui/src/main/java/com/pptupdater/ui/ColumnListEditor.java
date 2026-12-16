@@ -22,13 +22,13 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.feather.Feather;
 
 /**
- * Liste von Spalten eines Bindings (Tabellen-Spalten mit Format bzw. Reihen-Spalten eines Charts) als Zeilen statt
- * Freitext: Spalte aus dem Ergebnis von „Abfrage testen“ wählen, Format aus Vorlagen, Beispielwert, Reihenfolge.
- * Gespeichert wird wie bisher {@code name} bzw. {@code name:format}.
+ * List of columns of a binding (table columns with format or series columns of a chart) as rows instead of
+ * free text: choose a column from the result of "Test query", format from presets, example value, order.
+ * Saved as before as {@code name} or {@code name:format}.
  */
 final class ColumnListEditor extends VBox {
 
-    /** Formatvorlage mit lesbarem Namen. */
+    /** Format preset with a readable name. */
     record Preset(String label, String pattern) {
         @Override
         public String toString() {
@@ -76,9 +76,9 @@ final class ColumnListEditor extends VBox {
     private boolean updating;
 
     /**
-     * @param ids        Vorsilbe der Element-IDs, z. B. {@code binding-columns}
-     * @param withFormat Format-Spalte anzeigen (Tabellen); ohne bei Reihen-Spalten
-     * @param emptyHint  Hinweis, wenn die Liste leer ist
+     * @param ids        prefix of the element IDs, e.g. {@code binding-columns}
+     * @param withFormat show the format column (tables); without for series columns
+     * @param emptyHint  hint when the list is empty
      */
     ColumnListEditor(String ids, boolean withFormat, String emptyHint, java.util.function.Supplier<Dialogs> dialogs,
                      Consumer<List<String>> onChange) {
@@ -108,7 +108,7 @@ final class ColumnListEditor extends VBox {
         rebuild();
     }
 
-    /** Zeigt die Spalten (ohne Änderungsmeldung). */
+    /** Shows the columns (without change notification). */
     void setValue(List<String> specs) {
         rows.clear();
         for (String s : specs == null ? List.<String>of() : specs) {
@@ -122,7 +122,7 @@ final class ColumnListEditor extends VBox {
         rebuild();
     }
 
-    /** Setzt die Spalten wie eine Eingabe des Anwenders (mit Änderungsmeldung). */
+    /** Sets the columns like an input of the user (with change notification). */
     void edit(List<String> specs) {
         setValue(specs);
         onChange.accept(value());
@@ -132,7 +132,7 @@ final class ColumnListEditor extends VBox {
         return rows.stream().filter(r -> r.name != null && !r.name.isBlank()).map(Row::spec).toList();
     }
 
-    /** Ergebnis von „Abfrage testen“: Spalten als Auswahl, erste Zeile für die Beispielwerte. */
+    /** Result of "Test query": columns as choices, first row for the example values. */
     void setResult(List<String> columns, List<Object> first, ValueFormatter valueFormatter) {
         resultColumns = columns == null ? List.of() : List.copyOf(columns);
         firstRow = first == null ? List.of() : new ArrayList<>(first);
@@ -230,7 +230,7 @@ final class ColumnListEditor extends VBox {
                     return new Preset(s, s);
                 }
             });
-            // Liste zeigt Name und Muster, das Feld nur das Muster
+            // the list shows name and pattern, the field only the pattern
             format.setCellFactory(lv -> new javafx.scene.control.ListCell<>() {
                 @Override
                 protected void updateItem(Preset p, boolean isEmpty) {
@@ -278,7 +278,7 @@ final class ColumnListEditor extends VBox {
         if (!withFormat) {
             return box;
         }
-        // zweite Ebene: leere Werte und Beispiel, damit Spalte und Format genug Platz haben
+        // second level: empty values and example, so that column and format have enough room
         HBox details = new HBox(12, dash, example);
         details.setAlignment(Pos.CENTER_LEFT);
         details.setPadding(new javafx.geometry.Insets(0, 0, 4, 4));
@@ -286,7 +286,7 @@ final class ColumnListEditor extends VBox {
         return row;
     }
 
-    /** Spalte, die im getesteten Ergebnis fehlt, rot markieren. */
+    /** Mark a column that is missing in the tested result in red. */
     private void mark(ComboBox<String> name, Row r) {
         boolean unknown = !resultColumns.isEmpty() && r.name != null && !r.name.isBlank()
                 && resultColumns.stream().noneMatch(c -> c.equalsIgnoreCase(r.name));
@@ -294,7 +294,7 @@ final class ColumnListEditor extends VBox {
         name.setTooltip(unknown ? new Tooltip(tr("Spalte fehlt im Ergebnis von „Abfrage testen“")) : null);
     }
 
-    /** Beispiel mit dem Wert der ersten Ergebniszeile im gewählten Format. */
+    /** Example with the value of the first result row in the chosen format. */
     private void showExample(Label example, Row r) {
         example.getStyleClass().remove(Styles.DANGER);
         int i = -1;

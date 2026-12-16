@@ -9,19 +9,19 @@ import java.math.RoundingMode;
 import java.util.Collection;
 
 /**
- * Berechnet die Skalierung einer Werteachse aus den Daten ({@code "scale": "data"}).
+ * Computes the scaling of a value axis from the data ({@code "scale": "data"}).
  *
  * <ol>
- *   <li>Kleinster und größter Wert, dazu der Rand: Anteil der Spannweite oder des Werts.</li>
- *   <li>Der Rand überschreitet die 0 nicht: Bei lauter positiven Werten beginnt die Achse höchstens bei 0.</li>
- *   <li>{@code includeZero} nimmt die 0 auf, feste {@code min}/{@code max} ersetzen die berechneten Grenzen.</li>
- *   <li>Die übrigen Grenzen werden auf Vielfache des Intervalls gerundet (1, 2 oder 5 · 10ⁿ für etwa fünf
- *       Abschnitte, oder {@code majorUnit}).</li>
+ *   <li>Smallest and largest value plus the padding: share of the range or of the value.</li>
+ *   <li>The padding does not cross 0: with only positive values the axis starts at 0 at the lowest.</li>
+ *   <li>{@code includeZero} includes 0, fixed {@code min}/{@code max} replace the computed bounds.</li>
+ *   <li>The other bounds are rounded to multiples of the interval (1, 2 or 5 · 10ⁿ for about five
+ *       steps, or {@code majorUnit}).</li>
  * </ol>
  */
 public final class AxisScaling {
 
-    /** Angestrebte Zahl der Abschnitte zwischen den Hauptstrichen. */
+    /** Desired number of steps between the major tick marks. */
     private static final int TARGET_STEPS = 5;
 
     private static final BigDecimal[] NICE = {BigDecimal.ONE, BigDecimal.valueOf(2), BigDecimal.valueOf(5)};
@@ -30,22 +30,22 @@ public final class AxisScaling {
     }
 
     /**
-     * Berechnete Achse.
+     * Computed axis.
      *
-     * @param min       kleinster Wert
-     * @param max       größter Wert
-     * @param majorUnit Abstand der Hauptstriche
+     * @param min       smallest value
+     * @param max       largest value
+     * @param majorUnit distance between the major tick marks
      */
     public record Range(double min, double max, double majorUnit) {
     }
 
     /**
-     * Berechnet die Achse.
+     * Computes the axis.
      *
-     * @param values Werte auf der Achse (bei gestapelten Charts die Summen je Kategorie); {@code null} wird ignoriert
-     * @param axis   Einstellungen
-     * @return die Achse, oder {@code null}, wenn es keine Werte gibt
-     * @throws BindingException wenn feste Grenzen nicht zu den Daten passen (Minimum nicht kleiner als Maximum)
+     * @param values values on the axis (for stacked charts the sums per category); {@code null} is ignored
+     * @param axis   settings
+     * @return the axis, or {@code null} if there are no values
+     * @throws BindingException if fixed bounds do not fit the data (minimum not smaller than maximum)
      */
     public static Range compute(Collection<Double> values, AxisConfig axis) throws BindingException {
         double dataMin = Double.POSITIVE_INFINITY;
@@ -72,12 +72,12 @@ public final class AxisScaling {
             hi = dataMax + span * padding;
         }
         if (hi <= lo) {
-            // Alle Werte gleich: etwas Platz um den Wert lassen
+            // all values equal: leave some room around the value
             double d = lo == 0 ? 1 : Math.abs(lo) * Math.max(padding, AxisConfig.DEFAULT_PADDING);
             lo -= d;
             hi += d;
         }
-        // Der Rand soll die Achse nicht über die 0 hinaus verschieben
+        // the padding must not move the axis across 0
         if (dataMin >= 0 && lo < 0) {
             lo = 0;
         }
@@ -108,8 +108,8 @@ public final class AxisScaling {
     }
 
     /**
-     * Intervall 1, 2 oder 5 · 10ⁿ, sodass die Spannweite möglichst nah an {@value #TARGET_STEPS} Abschnitte hat
-     * (bei Gleichstand das größere Intervall).
+     * Interval 1, 2 or 5 · 10ⁿ so that the range has as close to {@value #TARGET_STEPS} steps as possible
+     * (on a tie the larger interval).
      */
     static BigDecimal niceStep(double span) {
         int exponent = (int) Math.floor(Math.log10(span / TARGET_STEPS));
@@ -128,7 +128,7 @@ public final class AxisScaling {
         return best.stripTrailingZeros();
     }
 
-    /** Rundet auf ein Vielfaches von {@code step}; exakt, ohne Rundungsfehler wie 0.30000000000000004. */
+    /** Rounds to a multiple of {@code step}; exact, without rounding errors like 0.30000000000000004. */
     private static double multiple(double value, BigDecimal step, RoundingMode mode) {
         BigDecimal count = BigDecimal.valueOf(value).divide(step, 0, mode);
         return count.multiply(step).doubleValue();

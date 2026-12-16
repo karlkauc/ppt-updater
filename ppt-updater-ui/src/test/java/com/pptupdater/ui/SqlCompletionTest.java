@@ -14,7 +14,7 @@ class SqlCompletionTest {
             new TableInfo("RISK_ALLOCATION", List.of("FUND_ID", "RISK_CLASS", "SHARE")));
     private static final List<String> PARAMS = List.of("asOfDate", "fundId");
 
-    /** Vorschläge an der Stelle von {@code |}. */
+    /** Suggestions at the position of {@code |}. */
     private static List<String> at(String sqlWithCaret) {
         int caret = sqlWithCaret.indexOf('|');
         String sql = sqlWithCaret.replace("|", "");
@@ -55,7 +55,7 @@ class SqlCompletionTest {
     void parametersAfterColon() {
         assertThat(at("SELECT * FROM fund WHERE fund_id = :|")).containsExactly("asOfDate", "fundId");
         assertThat(at("SELECT * FROM fund WHERE d = :as|")).containsExactly("asOfDate");
-        // Cast mit :: ist kein Parameter
+        // a cast with :: is not a parameter
         assertThat(at("SELECT x::d|")).contains("date");
     }
 

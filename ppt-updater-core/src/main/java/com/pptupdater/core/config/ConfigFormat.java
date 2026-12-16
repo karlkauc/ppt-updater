@@ -14,33 +14,33 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Formatversion der JSON-Dateien ({@code datasources.json}, {@code colors.json}, {@code libraries.json},
- * Präsentationskonfigurationen). Jede gespeicherte Datei trägt {@code "formatVersion"} als erstes Feld.
+ * Format version of the JSON files ({@code datasources.json}, {@code colors.json}, {@code libraries.json},
+ * presentation configurations). Every saved file has {@code "formatVersion"} as its first field.
  *
- * <p>Beim Lesen gilt: ohne Feld Version 1 (Dateien von vor der Einführung); ältere Versionen werden über
- * {@link Migration}-Schritte auf dem JSON-Baum auf den aktuellen Stand gebracht; neuere Versionen werden mit
- * verständlicher Meldung abgelehnt, statt Felder still zu verlieren.
+ * <p>When reading: without the field, version 1 (files from before it was introduced); older versions are brought
+ * up to date by {@link Migration} steps on the JSON tree; newer versions are rejected with an
+ * understandable message instead of silently losing fields.
  *
- * @param current    aktuelle Version, die geschrieben wird
- * @param migrations Schritte von Version {@code from} auf {@code from + 1}
+ * @param current    current version that is written
+ * @param migrations steps from version {@code from} to {@code from + 1}
  */
 public record ConfigFormat(int current, List<Migration> migrations) {
 
-    /** Name des Felds in den Dateien. */
+    /** Name of the field in the files. */
     public static final String FIELD = "formatVersion";
 
-    /** Aktuelle Formatversion. */
+    /** Current format version. */
     public static final int CURRENT = 1;
 
-    /** Format dieser Programmversion. */
+    /** Format of this program version. */
     public static final ConfigFormat DEFAULT = new ConfigFormat(CURRENT, List.of());
 
     /**
-     * Ein Umstellungsschritt.
+     * A migration step.
      *
-     * @param type   Dateiart (Record-Typ), für die der Schritt gilt
-     * @param from   Ausgangsversion; das Ergebnis hat Version {@code from + 1}
-     * @param action ändert den Baum an Ort und Stelle
+     * @param type   kind of file (record type) the step applies to
+     * @param from   source version; the result has version {@code from + 1}
+     * @param action changes the tree in place
      */
     public record Migration(Class<?> type, int from, java.util.function.Consumer<ObjectNode> action) {
         public Migration {
@@ -54,9 +54,9 @@ public record ConfigFormat(int current, List<Migration> migrations) {
     }
 
     /**
-     * Liest die Version eines eingelesenen Dokuments.
+     * Reads the version of a parsed document.
      *
-     * @throws ConfigException bei ungültigem Wert oder einer Version, die neuer ist als {@link #current()}
+     * @throws ConfigException for an invalid value or a version newer than {@link #current()}
      */
     public int versionOf(JsonNode tree, String source) throws ConfigException {
         JsonNode node = tree == null ? null : tree.get(FIELD);
@@ -75,7 +75,7 @@ public record ConfigFormat(int current, List<Migration> migrations) {
         return version;
     }
 
-    /** Bringt ein Dokument der Version {@code version} auf den aktuellen Stand. */
+    /** Brings a document of version {@code version} up to date. */
     public ObjectNode migrate(ObjectNode tree, Class<?> type, int version) {
         for (int v = version; v < current; v++) {
             int from = v;
@@ -86,7 +86,7 @@ public record ConfigFormat(int current, List<Migration> migrations) {
         return tree;
     }
 
-    /** Baum zum Speichern: {@code formatVersion} als erstes Feld, danach die Felder des Werts. */
+    /** Tree for saving: {@code formatVersion} as the first field, then the fields of the value. */
     public ObjectNode toTree(ObjectMapper mapper, Object value) {
         ObjectNode result = mapper.createObjectNode();
         result.put(FIELD, current);
@@ -98,7 +98,7 @@ public record ConfigFormat(int current, List<Migration> migrations) {
         return result;
     }
 
-    /** Lässt {@code formatVersion} auf oberster Ebene beim Einlesen in die Records zu. */
+    /** Allows {@code formatVersion} at the top level when reading into the records. */
     static final class FieldHandler extends DeserializationProblemHandler {
         @Override
         public boolean handleUnknownProperty(DeserializationContext ctxt, JsonParser p, JsonDeserializer<?> deserializer,

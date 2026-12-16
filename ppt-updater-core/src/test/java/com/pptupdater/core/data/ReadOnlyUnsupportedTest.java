@@ -21,10 +21,10 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** Treiber, die keine schreibgeschützte Verbindung kennen (wie DuckDB), bleiben nutzbar. */
+/** Drivers that do not support a read-only connection (like DuckDB) stay usable. */
 class ReadOnlyUnsupportedTest {
 
-    /** Leitet {@code jdbc:ohnereadonly:} an H2 im Speicher weiter; {@code setReadOnly} schlägt fehl wie bei DuckDB. */
+    /** Forwards {@code jdbc:ohnereadonly:} to in-memory H2; {@code setReadOnly} fails as with DuckDB. */
     static final class NoReadOnlyDriver implements Driver {
         private static final String PREFIX = "jdbc:ohnereadonly:";
 

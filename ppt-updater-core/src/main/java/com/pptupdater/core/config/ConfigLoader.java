@@ -18,7 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-/** Liest und schreibt die JSON-Konfiguration. Unbekannte Felder sind ein Fehler, damit Tippfehler auffallen. */
+/** Reads and writes the JSON configuration. Unknown fields are an error, so that typos are noticed. */
 public final class ConfigLoader {
 
     private final ObjectMapper mapper = JsonMapper.builder()
@@ -26,7 +26,7 @@ public final class ConfigLoader {
             .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .enable(SerializationFeature.INDENT_OUTPUT)
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-            // Gespeicherte Dateien ohne leere Felder, damit sie lesbar bleiben
+            // saved files without empty fields, so that they stay readable
             .defaultPropertyInclusion(JsonInclude.Value.construct(JsonInclude.Include.NON_EMPTY,
                     JsonInclude.Include.NON_EMPTY))
             .addHandler(new ConfigFormat.FieldHandler())
@@ -34,12 +34,12 @@ public final class ConfigLoader {
 
     private final ConfigFormat format = ConfigFormat.DEFAULT;
 
-    /** Liest eine Präsentationskonfiguration, ohne sie zu validieren. */
+    /** Reads a presentation configuration without validating it. */
     public LoadedPresentation loadPresentation(Path file) throws ConfigException {
         return new LoadedPresentation(read(file, PresentationConfig.class), file);
     }
 
-    /** Liest die zentrale Datenquellen-Datei, ohne sie zu validieren. */
+    /** Reads the central data sources file without validating it. */
     public DataSourcesConfig loadDataSources(Path file) throws ConfigException {
         // own JDBC drivers from the folder "drivers" next to the file
         com.pptupdater.core.data.DriverFolder.load(com.pptupdater.core.data.DriverFolder.besides(file));
@@ -48,7 +48,7 @@ public final class ConfigLoader {
                 .withLibrary(loadLibrary(librariesFile(file)));
     }
 
-    /** {@code libraries.json} (or the former {@code libraries.json}) next to the data sources file. */
+    /** {@code libraries.json} (or the former {@code bibliotheken.json}) next to the data sources file. */
     public static Path librariesFile(Path dataSourcesFile) {
         return com.pptupdater.core.io.LegacyNames.resolve(dataSourcesFile.toAbsolutePath().getParent(),
                 com.pptupdater.core.library.LibrariesConfig.FILE_NAME,
@@ -56,15 +56,15 @@ public final class ConfigLoader {
     }
 
     /**
-     * Liest die Liste der Abfrage-Bibliotheken und prüft sie; ohne Datei gilt der Ordner {@code bibliothek} daneben.
-     * Die Abfragen selbst werden erst beim ersten Zugriff gelesen.
+     * Reads the list of query libraries and checks it; without a file the folder {@code library} next to it applies.
+     * The queries themselves are only read on first access.
      */
     public com.pptupdater.core.library.QueryLibrary loadLibrary(Path file) throws ConfigException {
         Path dir = file.toAbsolutePath().getParent();
         return com.pptupdater.core.library.QueryLibrary.of(loadLibraries(file), dir);
     }
 
-    /** Liest {@code libraries.json}; ohne Datei die Standard-Bibliothek. */
+    /** Reads {@code libraries.json}; without a file the default library. */
     public com.pptupdater.core.library.LibrariesConfig loadLibraries(Path file) throws ConfigException {
         if (!Files.exists(file)) {
             return com.pptupdater.core.library.LibrariesConfig.defaultFor(file.toAbsolutePath().getParent());
@@ -77,13 +77,13 @@ public final class ConfigLoader {
         return config;
     }
 
-    /** {@code colors.json} (or the former {@code colors.json}) next to the data sources file. */
+    /** {@code colors.json} (or the former {@code farben.json}) next to the data sources file. */
     public static Path colorsFile(Path dataSourcesFile) {
         return com.pptupdater.core.io.LegacyNames.resolve(dataSourcesFile.toAbsolutePath().getParent(),
                 ColorConfig.FILE_NAME, ColorConfig.LEGACY_FILE_NAME);
     }
 
-    /** Liest CI-Farben und prüft sie; ohne Datei leer. */
+    /** Reads corporate colors and checks them; empty without a file. */
     public ColorConfig loadColors(Path file) throws ConfigException {
         if (!Files.exists(file)) {
             return ColorConfig.EMPTY;
@@ -96,12 +96,12 @@ public final class ConfigLoader {
         return colors;
     }
 
-    /** Schreibt eine Präsentationskonfiguration (für die spätere Oberfläche). */
+    /** Writes a presentation configuration (for the user interface). */
     public void savePresentation(PresentationConfig config, Path file) throws IOException {
         mapper.writeValue(file.toFile(), toJson(config));
     }
 
-    /** Inhalt einer Konfigurationsdatei zum Speichern, mit aktueller {@code formatVersion} als erstem Feld. */
+    /** Content of a configuration file for saving, with the current {@code formatVersion} as the first field. */
     public com.fasterxml.jackson.databind.node.ObjectNode toJson(Object config) {
         return format.toTree(mapper, config);
     }
@@ -125,7 +125,7 @@ public final class ConfigLoader {
             if (version < format.current() && tree instanceof ObjectNode object) {
                 value = mapper.treeToValue(format.migrate(object, type, version), type);
             } else {
-                // direkt aus der Datei, damit Fehlermeldungen Zeile und Spalte nennen
+                // directly from the file, so that error messages name line and column
                 value = mapper.readValue(file.toFile(), type);
             }
             if (value == null) {

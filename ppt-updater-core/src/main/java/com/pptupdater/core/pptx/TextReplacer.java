@@ -12,34 +12,34 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTRegularTextRun;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraph;
 
 /**
- * Ersetzt Platzhalter in einem Textfeld, ohne die Formatierung zu verlieren.
+ * Replaces placeholders in a text box without losing the formatting.
  *
- * <p>PowerPoint teilt Text oft in mehrere Runs auf, z. B. {@code "{stich"} und {@code "tag}"},
- * nach Rechtschreibprüfung oder Bearbeitung. Darum wird der Text aller zusammenhängenden
- * Runs eines Absatzes gemeinsam durchsucht. Der Ersatztext übernimmt die Formatierung des
- * Runs, in dem der Platzhalter beginnt. Zeilenumbrüche und Felder (z. B. Foliennummer)
- * trennen die Abschnitte und werden nie verändert.
+ * <p>PowerPoint often splits text into several runs, e.g. {@code "{asOf"} and {@code "Date}"},
+ * after spell checking or editing. Therefore the text of all connected runs of a paragraph
+ * is searched together. The replacement takes over the formatting of the run in which
+ * the placeholder starts. Line breaks and fields (e.g. slide number) separate the sections
+ * and are never changed.
  *
- * <p>Gearbeitet wird auf den Absätzen im XML ({@code a:p}); damit gilt dasselbe für Textfelder,
- * Tabellenzellen und Chart-Titel.
+ * <p>It works on the paragraphs in the XML ({@code a:p}); so the same applies to text boxes,
+ * table cells and chart titles.
  */
 public final class TextReplacer {
 
     private TextReplacer() {
     }
 
-    /** Ergebnis: gefundene Platzhalter, ersetzte und nicht auflösbare. */
+    /** Result: placeholders found, replaced and unresolvable. */
     public record Result(int found, int replaced, List<Placeholder> unresolved) {
     }
 
     /**
-     * Sucht alle Platzhalter, ohne etwas zu ändern.
+     * Finds all placeholders without changing anything.
      */
     public static List<Placeholder> find(XSLFTextShape shape) {
         return find(paragraphs(shape));
     }
 
-    /** Sucht alle Platzhalter in den Absätzen, ohne etwas zu ändern. */
+    /** Finds all placeholders in the paragraphs without changing anything. */
     public static List<Placeholder> find(List<CTTextParagraph> paragraphs) {
         List<Placeholder> found = new ArrayList<>();
         for (List<CTRegularTextRun> segment : segments(paragraphs)) {
@@ -52,21 +52,21 @@ public final class TextReplacer {
     }
 
     /**
-     * Ersetzt alle Platzhalter, für die der Resolver einen Wert liefert. Platzhalter ohne
-     * Wert bleiben unverändert stehen.
+     * Replaces all placeholders for which the resolver returns a value. Placeholders without
+     * a value stay unchanged.
      */
     public static Result replace(XSLFTextShape shape, Function<Placeholder, Optional<String>> resolver) {
         return replace(paragraphs(shape), resolver);
     }
 
-    /** Wie {@link #replace(XSLFTextShape, Function)}, für beliebige Absätze (Tabellenzellen, Chart-Titel). */
+    /** Like {@link #replace(XSLFTextShape, Function)}, for any paragraphs (table cells, chart titles). */
     public static Result replace(List<CTTextParagraph> paragraphs, Function<Placeholder, Optional<String>> resolver) {
         return replace(paragraphs, resolver, p -> false, (p, run) -> { });
     }
 
     /**
-     * Wie oben; Werte von Platzhaltern, für die {@code isolate} gilt, stehen danach in einem eigenen Lauf, der an
-     * {@code isolated} geht (z. B. um ihn zu verlinken).
+     * As above; values of placeholders for which {@code isolate} holds end up in a run of their own, which is
+     * passed to {@code isolated} (e.g. to link it).
      */
     public static Result replace(List<CTTextParagraph> paragraphs, Function<Placeholder, Optional<String>> resolver,
                                  java.util.function.Predicate<Placeholder> isolate,
@@ -81,7 +81,7 @@ public final class TextReplacer {
 
             List<StringBuilder> out = new ArrayList<>();
             texts.forEach(t -> out.add(new StringBuilder()));
-            // Lauf, Anfang und Länge eingesetzter Werte, die einen eigenen Lauf bekommen
+            // run, start and length of inserted values that get a run of their own
             record Mark(int run, int start, int length, Placeholder placeholder) {
             }
             List<Mark> marks = new ArrayList<>();
@@ -113,7 +113,7 @@ public final class TextReplacer {
                     segment.get(i).setT(updated);
                 }
             }
-            // von hinten teilen, damit die Positionen davor gültig bleiben
+            // split from the end so the positions before stay valid
             for (int k = marks.size() - 1; k >= 0; k--) {
                 Mark mark = marks.get(k);
                 isolated.accept(mark.placeholder(), TextXml.isolate(segment.get(mark.run()), mark.start(),
@@ -123,14 +123,14 @@ public final class TextReplacer {
         return new Result(found, replaced, unresolved);
     }
 
-    /** Kopiert Zeichen in den Run, aus dem sie stammen. */
+    /** Copies characters into the run they come from. */
     private static void copy(String full, int from, int to, int[] owner, List<StringBuilder> out) {
         for (int i = from; i < to; i++) {
             out.get(owner[i]).append(full.charAt(i));
         }
     }
 
-    /** Für jede Zeichenposition der Index des Runs, zu dem sie gehört. */
+    /** For every character position the index of the run it belongs to. */
     private static int[] owners(List<String> texts, int length) {
         int[] owner = new int[length];
         int pos = 0;
@@ -142,9 +142,9 @@ public final class TextReplacer {
         return owner;
     }
 
-    /** Absätze eines Textfelds. */
+    /** Paragraphs of a text box. */
     public static List<CTTextParagraph> paragraphs(XSLFTextShape shape) {
-        // direkt aus dem XML: POIs Absatzliste kennt eingefügte Absätze (Aufzählung je Zeile) nicht
+        // directly from the XML: POI's paragraph list does not know inserted paragraphs (bullet per row)
         List<CTTextParagraph> result = new ArrayList<>();
         for (XmlObject p : shape.getXmlObject().selectPath(
                 "declare namespace p='http://schemas.openxmlformats.org/presentationml/2006/main' "
@@ -156,7 +156,7 @@ public final class TextReplacer {
         return result;
     }
 
-    /** Alle Absätze ({@code a:p}) unterhalb eines XML-Elements, z. B. eines Chart-Titels. */
+    /** All paragraphs ({@code a:p}) below an XML element, e.g. a chart title. */
     public static List<CTTextParagraph> paragraphsIn(XmlObject xml) {
         List<CTTextParagraph> result = new ArrayList<>();
         for (XmlObject p : xml.selectPath("declare namespace a='http://schemas.openxmlformats.org/drawingml/2006/main'"
@@ -168,7 +168,7 @@ public final class TextReplacer {
         return result;
     }
 
-    /** Zusammenhängende normale Runs je Absatz in Dokumentreihenfolge; Zeilenumbrüche und Felder trennen. */
+    /** Connected normal runs per paragraph in document order; line breaks and fields separate them. */
     private static List<List<CTRegularTextRun>> segments(List<CTTextParagraph> paragraphs) {
         List<List<CTRegularTextRun>> segments = new ArrayList<>();
         for (CTTextParagraph paragraph : paragraphs) {

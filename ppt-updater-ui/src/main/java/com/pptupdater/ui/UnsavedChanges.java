@@ -1,10 +1,10 @@
 package com.pptupdater.ui;
 
-/** Seite, die ungespeicherte Änderungen haben kann (Rückfrage beim Schließen, „Alle speichern“). */
+/** Page that can have unsaved changes (question when closing, "Save all"). */
 interface UnsavedChanges {
 
     boolean isDirty();
 
-    /** Was ungespeichert ist, für die Rückfrage, z. B. „Datenquellen“ oder „Präsentation „X““. */
+    /** What is unsaved, for the question, e.g. "Data sources" or "Presentation "X"". */
     String unsavedLabel();
 }

@@ -1,11 +1,11 @@
 package com.pptupdater.core.config;
 
 /**
- * Eine Tabellenspalte aus {@code columns}: {@code "spalte"} oder mit Format
- * {@code "spalte:#,##0.0 %"} (gleiche Syntax wie bei Platzhaltern).
+ * A table column from {@code columns}: {@code "column"} or with format
+ * {@code "column:#,##0.0 %"} (same syntax as for placeholders).
  *
- * @param column Spaltenname im Abfrageergebnis
- * @param format optionales Format, sonst {@code null}
+ * @param column column name in the query result
+ * @param format optional format, otherwise {@code null}
  */
 public record ColumnSpec(String column, String format) {
 

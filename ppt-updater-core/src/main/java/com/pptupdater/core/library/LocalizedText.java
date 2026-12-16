@@ -3,10 +3,10 @@ package com.pptupdater.core.library;
 import com.pptupdater.core.i18n.I18n;
 
 /**
- * Text auf Deutsch und Englisch, z. B. Titel oder Beschreibung einer Bibliotheks-Abfrage.
+ * Text in German and English, e.g. title or description of a library query.
  *
- * @param de deutscher Text; leer, wenn nicht angegeben
- * @param en englischer Text; leer, wenn nicht angegeben
+ * @param de German text; empty if not given
+ * @param en English text; empty if not given
  */
 public record LocalizedText(String de, String en) {
 
@@ -17,18 +17,18 @@ public record LocalizedText(String de, String en) {
         en = en == null ? "" : en.strip();
     }
 
-    /** Text in der eingestellten Sprache; fehlt er, der in der anderen Sprache. */
+    /** Text in the selected language; if missing, the one in the other language. */
     public String current() {
         return get(I18n.english());
     }
 
-    /** Text in der gewünschten Sprache; fehlt er, der in der anderen Sprache. */
+    /** Text in the requested language; if missing, the one in the other language. */
     public String get(boolean english) {
         String preferred = english ? en : de;
         return preferred.isEmpty() ? (english ? de : en) : preferred;
     }
 
-    /** true, wenn keine Sprache belegt ist. */
+    /** true if no language is set. */
     public boolean isEmpty() {
         return de.isEmpty() && en.isEmpty();
     }

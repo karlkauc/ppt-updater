@@ -5,16 +5,16 @@ import com.pptupdater.core.format.ValueFormatter;
 import java.util.List;
 
 /**
- * Schreibt Daten in die Ziele eines Bindings. Eine Implementierung pro Binding-Typ und Format.
+ * Writes data into the targets of a binding. One implementation per binding type and format.
  *
- * @param <T> Ziel-Typ des Formats (PowerPoint: {@link com.pptupdater.core.pptx.NamedShape})
+ * @param <T> target type of the format (PowerPoint: {@link com.pptupdater.core.pptx.NamedShape})
  */
 public interface Binder<T> {
 
     /**
-     * @param targets alle Ziele mit dem Namen des Bindings (mindestens eins)
-     * @throws BindingException wenn das Binding nicht ausgeführt werden kann; die Ziele dürfen
-     *                          dann noch nicht verändert sein
+     * @param targets all targets with the name of the binding (at least one)
+     * @throws BindingException if the binding cannot be executed; the targets must not
+     *                          have been changed yet
      */
     void apply(List<T> targets, BindingConfig binding, BindingData data,
                ValueFormatter formatter, BindingReport report) throws BindingException;

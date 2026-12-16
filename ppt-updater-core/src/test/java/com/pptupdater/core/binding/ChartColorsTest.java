@@ -26,7 +26,7 @@ import org.apache.poi.xslf.usermodel.XSLFGraphicFrame;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** CI-Farben in Charts: Palette für neue Reihen, Farbe je Reihenname und je Kategorie. */
+/** CI colors in charts: palette for new series, color per series name and per category. */
 class ChartColorsTest {
 
     private static final ColorConfig CI = new ColorConfig(
@@ -84,7 +84,7 @@ class ChartColorsTest {
                 null);
     }
 
-    /** Farbe der Füllung bzw. Linie einer Reihe aus dem XML, sonst {@code null}. */
+    /** Color of the fill or line of a series from the XML, otherwise {@code null}. */
     private static String fill(ChartXml.Series s) {
         String xml = s.xml().xmlText();
         int spPr = xml.indexOf("spPr");
@@ -104,10 +104,10 @@ class ChartColorsTest {
 
         var series = ChartXml.series(reread("chart"));
         assertThat(series).extracting(ChartXml.Series::name).containsExactly("F001", "F002", "F003", "Benchmark");
-        // erste Reihe kommt aus der Vorlage und behält ihre Formatierung; neue Reihen: Palette nach Position
+        // the first series comes from the template and keeps its formatting; new series: palette by position
         assertThat(fill(series.get(1))).isEqualTo("E87722");
         assertThat(fill(series.get(2))).isEqualTo("8C8C8C");
-        // feste Farbe je Reihenname geht vor
+        // a fixed color per series name takes precedence
         assertThat(fill(series.get(3))).isEqualTo("8C8C8C");
         assertThat(report.infos()).anyMatch(i -> i.contains("mit Farben der Palette"))
                 .contains("CI-Farben: 3 Reihe(n), 0 Datenpunkt(e)");
@@ -122,7 +122,7 @@ class ChartColorsTest {
 
         var series = ChartXml.series(reread("chart"));
         assertThat(fill(series.get(0))).isEqualTo("E87722");
-        // Groß-/Kleinschreibung egal; Binding übersteuert colors.json
+        // case does not matter; the binding overrides colors.json
         assertThat(fill(series.get(1))).isEqualTo("112233");
     }
 

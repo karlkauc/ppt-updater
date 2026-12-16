@@ -1,11 +1,11 @@
 package com.pptupdater.core.run;
 
 /**
- * Herkunft eines eingesetzten Werts (Text-Bindings).
+ * Origin of an inserted value (text bindings).
  *
- * @param placeholder Platzhalter, z. B. {@code {fund_name}}
- * @param value       eingesetzter Text
- * @param origin      Herkunft, z. B. „Spalte FUND_NAME, Zeile 1“ oder „Parameter asOfDate“
+ * @param placeholder placeholder, e.g. {@code {fund_name}}
+ * @param value       inserted text
+ * @param origin      origin, e.g. "Column FUND_NAME, row 1" or "Parameter asOfDate"
  */
 public record ValueOrigin(String placeholder, String value, String origin) {
 }

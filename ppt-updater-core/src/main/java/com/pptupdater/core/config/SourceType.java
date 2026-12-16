@@ -5,32 +5,32 @@ import static com.pptupdater.core.i18n.I18n.tr;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Art einer Datenquelle. Alle Arten werden mit SQL abgefragt: Quellen ohne eigene Datenbank werden dazu in eine
- * H2-Datenbank im Speicher geladen.
+ * Kind of a data source. All kinds are queried with SQL: sources without a database of their own are loaded into
+ * an in-memory H2 database for this.
  */
 public enum SourceType {
 
-    /** Relationale Datenbank über JDBC (Standard, wenn {@code type} fehlt). */
+    /** Relational database via JDBC (default if {@code type} is missing). */
     @JsonProperty("jdbc")
     JDBC,
 
-    /** Excel-Arbeitsmappe ({@code file}): je Blatt und je Excel-Tabelle eine Tabelle. */
+    /** Excel workbook ({@code file}): one table per sheet and per Excel table. */
     @JsonProperty("excel")
     EXCEL,
 
-    /** CSV-Datei ({@code file}): eine Tabelle. */
+    /** CSV file ({@code file}): one table. */
     @JsonProperty("csv")
     CSV,
 
-    /** HTTP-Schnittstelle mit JSON-Antworten ({@code rest}): je Endpunkt eine Tabelle. */
+    /** HTTP interface with JSON responses ({@code rest}): one table per endpoint. */
     @JsonProperty("rest")
     REST,
 
-    /** Feste Werte direkt in der Konfiguration ({@code tables}). */
+    /** Fixed values directly in the configuration ({@code tables}). */
     @JsonProperty("inline")
     INLINE;
 
-    /** Bezeichnung für Anwender in der gewählten Sprache. */
+    /** Label for users in the chosen language. */
     public String label() {
         return switch (this) {
             case JDBC -> tr("Datenbank (JDBC)");
@@ -41,7 +41,7 @@ public enum SourceType {
         };
     }
 
-    /** {@code null} gilt als {@link #JDBC}. */
+    /** {@code null} counts as {@link #JDBC}. */
     public static SourceType orDefault(SourceType type) {
         return type == null ? JDBC : type;
     }

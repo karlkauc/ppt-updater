@@ -6,23 +6,23 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Gemeinsame Schnittstelle aller Datenquellen. Liefert Zeilen und Spalten für eine Abfrage.
- * Ein Connector darf eine Verbindung über mehrere Abfragen eines Laufs offen halten und
- * gibt sie in {@link #close()} frei.
+ * Common interface of all data sources. Returns rows and columns for a query.
+ * A connector may keep a connection open over several queries of a run and
+ * releases it in {@link #close()}.
  */
 public interface DataSourceConnector extends AutoCloseable {
 
     /**
-     * Führt eine lesende Abfrage aus.
+     * Runs a read-only query.
      *
-     * @param query      Abfrage mit Parametern als {@code :name}
-     * @param parameters Werte der Laufparameter (String, LocalDate, Number)
+     * @param query      query with parameters as {@code :name}
+     * @param parameters values of the run parameters (String, LocalDate, Number)
      */
     QueryResult query(String query, Map<String, Object> parameters) throws QueryException;
 
     /**
-     * Vorschau: wie {@link #query}, liefert aber höchstens {@code maxRows} Zeilen ohne Fehler,
-     * wenn die Abfrage mehr hätte (z. B. „Abfrage testen“).
+     * Preview: like {@link #query}, but returns at most {@code maxRows} rows without an error
+     * if the query would have more (e.g. "Test query").
      */
     default QueryResult preview(String query, Map<String, Object> parameters, int maxRows) throws QueryException {
         QueryResult all = query(query, parameters);
@@ -30,23 +30,23 @@ public interface DataSourceConnector extends AutoCloseable {
     }
 
     /**
-     * Prüft die Verbindung (F7) und liefert eine kurze Beschreibung der Quelle, z. B. „PostgreSQL 16.2“.
+     * Checks the connection (F7) and returns a short description of the source, e.g. "PostgreSQL 16.2".
      *
-     * @throws QueryException mit verständlicher Meldung, wenn die Quelle nicht erreichbar ist
+     * @throws QueryException with an understandable message if the source cannot be reached
      */
     default String testConnection() throws QueryException {
         throw new QueryException(tr("Verbindungstest wird von dieser Datenquelle nicht unterstützt"));
     }
 
     /**
-     * Tabellen mit ihren Spalten für die Auswahl beim Schreiben von Abfragen, alphabetisch; höchstens
-     * {@code maxTables} Tabellen.
+     * Tables with their columns for the selection while writing queries, alphabetical; at most
+     * {@code maxTables} tables.
      */
     default List<TableInfo> tables(int maxTables) throws QueryException {
         return List.of();
     }
 
-    /** Bricht eine laufende Abfrage ab; darf aus einem anderen Thread aufgerufen werden. */
+    /** Cancels a running query; may be called from another thread. */
     default void cancel() {
     }
 

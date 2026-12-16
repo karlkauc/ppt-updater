@@ -6,13 +6,13 @@ import java.util.prefs.Preferences;
 import javafx.stage.Stage;
 import org.testfx.api.FxToolkit;
 
-/** Startet die App headless mit eigenen Einstellungen (nicht den echten Benutzereinstellungen). */
+/** Starts the app headless with its own preferences (not the real user preferences). */
 final class UiTestSupport {
 
     private UiTestSupport() {
     }
 
-    /** Zuletzt gestartete App; {@link #stop} ruft ihr {@code stop()} auf (gibt globale Listener frei). */
+    /** Last started app; {@link #stop} calls its {@code stop()} (releases global listeners). */
     private static PptUpdaterApp running;
 
     static Preferences freshPreferences() {
@@ -23,19 +23,19 @@ final class UiTestSupport {
         return start(prefs, workspace, path -> { });
     }
 
-    /** Wie {@link #start(Preferences, Path)}, aber „Datei öffnen“ geht an {@code opener} statt ans System. */
+    /** Like {@link #start(Preferences, Path)}, but "Open file" goes to {@code opener} instead of the system. */
     static PptUpdaterApp start(Preferences prefs, Path workspace, FileOpener opener) throws Exception {
         return start(prefs, workspace, opener, new TestDialogs(), name -> null);
     }
 
-    /** Mit vorgegebenen Antworten auf Rückfragen und eigenen Umgebungsvariablen. */
+    /** With predefined answers to questions and own environment variables. */
     static PptUpdaterApp start(Preferences prefs, Path workspace, FileOpener opener, Dialogs dialogs,
                                java.util.function.Function<String, String> environment) throws Exception {
         return start(prefs, workspace, opener, dialogs, environment,
                 windowsLikeStore());
     }
 
-    /** Zusätzlich mit eigenem Passwortspeicher. */
+    /** Additionally with its own password store. */
     static PptUpdaterApp start(Preferences prefs, Path workspace, FileOpener opener, Dialogs dialogs,
                                java.util.function.Function<String, String> environment,
                                com.pptupdater.core.secret.SecretStore store) throws Exception {
@@ -75,25 +75,25 @@ final class UiTestSupport {
         return app;
     }
 
-    /** Testspeicher mit der Bezeichnung des Windows-Speichers (Screenshots zeigen den echten Text). */
+    /** Test store with the name of the Windows store (screenshots show the real text). */
     static com.pptupdater.core.secret.InMemorySecretStore windowsLikeStore() {
         return new com.pptupdater.core.secret.InMemorySecretStore("Windows-Anmeldeinformationsverwaltung");
     }
 
-    /** Texte der gerade sichtbaren Erfolgsmeldungen (Toasts). */
+    /** Texts of the currently visible success messages (toasts). */
     static java.util.List<String> toasts(org.testfx.api.FxRobot robot) {
         org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
         return robot.lookup(".toast").queryAllAs(atlantafx.base.controls.Notification.class).stream()
                 .map(atlantafx.base.controls.Notification::getMessage).toList();
     }
 
-    /** Speichert das Fenster als PNG unter build/screenshots (für Sichtprüfung und Dokumentation). */
+    /** Saves the window as PNG under build/screenshots (for visual checks and the documentation). */
     static Path screenshot(String name) throws Exception {
         return screenshot(name, org.testfx.util.WaitForAsyncUtils.asyncFx(() ->
                 javafx.stage.Window.getWindows().getFirst().getScene()).get());
     }
 
-    /** Hauptfenster samt offener Popups (z. B. Vorschläge der Autovervollständigung). */
+    /** Main window including open popups (e.g. suggestions of the auto-completion). */
     static Path screenshotWithPopups(String name) throws Exception {
         var image = org.testfx.util.WaitForAsyncUtils.asyncFx(() -> {
             javafx.stage.Window main = javafx.stage.Window.getWindows().getFirst();
@@ -113,7 +113,7 @@ final class UiTestSupport {
         return write(name, image);
     }
 
-    /** Szene als PNG speichern (z. B. ein Dialog). */
+    /** Save a scene as PNG (e.g. a dialog). */
     static Path screenshot(String name, javafx.scene.Scene scene) throws Exception {
         return write(name, org.testfx.util.WaitForAsyncUtils.asyncFx(() -> scene.snapshot(null)).get());
     }

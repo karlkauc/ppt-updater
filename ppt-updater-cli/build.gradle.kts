@@ -11,7 +11,7 @@ dependencies {
     runtimeOnly(libs.ojdbc)
     runtimeOnly(libs.mssql)
     runtimeOnly(libs.mariadb)
-    // H2 für die Demo-Datenquellen (examples/datasources-demo.json)
+    // H2 for the demo data sources (examples/datasources-demo.json)
     runtimeOnly(libs.h2)
     runtimeOnly(libs.slf4j.simple)
     runtimeOnly(libs.log4j.to.slf4j)
@@ -20,7 +20,7 @@ dependencies {
 }
 
 tasks.test {
-    // Demo-Datenbank und Beispielvorlage liegen im Projektverzeichnis
+    // demo database and example template are in the project folder
     systemProperty("examples.dir", rootDir.resolve("examples").absolutePath)
     jvmArgs("--enable-native-access=ALL-UNNAMED")
 }
@@ -31,10 +31,10 @@ application {
     applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
 }
 
-// eigene Lizenz (Apache-2.0) und NOTICE des Projekts: in die JARs (META-INF/) und ins Paket
+// the project's own license (Apache-2.0) and NOTICE: into the JARs (META-INF/) and into the package
 val ownLegalFiles = listOf(rootDir.resolve("LICENSE"), rootDir.resolve("NOTICE")).map { it.absoluteFile }
 
-// Lizenz- und NOTICE-Dateien je Bibliothek (im zusammengeführten JAR würden gleichnamige Dateien kollidieren)
+// license and NOTICE files per library (in the merged JAR, files with the same name would collide)
 val legalFiles = tasks.register<LegalFilesTask>("legalFiles") {
     classpath.from(configurations.runtimeClasspath)
     outputDir = layout.buildDirectory.dir("reports/licenses/legal")
@@ -43,15 +43,15 @@ val legalFiles = tasks.register<LegalFilesTask>("legalFiles") {
 tasks.shadowJar {
     archiveBaseName = "ppt-updater"
     archiveClassifier = "all"
-    // INCLUDE, damit mergeServiceFiles() alle META-INF/services-Einträge zusammenführt
+    // INCLUDE so that mergeServiceFiles() merges all META-INF/services entries
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     mergeServiceFiles()
-    // Rechtstexte je Bibliothek statt kollidierender META-INF/LICENSE und NOTICE
-    // lokale Kopie: die Lambda darf kein Skriptobjekt festhalten (Konfigurations-Cache)
+    // legal texts per library instead of colliding META-INF/LICENSE and NOTICE
+    // local copy: the lambda must not capture a script object (configuration cache)
     val own = ownLegalFiles
     exclude { LegalFilesTask.isExcludedLegalFile(it, own) }
     from(legalFiles) { into("META-INF/third-party") }
     from(ownLegalFiles) { into("META-INF") }
-    // Java 24+: native Bibliotheken (JavaFX, JNA) ohne Warnung laden
+    // Java 24+: load native libraries (JavaFX, JNA) without a warning
     manifest.attributes("Enable-Native-Access" to "ALL-UNNAMED")
 }

@@ -1,9 +1,9 @@
 /*
- * Office-Farben (hell) über AtlantaFX Primer Light. Wird von ThemeManager an das Primer-Stylesheet angehängt
- * und gilt damit auch für Dialoge, Menüs und Tooltips.
+ * Office colors (light) over AtlantaFX Primer Light. Appended to the Primer stylesheet by ThemeManager
+ * and therefore also applies to dialogs, menus and tooltips.
  */
 .root {
-    /* SQL-Hervorhebung */
+    /* SQL highlighting */
     -sql-keyword: #0b4f9c;
     -sql-string: #a31515;
     -sql-identifier: #795e26;
@@ -40,7 +40,7 @@
     -color-base-1: #ebebeb;
     -color-base-2: #d1d1d1;
 
-    /* Office: Ribbon und Statusleiste */
+    /* Office: ribbon and status bar */
     -office-ribbon-bg: #f3f3f3;
     -office-ribbon-border: #e1e1e1;
     -office-hover: #e6e6e6;

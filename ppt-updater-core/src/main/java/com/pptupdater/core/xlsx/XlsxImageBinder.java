@@ -22,9 +22,9 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTBlip;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTBlipFillProperties;
 
 /**
- * Bild-Binding für Excel: ersetzt ein Bild der Zeichnungsebene (Name aus dem Auswahlbereich). Der Rahmen der
- * Vorlage bleibt; das neue Bild wird darin mit seinem Seitenverhältnis mittig eingepasst. SVG-Bilder werden als
- * PNG-Vorschau eingesetzt.
+ * Image binding for Excel: replaces an image of the drawing layer (name from the Selection Pane). The frame of the
+ * template stays; the new image is fitted into it centered with its aspect ratio. SVG images are inserted as a
+ * PNG preview.
  */
 final class XlsxImageBinder implements Binder<XlsxTarget> {
 
@@ -84,7 +84,7 @@ final class XlsxImageBinder implements Binder<XlsxTarget> {
                 : tr("Bild ersetzt (%s, %d×%d Pixel)", image.type().name(), image.width(), image.height()));
     }
 
-    /** Passt das Bild mit Seitenverhältnis mittig in den Rahmen ein (Ränder über {@code a:fillRect}). */
+    /** Fits the image centered with its aspect ratio into the frame (margins via {@code a:fillRect}). */
     private static void fit(XSSFPicture picture, CTBlipFillProperties fill, int width, int height) {
         java.awt.Dimension frame;
         try {
@@ -99,7 +99,7 @@ final class XlsxImageBinder implements Binder<XlsxTarget> {
         double frameRatio = (double) frame.width / frame.height;
         var stretch = fill.isSetStretch() ? fill.getStretch() : fill.addNewStretch();
         var rect = stretch.isSetFillRect() ? stretch.getFillRect() : stretch.addNewFillRect();
-        // Ränder in Tausendstel Prozent je Seite
+        // margins in thousandths of a percent per side
         if (imageRatio > frameRatio) {
             int inset = (int) Math.round((1 - frameRatio / imageRatio) / 2 * 100_000);
             rect.setT(inset);

@@ -9,11 +9,11 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * Ermittelt das Passwort einer Datenquelle:
+ * Determines the password of a data source:
  * <ol>
- *   <li>ist {@code passwordEnv} angegeben, aus dieser Umgebungsvariable (fehlt sie, ist das ein Fehler),</li>
- *   <li>sonst aus dem Passwortspeicher des Systems unter „PPT Updater/&lt;id&gt;“,</li>
- *   <li>sonst ohne Passwort (z. B. Windows-Anmeldung oder Demo).</li>
+ *   <li>if {@code passwordEnv} is given, from this environment variable (if it is missing, that is an error),</li>
+ *   <li>otherwise from the password store of the system under "PPT Updater/&lt;id&gt;",</li>
+ *   <li>otherwise without a password (e.g. Windows authentication or demo).</li>
  * </ol>
  */
 public final class PasswordResolver {
@@ -26,12 +26,12 @@ public final class PasswordResolver {
         this.store = Objects.requireNonNull(store);
     }
 
-    /** Umgebungsvariablen des Prozesses und Passwortspeicher dieses Systems. */
+    /** Environment variables of the process and the password store of this system. */
     public static PasswordResolver system() {
         return new PasswordResolver(System::getenv, SecretStore.system());
     }
 
-    /** Nur Umgebungsvariablen, kein Passwortspeicher. */
+    /** Environment variables only, no password store. */
     public static PasswordResolver environmentOnly(Function<String, String> environment) {
         return new PasswordResolver(environment, SecretStore.unavailable());
     }

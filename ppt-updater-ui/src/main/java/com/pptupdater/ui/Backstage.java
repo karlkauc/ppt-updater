@@ -42,17 +42,17 @@ import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.feather.Feather;
 
 /**
- * Backstage-Ansicht wie „Datei“ in Office: links eine Spalte in Akzentfarbe, rechts Start (Arbeitsverzeichnis
- * öffnen, Demo, zuletzt verwendet), Öffnen, Info und Optionen. Ohne Arbeitsverzeichnis ist sie der
- * Startbildschirm; sonst liegt sie über dem Hauptfenster und schließt mit ← oder Esc.
+ * Backstage view like "File" in Office: on the left a column in the accent color, on the right Start (open a
+ * workspace, demo, recently used), Open, About and Options. Without a workspace it is the
+ * start screen; otherwise it lies over the main window and closes with ← or Esc.
  */
 final class Backstage extends BorderPane {
 
-    /** Bereiche der linken Spalte. */
+    /** Sections of the left column. */
     enum Section { HOME, OPEN, INFO, OPTIONS }
 
-    /** Was die Backstage-Ansicht auslösen kann. {@code close} und {@code closeWorkspace} sind ohne
-     *  Arbeitsverzeichnis {@code null}; {@code language} schaltet die Sprache sofort um. */
+    /** What the backstage view can trigger. {@code close} and {@code closeWorkspace} are {@code null} without a
+     *  workspace; {@code language} switches the language immediately. */
     record Actions(Consumer<Path> openWorkspace, Consumer<Path> createDemo, Runnable closeWorkspace, Runnable close,
                    FileOpener opener, Consumer<I18n.Language> language) {
     }
@@ -106,7 +106,7 @@ final class Backstage extends BorderPane {
         VBox.setVgrow(spacer, Priority.ALWAYS);
         left.getChildren().add(spacer);
         if (actions.close() == null) {
-            // Startbildschirm hat keine Statusleiste: Sprache hier direkt umschaltbar
+            // the start screen has no status bar: the language can be switched here directly
             left.getChildren().add(welcomeLanguages());
         }
         left.getChildren().addAll(navButton(Section.INFO, tr("Info"), Feather.INFO),
@@ -122,7 +122,7 @@ final class Backstage extends BorderPane {
         show(section);
     }
 
-    /** „Deutsch | English“ unten in der linken Spalte des Startbildschirms. */
+    /** "Deutsch | English" at the bottom of the left column of the start screen. */
     private HBox welcomeLanguages() {
         HBox box = new HBox(2, Icons.of(Feather.GLOBE));
         box.setId("welcomeLanguages");
@@ -141,7 +141,7 @@ final class Backstage extends BorderPane {
         return box;
     }
 
-    /** Angezeigter Bereich. */
+    /** Shown section. */
     Section section() {
         return current;
     }
@@ -197,7 +197,7 @@ final class Backstage extends BorderPane {
         return box;
     }
 
-    /** Begrüßung je nach Tageszeit, wie in Office. */
+    /** Greeting depending on the time of day, as in Office. */
     static String greeting() {
         int hour = java.time.LocalTime.now().getHour();
         return hour < 11 ? tr("Guten Morgen") : hour < 18 ? tr("Guten Tag") : tr("Guten Abend");
@@ -219,7 +219,7 @@ final class Backstage extends BorderPane {
         return button;
     }
 
-    // --- Öffnen -------------------------------------------------------------------------------
+    // --- Open ---------------------------------------------------------------------------------
 
     private VBox open() {
         Button browse = new Button(tr("Durchsuchen"), Icons.of(Feather.FOLDER));
@@ -232,7 +232,7 @@ final class Backstage extends BorderPane {
         return box;
     }
 
-    /** Liste wie „Zuletzt verwendet“ in Office: Ordnersymbol, Name, darunter der Pfad. */
+    /** List like "Recent" in Office: folder icon, name, the path below. */
     private VBox recentList(String id) {
         VBox list = new VBox(0);
         list.setId(id);
@@ -311,7 +311,7 @@ final class Backstage extends BorderPane {
         return box;
     }
 
-    /** Drittlizenzen: Tabelle der mitgelieferten Bibliotheken (aus der Stückliste erzeugt). */
+    /** Third-party licenses: table of the bundled libraries (generated from the bill of materials). */
     private static List<Node> thirdPartyLicenses() {
         List<ThirdPartyLicenses.Entry> entries = ThirdPartyLicenses.load();
         if (entries.isEmpty()) {
@@ -350,7 +350,7 @@ final class Backstage extends BorderPane {
         return row + 1;
     }
 
-    // --- Optionen -----------------------------------------------------------------------------
+    // --- Options -------------------------------------------------------------------------------
 
     private VBox options() {
         ToggleGroup themes = new ToggleGroup();
@@ -389,7 +389,7 @@ final class Backstage extends BorderPane {
                 muted(tr("Wirkt sofort. Auch über die Sprachwahl in der Statusleiste umschaltbar.")));
     }
 
-    // --- Bausteine ----------------------------------------------------------------------------
+    // --- Building blocks-------------------------------------------------------------------------
 
     private static Label heading(String text) {
         Label label = new Label(text);
@@ -418,13 +418,13 @@ final class Backstage extends BorderPane {
         return button;
     }
 
-    /** Gewählter Bereich (für Tests). */
+    /** Selected section (for tests). */
     Section selected() {
         return nav.entrySet().stream().filter(e -> e.getValue().isSelected()).map(Map.Entry::getKey).findFirst()
                 .orElse(Section.HOME);
     }
 
-    /** Erstes Element, das den Fokus bekommt (Esc funktioniert dann sofort). */
+    /** First element that gets the focus (so Esc works immediately). */
     Node focusTarget() {
         return nav.get(selected());
     }

@@ -24,7 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** Ablauf „Ausführen“ wie ein Anwender, gegen das Demo-Arbeitsverzeichnis. */
+/** "Run" workflow like a user, against the demo workspace. */
 class RunViewTest {
 
     @TempDir
@@ -84,7 +84,7 @@ class RunViewTest {
 
         @SuppressWarnings("unchecked")
         TableView<BindingResult> table = robot.lookup("#protocolTable").queryAs(TableView.class);
-        // ein Eintrag je Binding und Folienkopie; Warnungen nur bei den Tabellen mit mehr Zeilen als die Vorlage
+        // one entry per binding and slide copy; warnings only for the tables with more rows than the template
         assertThat(table.getItems()).filteredOn(b -> b.status() != BindingStatus.OK)
                 .extracting(BindingResult::shape, BindingResult::status).containsExactly(
                         org.assertj.core.groups.Tuple.tuple("tbl_key_figures", BindingStatus.WARNING),
@@ -100,11 +100,11 @@ class RunViewTest {
                 .contains("Datenquelle: funddata · Prüfsumme der Daten: ").contains("…\nSELECT label, value_month");
         UiTestSupport.screenshot("run-result");
 
-        // Schaltfläche liegt bei langem Protokoll unterhalb des sichtbaren Bereichs: direkt auslösen
+        // with a long report the button is below the visible area: fire it directly
         robot.interact(() -> robot.lookup("#openResult").queryButton().fire());
         assertThat(opened).containsExactly(workspace.resolve("output/MonthlyReport_F001_2026-10-31.pptx"));
 
-        // Protokoll als Excel exportieren (F18): vorgeschlagen neben dem JSON-Protokoll
+        // export the report as Excel (F18): suggested next to the JSON report
         robot.interact(() -> robot.lookup("#exportProtocol").queryButton().fire());
         Path xlsx = workspace.resolve("output/MonthlyReport_F001_2026-10-31.report.xlsx");
         assertThat(xlsx).isNotEmptyFile();
@@ -112,7 +112,7 @@ class RunViewTest {
         assertThat(UiTestSupport.toasts(robot))
                 .contains("Excel-Protokoll gespeichert: MonthlyReport_F001_2026-10-31.report.xlsx");
 
-        // PDF über LibreOffice, sofern installiert
+        // PDF via LibreOffice, if installed
         if (com.pptupdater.core.pdf.PdfConverter.find(System::getenv).isPresent()) {
             robot.interact(() -> robot.lookup("#exportPdf").queryButton().fire());
             Path pdf = workspace.resolve("output/MonthlyReport_F001_2026-10-31.pdf");
@@ -120,7 +120,7 @@ class RunViewTest {
             assertThat(pdf).isNotEmptyFile();
         }
 
-        // Verlauf: zweiter Lauf mit anderem Fonds, dann den ersten wieder anzeigen
+        // history: second run with another fund, then show the first one again
         ListView<?> history = robot.lookup("#runHistory").queryAs(ListView.class);
         assertThat(history.getItems()).hasSize(1);
         setFund("F002");

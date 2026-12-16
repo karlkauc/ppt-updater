@@ -50,7 +50,7 @@ final class Help {
         };
     }
 
-    /** Mögliche Orte des Ordners {@code docs}. */
+    /** Possible locations of the folder {@code docs}. */
     static List<Path> candidates() {
         List<Path> dirs = new ArrayList<>();
         String appPath = System.getProperty("jpackage.app-path");
@@ -61,7 +61,7 @@ final class Help {
             dirs.add(exeDir.resolve("lib").resolve("docs"));
             if (exeDir.getParent() != null) {
                 dirs.add(exeDir.getParent().resolve("lib").resolve("docs"));
-                // macOS: PPT Updater.app/Contents/MacOS/<Starter>, --app-content landet in Contents
+                // macOS: PPT Updater.app/Contents/MacOS/<Starter>, --app-content ends up in Contents
                 dirs.add(exeDir.getParent().resolve("docs"));
             }
         }

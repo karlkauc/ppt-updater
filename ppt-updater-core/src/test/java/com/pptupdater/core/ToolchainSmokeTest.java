@@ -10,7 +10,7 @@ import org.apache.poi.xslf.usermodel.XSLFTextBox;
 import org.junit.jupiter.api.Test;
 import org.openxmlformats.schemas.presentationml.x2006.main.CTShape;
 
-/** Prüft, dass POI und H2 im Klassenpfad funktionieren. */
+/** Checks that POI and H2 work on the class path. */
 class ToolchainSmokeTest {
 
     @Test

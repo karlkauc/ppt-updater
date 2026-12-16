@@ -17,9 +17,9 @@ import java.util.Set;
 import org.apache.poi.xssf.usermodel.XSSFChart;
 
 /**
- * Chart-Binding für Excel: wie in PowerPoint (gleiches {@code mapping}, gleiche Optionen), nur stehen die Daten nicht
- * in einer eingebetteten Arbeitsmappe, sondern in den Zellen, auf die die Reihen des Charts verweisen. Die Daten
- * werden dort geschrieben; Zellen unterhalb des bisherigen Datenbereichs werden bei mehr Kategorien überschrieben.
+ * Chart binding for Excel: as in PowerPoint (same {@code mapping}, same options), except that the data is not
+ * in an embedded workbook but in the cells the series of the chart refer to. The data is written
+ * there; cells below the previous data range are overwritten when there are more categories.
  */
 final class XlsxChartBinder implements Binder<XlsxTarget> {
 

@@ -12,10 +12,10 @@ slf4j = "2.0.20"
 log4j = "2.24.3"
 picocli = "4.7.7"
 pdfbox = "3.0.8"
-# SVG-Bilder: Vorschau als PNG für PowerPoint (POI-SVG-Unterstützung braucht Batik)
+# SVG images: PNG preview for PowerPoint (POI's SVG support needs Batik)
 batik = "1.19"
 jna = "5.19.1"
-# JavaFX 25 LTS passend zu Java 25 LTS (Platform.getPreferences für das Systemdesign braucht JavaFX 22+)
+# JavaFX 25 LTS to match Java 25 LTS (Platform.getPreferences for the system theme needs JavaFX 22+)
 javafx = "25.0.5"
 atlantafx = "2.1.0"
 ikonli = "12.4.0"
@@ -30,8 +30,8 @@ dependency-check = "13.0.0"
 
 [libraries]
 poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "poi" }
-# Vollständige OOXML-Schemas statt poi-ooxml-lite: echte PowerPoint-Charts nutzen Elemente,
-# die in der Lite-Variante fehlen
+# Full OOXML schemas instead of poi-ooxml-lite: real PowerPoint charts use elements
+# that are missing in the lite variant
 poi-ooxml-full = { module = "org.apache.poi:poi-ooxml-full", version.ref = "poi" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
 jackson-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson" }
@@ -39,7 +39,7 @@ postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" 
 ojdbc = { module = "com.oracle.database.jdbc:ojdbc11", version.ref = "ojdbc" }
 h2 = { module = "com.h2database:h2", version.ref = "h2" }
 mssql = { module = "com.microsoft.sqlserver:mssql-jdbc", version.ref = "mssql" }
-# MariaDB-Treiber, auch für MySQL (URL jdbc:mariadb://…)
+# MariaDB driver, also for MySQL (URL jdbc:mariadb://…)
 mariadb = { module = "org.mariadb.jdbc:mariadb-java-client", version.ref = "mariadb" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
@@ -47,18 +47,18 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
-# POI loggt über Log4j-API; Weiterleitung an SLF4J
+# POI logs via the Log4j API; forwarded to SLF4J
 log4j-to-slf4j = { module = "org.apache.logging.log4j:log4j-to-slf4j", version.ref = "log4j" }
 picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
 batik-all = { module = "org.apache.xmlgraphics:batik-all", version.ref = "batik" }
-# Windows-Anmeldeinformationsverwaltung (Credential Manager)
+# Windows Credential Manager
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
-# nur für den Dokumentationsgenerator (PDF-Seiten als PNG)
+# only for the documentation generator (PDF pages as PNG)
 pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
-# Oberfläche (JavaFX-Module werden mit Plattform-Classifier im UI-Build eingebunden)
+# user interface (JavaFX modules are added with a platform classifier in the UI build)
 atlantafx = { module = "io.github.mkpaz:atlantafx-base", version.ref = "atlantafx" }
 ikonli-javafx = { module = "org.kordamp.ikonli:ikonli-javafx", version.ref = "ikonli" }
-# SQL-Eingabefelder mit Hervorhebung
+# SQL input fields with highlighting
 richtextfx = { module = "org.fxmisc.richtext:richtextfx", version.ref = "richtextfx" }
 ikonli-feather = { module = "org.kordamp.ikonli:ikonli-feather-pack", version.ref = "ikonli" }
 testfx-junit5 = { module = "org.testfx:testfx-junit5", version.ref = "testfx" }
@@ -67,9 +67,9 @@ hamcrest = { module = "org.hamcrest:hamcrest", version.ref = "hamcrest" }
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
-# ./gradlew dependencyUpdates: neuere Versionen der Abhängigkeiten anzeigen (lokal statt Dependabot)
+# ./gradlew dependencyUpdates: show newer versions of the dependencies (locally instead of Dependabot)
 versions = { id = "com.github.ben-manes.versions", version.ref = "versions" }
-# Stückliste (SBOM, CycloneDX) der ausgelieferten Bibliotheken
+# bill of materials (SBOM, CycloneDX) of the shipped libraries
 cyclonedx = { id = "org.cyclonedx.bom", version.ref = "cyclonedx" }
-# Schwachstellen-Scan (OWASP Dependency-Check, NVD); ./gradlew securityCheck
+# vulnerability scan (OWASP Dependency-Check, NVD); ./gradlew securityCheck
 dependency-check = { id = "org.owasp.dependencycheck", version.ref = "dependency-check" }

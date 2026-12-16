@@ -17,14 +17,14 @@ import org.apache.poi.xslf.usermodel.XSLFTable;
 import org.apache.poi.xslf.usermodel.XSLFTextShape;
 
 /**
- * Alle benannten Shapes einer Präsentation, auch in Gruppen. Die Bindung erfolgt über den
- * Namen aus dem Auswahlbereich von PowerPoint, nicht über die Foliennummer.
+ * All named shapes of a presentation, also in groups. Binding works through the name from
+ * PowerPoint's Selection Pane, not through the slide number.
  *
- * <p>Ein Name darf auf mehreren Folien vorkommen (z. B. der Stichtag in jeder Fußzeile);
- * das Binding gilt dann für alle Vorkommen.
+ * <p>A name may appear on several slides (e.g. the reporting date in every footer);
+ * the binding then applies to all occurrences.
  *
- * <p>Gibt es den Namen auf keiner Folie, werden auch Folienmaster, Layouts (Foliennummer 0) und
- * Notizenseiten (Nummer der zugehörigen Folie) durchsucht, z. B. für einen Stand-Vermerk im Master.
+ * <p>If the name is on no slide, slide masters, layouts (slide number 0) and notes pages
+ * (number of the slide they belong to) are searched too, e.g. for an "as of" note in the master.
  */
 public final class ShapeIndex implements com.pptupdater.core.document.TargetIndex<NamedShape> {
 
@@ -71,8 +71,8 @@ public final class ShapeIndex implements com.pptupdater.core.document.TargetInde
     }
 
     /**
-     * Alle Vorkommen des Namens in Folienreihenfolge; ohne Treffer auf Folien die Vorkommen in
-     * Notizen, Folienmaster und Layouts; leer, wenn es keins gibt.
+     * All occurrences of the name in slide order; without a hit on slides the occurrences in
+     * notes, slide masters and layouts; empty if there is none.
      */
     @Override
     public List<NamedShape> find(String name) {
@@ -80,12 +80,12 @@ public final class ShapeIndex implements com.pptupdater.core.document.TargetInde
         return onSlides != null ? onSlides : others.getOrDefault(name, List.of());
     }
 
-    /** Alle Namen auf Folien in Folienreihenfolge (ohne Master, Layouts und Notizen). */
+    /** All names on slides in slide order (without masters, layouts and notes). */
     public Map<String, List<NamedShape>> all() {
         return byName;
     }
 
-    /** Namen auf Folien ({@link #all}). */
+    /** Names on slides ({@link #all}). */
     @Override
     public java.util.Set<String> names() {
         return byName.keySet();
@@ -104,7 +104,7 @@ public final class ShapeIndex implements com.pptupdater.core.document.TargetInde
         };
     }
 
-    /** Art eines Shapes ({@link #kindOf}) in der eingestellten Sprache, für die Anzeige. */
+    /** Kind of a shape ({@link #kindOf}) in the current language, for display. */
     public static String kindLabel(String kind) {
         return switch (kind) {
             case "Tabelle" -> tr("Tabelle");

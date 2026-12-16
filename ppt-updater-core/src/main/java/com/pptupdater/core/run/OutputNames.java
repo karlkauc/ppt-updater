@@ -8,10 +8,10 @@ import java.util.Map;
 import java.util.regex.Matcher;
 
 /**
- * Bildet den Dateinamen der Ausgabe aus dem Muster, z. B. {@code MonthlyReport_{asOfDate}.pptx}.
- * Datumswerte erscheinen ohne eigenes Format als {@code 2026-10-31}, damit Dateien sortierbar
- * sind; ein Format ist wie im Text möglich ({@code {asOfDate:yyyyMM}}). Zeichen, die unter Windows
- * in Dateinamen verboten sind, werden durch {@code _} ersetzt.
+ * Builds the file name of the output from the pattern, e.g. {@code MonthlyReport_{asOfDate}.pptx}.
+ * Without a format of their own, dates appear as {@code 2026-10-31} so that files sort
+ * correctly; a format is possible as in texts ({@code {asOfDate:yyyyMM}}). Characters that are not allowed
+ * in Windows file names are replaced by {@code _}.
  */
 public final class OutputNames {
 

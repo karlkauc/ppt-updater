@@ -8,17 +8,17 @@ import com.pptupdater.core.data.QueryResult;
 import com.pptupdater.core.library.ResolvedQuery;
 import java.util.Map;
 
-/** Was ein Dokument für Strukturschritte vor dem Befüllen braucht (z. B. Folien je Zeile vervielfältigen). */
+/** What a document needs for structural steps before filling (e.g. repeating slides per row). */
 public interface Preparation {
 
     LoadedPresentation presentation();
 
-    /** Laufparameter. */
+    /** Run parameters. */
     Map<String, Object> parameters();
 
-    /** Abfrage eines Bindings (direkt, aus Datei oder Bibliothek). */
+    /** Query of a binding (inline, from a file or from the library). */
     ResolvedQuery resolve(BindingConfig binding) throws ConfigException;
 
-    /** Führt eine Abfrage mit den gegebenen Parametern aus. */
+    /** Runs a query with the given parameters. */
     QueryResult run(ResolvedQuery query, Map<String, Object> parameters) throws QueryException;
 }

@@ -26,13 +26,13 @@ import javafx.scene.paint.Color;
 import org.kordamp.ikonli.feather.Feather;
 
 /**
- * Editor für CI-Farben (benannte Farben, Palette, feste Farben je Reihe und Kategorie), genutzt von der Seite
- * „Farben“ ({@code colors.json}) und vom Reiter „Farben“ einer Präsentation. Geerbte Farben (z. B. die zentralen
- * für eine Präsentation) stehen in den Auswahllisten und färben die Vorschau, werden aber nicht bearbeitet.
+ * Editor for CI colors (named colors, palette, fixed colors per series and category), used by the page
+ * "Colors" ({@code colors.json}) and by the tab "Colors" of a presentation. Inherited colors (e.g. the central ones
+ * for a presentation) appear in the choice lists and color the preview, but are not edited.
  */
 final class ColorEditor extends VBox {
 
-    /** Benannte Farbe (Zeile im Abschnitt „Farben“). */
+    /** Named color (row in the section "Colors"). */
     private static final class Named {
         String name;
         String hex;
@@ -43,7 +43,7 @@ final class ColorEditor extends VBox {
         }
     }
 
-    /** Zuordnung Name → Farbe (Reihe, Kategorie) bzw. Palette (ohne Namen). */
+    /** Assignment name → color (series, category) or palette (without names). */
     private static final class Assignment {
         String key;
         String color;
@@ -68,9 +68,9 @@ final class ColorEditor extends VBox {
     private final HBox paletteStrip = new HBox(4);
 
     /**
-     * @param ids      Vorsilbe der Element-IDs (für Tests; leer auf der Seite „Farben“)
-     * @param onChange nach jeder Änderung
-     * @param hints    Hinweise unter den Überschriften: Farben, Palette, Reihen, Kategorien
+     * @param ids      prefix of the element IDs (for tests; empty on the page "Colors")
+     * @param onChange after every change
+     * @param hints    hints below the headings: colors, palette, series, categories
      */
     ColorEditor(String ids, Runnable onChange, List<String> hints) {
         super(16);
@@ -99,7 +99,7 @@ final class ColorEditor extends VBox {
                         })));
     }
 
-    /** Zeigt die Farben (ohne Änderungsmeldung). */
+    /** Shows the colors (without change notification). */
     void setValue(ColorConfig config) {
         colors.clear();
         palette.clear();
@@ -113,13 +113,13 @@ final class ColorEditor extends VBox {
         rebuild();
     }
 
-    /** Geerbte Farben (Auswahl und Vorschau). */
+    /** Inherited colors (choice and preview). */
     void setInherited(ColorConfig colors) {
         inherited = colors == null ? ColorConfig.EMPTY : colors;
         rebuild();
     }
 
-    /** Wirksame Farben: geerbte, ergänzt durch die bearbeiteten. */
+    /** Effective colors: the inherited ones, supplemented by the edited ones. */
     ColorConfig context() {
         return inherited.merge(value());
     }
@@ -128,12 +128,12 @@ final class ColorEditor extends VBox {
         return colors.size();
     }
 
-    /** true, wenn eine Farbe ohne Namen eingetragen ist. */
+    /** true if a color without a name is entered. */
     boolean hasUnnamed() {
         return colors.stream().anyMatch(c -> c.name == null || c.name.isEmpty());
     }
 
-    /** Farbnamen für die Auswahllisten: eigene und geerbte. */
+    /** Color names for the choice lists: own and inherited. */
     private List<String> names() {
         java.util.LinkedHashSet<String> names = new java.util.LinkedHashSet<>();
         colors.stream().map(c -> c.name).filter(n -> n != null && !n.isEmpty()).forEach(names::add);
@@ -151,7 +151,7 @@ final class ColorEditor extends VBox {
     void addColor() {
         colors.add(new Named(uniqueName(), "808080"));
         changed(true);
-        // Fokus ins Namensfeld der neuen Zeile
+        // focus into the name field of the new row
         Node last = colorRows.getChildren().isEmpty() ? null : colorRows.getChildren().getLast();
         if (last instanceof HBox row) {
             row.getChildren().stream().filter(TextField.class::isInstance).findFirst().ifPresent(Node::requestFocus);
@@ -167,7 +167,7 @@ final class ColorEditor extends VBox {
         }
     }
 
-    /** Baut alle Zeilen aus dem Modell neu auf (nach Hinzufügen, Entfernen, Verschieben, Laden). */
+    /** Rebuilds all rows from the model (after adding, removing, moving, loading). */
     private void rebuild() {
         colorRows.getChildren().clear();
         for (int i = 0; i < colors.size(); i++) {
@@ -218,7 +218,7 @@ final class ColorEditor extends VBox {
         return row;
     }
 
-    /** Name in Palette und Zuordnungen mitziehen, wenn eine Farbe umbenannt wird. */
+    /** Carry the name along in palette and assignments when a color is renamed. */
     private void renameReferences(String old, String now) {
         if (old == null || old.isEmpty() || old.equals(now)) {
             return;
@@ -322,7 +322,7 @@ final class ColorEditor extends VBox {
         Tooltip.install(swatch, new Tooltip(hex.map(h -> "#" + h).orElse(tr("Unbekannte Farbe"))));
     }
 
-    /** Vorschau der Palette und Farbfelder der Zuordnungen nach einer Änderung. */
+    /** Preview of the palette and color fields of the assignments after a change. */
     private void updateSwatches() {
         paletteStrip.getChildren().clear();
         List<String> effective = context().effectivePalette();
@@ -358,9 +358,9 @@ final class ColorEditor extends VBox {
         }
     }
 
-    // --- Modell --------------------------------------------------------------------------------
+    // --- Model ----------------------------------------------------------------------------------
 
-    /** Stand des Formulars als Konfiguration (leere Zeilen werden übergangen). */
+    /** State of the form as configuration (empty rows are skipped). */
     ColorConfig value() {
         Map<String, String> named = new LinkedHashMap<>();
         colors.stream().filter(c -> c.name != null && !c.name.isEmpty())
@@ -376,7 +376,7 @@ final class ColorEditor extends VBox {
         return map;
     }
 
-    /** Nach einer Änderung: bei neuen oder entfernten Zeilen alles neu aufbauen, dann melden. */
+    /** After a change: rebuild everything for new or removed rows, then notify. */
     private void changed(boolean structural) {
         if (structural) {
             rebuild();
@@ -386,7 +386,7 @@ final class ColorEditor extends VBox {
         onChange.run();
     }
 
-    // --- Umrechnung ----------------------------------------------------------------------------
+    // --- Conversion --------------------------------------------------------------------------
 
     static Optional<Color> toColor(String hex) {
         return ColorConfig.isHex(hex) ? Optional.of(Color.web("#" + hex.strip().replace("#", ""))) : Optional.empty();

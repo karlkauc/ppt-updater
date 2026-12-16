@@ -30,8 +30,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Abfragen eines Laufs gleichzeitig, Schreiben nacheinander: gleiches Ergebnis. Geprüft wird, wie viele Abfragen je
- * Datenquelle gleichzeitig laufen, nicht die Laufzeit – die hängt von der Last des Rechners ab.
+ * Queries of a run at the same time, writing one after another: same result. The test checks how many queries per
+ * data source run at the same time, not the duration – that depends on the load of the machine.
  */
 class ParallelQueriesTest {
 
@@ -44,13 +44,13 @@ class ParallelQueriesTest {
     private String url;
     private LoadedPresentation example;
     private final List<String> executed = Collections.synchronizedList(new ArrayList<>());
-    /** Je Datenquelle: gerade laufende und höchstens gleichzeitig gelaufene Abfragen. */
+    /** Per data source: queries currently running and the maximum that ran at the same time. */
     private final Map<String, AtomicInteger> running = new ConcurrentHashMap<>();
     private final Map<String, AtomicInteger> maxRunning = new ConcurrentHashMap<>();
 
     @BeforeEach
     void setUp() throws Exception {
-        // H2-Datei (nicht im Speicher), damit mehrere Verbindungen dieselben Daten sehen
+        // H2 file (not in memory), so that several connections see the same data
         url = "jdbc:h2:file:" + dir.resolve("fund").toAbsolutePath().toString().replace('\\', '/');
         try (var con = DriverManager.getConnection(url, "sa", ""); var st = con.createStatement()) {
             st.execute("RUNSCRIPT FROM '" + EXAMPLES.resolve("sample-database.sql").toAbsolutePath().toString()
@@ -59,7 +59,7 @@ class ParallelQueriesTest {
         example = new ConfigLoader().loadPresentation(EXAMPLES.resolve("monthly-report.json"));
     }
 
-    /** Jede Abfrage dauert mindestens 150 ms (wie eine entfernte Datenbank); gezählt wird, wie viele gleichzeitig laufen. */
+    /** Every query takes at least 150 ms (like a remote database); counted is how many run at the same time. */
     private DataSourceConnector slow(DataSourceConfig ds) {
         JdbcConnector real = new JdbcConnector(ds, name -> null);
         AtomicInteger now = running.computeIfAbsent(ds.id(), id -> new AtomicInteger());
@@ -129,13 +129,13 @@ class ParallelQueriesTest {
 
         assertThat(summary(parallel)).isEqualTo(summary(sequential));
         assertThat(parallel.report().status()).isEqualTo(sequential.report().status());
-        // maxConnections 1: je Datenquelle nie mehr als eine Abfrage zugleich
+        // maxConnections 1: never more than one query at a time per data source
         assertThat(sequentialMax).containsOnlyKeys("funddata", "risk", "returns", "targets").allSatisfy((id, max) ->
                 assertThat(max).as("nacheinander, %s", id).isEqualTo(1));
-        // maxConnections 4: die Abfragen auf funddata überlappen, aber höchstens 4 zugleich
+        // maxConnections 4: the queries on funddata overlap, but at most 4 at a time
         assertThat(parallelMax.get("funddata")).as("parallel, funddata").isBetween(2, 4);
         assertThat(parallelMax.values()).allSatisfy(max -> assertThat(max).isLessThanOrEqualTo(4));
-        // light_status, bar_ratio und txt_ratio nutzen dieselbe Bibliotheks-Abfrage: sie läuft nur einmal
+        // light_status, bar_ratio and txt_ratio use the same library query: it runs only once
         assertThat(executed).filteredOn(q -> q.contains("FROM fund_status")).hasSize(1);
         assertThat(executed.size()).isLessThanOrEqualTo(sequentialQueries);
     }

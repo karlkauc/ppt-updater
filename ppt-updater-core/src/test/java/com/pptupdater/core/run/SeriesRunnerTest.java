@@ -23,7 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Serienlauf (F20) mit Beispielkonfiguration und Beispieldatenbank (Fonds F001 und F002). */
+/** Series run (F20) with example configuration and example database (funds F001 and F002). */
 class SeriesRunnerTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");
@@ -38,7 +38,7 @@ class SeriesRunnerTest {
     @BeforeEach
     void setUp() throws Exception {
         String script = EXAMPLES.resolve("sample-database.sql").toAbsolutePath().toString().replace('\\', '/');
-        // je Datenquelle eine eigene Datenbank im Speicher, beim Verbinden mit Beispieldaten gefüllt
+        // one in-memory database per data source, filled with example data when connecting
         String init = ";INIT=RUNSCRIPT FROM '" + script + "'";
         dataSources = new DataSourcesConfig(List.of(
                 new DataSourceConfig("funddata", null, "jdbc:h2:mem:f" + UUID.randomUUID() + init, null, null, null),
@@ -116,7 +116,7 @@ class SeriesRunnerTest {
 
     @Test
     void failingValueDoesNotStopTheSeries() throws Exception {
-        // Serie über den Stichtag: ein ungültiges Datum scheitert, die anderen laufen
+        // series over the reporting date: an invalid date fails, the others run
         PresentationConfig c = example.config();
         var params = new LinkedHashMap<>(c.parameters());
         var p = new LoadedPresentation(new PresentationConfig(c.name(), c.template(), c.output(), params, c.bindings(),

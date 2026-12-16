@@ -9,16 +9,16 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Inhalt der {@code libraries.json} neben der {@code datasources.json}: die Abfrage-Bibliotheken in der Reihenfolge,
- * in der kurze Referenzen gesucht werden.
+ * Content of {@code libraries.json} next to {@code datasources.json}: the query libraries in the order
+ * in which short references are looked up.
  *
  * <pre>{@code
  * { "libraries": [
- *     { "id": "firma", "path": "\\\\server\\ppt\\bibliothek", "readOnly": true },
- *     { "id": "lokal", "path": "library" } ] }
+ *     { "id": "company", "path": "\\\\server\\ppt\\library", "readOnly": true },
+ *     { "id": "local", "path": "library" } ] }
  * }</pre>
  *
- * @param libraries Bibliotheken
+ * @param libraries libraries
  */
 public record LibrariesConfig(List<LibraryConfig> libraries) {
 
@@ -58,7 +58,7 @@ public record LibrariesConfig(List<LibraryConfig> libraries) {
         libraries = libraries == null ? List.of() : List.copyOf(libraries);
     }
 
-    /** Fehler der Datei (leere oder doppelte IDs, fehlende Pfade). */
+    /** Errors of the file (empty or duplicate ids, missing paths). */
     public List<String> problems() {
         List<String> problems = new ArrayList<>();
         Set<String> ids = new HashSet<>();

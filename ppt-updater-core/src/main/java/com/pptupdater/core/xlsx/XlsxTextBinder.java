@@ -33,10 +33,10 @@ import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraph;
 
 /**
- * Text-Binding für Excel: ersetzt Platzhalter wie {@code {asOfDate}} in den Zellen eines Bereichs, einer Tabelle oder
- * eines ganzen Blatts (dort auch in Kopf- und Fußzeilen), in Textfeldern und in Chart-Titeln. Steht in einer Zelle nur
- * ein Platzhalter ohne Format, bekommt sie den Wert mit seinem Typ (Zahl, Datum), damit Formeln weiterrechnen. Eine
- * benannte Einzelzelle ohne Platzhalter erhält den ersten Wert der Abfrage.
+ * Text binding for Excel: replaces placeholders such as {@code {asOfDate}} in the cells of a range, a table or
+ * a whole sheet (there also in headers and footers), in text boxes and in chart titles. If a cell contains only
+ * a placeholder without a format, it gets the value with its type (number, date) so that formulas keep calculating. A
+ * named single cell without placeholders gets the first value of the query.
  */
 final class XlsxTextBinder implements Binder<XlsxTarget> {
 
@@ -94,7 +94,7 @@ final class XlsxTextBinder implements Binder<XlsxTarget> {
                     found += counts[0];
                     replaced += counts[1];
                     if (counts[0] == 0 && r.area().getNumberOfCells() == 1 && first != null) {
-                        // benannte Einzelzelle ohne Platzhalter: erster Wert der Abfrage
+                        // named single cell without placeholders: first value of the query
                         XSSFCell cell = XlsxCells.cell(r.sheet(), r.area().getFirstRow(), r.area().getFirstColumn());
                         cells.write(cell, first.getFirst());
                         changed.add(cell);
@@ -134,11 +134,11 @@ final class XlsxTextBinder implements Binder<XlsxTarget> {
         }
     }
 
-    /** Wert eines Platzhalters (auch {@code null}). */
+    /** Value of a placeholder (also {@code null}). */
     private record Value(Object value) {
     }
 
-    /** Ersetzt die Platzhalter in den Textzellen eines Bereichs; liefert {gefunden, ersetzt}. */
+    /** Replaces the placeholders in the text cells of a range; returns {found, replaced}. */
     private static int[] cellsOf(XlsxTarget.Range range, Function<Placeholder, Optional<Object>> value,
                                  Function<Placeholder, Optional<String>> text, XlsxCells cells,
                                  List<XSSFCell> changed) {
@@ -158,7 +158,7 @@ final class XlsxTextBinder implements Binder<XlsxTarget> {
                 }
                 Matcher m = Placeholder.PATTERN.matcher(content);
                 if (m.matches() && m.group(2) == null) {
-                    // nur ein Platzhalter ohne Format: Wert mit Typ
+                    // only one placeholder without a format: value with its type
                     found++;
                     Optional<Object> v = value.apply(new Placeholder(m.group(1), null, m.group()));
                     if (v.isPresent()) {
@@ -191,7 +191,7 @@ final class XlsxTextBinder implements Binder<XlsxTarget> {
         return new int[] {found, replaced};
     }
 
-    /** Platzhalter in Kopf- und Fußzeilen eines Blatts (erste, gerade und ungerade Seiten). */
+    /** Placeholders in the headers and footers of a sheet (first, even and odd pages). */
     private static int[] headerFooter(XSSFSheet sheet, Function<Placeholder, Optional<String>> text) {
         int found = 0;
         int replaced = 0;
@@ -212,7 +212,7 @@ final class XlsxTextBinder implements Binder<XlsxTarget> {
                         replaced++;
                         any = true;
                     }
-                    // & leitet in Kopf- und Fußzeilen Steuercodes ein
+                    // & starts control codes in headers and footers
                     m.appendReplacement(sb, Matcher.quoteReplacement(t.map(s -> s.replace("&", "&&"))
                             .orElse(m.group())));
                 }
@@ -229,7 +229,7 @@ final class XlsxTextBinder implements Binder<XlsxTarget> {
         return new int[] {found, replaced};
     }
 
-    /** Links aus {@code links}: Zellen, deren Vorlagentext den Platzhalter enthielt, erhalten die Adresse. */
+    /** Links from {@code links}: cells whose template text contained the placeholder get the address. */
     private static int links(List<XSSFCell> changed, Map<String, String> links, List<Object> row, BindingData data,
                              ValueFormatter formatter, BindingReport report) {
         if (links.isEmpty() || changed.isEmpty()) {
@@ -253,7 +253,7 @@ final class XlsxTextBinder implements Binder<XlsxTarget> {
         return changed.size();
     }
 
-    /** Absätze eines Textfelds bzw. der Titel eines Charts. */
+    /** Paragraphs of a text box or the title of a chart. */
     private static List<CTTextParagraph> paragraphs(XlsxTarget.Drawn d) {
         if (d.chart() != null) {
             List<CTTextParagraph> all = new ArrayList<>();

@@ -5,11 +5,11 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Tabelle mit festen Werten einer Datenquelle vom Typ {@code inline}.
+ * Table with fixed values of a data source of type {@code inline}.
  *
- * @param columns Spaltennamen
- * @param rows    Zeilen mit je einem Wert pro Spalte: Zahl, Text, {@code true}/{@code false} oder {@code null};
- *                Texte im Format {@code JJJJ-MM-TT} werden zu Datumswerten, wenn die ganze Spalte so aussieht
+ * @param columns column names
+ * @param rows    rows with one value per column each: number, text, {@code true}/{@code false} or {@code null};
+ *                texts in the format {@code YYYY-MM-DD} become dates if the whole column looks like that
  */
 public record InlineTable(List<String> columns, List<List<Object>> rows) {
 
@@ -18,7 +18,7 @@ public record InlineTable(List<String> columns, List<List<Object>> rows) {
         List<List<Object>> copy = new ArrayList<>();
         if (rows != null) {
             for (List<Object> row : rows) {
-                // null-Werte sind erlaubt, daher keine List.copyOf
+                // null values are allowed, hence no List.copyOf
                 copy.add(row == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(row)));
             }
         }

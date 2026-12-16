@@ -4,17 +4,17 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * Skalierung und Format der Werteachse eines Charts. Leere Angaben lassen die Vorlage unverändert.
+ * Scaling and format of the value axis of a chart. Empty values leave the template unchanged.
  *
- * @param scale       Art der Skalierung; fehlt sie, gilt {@code fixed}, wenn {@code min}, {@code max} oder
- *                    {@code majorUnit} gesetzt sind, sonst {@code template}
- * @param min         kleinster Wert der Achse; bei {@code data} ersetzt er den berechneten Wert
- * @param max         größter Wert der Achse; bei {@code data} ersetzt er den berechneten Wert
- * @param majorUnit   Abstand der Hauptstriche; bei {@code data} wird auf Vielfache davon gerundet
- * @param format      Zahlenformat der Beschriftung im Excel-Format, z. B. {@code 0 %} oder {@code #,##0}
- * @param padding     nur {@code data}: Rand als Anteil, z. B. {@code 0.1} für 10 % (Standard 0.1)
- * @param paddingOf   nur {@code data}: Rand bezogen auf die Spannweite ({@code range}, Standard) oder den Wert
- * @param includeZero nur {@code data}: 0 liegt immer auf der Achse (z. B. für Säulen)
+ * @param scale       kind of scaling; if missing, {@code fixed} applies when {@code min}, {@code max} or
+ *                    {@code majorUnit} are set, otherwise {@code template}
+ * @param min         smallest value of the axis; with {@code data} it replaces the calculated value
+ * @param max         largest value of the axis; with {@code data} it replaces the calculated value
+ * @param majorUnit   distance of the major tick marks; with {@code data} values are rounded to multiples of it
+ * @param format      number format of the labels in Excel format, e.g. {@code 0 %} or {@code #,##0}
+ * @param padding     {@code data} only: margin as a fraction, e.g. {@code 0.1} for 10 % (default 0.1)
+ * @param paddingOf   {@code data} only: margin relative to the range ({@code range}, default) or to the value
+ * @param includeZero {@code data} only: 0 is always on the axis (e.g. for columns)
  */
 public record AxisConfig(
         AxisScale scale,
@@ -26,15 +26,15 @@ public record AxisConfig(
         AxisPadding paddingOf,
         @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean includeZero) {
 
-    /** Standard-Rand bei {@code data}: 10 %. */
+    /** Default margin with {@code data}: 10 %. */
     public static final double DEFAULT_PADDING = 0.1;
 
-    /** Feste Werte bzw. nur Format (ohne Angabe der Skalierung). */
+    /** Fixed values or format only (without a kind of scaling). */
     public AxisConfig(Double min, Double max, Double majorUnit, String format) {
         this(null, min, max, majorUnit, format, null, null, false);
     }
 
-    /** Die wirksame Art der Skalierung. */
+    /** The effective kind of scaling. */
     @JsonIgnore
     public AxisScale effectiveScale() {
         if (scale != null) {
@@ -43,13 +43,13 @@ public record AxisConfig(
         return min != null || max != null || majorUnit != null ? AxisScale.FIXED : AxisScale.TEMPLATE;
     }
 
-    /** Der wirksame Rand bei {@code data}. */
+    /** The effective margin with {@code data}. */
     @JsonIgnore
     public double effectivePadding() {
         return padding != null ? padding : DEFAULT_PADDING;
     }
 
-    /** Der wirksame Bezug des Rands bei {@code data}. */
+    /** The effective reference of the margin with {@code data}. */
     @JsonIgnore
     public AxisPadding effectivePaddingOf() {
         return paddingOf != null ? paddingOf : AxisPadding.RANGE;

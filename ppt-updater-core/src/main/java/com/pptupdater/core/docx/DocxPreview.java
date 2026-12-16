@@ -32,10 +32,10 @@ import org.apache.xmlbeans.XmlCursor;
 import org.apache.xmlbeans.XmlObject;
 
 /**
- * Vereinfachte Vorschau einer Word-Vorlage: Absätze (Schrift, Größe, fett, kursiv, Farbe, Ausrichtung), Tabellen mit
- * Schattierung, Bilder und Chart-Flächen, Kopf- und Fußzeile, umbrochen auf Seiten der Seitengröße des Dokuments. Der
- * Umbruch ist geschätzt und kann von Word abweichen. Ziele (Inhaltssteuerelemente, Textmarken, Tabellen, Bilder, Charts)
- * werden als Kästen geliefert; {@value DocxIndex#DOCUMENT} nicht, weil es das ganze Dokument umfasst.
+ * Simplified preview of a Word template: paragraphs (font, size, bold, italic, color, alignment), tables with
+ * shading, images and chart areas, header and footer, broken into pages of the page size of the document. The
+ * page breaks are estimated and may differ from Word. Targets (content controls, bookmarks, tables, images, charts)
+ * are returned as boxes; {@value DocxIndex#DOCUMENT} is not, because it covers the whole document.
  */
 public final class DocxPreview implements TemplatePreview {
 
@@ -55,11 +55,11 @@ public final class DocxPreview implements TemplatePreview {
         MEASURE.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
     }
 
-    /** Ziel, zu dem ein Element gehört. */
+    /** Target an element belongs to. */
     private record Tag(String name, String kind) {
     }
 
-    /** Zeichenschritt relativ zum Ursprung eines Blocks. */
+    /** Drawing step relative to the origin of a block. */
     @FunctionalInterface
     private interface Op {
         void draw(Graphics2D g, double x, double y);
@@ -71,7 +71,7 @@ public final class DocxPreview implements TemplatePreview {
     private record Box(Tag tag, Rectangle2D rect) {
     }
 
-    /** Unteilbarer Abschnitt (Zeile eines Absatzes, Zeile einer Tabelle) mit Zeichenschritten und Zielkästen. */
+    /** Indivisible section (line of a paragraph, row of a table) with drawing steps and target boxes. */
     private static final class Block {
         final double width;
         double height;
@@ -207,7 +207,7 @@ public final class DocxPreview implements TemplatePreview {
         return page;
     }
 
-    /** Blöcke untereinander als ein Block (Kopf- und Fußzeile). */
+    /** Blocks stacked as one block (header and footer). */
     private static Block stack(List<Block> blocks, double width) {
         Block all = new Block(width, 0);
         for (Block b : blocks) {
@@ -219,7 +219,7 @@ public final class DocxPreview implements TemplatePreview {
 
     // --- Blockelemente -------------------------------------------------------------------------
 
-    /** Blöcke der Absätze, Tabellen und Inhaltssteuerelemente eines Containers (Body, Zelle, Kopfzeile). */
+    /** Blocks of the paragraphs, tables and content controls of a container (body, cell, header). */
     private List<Block> blocks(XmlObject container, double width, POIXMLDocumentPart part) {
         List<Block> blocks = new ArrayList<>();
         try (XmlCursor c = container.newCursor()) {
@@ -340,13 +340,13 @@ public final class DocxPreview implements TemplatePreview {
         }
     }
 
-    // --- Absätze ---------------------------------------------------------------------------------
+    // --- Paragraphs ------------------------------------------------------------------------------
 
-    /** Zeichenformat eines Runs. */
+    /** Character format of a run. */
     private record Style(Font font, Color color) {
     }
 
-    /** Teil einer Zeile: Text oder Zeichnung. */
+    /** Part of a line: text or drawing. */
     private sealed interface Item {
     }
 
@@ -359,7 +359,7 @@ public final class DocxPreview implements TemplatePreview {
     private record Drawing(XmlObject drawing, double width, double height) implements Item {
     }
 
-    /** Anfang oder Ende eines Ziels im Fließtext (Textmarke, Inhaltssteuerelement im Absatz). */
+    /** Start or end of a target in the running text (bookmark, content control in the paragraph). */
     private record Mark(Object key, Tag tag, boolean start) implements Item {
     }
 
@@ -444,7 +444,7 @@ public final class DocxPreview implements TemplatePreview {
                 }
             }
         }
-        // Textmarke ohne Ende im selben Absatz: bis zum Absatzende
+        // bookmark without an end in the same paragraph: up to the end of the paragraph
         for (var entry : open.entrySet()) {
             Tag tag = items.stream().filter(i -> i instanceof Mark m && m.key().equals(entry.getKey()))
                     .map(i -> ((Mark) i).tag()).findFirst().orElse(null);
@@ -481,7 +481,7 @@ public final class DocxPreview implements TemplatePreview {
         return blocks;
     }
 
-    /** Kästen eines Ziels im Fließtext, je Zeile vom Anfang bis zum Ende. */
+    /** Boxes of a target in the running text, per line from start to end. */
     private static void markBoxes(List<Line> lines, Tag tag, int fromLine, double fromX, int toLine, double toX) {
         if (tag == null) {
             return;
@@ -494,7 +494,7 @@ public final class DocxPreview implements TemplatePreview {
         }
     }
 
-    /** Sammelt Texte, Umbrüche, Zeichnungen und Zielmarken eines Absatzes in Lesereihenfolge. */
+    /** Collects texts, breaks, drawings and target marks of a paragraph in reading order. */
     private void items(XmlObject parent, Style base, POIXMLDocumentPart part, List<Item> out) {
         try (XmlCursor c = parent.newCursor()) {
             if (!c.toFirstChild()) {
@@ -581,7 +581,7 @@ public final class DocxPreview implements TemplatePreview {
             try {
                 size = Float.parseFloat(sz) / 2;
             } catch (NumberFormatException e) {
-                // Standardgröße
+                // default size
             }
         }
         Color color = color(attribute(pr[0], "./w:color", "val"));
@@ -592,7 +592,7 @@ public final class DocxPreview implements TemplatePreview {
         return on.map(b -> b ? bits | flag : bits & ~flag).orElse(bits);
     }
 
-    /** Schalter wie {@code w:b}, {@code w:i}; leer, wenn nicht gesetzt. */
+    /** Toggle such as {@code w:b}, {@code w:i}; empty if not set. */
     private static java.util.Optional<Boolean> onOff(XmlObject rPr, String name) {
         XmlObject[] found = rPr.selectPath(DECLARE + "./w:" + name);
         if (found.length == 0) {
@@ -625,7 +625,7 @@ public final class DocxPreview implements TemplatePreview {
                     }
                 }
             } catch (IOException | RuntimeException e) {
-                // Bildformat ohne Vorschau: Fläche zeichnen
+                // image format without preview: draw an area
             }
         }
         com.pptupdater.core.xlsx.XlsxPreview.chart(g, box, tr("Bild"));
@@ -722,7 +722,7 @@ public final class DocxPreview implements TemplatePreview {
                 try {
                     p.op().draw(g, p.x(), p.y());
                 } catch (RuntimeException e) {
-                    // Vorschau ist best effort
+                    // the preview is best effort
                 }
             }
         } finally {
@@ -731,7 +731,7 @@ public final class DocxPreview implements TemplatePreview {
         return image;
     }
 
-    /** Zielkästen einer Seite; mehrere Teile eines Ziels (Zeilen, Tabellenzeilen) werden zu einem Kasten. */
+    /** Target boxes of a page; several parts of a target (lines, table rows) become one box. */
     @Override
     public List<ShapeBox> shapes(int number) {
         Map<String, Rectangle2D> union = new LinkedHashMap<>();

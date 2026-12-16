@@ -16,7 +16,7 @@ import com.pptupdater.core.i18n.I18n;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 
-/** Kommandozeile: dieselben Läufe wie in der Oberfläche, ohne Oberfläche. */
+/** Command line: the same runs as in the user interface, without the user interface. */
 @Command(name = "ppt-updater", mixinStandardHelpOptions = true,
         versionProvider = Main.Version.class,
         description = "Aktualisiert PowerPoint-Präsentationen aus Datenbanken.",
@@ -37,7 +37,7 @@ public final class Main implements Runnable {
     @CommandLine.Spec
     CommandLine.Model.CommandSpec spec;
 
-    /** Umgebungsvariable für die Sprache, wenn {@code --lang} fehlt. */
+    /** Environment variable for the language if {@code --lang} is missing. */
     static final String LANGUAGE_ENV = "PPT_UPDATER_LANG";
 
     @CommandLine.Option(names = "--lang", paramLabel = "<sprache>", scope = CommandLine.ScopeType.INHERIT,
@@ -45,7 +45,7 @@ public final class Main implements Runnable {
                     + "PPT_UPDATER_LANG, sonst Sprache des Systems).")
     String language;
 
-    /** Version zur Laufzeit (aus gradle.properties erzeugt). */
+    /** Version at runtime (generated from gradle.properties). */
     static final class Version implements CommandLine.IVersionProvider {
         @Override
         public String[] getVersion() {
@@ -62,7 +62,7 @@ public final class Main implements Runnable {
         languageFromArgs(args);
         if (logFile != null) {
             try {
-                // Log anhängen statt überschreiben; Meldungen der Befehle bleiben auf der Konsole
+                // append to the log instead of overwriting; messages of the commands stay on the console
                 System.setErr(new PrintStream(new FileOutputStream(logFile, true), true, StandardCharsets.UTF_8));
             } catch (IOException e) {
                 console.println(tr("Log-Datei kann nicht geöffnet werden: %s (%s)", logFile, e.getMessage()));
@@ -73,17 +73,17 @@ public final class Main implements Runnable {
                 new PrintWriter(console, true, consoleCharset())).execute(args));
     }
 
-    /** Mit eigenen Ausgabeströmen, z. B. für Tests und den Dokumentationsgenerator. */
+    /** With own output streams, e.g. for tests and the documentation generator. */
     public static CommandLine commandLine(PrintWriter out, PrintWriter err) {
         return commandLine(out, err, PasswordCommand.Environment.system());
     }
 
-    /** Mit eigenem Passwortspeicher und eigener Eingabe (Tests). */
+    /** With own password store and own input (tests). */
     static CommandLine commandLine(PrintWriter out, PrintWriter err, PasswordCommand.Environment passwords) {
         return commandLine(out, err, passwords, Clock.systemDefaultZone());
     }
 
-    /** Mit fester Uhr für relative Stichtage wie {@code endOfMonth(-1)} (Tests). */
+    /** With a fixed clock for relative reporting dates such as {@code endOfMonth(-1)} (tests). */
     static CommandLine commandLine(PrintWriter out, PrintWriter err, Clock clock) {
         return commandLine(out, err, PasswordCommand.Environment.system(), clock);
     }
@@ -117,15 +117,15 @@ public final class Main implements Runnable {
         cli.setOut(out);
         cli.setErr(err);
         cli.setHelpFactory(HelpTranslation.factory());
-        // --lang gilt ab dem Einlesen; Hilfe und Meldungen entstehen erst danach
+        // --lang applies from parsing on; help and messages are produced only afterwards
         cli.setExecutionStrategy(parseResult -> {
             applyLanguage(parseResult);
             return new CommandLine.RunLast().execute(parseResult);
         });
-        // Aufruffehler in allen Unterbefehlen: Meldung, Hilfe und Exit-Code 3 (nicht 2 = Binding-Fehler)
+        // invocation errors in all subcommands: message, help and exit code 3 (not 2 = binding error)
         cli.setParameterExceptionHandler((e, args) -> {
             PrintWriter errOut = e.getCommandLine().getErr();
-            // --lang gilt auch für Aufruffehler, die vor der Ausführung auftreten
+            // --lang also applies to invocation errors that occur before execution
             languageFromArgs(args);
             errOut.println(I18n.english() ? HelpTranslation.labels(e.getMessage()) : e.getMessage());
             e.getCommandLine().usage(errOut);
@@ -138,7 +138,7 @@ public final class Main implements Runnable {
         return cli;
     }
 
-    /** Übernimmt {@code --lang} aus dem Aufruf (bei Haupt- oder Unterbefehl). */
+    /** Takes {@code --lang} from the invocation (main command or subcommand). */
     private static void applyLanguage(CommandLine.ParseResult parseResult) {
         for (CommandLine.ParseResult pr = parseResult; pr != null;
                 pr = pr.hasSubcommand() ? pr.subcommand() : null) {
@@ -151,7 +151,7 @@ public final class Main implements Runnable {
         }
     }
 
-    /** {@code --lang} direkt aus den Argumenten (Aufruffehler); unbekannte Werte werden übergangen. */
+    /** {@code --lang} directly from the arguments (invocation errors); unknown values are ignored. */
     private static void languageFromArgs(String[] args) {
         for (int i = 0; i < args.length; i++) {
             String value = args[i].equals("--lang") && i + 1 < args.length ? args[i + 1]
@@ -164,15 +164,15 @@ public final class Main implements Runnable {
 
     @Override
     public void run() {
-        // Ohne Unterbefehl: Hilfe anzeigen
+        // without a subcommand: show the help
         throw new CommandLine.ParameterException(spec.commandLine(),
                 tr("Unterbefehl fehlt: run, validate, shapes, test-connection oder password"));
     }
 
     /**
-     * Standard: nur Warnungen auf die Konsole; mit -v/--verbose ausführlich. Mit --log-file mindestens Stufe
-     * Info, mit Datum und Uhrzeit ({@link #main} leitet das Log dann in die Datei um). Muss vor dem ersten
-     * Logger passieren.
+     * Default: only warnings on the console; with -v/--verbose detailed. With --log-file at least level
+     * info, with date and time ({@link #main} then redirects the log into the file). Must happen before the
+     * first logger.
      */
     static void configureLogging(String[] args) {
         boolean verbose = Arrays.stream(args).anyMatch(a -> a.equals("-v") || a.equals("--verbose"));
@@ -184,7 +184,7 @@ public final class Main implements Runnable {
         System.setProperty("org.slf4j.simpleLogger.dateTimeFormat", logFile != null ? "yyyy-MM-dd HH:mm:ss" : "HH:mm:ss");
     }
 
-    /** Wert von {@code --log-file <datei>} oder {@code --log-file=<datei>}; {@code null}, wenn nicht angegeben. */
+    /** Value of {@code --log-file <datei>} or {@code --log-file=<datei>}; {@code null} if not given. */
     static String logFile(String[] args) {
         for (int i = 0; i < args.length; i++) {
             if (args[i].equals("--log-file") && i + 1 < args.length) {

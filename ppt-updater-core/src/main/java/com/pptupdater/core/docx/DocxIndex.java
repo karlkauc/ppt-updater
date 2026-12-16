@@ -22,14 +22,14 @@ import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTBookmark;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTbl;
 
 /**
- * Ziele einer Word-Vorlage nach Namen. Gilt ein Name mehrfach, gewinnt die erste Art in dieser Reihenfolge:
- * Tag eines Inhaltssteuerelements, Textmarke, Alternativtext-Titel einer Tabelle, Name eines Bilds oder Charts, Titel
- * eines Inhaltssteuerelements oder Bilds, {@value #DOCUMENT}. Ein Inhaltssteuerelement, das genau eine Tabelle oder nur
- * ein Bild bzw. einen Chart enthält, ist eine Tabelle bzw. ein Bild oder Chart.
+ * Targets of a Word template by name. If a name occurs several times, the first kind in this order wins:
+ * tag of a content control, bookmark, alternative text title of a table, name of an image or chart, title
+ * of a content control or image, {@value #DOCUMENT}. A content control that contains exactly one table or only
+ * one image or chart is a table or an image or chart.
  */
 public final class DocxIndex implements TargetIndex<DocxTarget> {
 
-    /** Name des Ziels „ganzes Dokument“ (Platzhalter im Haupttext, in Kopf- und Fußzeilen). */
+    /** Name of the target "whole document" (placeholders in the main text, in headers and footers). */
     public static final String DOCUMENT = "document";
 
     private static final String WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
@@ -44,7 +44,7 @@ public final class DocxIndex implements TargetIndex<DocxTarget> {
         this.levels = levels;
     }
 
-    /** Teile des Dokuments: Haupttext, Kopf- und Fußzeilen. */
+    /** Parts of the document: main text, headers and footers. */
     static List<DocxTarget.Part> parts(XWPFDocument document) {
         List<DocxTarget.Part> parts = new ArrayList<>();
         parts.add(new DocxTarget.Part(document, document.getDocument().getBody(), tr("Haupttext")));
@@ -123,7 +123,7 @@ public final class DocxIndex implements TargetIndex<DocxTarget> {
         return new DocxIndex(List.of(tags, bookmarks, tables, drawnNames, titles, whole));
     }
 
-    /** Inhaltssteuerelement: mit genau einer Tabelle eine Tabelle, nur mit einer Zeichnung ein Bild/Chart. */
+    /** Content control: with exactly one table a table, with only one drawing an image/chart. */
     private static DocxTarget control(String name, DocxTarget.Part part, XmlObject sdt, XmlObject content) {
         XmlObject[] tables = content.selectPath(DECLARE + ".//w:tbl");
         if (tables.length == 1) {
@@ -146,7 +146,7 @@ public final class DocxIndex implements TargetIndex<DocxTarget> {
         return all;
     }
 
-    /** Bild oder Chart einer Zeichnung; {@code null}, wenn sie keine Eigenschaften hat. */
+    /** Image or chart of a drawing; {@code null} if it has no properties. */
     private static DocxTarget.Drawn drawn(String name, DocxTarget.Part part, XmlObject drawing) {
         XmlObject[] props = drawing.selectPath(DECLARE + "./wp:docPr");
         if (props.length == 0) {
@@ -203,7 +203,7 @@ public final class DocxIndex implements TargetIndex<DocxTarget> {
         return all;
     }
 
-    /** Alle Ziele in Rangfolge (je Name nur die gültige Art), für Anzeige und Kommandozeile. */
+    /** All targets in order of precedence (per name only the valid kind), for display and command line. */
     public List<DocxTarget> all() {
         List<DocxTarget> all = new ArrayList<>();
         for (String name : names()) {

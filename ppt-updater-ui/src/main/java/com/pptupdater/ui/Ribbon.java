@@ -30,14 +30,14 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.feather.Feather;
 
 /**
- * Menüband im Stil von Office: Titelleiste mit Schnellzugriff, Zeile mit „Datei“ und Registerkarten, darunter die
- * Gruppen der gewählten Registerkarte. Kontextbezogene Registerkarten (z. B. „Bindingtools“) erscheinen farbig
- * abgesetzt hinter den übrigen. Das Menüband lässt sich reduzieren (Strg+F1, Doppelklick auf eine
- * Registerkarte); dann klappt es beim Klick auf eine Registerkarte nur vorübergehend auf.
+ * Office-style ribbon: title bar with quick access, a row with "File" and the tabs, below that the
+ * groups of the selected tab. Contextual tabs (e.g. "Binding Tools") appear highlighted in color
+ * after the others. The ribbon can be collapsed (Ctrl+F1, double-click on a
+ * tab); then it only opens temporarily when a tab is clicked.
  */
 final class Ribbon extends VBox {
 
-    /** Registerkarte: Kennung (= ID des Knopfs), Beschriftung und ihre Gruppen (bei Auswahl abgefragt). */
+    /** Tab: identifier (= ID of the button), label and its groups (queried when selected). */
     record Tab(String id, String text, Supplier<List<RibbonGroup>> groups) {
     }
 
@@ -60,7 +60,7 @@ final class Ribbon extends VBox {
     Ribbon() {
         getStyleClass().add("ribbon");
 
-        // Titelleiste in Akzentfarbe: Logo, Schnellzugriff, Titel
+        // title bar in accent color: logo, quick access, title
         quickAccess.getStyleClass().add("quick-access");
         quickAccess.setAlignment(Pos.CENTER_LEFT);
         title.getStyleClass().add("ribbon-title");
@@ -94,7 +94,7 @@ final class Ribbon extends VBox {
         body.getStyleClass().add("ribbon-body");
         body.setId("ribbonBody");
         VBox.setMargin(body, new javafx.geometry.Insets(0, 6, 0, 6));
-        // Nach einem Befehl klappt ein reduziertes Menüband wieder zu
+        // after a command a collapsed ribbon closes again
         body.addEventHandler(ActionEvent.ACTION, e -> open.set(false));
         body.visibleProperty().bind(collapsed.not().or(open));
         body.managedProperty().bind(body.visibleProperty());
@@ -106,7 +106,7 @@ final class Ribbon extends VBox {
         updateCollapseButton();
         getChildren().addAll(titleBar, tabRow, body);
 
-        // Klick außerhalb schließt ein vorübergehend geöffnetes Menüband
+        // a click outside closes a temporarily opened ribbon
         sceneProperty().addListener((o, old, scene) -> {
             if (scene != null) {
                 scene.addEventFilter(MouseEvent.MOUSE_PRESSED, this::closeOnOutsideClick);
@@ -139,7 +139,7 @@ final class Ribbon extends VBox {
                         : tr("Nur die Registerkarten anzeigen, um Platz zu sparen."));
     }
 
-    /** Knöpfe der Schnellzugriffsleiste in der Titelleiste. */
+    /** Buttons of the quick access toolbar in the title bar. */
     HBox quickAccess() {
         return quickAccess;
     }
@@ -156,7 +156,7 @@ final class Ribbon extends VBox {
         return collapsed;
     }
 
-    /** true, solange ein reduziertes Menüband vorübergehend aufgeklappt ist. */
+    /** true while a collapsed ribbon is temporarily open. */
     boolean isTemporarilyOpen() {
         return open.get();
     }
@@ -165,24 +165,24 @@ final class Ribbon extends VBox {
         return selected.getReadOnlyProperty();
     }
 
-    /** Was beim Klick auf eine Registerkarte passiert (Standard: nur auswählen). */
+    /** What happens when a tab is clicked (default: just select it). */
     void setOnTab(Consumer<String> handler) {
         this.onTab = handler;
     }
 
-    /** Registerkarte, die gewählt wird, wenn eine gewählte kontextbezogene Registerkarte verschwindet. */
+    /** Tab that is selected when a selected contextual tab disappears. */
     void setFallback(String id) {
         this.fallback = id;
     }
 
-    /** Normale Registerkarte hinzufügen. */
+    /** Add a normal tab. */
     ToggleButton addTab(Tab tab) {
         ToggleButton button = tabButton(tab);
         regularTabs.getChildren().add(button);
         return button;
     }
 
-    /** Kontextbezogene Registerkarten setzen (leer: keine), z. B. „Bindingtools“. */
+    /** Set the contextual tabs (empty: none), e.g. "Binding Tools". */
     void setContextualTabs(List<Tab> list) {
         List<String> old = new ArrayList<>();
         contextualTabs.getChildren().forEach(n -> old.add(n.getId()));
@@ -229,7 +229,7 @@ final class Ribbon extends VBox {
         return button;
     }
 
-    /** Registerkarte wählen und ihre Gruppen anzeigen. */
+    /** Select a tab and show its groups. */
     void select(String id) {
         Tab tab = tabs.get(id);
         if (tab == null) {
@@ -240,7 +240,7 @@ final class Ribbon extends VBox {
         refresh();
     }
 
-    /** Gruppen der gewählten Registerkarte neu abfragen (z. B. nachdem eine Seite erzeugt wurde). */
+    /** Query the groups of the selected tab again (e.g. after a page was created). */
     void refresh() {
         Tab tab = tabs.get(selected.get());
         body.getChildren().clear();
@@ -258,18 +258,18 @@ final class Ribbon extends VBox {
         }
     }
 
-    /** Gruppen, die gerade angezeigt werden. */
+    /** Groups currently shown. */
     List<RibbonGroup> visibleGroups() {
         return body.getChildren().stream().filter(RibbonGroup.class::isInstance).map(RibbonGroup.class::cast)
                 .toList();
     }
 
-    /** Knopf einer Registerkarte. */
+    /** Button of a tab. */
     ToggleButton tabButton(String id) {
         return buttons.get(id);
     }
 
-    /** Alle Registerkarten in Anzeigereihenfolge (für KeyTips). */
+    /** All tabs in display order (for KeyTips). */
     List<ToggleButton> tabButtons() {
         List<ToggleButton> all = new ArrayList<>();
         regularTabs.getChildren().forEach(n -> all.add((ToggleButton) n));

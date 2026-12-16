@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import javafx.application.ColorScheme;
 import org.junit.jupiter.api.Test;
 
-/** Reine Logik, ohne JavaFX-Oberfläche. */
+/** Pure logic, without JavaFX user interface. */
 class ThemeModeTest {
 
     @Test

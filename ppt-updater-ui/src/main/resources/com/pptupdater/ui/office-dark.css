@@ -1,9 +1,9 @@
 /*
- * Office-Farben (dunkel, „Dunkelgrau“) über AtlantaFX Primer Dark. Wird von ThemeManager an das
- * Primer-Stylesheet angehängt und gilt damit auch für Dialoge, Menüs und Tooltips.
+ * Office colors (dark, "Dark Gray") over AtlantaFX Primer Dark. Appended to the Primer stylesheet by
+ * ThemeManager and therefore also applies to dialogs, menus and tooltips.
  */
 .root {
-    /* SQL-Hervorhebung */
+    /* SQL highlighting */
     -sql-keyword: #7fb2f0;
     -sql-string: #e6a57e;
     -sql-identifier: #dcdcaa;

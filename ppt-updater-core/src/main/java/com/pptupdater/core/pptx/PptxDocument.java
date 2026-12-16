@@ -43,9 +43,9 @@ import org.apache.poi.xslf.usermodel.XSLFSlide;
 import org.apache.xmlbeans.XmlObject;
 
 /**
- * PowerPoint-Vorlage: Ziele sind benannte Shapes ({@link ShapeIndex}). Vor dem Befüllen werden Folien je Zeile
- * vervielfältigt ({@code mode: repeat}) und Tabellen auf Folgefolien verteilt ({@code rowsPerSlide}); danach werden
- * Folien entfernt, verschoben und angehängt ({@code append}).
+ * PowerPoint template: targets are named shapes ({@link ShapeIndex}). Before filling, slides are repeated per row
+ * ({@code mode: repeat}) and tables are distributed over following slides ({@code rowsPerSlide}); afterwards
+ * slides are removed, moved and appended ({@code append}).
  */
 public final class PptxDocument implements TemplateDocument<NamedShape> {
 
@@ -65,9 +65,9 @@ public final class PptxDocument implements TemplateDocument<NamedShape> {
     private final XMLSlideShow show;
     private final LoadedPresentation presentation;
     private ShapeIndex index;
-    /** Parameter je vervielfältigter Folie (Spalten der Zeile bzw. Seite/Seiten). */
+    /** Parameters per repeated slide (columns of the row, or page/pages). */
     private final Map<XSLFSlide, Map<String, Object>> slideParameters = new IdentityHashMap<>();
-    /** Zeilenausschnitt je Folgefolie, je Binding-Index. */
+    /** Row slice per following slide, per binding index. */
     private final Map<Integer, Map<XSLFSlide, QueryResult>> pages = new LinkedHashMap<>();
     private final List<XSLFSlide> removals = new ArrayList<>();
     private final List<BindingReport.SlideMove> moves = new ArrayList<>();
@@ -78,7 +78,7 @@ public final class PptxDocument implements TemplateDocument<NamedShape> {
         this.index = ShapeIndex.of(show);
     }
 
-    /** Öffnet eine Vorlage ({@code .pptx} oder {@code .potx}; Letztere wird als Präsentation gespeichert). */
+    /** Opens a template ({@code .pptx} or {@code .potx}; the latter is saved as a presentation). */
     public static PptxDocument open(byte[] template, LoadedPresentation presentation) throws IOException {
         XMLSlideShow show = new XMLSlideShow(new ByteArrayInputStream(template));
         show.getPackage().replaceContentType(POTX_CONTENT_TYPE, PPTX_CONTENT_TYPE);
@@ -110,7 +110,7 @@ public final class PptxDocument implements TemplateDocument<NamedShape> {
         show.close();
     }
 
-    // --- vor dem Befüllen ---------------------------------------------------------------------
+    // --- before filling ------------------------------------------------------------------------
 
     @Override
     public Map<Integer, BindingResult> prepare(Preparation preparation) {
@@ -127,11 +127,11 @@ public final class PptxDocument implements TemplateDocument<NamedShape> {
     }
 
     /**
-     * Folien-Bindings mit {@code mode: repeat}: je Ergebniszeile eine Kopie der Folie direkt dahinter. Die erste
-     * Zeile gilt für die Folie selbst; ohne Zeilen wird sie entfernt. Laufparameter haben Vorrang vor
-     * gleichnamigen Spalten.
+     * Slide bindings with {@code mode: repeat}: one copy of the slide directly after it per result row. The first
+     * row applies to the slide itself; without rows it is removed. Run parameters take precedence over
+     * columns of the same name.
      *
-     * @return Protokolleintrag je ausgeführtem Binding (Index in der Binding-Liste)
+     * @return report entry per executed binding (index in the binding list)
      */
     private Map<Integer, BindingResult> expandRepeats(Preparation preparation) {
         Map<String, Object> parameters = preparation.parameters();
@@ -200,11 +200,11 @@ public final class PptxDocument implements TemplateDocument<NamedShape> {
     }
 
     /**
-     * Tabellen-Bindings mit {@code rowsPerSlide}: die Abfrage läuft einmal; passt das Ergebnis nicht auf eine Folie,
-     * wird die Folie so oft direkt dahinter kopiert, wie Seiten nötig sind. Jede Folie erhält die Parameter
-     * {@code seite} und {@code seiten} sowie ihren Zeilenausschnitt (in {@link #pages}).
+     * Table bindings with {@code rowsPerSlide}: the query runs once; if the result does not fit on one slide,
+     * the slide is copied directly after it as often as pages are needed. Every slide gets the parameters
+     * {@code page} and {@code pages} and its row slice (in {@link #pages}).
      *
-     * @return Protokolleintrag für Bindings, deren Abfrage schon hier scheiterte (Index in der Binding-Liste)
+     * @return report entry for bindings whose query already failed here (index in the binding list)
      */
     private Map<Integer, BindingResult> expandPages(Preparation preparation) {
         Map<String, Object> parameters = preparation.parameters();
@@ -219,7 +219,7 @@ public final class PptxDocument implements TemplateDocument<NamedShape> {
             long start = System.nanoTime();
             List<XSLFSlide> slides = slidesOf(index.find(b.shape()));
             if (slides.isEmpty()) {
-                continue; // Fehlermeldung wie bei jedem anderen Binding im normalen Lauf
+                continue; // error message as for any other binding in the normal run
             }
             String query;
             QueryResult result;
@@ -281,7 +281,7 @@ public final class PptxDocument implements TemplateDocument<NamedShape> {
         return slides;
     }
 
-    /** Laufparameter plus die Spalten einer Zeile (Name wie in der Abfrage und klein geschrieben). */
+    /** Run parameters plus the columns of a row (name as in the query and in lower case). */
     private static Map<String, Object> rowParameters(Map<String, Object> parameters, QueryResult result, int row) {
         Map<String, Object> merged = new LinkedHashMap<>();
         for (int c = 0; c < result.columns().size(); c++) {
@@ -294,7 +294,7 @@ public final class PptxDocument implements TemplateDocument<NamedShape> {
         return merged;
     }
 
-    // --- je Binding ---------------------------------------------------------------------------
+    // --- per binding ---------------------------------------------------------------------------
 
     @Override
     public Map<String, Object> parameters(NamedShape target, Map<String, Object> base) {
@@ -307,13 +307,13 @@ public final class PptxDocument implements TemplateDocument<NamedShape> {
         return perSlide != null && target.shape().getSheet() instanceof XSLFSlide s ? perSlide.get(s) : null;
     }
 
-    /** Foliennummern; Shapes in Folienmaster und Layouts haben die Nummer 0 und erscheinen ohne Folie. */
+    /** Slide numbers; shapes in slide masters and layouts have number 0 and appear without a slide. */
     @Override
     public List<Integer> locations(List<NamedShape> targets) {
         return targets.stream().map(NamedShape::slideNumber).filter(n -> n > 0).distinct().toList();
     }
 
-    /** Sichert das XML der Shapes und bei Charts den Chart-Teil. */
+    /** Backs up the XML of the shapes and, for charts, the chart part. */
     @Override
     public List<Runnable> snapshot(List<NamedShape> targets) {
         List<Runnable> restore = new ArrayList<>();
@@ -356,7 +356,7 @@ public final class PptxDocument implements TemplateDocument<NamedShape> {
         moves.addAll(report.moves());
     }
 
-    // --- nach dem Befüllen --------------------------------------------------------------------
+    // --- after filling -------------------------------------------------------------------------
 
     @Override
     public void finish() throws RunException {
@@ -370,7 +370,7 @@ public final class PptxDocument implements TemplateDocument<NamedShape> {
         SlideCopies.refreshSlideNumbers(show);
     }
 
-    /** Entfernt die von Folien-Bindings markierten Folien (von hinten, damit die Positionen stimmen). */
+    /** Removes the slides marked by slide bindings (from the end, so the positions stay right). */
     private void removeSlides() {
         List<Integer> positions = new ArrayList<>();
         for (var slide : removals) {
@@ -383,7 +383,7 @@ public final class PptxDocument implements TemplateDocument<NamedShape> {
         positions.forEach(show::removeSlide);
     }
 
-    /** Verschiebt Folien an die gewünschte Position (Folien-Binding {@code move}), in Binding-Reihenfolge. */
+    /** Moves slides to the desired position (slide binding {@code move}), in binding order. */
     private void moveSlides() {
         for (BindingReport.SlideMove move : moves) {
             if (show.getSlides().contains(move.slide())) {
@@ -392,7 +392,7 @@ public final class PptxDocument implements TemplateDocument<NamedShape> {
         }
     }
 
-    /** Hängt Folien aus anderen Dateien an ({@code append}). */
+    /** Appends slides from other files ({@code append}). */
     private void appendSlides() throws RunException {
         for (AppendConfig a : presentation.config().append()) {
             Path file = presentation.baseDir().resolve(a.file().strip()).normalize();

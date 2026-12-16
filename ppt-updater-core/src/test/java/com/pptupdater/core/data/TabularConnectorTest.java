@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Feste Werte als Tabellen in H2 im Speicher, abgefragt mit SQL. */
+/** Fixed values as tables in in-memory H2, queried with SQL. */
 class TabularConnectorTest {
 
     private static final DataSourceConfig ZIELE = DataSourceConfig.inline("ziele", null, Map.of(
@@ -40,7 +40,7 @@ class TabularConnectorTest {
                 assertThat(row.get(2)).isEqualTo(LocalDate.of(2025, 12, 31));
                 assertThat((BigDecimal) row.get(3)).isEqualByComparingTo("2");
             });
-            // zweite Abfrage auf derselben Verbindung, Daten werden nicht erneut geladen
+            // second query on the same connection, the data is not loaded again
             assertThat(c.query("SELECT COUNT(*) AS n FROM ziele_2025 WHERE ziel IS NULL", Map.of()).rows())
                     .containsExactly(List.of(1L));
         }

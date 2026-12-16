@@ -16,13 +16,13 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 
 /**
- * KeyTips wie in Office: Alt (oder F10) blendet Buchstaben über „Datei“, den Registerkarten und dem Schnellzugriff
- * ein. Ein Buchstabe öffnet die Registerkarte und zeigt Buchstaben für deren Befehle; ein weiterer führt den Befehl
- * aus. Esc geht eine Ebene zurück, ein Mausklick blendet alles aus. Alt+Buchstabe springt direkt zur Registerkarte.
+ * KeyTips as in Office: Alt (or F10) shows letters over "File", the tabs and the Quick Access Toolbar.
+ * A letter opens the tab and shows letters for its commands; another one runs the command.
+ * Esc goes back one level, a mouse click hides everything. Alt+letter jumps directly to the tab.
  */
 final class KeyTips {
 
-    /** Feste Buchstaben der ersten Ebene (wie in der deutschen Office-Version: D = Datei). */
+    /** Fixed letters of the first level (as in the German Office version: D = Datei). */
     static final Map<String, String> TAB_KEYS = Map.ofEntries(
             Map.entry("fileButton", "D"),
             Map.entry("nav-run", "S"),
@@ -50,7 +50,7 @@ final class KeyTips {
             hide();
         }
     };
-    // schwach, damit das (wiederverwendete) Fenster keine alten Menübänder festhält
+    // weak, so that the (reused) window does not hold on to old ribbons
     private final javafx.beans.value.WeakChangeListener<Boolean> weakFocus =
             new javafx.beans.value.WeakChangeListener<>(focus);
     private Level level = Level.OFF;
@@ -64,7 +64,7 @@ final class KeyTips {
         layer.getStyleClass().add("keytip-layer");
     }
 
-    /** Ebene mit den Plaketten; liegt über dem ganzen Fenster. */
+    /** Layer with the badges; lies over the whole window. */
     Pane layer() {
         return layer;
     }
@@ -73,12 +73,12 @@ final class KeyTips {
         return level;
     }
 
-    /** Buchstaben der gerade sichtbaren Plaketten (für Tests). */
+    /** Letters of the currently visible badges (for tests). */
     Map<String, ButtonBase> targets() {
         return Map.copyOf(targets);
     }
 
-    /** Nur aktiv, solange {@code active} gilt (z. B. nicht, wenn die Datei-Ansicht darüber liegt). */
+    /** Only active while {@code active} holds (e.g. not when the File view lies over it). */
     void setActive(java.util.function.BooleanSupplier active) {
         this.active = active;
     }
@@ -114,7 +114,7 @@ final class KeyTips {
             return;
         }
         if (level == Level.OFF) {
-            // Alt+Buchstabe: direkt zur Registerkarte (z. B. Alt+D = Datei)
+            // Alt+letter: directly to the tab (e.g. Alt+D = File)
             if (e.isAltDown() && !e.isControlDown() && !e.isShortcutDown()) {
                 String key = key(e);
                 if (key != null && showTabs() && targets.containsKey(key)) {
@@ -171,7 +171,7 @@ final class KeyTips {
         layer.getChildren().clear();
     }
 
-    /** Erste Ebene: Datei, Registerkarten, Schnellzugriff. */
+    /** First level: File, tabs, Quick Access Toolbar. */
     boolean showTabs() {
         if (ribbon.getScene() == null || !active.getAsBoolean()) {
             return false;
@@ -192,7 +192,7 @@ final class KeyTips {
         return true;
     }
 
-    /** Zweite Ebene: Befehle der gewählten Registerkarte; Buchstaben aus der Beschriftung. */
+    /** Second level: commands of the chosen tab; letters from the label. */
     void showCommands() {
         hide();
         level = Level.COMMANDS;
@@ -210,7 +210,7 @@ final class KeyTips {
         }
     }
 
-    /** Erster noch freier Buchstabe der Beschriftung (A–Z), sonst eine Ziffer. */
+    /** First free letter of the label (A–Z), otherwise a digit. */
     static String assign(String text, java.util.Set<String> used) {
         String letters = text == null ? "" : text.toUpperCase(Locale.ROOT).replaceAll("[^A-Z]", "");
         for (char c : letters.toCharArray()) {
@@ -236,7 +236,7 @@ final class KeyTips {
         Bounds bounds = target.localToScene(target.getBoundsInLocal());
         tip.applyCss();
         tip.autosize();
-        // wie in Office: bei kleinen Befehlen unten links am Symbol, sonst mittig unter dem Element
+        // as in Office: for small commands at the bottom left of the icon, otherwise centered below the element
         boolean small = target.getStyleClass().contains("ribbon-small");
         Point2D origin = small
                 ? layer.sceneToLocal(bounds.getMinX() + 2, bounds.getMaxY() - tip.getHeight() / 2 - 1)
@@ -257,7 +257,7 @@ final class KeyTips {
         }
         target.fire();
         if (tab) {
-            // Registerkarte gewählt: Befehle bekommen Buchstaben (auch bei reduziertem Menüband sichtbar)
+            // tab chosen: commands get letters (visible with a collapsed ribbon too)
             javafx.scene.Parent root = ribbon.getScene().getRoot();
             root.applyCss();
             root.layout();

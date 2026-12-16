@@ -460,7 +460,7 @@ public final class DocsGenerator {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
-    // --- Snippets: echte Aufrufe gegen die Demo-Datenbank --------------------------------------
+    // --- Snippets: real calls against the demo database --------------------------------------------
 
     private record Call(int exitCode, String out, String err) {
     }
@@ -473,8 +473,8 @@ public final class DocsGenerator {
     }
 
     /**
-     * Snippets je Sprache: Die Aufrufe laufen auf Deutsch und auf Englisch (Meldungen, Hilfe, Protokoll); die
-     * deutschen im Arbeitsverzeichnis selbst (daraus entstehen auch die Folien-Screenshots).
+     * Snippets per language: the calls run in German and in English (messages, help, report); the
+     * German ones in the work folder itself (the slide screenshots come from there too).
      */
     static Map<String, Map<String, String>> snippets(Path root, Path work) throws IOException {
         Map<String, Map<String, String>> result = new LinkedHashMap<>();
@@ -493,11 +493,11 @@ public final class DocsGenerator {
     }
 
     static Map<String, String> snippets(Path root, Path work, boolean english) throws IOException {
-        // feste Angaben zu Benutzer und Rechner im Protokoll, unabhängig vom erzeugenden Rechner
+        // fixed values for user and host in the report, independent of the generating machine
         System.setProperty(RunEnvironment.USER_PROPERTY, "MUSTER\\mmuster");
         System.setProperty(RunEnvironment.HOST_PROPERTY, "PC-4711");
         String exitCode = english ? "\nExit code: " : "\nExit-Code: ";
-        // eigene In-Memory-Datenbanken je Sprache
+        // own in-memory databases per language
         String db = english ? "docs_en_" : "docs_";
         Path examples = root.resolve("examples");
         Path config = Files.copy(examples.resolve("monthly-report.json"), work.resolve("monthly-report.json"));
@@ -564,29 +564,29 @@ public final class DocsGenerator {
         return s;
     }
 
-    /** Macht die Ausgaben unabhängig von Rechner, Verzeichnis und Laufzeit. */
+    /** Makes the output independent of machine, directory and run time. */
     static String normalize(String text, Path work, Path root) {
         return normalize(text, List.of(work.toAbsolutePath().toString(), realPath(work).toString()),
                 root.resolve("examples").toString(), java.io.File.separator);
     }
 
     /**
-     * Wie oben, mit Pfaden als Text (testbar auch für Windows-Pfade auf anderen Systemen).
+     * As above, with paths as text (testable for Windows paths on other systems too).
      *
-     * @param workPaths Schreibweisen des Arbeitsverzeichnisses (absolut und aufgelöst)
-     * @param separator Pfadtrenner des Systems
+     * @param workPaths spellings of the work folder (absolute and resolved)
+     * @param separator path separator of the system
      */
     static String normalize(String text, List<String> workPaths, String examples, String separator) {
         String t = normalizeNewlines(text);
         for (String path : workPaths) {
-            // im JSON-Protokoll stehen Windows-Pfade mit verdoppelten Backslashes
+            // in the JSON report Windows paths have doubled backslashes
             String jsonPath = path.replace("\\", "\\\\");
             t = t.replace(jsonPath + "\\\\", "").replace(path + separator, "")
                     .replace(path.replace('\\', '/') + "/", "").replace(jsonPath, ".").replace(path, ".");
         }
         t = t.replace(examples.replace("\\", "\\\\") + "\\\\", "examples/").replace(examples + separator, "examples/");
         t = t.replaceAll("\\((\\d+) ms\\)", "(850 ms)");
-        // Gesamtdauer steht im JSON auf oberster Ebene (2 Leerzeichen), Binding-Dauern tiefer
+        // the total duration is at the top level of the JSON (2 spaces), binding durations deeper
         t = t.replaceAll("(?m)^  \"durationMs\" : \\d+", "  \"durationMs\" : 850");
         t = t.replaceAll("(?m)^( {4,})\"durationMs\" : \\d+", "$1\"durationMs\" : 15");
         t = t.replaceAll("\"startedAt\" : \"[^\"]+\"", "\"startedAt\" : \"2026-11-18T07:30:00Z\"");
@@ -607,7 +607,7 @@ public final class DocsGenerator {
 
     // --- Screenshots ---------------------------------------------------------------------------
 
-    /** Rendert Vorlage und Ergebnis des Demo-Laufs als PNG je Folie (LibreOffice Impress nötig). */
+    /** Renders template and result of the demo run as PNG per slide (needs LibreOffice Impress). */
     private static void screenshots(Path root, Path work) throws Exception {
         String soffice = System.getenv().getOrDefault("SOFFICE", "soffice");
         Path images = Files.createDirectories(root.resolve("docs/images"));
@@ -650,7 +650,7 @@ public final class DocsGenerator {
         }
     }
 
-    /** Übernimmt die Screenshots der UI-Tests als {@code docs/images/ui-<name>.png}. */
+    /** Takes over the screenshots of the UI tests as {@code docs/images/ui-<name>.png}. */
     private static void copyUiScreenshots(Path source, Path images) throws IOException {
         if (!Files.isDirectory(source)) {
             System.err.println("WARNUNG: keine Screenshots der Oberfläche in " + source);
@@ -676,7 +676,7 @@ public final class DocsGenerator {
         }
     }
 
-    /** Kopiert einen Ordner samt Unterordnern (z. B. die Abfrage-Bibliothek). */
+    /** Copies a folder including subfolders (e.g. the query library). */
     static void copyTree(Path from, Path to) throws IOException {
         try (var files = Files.walk(from)) {
             for (Path f : files.toList()) {

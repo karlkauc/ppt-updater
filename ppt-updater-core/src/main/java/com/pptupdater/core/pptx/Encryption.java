@@ -15,15 +15,15 @@ import org.apache.poi.poifs.crypt.Encryptor;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 
 /**
- * Kennwortschutz wie „Mit Kennwort verschlüsseln“ in PowerPoint (Agile Encryption, AES-256). Die Datei ist dann ein
- * verschlüsselter Container; PowerPoint fragt beim Öffnen nach dem Kennwort.
+ * Password protection like "Encrypt with Password" in PowerPoint (Agile Encryption, AES-256). The file is then an
+ * encrypted container; PowerPoint asks for the password when opening it.
  */
 public final class Encryption {
 
     private Encryption() {
     }
 
-    /** Verschlüsselt eine PowerPoint-Datei (als Bytes) und schreibt sie in {@code out}. */
+    /** Encrypts a PowerPoint file (as bytes) and writes it to {@code out}. */
     public static void encrypt(byte[] pptx, String password, OutputStream out) throws IOException {
         try (POIFSFileSystem fs = new POIFSFileSystem()) {
             EncryptionInfo info = new EncryptionInfo(EncryptionMode.agile);
@@ -38,7 +38,7 @@ public final class Encryption {
         }
     }
 
-    /** true, wenn die Datei verschlüsselt ist (OLE-Container statt ZIP). */
+    /** true if the file is encrypted (OLE container instead of ZIP). */
     public static boolean isEncrypted(Path file) throws IOException {
         try (InputStream in = Files.newInputStream(file)) {
             byte[] head = in.readNBytes(4);
@@ -48,9 +48,9 @@ public final class Encryption {
     }
 
     /**
-     * Entschlüsselt in eine temporäre Datei (z. B. für die PDF-Erzeugung); der Aufrufer löscht sie.
+     * Decrypts into a temporary file (e.g. for PDF creation); the caller deletes it.
      *
-     * @throws IOException bei falschem Kennwort oder unlesbarer Datei
+     * @throws IOException on a wrong password or an unreadable file
      */
     public static Path decryptToTemp(Path file, String password) throws IOException {
         try (POIFSFileSystem fs = new POIFSFileSystem(file.toFile(), true)) {

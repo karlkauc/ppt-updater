@@ -1,4 +1,4 @@
-// Dokumentationsgenerator: nicht Teil der Auslieferung
+// Documentation generator: not part of the distribution
 plugins {
     id("pptupdater.java-conventions")
 }
@@ -19,33 +19,33 @@ tasks.register<JavaExec>("docs") {
     description = "Writes the documentation site (EN/DE) including screenshots"
     classpath = sourceSets["main"].runtimeClasspath
     mainClass = "com.pptupdater.docs.DocsGenerator"
-    // Screenshots der Oberfläche entstehen in den UI-Tests, die den Ablauf durchspielen
+    // screenshots of the user interface are produced by the UI tests that play through the workflow
     dependsOn(":ppt-updater-ui:test")
     args(docsArgs + listOf("--ui-screenshots", uiScreenshots.get().asFile.absolutePath))
-    // feste Angaben im Protokoll (wie in den Tests)
+    // fixed values in the report (as in the tests)
     systemProperty("pptupdater.user", "MUSTER\\mmuster")
     systemProperty("pptupdater.host", "PC-4711")
 }
 
 tasks.test {
-    // Aktualitäts- und Vollständigkeitsprüfung der Dokumentation
+    // freshness and completeness check of the documentation
     systemProperty("project.root", rootDir.absolutePath)
     inputs.dir(rootDir.resolve("docs"))
     inputs.dir(rootDir.resolve("examples"))
     inputs.dir(layout.projectDirectory.dir("src/site"))
 }
 
-// ./gradlew testNachweis: Testnachweis der Version aus den Ergebnissen des Builds (build/testnachweis, nicht im Git)
+// ./gradlew testNachweis: test evidence of the version from the build results (build/testnachweis, not in Git)
 val testEvidenceDir = rootProject.layout.buildDirectory.dir("testnachweis")
 tasks.register<JavaExec>("testNachweis") {
     group = "verification"
-    description = "Erzeugt build/testnachweis/testnachweis-{de,en}.html aus Tests, Abdeckung und Prüfungen"
+    description = "Generates build/testnachweis/testnachweis-{de,en}.html from tests, coverage and checks"
     classpath = sourceSets["main"].runtimeClasspath
     mainClass = "com.pptupdater.docs.TestEvidenceGenerator"
     val modules = listOf(":ppt-updater-core", ":ppt-updater-cli", ":ppt-updater-ui", ":ppt-updater-docs")
-    // check: Tests, SpotBugs und (in ppt-updater-ui) Lizenzprüfung; dazu die Abdeckung je Modul
+    // check: tests, SpotBugs and (in ppt-updater-ui) license check; plus the coverage per module
     dependsOn(modules.flatMap { listOf("$it:check", "$it:jacocoTestReport") })
-    // Schwachstellen-Scan nur, wenn er im selben Aufruf läuft (./gradlew securityCheck testNachweis)
+    // vulnerability scan only if it runs in the same invocation (./gradlew securityCheck testNachweis)
     mustRunAfter(":ppt-updater-ui:dependencyCheckAnalyze")
     args(docsArgs + listOf("--out", testEvidenceDir.get().asFile.absolutePath))
     outputs.dir(testEvidenceDir)

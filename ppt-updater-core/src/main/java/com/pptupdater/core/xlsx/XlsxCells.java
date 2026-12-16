@@ -18,7 +18,7 @@ import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
-/** Zellen einer Arbeitsmappe schreiben: Werte mit Typ und Formatvorlagen für Regeln. */
+/** Writes cells of a workbook: values with type and cell styles for rules. */
 public final class XlsxCells {
 
     private final XSSFWorkbook workbook;
@@ -33,7 +33,7 @@ public final class XlsxCells {
         this.formatter = formatter;
     }
 
-    /** Zelle der Zeile; legt Zeile und Zelle an, wenn es sie nicht gibt. */
+    /** Cell of the row; creates row and cell if they do not exist. */
     public static XSSFCell cell(XSSFSheet sheet, int row, int col) {
         XSSFRow r = sheet.getRow(row);
         if (r == null) {
@@ -43,14 +43,14 @@ public final class XlsxCells {
         return c != null ? c : r.createCell(col);
     }
 
-    /** Text einer Textzelle; {@code null} für andere Zellen. */
+    /** Text of a text cell; {@code null} for other cells. */
     public static String text(XSSFCell cell) {
         return cell != null && cell.getCellType() == CellType.STRING ? cell.getStringCellValue() : null;
     }
 
     /**
-     * Schreibt einen Wert mit seinem Typ: Zahlen als Zahl, Datumswerte als Datum (bekommt die Zelle ohne
-     * Datumsformat eines), Wahrheitswerte als Wahrheitswert, sonst Text. So rechnen Formeln und Diagramme weiter.
+     * Writes a value with its type: numbers as number, dates as date (the cell gets a date format if it has
+     * none), booleans as boolean, otherwise text. This way formulas and charts keep calculating.
      */
     public void write(XSSFCell cell, Object value) {
         switch (value) {
@@ -79,8 +79,8 @@ public final class XlsxCells {
     }
 
     /**
-     * Farbe als ARGB: Excel verlangt in {@code styles.xml} vier Bytes ({@code ST_UnsignedIntHex}); mit drei Bytes
-     * meldet es die Datei als beschädigt.
+     * Color as ARGB: Excel requires four bytes in {@code styles.xml} ({@code ST_UnsignedIntHex}); with three bytes
+     * it reports the file as damaged.
      */
     public static XSSFColor color(byte[] rgb) {
         if (rgb.length == 4) {
@@ -89,7 +89,7 @@ public final class XlsxCells {
         return new XSSFColor(new byte[] {(byte) 0xFF, rgb[0], rgb[1], rgb[2]}, null);
     }
 
-    /** Wendet Schriftfarbe, Hintergrund, fett und kursiv auf eine Zelle an (eine Formatvorlage je Kombination). */
+    /** Applies font color, background, bold and italic to a cell (one cell style per combination). */
     public void apply(XSSFCell cell, String color, String fill, boolean bold, boolean italic) {
         if (color == null && fill == null && !bold && !italic) {
             return;
@@ -97,7 +97,7 @@ public final class XlsxCells {
         cell.setCellStyle(style(cell.getCellStyle(), null, color, fill, bold, italic));
     }
 
-    /** Wendet eine Regel an. */
+    /** Applies a rule. */
     public void apply(XSSFCell cell, StyleRule rule) {
         apply(cell, rule.color(), rule.fill(), rule.bold(), rule.italic());
     }

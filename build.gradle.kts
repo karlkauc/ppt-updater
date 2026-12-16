@@ -1,11 +1,11 @@
-// Root-Projekt: Modulkonfiguration liegt in buildSrc (pptupdater.java-conventions)
+// Root project: the module configuration is in buildSrc (pptupdater.java-conventions)
 plugins {
     alias(libs.plugins.shadow) apply false
     alias(libs.plugins.versions)
     alias(libs.plugins.dependency.check) apply false
 }
 
-// Nur stabile Versionen vorschlagen (keine alpha/beta/rc/ea/preview)
+// suggest stable versions only (no alpha/beta/rc/ea/preview)
 tasks.named<com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask>("dependencyUpdates") {
     rejectVersionIf {
         Regex("(?i).*[.-](alpha|beta|rc|cr|m|ea|preview|snapshot)[.\\d-]*").matches(candidate.version)
@@ -13,9 +13,9 @@ tasks.named<com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask>("
     notCompatibleWithConfigurationCache("Plugin unterstützt den Konfigurationscache nicht")
 }
 
-// ./gradlew securityCheck: Schwachstellen-Scan, Konfiguration in ppt-updater-ui (enthält alles Ausgelieferte)
+// ./gradlew securityCheck: vulnerability scan, configured in ppt-updater-ui (contains everything shipped)
 tasks.register("securityCheck") {
     group = "verification"
-    description = "Schwachstellen-Scan der ausgelieferten Bibliotheken (OWASP Dependency-Check); bricht ab CVSS 7 ab"
+    description = "Vulnerability scan of the shipped libraries (OWASP Dependency-Check); fails from CVSS 7"
     dependsOn(":ppt-updater-ui:dependencyCheckAnalyze")
 }

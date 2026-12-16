@@ -19,10 +19,10 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** Jeder Text in {@code tr("…")} (Core, Kommandozeile, Oberfläche) braucht eine englische Übersetzung mit denselben Platzhaltern. */
+/** Every text in {@code tr("…")} (core, command line, user interface) needs an English translation with the same placeholders. */
 class I18nTest {
 
-    /** Quellen aller ausgelieferten Module (Tests laufen im Modulordner der Oberfläche). */
+    /** Sources of all delivered modules (tests run in the module folder of the user interface). */
     private static final List<Path> SOURCES = List.of(Path.of("src/main/java"),
             Path.of("../ppt-updater-core/src/main/java"), Path.of("../ppt-updater-cli/src/main/java"));
     private static final Pattern CALL = Pattern.compile("\\btr\\(");
@@ -33,7 +33,7 @@ class I18nTest {
         I18n.force(I18n.Language.GERMAN);
     }
 
-    /** Alle Texte aus {@code tr("…")}-Aufrufen; meldet Aufrufe ohne Zeichenkette als erstes Argument. */
+    /** All texts from {@code tr("…")} calls; reports calls without a string as first argument. */
     static Set<String> texts(List<String> problems) throws IOException {
         Set<String> result = new LinkedHashSet<>();
         for (Path root : SOURCES) {
@@ -124,7 +124,7 @@ class I18nTest {
     void everyTextHasAnEnglishTranslationWithTheSamePlaceholders() throws IOException {
         List<String> problems = new ArrayList<>();
         Set<String> texts = texts(problems);
-        // Hilfetexte der Kommandozeile stehen in Annotationen und werden beim Anzeigen übersetzt
+        // help texts of the command line are in annotations and are translated when shown
         texts.addAll(com.pptupdater.cli.HelpTranslation.texts());
         Map<String, String> english = I18n.table();
         for (String text : texts) {

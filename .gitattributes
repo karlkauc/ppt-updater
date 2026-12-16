@@ -1,9 +1,9 @@
-# Einheitliche Zeilenenden: die Doku-Prüfung vergleicht byte-genau, auch unter Windows
+# Uniform line endings: the documentation check compares byte by byte, also on Windows
 * text=auto eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
 
-# Binärdateien
+# binary files
 *.pptx binary
 *.xlsx binary
 *.png binary

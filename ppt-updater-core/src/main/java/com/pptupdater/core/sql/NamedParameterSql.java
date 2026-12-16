@@ -6,14 +6,14 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * SQL mit benannten Parametern ({@code :name}), übersetzt in JDBC-Platzhalter ({@code ?}).
+ * SQL with named parameters ({@code :name}), translated into JDBC placeholders ({@code ?}).
  *
- * <p>Parameter in String-Literalen, Bezeichnern in doppelten Anführungszeichen und
- * Kommentaren werden ignoriert, ebenso PostgreSQL-Casts wie {@code ::date}.
+ * <p>Parameters in string literals, identifiers in double quotes and
+ * comments are ignored, as are PostgreSQL casts such as {@code ::date}.
  *
- * @param originalSql    die Abfrage wie konfiguriert
- * @param jdbcSql        die Abfrage mit {@code ?} statt {@code :name}
- * @param parameterOrder Parameternamen in der Reihenfolge der Platzhalter (mit Wiederholungen)
+ * @param originalSql    the query as configured
+ * @param jdbcSql        the query with {@code ?} instead of {@code :name}
+ * @param parameterOrder parameter names in the order of the placeholders (with repetitions)
  */
 public record NamedParameterSql(String originalSql, String jdbcSql, List<String> parameterOrder) {
 
@@ -21,7 +21,7 @@ public record NamedParameterSql(String originalSql, String jdbcSql, List<String>
         parameterOrder = List.copyOf(parameterOrder);
     }
 
-    /** Verwendete Parameternamen ohne Wiederholungen, in Reihenfolge des ersten Auftretens. */
+    /** Parameter names used, without repetitions, in the order of their first occurrence. */
     public Set<String> parameterNames() {
         return new LinkedHashSet<>(parameterOrder);
     }
@@ -66,7 +66,7 @@ public record NamedParameterSql(String originalSql, String jdbcSql, List<String>
         return new NamedParameterSql(sql, out.toString(), names);
     }
 
-    /** Liefert die Position nach dem schließenden Anführungszeichen; verdoppelte Zeichen gelten als Escape. */
+    /** Returns the position after the closing quote; doubled characters count as escape. */
     static int skipQuoted(String sql, int start, char quote) {
         int i = start + 1;
         while (i < sql.length()) {

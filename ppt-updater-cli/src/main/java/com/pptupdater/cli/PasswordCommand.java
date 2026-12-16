@@ -22,15 +22,15 @@ import picocli.CommandLine.Parameters;
 import picocli.CommandLine.Spec;
 
 /**
- * Passwörter der Datenquellen in der Windows-Anmeldeinformationsverwaltung pflegen. Einträge heißen
- * „PPT Updater/&lt;Datenquelle&gt;“ und gelten für den angemeldeten Windows-Benutzer.
+ * Maintains the passwords of the data sources in the Windows Credential Manager. Entries are named
+ * "PPT Updater/&lt;data source&gt;" and apply to the logged-in Windows user.
  */
 @Command(name = "password", mixinStandardHelpOptions = true,
         description = "Passwörter der Datenquellen in der Windows-Anmeldeinformationsverwaltung pflegen.",
         subcommands = {PasswordCommand.Set.class, PasswordCommand.Delete.class, PasswordCommand.Status.class})
 final class PasswordCommand implements Runnable {
 
-    /** Speicher und Standardeingabe; austauschbar für Tests. */
+    /** Store and standard input; replaceable for tests. */
     record Environment(Supplier<SecretStore> store, Supplier<InputStream> stdin, Supplier<Console> console) {
 
         static Environment system() {

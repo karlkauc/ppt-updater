@@ -14,7 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** KeyTips: Alt blendet Buchstaben ein, Buchstaben wählen Registerkarte und Befehl. */
+/** KeyTips: Alt shows letters, letters choose tab and command. */
 class KeyTipsTest {
 
     @TempDir
@@ -70,7 +70,7 @@ class KeyTipsTest {
         assertThat(selected("nav-datasources")).isTrue();
         assertThat(keyTips().level()).isEqualTo(KeyTips.Level.COMMANDS);
 
-        // „Neue Datenquelle“ hat N
+        // "New data source" has N
         int before = robot.lookup("#dataSourceList").queryListView().getItems().size();
         robot.push(KeyCode.N);
         assertThat(robot.lookup("#dataSourceList").queryListView().getItems()).hasSize(before + 1);
@@ -82,7 +82,7 @@ class KeyTipsTest {
         robot.push(KeyCode.ALT, KeyCode.D);
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(robot.lookup("#backstage").tryQuery()).isPresent();
-        // in der Datei-Ansicht keine KeyTips
+        // no KeyTips in the File view
         robot.push(KeyCode.ALT);
         assertThat(keyTips().level()).isEqualTo(KeyTips.Level.OFF);
     }

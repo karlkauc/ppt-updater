@@ -13,8 +13,8 @@ import javafx.util.Duration;
 import org.kordamp.ikonli.feather.Feather;
 
 /**
- * Kurze Erfolgsmeldungen unten rechts (dort liegen keine Bedienelemente), die nach einigen Sekunden verschwinden. Fehler und Warnungen bleiben als
- * Banner auf der Seite stehen, damit sie nicht übersehen werden.
+ * Short success messages at the bottom right (there are no controls there) that disappear after a few seconds. Errors and warnings stay as
+ * banners on the page so that they are not overlooked.
  */
 final class Toasts {
 
@@ -34,12 +34,12 @@ final class Toasts {
         layer.getStyleClass().add("toast-layer");
     }
 
-    /** Ebene über dem Fenster; wird vom Fenster über den Inhalt gelegt. */
+    /** Layer above the window; placed over the content by the window. */
     StackPane layer() {
         return layer;
     }
 
-    /** Erfolgsmeldung anzeigen. */
+    /** Show a success message. */
     void success(String message) {
         Notification toast = new Notification(message, Icons.of(Feather.CHECK_CIRCLE));
         toast.getStyleClass().addAll(Styles.SUCCESS, Styles.ELEVATED_2, "toast");

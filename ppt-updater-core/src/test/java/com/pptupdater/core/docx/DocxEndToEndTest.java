@@ -34,7 +34,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Word-Vorlage der Demo ({@code examples/factsheet.json}) mit der Beispieldatenbank befüllen. */
+/** Fills the Word template of the demo ({@code examples/factsheet.json}) from the example database. */
 class DocxEndToEndTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");

@@ -40,20 +40,20 @@ import javafx.stage.Window;
 import javafx.util.StringConverter;
 import org.kordamp.ikonli.feather.Feather;
 
-/** Dialoge zur Abfrage-Bibliothek: Abfrage auswählen und Abfrage in die Bibliothek übernehmen. */
+/** Dialogs for the query library: choose a query and add a query to the library. */
 final class LibraryDialogs {
 
     private LibraryDialogs() {
     }
 
-    /** Suchtext einer Abfrage: Referenz, Titel und Beschreibung in beiden Sprachen, Schlagworte. */
+    /** Search text of a query: reference, title and description in both languages, tags. */
     static String searchText(LibraryQuery q) {
         return String.join("\n", q.ref(), q.title().de(), q.title().en(), q.description().de(),
                 q.description().en(), String.join(" ", q.tags()), q.source() == null ? "" : q.source())
                 .toLowerCase(Locale.ROOT);
     }
 
-    /** Alle Wörter müssen vorkommen (Groß-/Kleinschreibung egal). */
+    /** All words must occur (case-insensitive). */
     static Predicate<LibraryQuery> filter(String text) {
         String t = text == null ? "" : text.strip().toLowerCase(Locale.ROOT);
         if (t.isEmpty()) {
@@ -66,7 +66,7 @@ final class LibraryDialogs {
         };
     }
 
-    /** Listenzeile: Titel, Referenz mit Datenquelle und Parametern, Beschreibung. */
+    /** List row: title, reference with data source and parameters, description. */
     static final class QueryCell extends ListCell<LibraryQuery> {
         @Override
         protected void updateItem(LibraryQuery q, boolean empty) {
@@ -105,12 +105,12 @@ final class LibraryDialogs {
         }
     }
 
-    /** Abfrage aus der Bibliothek wählen; vorausgewählt ist {@code current}. */
+    /** Choose a query from the library; {@code current} is preselected. */
     static Optional<LibraryQuery> pick(Window owner, List<LibraryQuery> queries, LibraryQuery current) {
         return pickDialog(owner, queries, current).showAndWait();
     }
 
-    /** Dialog zu {@link #pick} (ohne ihn anzuzeigen; Screenshots). */
+    /** Dialog for {@link #pick} (without showing it; screenshots). */
     static Dialog<LibraryQuery> pickDialog(Window owner, List<LibraryQuery> queries, LibraryQuery current) {
         Dialog<LibraryQuery> dialog = new Dialog<>();
         dialog.initOwner(owner);
@@ -158,12 +158,12 @@ final class LibraryDialogs {
         return dialog;
     }
 
-    /** „In Bibliothek übernehmen“: Titel, Beschreibung und Parameter ergänzen; leer, wenn abgebrochen. */
+    /** "Add to library": complete title, description and parameters; empty if cancelled. */
     static Optional<LibraryQuery> adopt(Window owner, LibraryAdoption adoption) {
         return adoptDialog(owner, adoption).showAndWait();
     }
 
-    /** Dialog zu {@link #adopt} (ohne ihn anzuzeigen; Screenshots). */
+    /** Dialog for {@link #adopt} (without showing it; screenshots). */
     static Dialog<LibraryQuery> adoptDialog(Window owner, LibraryAdoption adoption) {
         LibraryQuery draft = adoption.draft();
         Dialog<LibraryQuery> dialog = new Dialog<>();
@@ -275,7 +275,7 @@ final class LibraryDialogs {
         return dialog;
     }
 
-    /** Eine Zeile im Dialog „Bibliotheken verwalten“. */
+    /** A row in the dialog "Manage libraries". */
     private record LibraryRow(TextField id, TextField path, CheckBox readOnly, TextField description) {
 
         static LibraryRow of(LibraryConfig c) {
@@ -296,8 +296,8 @@ final class LibraryDialogs {
     }
 
     /**
-     * „Bibliotheken verwalten“: Bibliotheken anlegen, entfernen und ordnen (Reihenfolge = Suchreihenfolge kurzer
-     * Referenzen). „Speichern“ bleibt wirkungslos, solange die Liste Fehler hat.
+     * "Manage libraries": create, remove and order libraries (order = search order of short
+     * references). "Save" has no effect as long as the list has errors.
      */
     static Dialog<LibrariesConfig> librariesDialog(Window owner, LibrariesConfig config, Path baseDir) {
         Dialog<LibrariesConfig> dialog = new Dialog<>();
@@ -440,7 +440,7 @@ final class LibraryDialogs {
         return label;
     }
 
-    /** Typ wie in der Parameterliste der Präsentation. */
+    /** Type as in the parameter list of the presentation. */
     static StringConverter<ParameterType> typeConverter() {
         return new StringConverter<>() {
             @Override

@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Passwortspeicher im Arbeitsspeicher, z. B. für Tests. */
+/** Password store in memory, e.g. for tests. */
 public final class InMemorySecretStore implements SecretStore {
 
     private final Map<String, String> secrets = new ConcurrentHashMap<>();
@@ -16,7 +16,7 @@ public final class InMemorySecretStore implements SecretStore {
         this(tr("Testspeicher"));
     }
 
-    /** @param description Bezeichnung in Meldungen, z. B. wie der echte Speicher für Screenshots */
+    /** @param description label in messages, e.g. like the real store for screenshots */
     public InMemorySecretStore(String description) {
         this.description = description;
     }

@@ -3,19 +3,19 @@ package com.pptupdater.core.run;
 import java.util.List;
 
 /**
- * Ergebnis einer Prüfregel.
+ * Result of a check.
  *
- * @param name       Bezeichnung der Prüfung
- * @param status     OK (bestanden), Warnung (Befunde, nicht blockierend) oder Fehler (blockierend bzw. Abfrage
- *                   fehlgeschlagen)
- * @param blocking   ob Befunde den Lauf verhindern
- * @param source     Datenquelle
- * @param query      ausgeführte Abfrage
- * @param rows       Anzahl der Befunde (Ergebniszeilen), falls die Abfrage lief
- * @param durationMs Dauer
- * @param messages   Befunde bzw. Fehlermeldung
- * @param libraryQuery Bibliotheks-Abfrage ({@code library:id}), falls die Abfrage aus der Bibliothek kam
- * @param querySha256  Prüfsumme des SQL-Texts der Bibliotheks-Abfrage
+ * @param name       name of the check
+ * @param status     OK (passed), warning (findings, not blocking) or error (blocking or query
+ *                   failed)
+ * @param blocking   whether findings prevent the run
+ * @param source     data source
+ * @param query      executed query
+ * @param rows       number of findings (result rows), if the query ran
+ * @param durationMs duration
+ * @param messages   findings or error message
+ * @param libraryQuery library query ({@code library:id}) if the query came from the library
+ * @param querySha256  checksum of the SQL text of the library query
  */
 public record CheckResult(
         String name,
@@ -29,13 +29,13 @@ public record CheckResult(
         String libraryQuery,
         String querySha256) {
 
-    /** Ohne Bibliotheks-Abfrage. */
+    /** Without a library query. */
     public CheckResult(String name, BindingStatus status, boolean blocking, String source, String query, Integer rows,
                        long durationMs, List<String> messages) {
         this(name, status, blocking, source, query, rows, durationMs, messages, null, null);
     }
 
-    /** Kopie mit Angaben zur Bibliotheks-Abfrage. */
+    /** Copy with details of the library query. */
     public CheckResult withLibrary(String ref, String sha256) {
         return new CheckResult(name, status, blocking, source, query, rows, durationMs, messages, ref, sha256);
     }

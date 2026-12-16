@@ -20,7 +20,7 @@ class ShapeRenamerTest {
     @TempDir
     Path dir;
 
-    /** Folie 1: Fußzeile, Titel 1, Gruppe mit Fußzeile; Folie 2: Fußzeile, Titel 1. */
+    /** Slide 1: footer, title 1, group with footer; slide 2: footer, title 1. */
     private Path deck(String fileName) throws IOException {
         Path file = dir.resolve(fileName);
         try (XMLSlideShow show = new XMLSlideShow(); OutputStream out = Files.newOutputStream(file)) {
@@ -78,7 +78,7 @@ class ShapeRenamerTest {
         assertThatThrownBy(() -> ShapeRenamer.rename(file, 1, "Titel 1", "txt_fuss", false))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("Folie 1");
         ShapeRenamer.rename(file, 2, "Titel 1", "txt_titel", false);
-        // auf Folie 1 gibt es txt_titel noch nicht: gleicher Name auf mehreren Folien ist erlaubt
+        // txt_titel does not exist on slide 1 yet: the same name on several slides is allowed
         ShapeRenamer.rename(file, 1, "Titel 1", "txt_titel", false);
 
         assertThat(names(file, 1)).contains("txt_titel");
@@ -113,7 +113,7 @@ class ShapeRenamerTest {
     void keepsPotxATemplate() throws Exception {
         Path pptx = deck("vorlage.pptx");
         Path potx = dir.resolve("vorlage.potx");
-        // Inhaltstyp einer Vorlage setzen, wie PowerPoint ihn für .potx schreibt
+        // set the content type of a template as PowerPoint writes it for .potx
         try (InputStream in = Files.newInputStream(pptx); XMLSlideShow show = new XMLSlideShow(in);
              OutputStream out = Files.newOutputStream(potx)) {
             show.getPackagePart().setContentType(

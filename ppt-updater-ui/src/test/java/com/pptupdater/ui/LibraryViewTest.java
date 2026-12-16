@@ -30,7 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testfx.api.FxRobot;
 import org.testfx.util.WaitForAsyncUtils;
 
-/** Seite „Bibliothek“ gegen das Demo-Arbeitsverzeichnis. */
+/** Page "Library" against the demo workspace. */
 class LibraryViewTest {
 
     @TempDir
@@ -96,7 +96,7 @@ class LibraryViewTest {
         return robot.lookup("#libraryTree").queryAs(TreeView.class);
     }
 
-    /** Alle Abfragen im Baum (Referenzen). */
+    /** All queries in the tree (references). */
     private List<String> treeRefs() {
         List<String> refs = new ArrayList<>();
         collect(tree().getRoot(), refs);
@@ -110,7 +110,7 @@ class LibraryViewTest {
         item.getChildren().forEach(c -> collect(c, refs));
     }
 
-    /** Seite bis zum Ende scrollen (Test, Verwendungen). */
+    /** Scroll the page to the end (test, usages). */
     private void scrollToBottom() {
         var scroll = robot.lookup(".library-view .scroll-pane").queryAllAs(javafx.scene.control.ScrollPane.class)
                 .stream().filter(s -> s.getContent() != null && s.getContent().getStyleClass().contains("page"))
@@ -135,7 +135,7 @@ class LibraryViewTest {
         assertThat(robot.lookup("#nav-library").queryAs(ToggleButton.class).isSelected()).isTrue();
         assertThat(treeRefs()).hasSize(27).contains("library:funds/master-data", "library:bonds/breakdown");
 
-        // Auswahl im Baum zeigt die Abfrage
+        // selection in the tree shows the query
         TreeItem<LibraryView.Item> stammdaten = find(tree().getRoot(), "library:funds/master-data");
         robot.interact(() -> tree().getSelectionModel().select(stammdaten));
         assertThat(view().current().id()).isEqualTo("funds/master-data");
@@ -149,7 +149,7 @@ class LibraryViewTest {
                 .containsExactly("txt_fund_name", "txt_footer", "Report", "document");
         UiTestSupport.screenshot("library");
 
-        // neuer Parameter aus dem SQL, Typ nach dem Namen vorgeschlagen
+        // new parameter from the SQL, type proposed by its name
         set("lib-sql", "SELECT fund_name, currency FROM fund WHERE fund_id = :fundId AND :asOfDate IS NOT NULL");
         assertThat(type("lib-param-type-asOfDate").getValue()).isEqualTo(ParameterType.DATE);
         set("lib-param-de-asOfDate", "Stichtag");
@@ -162,7 +162,7 @@ class LibraryViewTest {
         @SuppressWarnings("unchecked")
         TableView<List<Object>> preview = robot.lookup("#libraryPreview").queryAs(TableView.class);
         assertThat(preview.getColumns()).extracting(c -> c.getText()).containsExactly("FUND_NAME", "CURRENCY");
-        // vorhandene Spalten werden nicht doppelt übernommen (Groß-/Kleinschreibung egal)
+        // existing columns are not taken over twice (case-insensitive)
         fire("adoptLibraryColumns");
         assertThat(robot.lookup("#lib-column-name-2").tryQuery()).isEmpty();
         scrollToBottom();
@@ -176,7 +176,7 @@ class LibraryViewTest {
                 .contains(":asOfDate IS NOT NULL");
         assertThat(UiTestSupport.toasts(robot)).contains("Gespeichert.");
 
-        // ungespeicherte Änderung und Wechsel: Rückfrage, „Nicht speichern“ verwirft
+        // unsaved change and switch: question, "Don't save" discards
         set("lib-titleDe", "Geändert");
         open("funds/key-figures");
         assertThat(dialogs.questions).anyMatch(q -> q.startsWith("Möchten Sie die Änderungen an „library:funds/"
@@ -217,7 +217,7 @@ class LibraryViewTest {
         assertThat(Files.readString(file)).contains("@title.en").contains("Fund list").contains("FUND_NAME");
         assertThat(robot.lookup("#libraryBanner").queryAs(Label.class).getText()).contains("Beschreibung");
 
-        // schon vorhandene ID wird abgelehnt
+        // an already existing ID is rejected
         dialogs.textAnswers.add("funds/master-data");
         fire("renameLibraryQuery");
         assertThat(robot.lookup("#libraryBanner").queryAs(Label.class).getText())
@@ -313,13 +313,13 @@ class LibraryViewTest {
         assertThat(view().current().ref()).isEqualTo("library:fund/waehrung");
         assertThat(libDir.resolve("fund/waehrung.sql")).exists();
         assertThat(field("lib-titleDe").isEditable()).isTrue();
-        // die zentrale Abfrage verdeckt die Kopie bei der kurzen Referenz
+        // the central query hides the copy for the short reference
         assertThat(workspace.loadDataSources().library().find("fund/waehrung").query().library())
                 .isEqualTo("zentral");
         librariesDialogScreenshot(robot, workspace, "");
     }
 
-    /** Dialog „Bibliotheken verwalten“ prüfen und als Screenshot ablegen ({@code prefix} "en-" für Englisch). */
+    /** Check the dialog "Manage libraries" and save it as screenshot ({@code prefix} "en-" for English). */
     @SuppressWarnings("unchecked")
     static void librariesDialogScreenshot(FxRobot robot, Workspace workspace, String prefix) throws Exception {
         var window = robot.listTargetWindows().getFirst();
@@ -335,7 +335,7 @@ class LibraryViewTest {
         var scene = dialog[0].getDialogPane().getScene();
         assertThat(((TextField) scene.lookup("#library-path-0")).getText()).isEqualTo("\\\\server\\ppt\\bibliothek");
         UiTestSupport.screenshot(prefix + "library-manage", scene);
-        // doppelte ID: der Dialog bleibt offen und nennt den Grund
+        // duplicate ID: the dialog stays open and names the reason
         robot.interact(() -> ((TextField) scene.lookup("#library-id-1")).setText("firma"));
         var ok = dialog[0].getDialogPane().getButtonTypes().getFirst();
         robot.interact(() -> ((javafx.scene.control.Button) dialog[0].getDialogPane().lookupButton(ok)).fire());

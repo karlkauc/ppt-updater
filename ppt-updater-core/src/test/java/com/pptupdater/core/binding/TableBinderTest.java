@@ -52,7 +52,7 @@ class TableBinderTest {
         return new QueryResult(List.of("LABEL", "VALUE_MONTH", "VALUE_YTD"), data);
     }
 
-    /** Zellentexte aller Zeilen nach dem Schreiben und erneuten Einlesen. */
+    /** Cell texts of all rows after writing and reading again. */
     private List<List<String>> texts() throws Exception {
         try (var reread = TestDecks.roundTrip(show)) {
             var table = (XSLFTable) ShapeIndex.of(reread).find("tbl").getFirst().shape();
@@ -153,7 +153,7 @@ class TableBinderTest {
         var addedRun = rows.get(3).getTcArray(1).getTxBody().getPArray(0).getRArray(0);
         assertThat(addedRun.getRPr().getSz()).isEqualTo(1100);
         assertThat(rows.get(0).getTcArray(0).getTxBody().getPArray(0).getRArray(0).getRPr().getB()).isTrue();
-        // Rahmen wächst auf 4 Zeilen à 20 pt
+        // frame grows to 4 rows of 20 pt
         assertThat(frameHeight(table)).isEqualTo(org.apache.poi.util.Units.toEMU(4 * 20));
     }
 

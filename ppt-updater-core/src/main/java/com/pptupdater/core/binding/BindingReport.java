@@ -3,14 +3,14 @@ package com.pptupdater.core.binding;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Sammelt Hinweise und Warnungen eines Bindings für das Protokoll. */
+/** Collects notes and warnings of a binding for the report. */
 public final class BindingReport {
 
     private final List<String> warnings = new ArrayList<>();
     private final List<String> infos = new ArrayList<>();
     private final List<com.pptupdater.core.run.ValueOrigin> origins = new ArrayList<>();
 
-    /** Herkunft eines eingesetzten Werts; jeder Platzhalter wird einmal festgehalten. */
+    /** Origin of an inserted value; every placeholder is recorded once. */
     public void origin(String placeholder, String value, String origin) {
         if (origins.stream().noneMatch(o -> o.placeholder().equals(placeholder))) {
             origins.add(new com.pptupdater.core.run.ValueOrigin(placeholder, value, origin));
@@ -22,7 +22,7 @@ public final class BindingReport {
     }
     private final List<org.apache.poi.xslf.usermodel.XSLFSlide> removedSlides = new ArrayList<>();
 
-    /** Folie, die am Ende des Laufs entfernt wird (Folien-Binding). */
+    /** Slide that is removed at the end of the run (slide binding). */
     public void removeSlide(org.apache.poi.xslf.usermodel.XSLFSlide slide) {
         if (!removedSlides.contains(slide)) {
             removedSlides.add(slide);
@@ -33,13 +33,13 @@ public final class BindingReport {
         return List.copyOf(removedSlides);
     }
 
-    /** Folie und Zielposition (1-basiert) für das Verschieben am Ende des Laufs. */
+    /** Slide and target position (1-based) for moving at the end of the run. */
     public record SlideMove(org.apache.poi.xslf.usermodel.XSLFSlide slide, int position) {
     }
 
     private final List<SlideMove> moves = new ArrayList<>();
 
-    /** Folie, die am Ende des Laufs an eine andere Position wandert (Folien-Binding {@code move}). */
+    /** Slide that moves to another position at the end of the run (slide binding {@code move}). */
     public void moveSlide(org.apache.poi.xslf.usermodel.XSLFSlide slide, int position) {
         moves.add(new SlideMove(slide, position));
     }

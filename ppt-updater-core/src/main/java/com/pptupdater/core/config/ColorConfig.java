@@ -12,28 +12,28 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * CI-Farben aus {@code colors.json} (neben der {@code datasources.json}), gültig für alle Präsentationen.
+ * Corporate colors from {@code colors.json} (next to {@code datasources.json}), valid for all presentations.
  *
  * <pre>{@code
  * {
  *   "colors":     { "ci-blue": "003366", "ci-orange": "E87722", "ci-gray": "8C8C8C" },
  *   "palette":    [ "ci-blue", "ci-orange", "ci-gray" ],
  *   "series":     { "Benchmark": "ci-gray" },
- *   "categories": { "Aktien": "ci-blue", "Anleihen": "ci-orange" }
+ *   "categories": { "Equities": "ci-blue", "Bonds": "ci-orange" }
  * }
  * }</pre>
  *
- * Farben werden als Name aus {@code colors} oder direkt als {@code RRGGBB} angegeben.
+ * Colors are given as a name from {@code colors} or directly as {@code RRGGBB}.
  *
- * @param colors     benannte Farben (Name → RRGGBB), Reihenfolge wie in der Datei
- * @param palette    Farben für neue Chart-Reihen der Reihe nach; leer = alle {@code colors} in ihrer Reihenfolge
- * @param series     feste Farbe je Reihenname (gilt in allen Charts)
- * @param categories feste Farbe je Kategorie (Datenpunkte von Charts mit einer Reihe, z. B. Torte)
+ * @param colors     named colors (name → RRGGBB), in the order of the file
+ * @param palette    colors for new chart series in turn; empty = all {@code colors} in their order
+ * @param series     fixed color per series name (applies in all charts)
+ * @param categories fixed color per category (data points of charts with one series, e.g. pie)
  */
 public record ColorConfig(Map<String, String> colors, List<String> palette, Map<String, String> series,
                           Map<String, String> categories) {
 
-    /** Dateiname neben der {@code datasources.json}. */
+    /** File name next to {@code datasources.json}. */
     public static final String FILE_NAME = "colors.json";
     /** Former German file name, still read when there is no {@value #FILE_NAME}. */
     public static final String LEGACY_FILE_NAME = "farben.json";
@@ -54,20 +54,20 @@ public record ColorConfig(Map<String, String> colors, List<String> palette, Map<
         return map == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(map));
     }
 
-    /** true, wenn der Text wie ein Farbname aussieht (nicht wie RRGGBB). */
+    /** true if the text looks like a color name (not like RRGGBB). */
     public static boolean isName(String value) {
         return value != null && !HEX.matcher(value.strip()).matches() && NAME.matcher(value.strip()).matches();
     }
 
-    /** true, wenn der Text eine Farbe als RRGGBB (optional mit #) ist. */
+    /** true if the text is a color as RRGGBB (optionally with #). */
     public static boolean isHex(String value) {
         return value != null && HEX.matcher(value.strip()).matches();
     }
 
     /**
-     * Zentrale Farben, ergänzt bzw. übersteuert durch {@code override} (z. B. die Farben einer Präsentation):
-     * benannte Farben und feste Farben je Reihe/Kategorie werden zusammengeführt (override gewinnt), eine nicht
-     * leere Palette von override ersetzt die zentrale.
+     * Central colors, supplemented or overridden by {@code override} (e.g. the colors of a presentation):
+     * named colors and fixed colors per series/category are merged (override wins), a non-empty
+     * palette of override replaces the central one.
      */
     public ColorConfig merge(ColorConfig override) {
         if (override == null || override.isEmpty()) {
@@ -83,13 +83,13 @@ public record ColorConfig(Map<String, String> colors, List<String> palette, Map<
                 mergedSeries, mergedCategories);
     }
 
-    /** true, wenn nichts festgelegt ist. */
+    /** true if nothing is defined. */
     @com.fasterxml.jackson.annotation.JsonIgnore
     public boolean isEmpty() {
         return colors.isEmpty() && palette.isEmpty() && series.isEmpty() && categories.isEmpty();
     }
 
-    /** Farbe als RRGGBB (Großbuchstaben) für einen Namen oder einen RRGGBB-Wert; leer, wenn unbekannt. */
+    /** Color as RRGGBB (upper case) for a name or an RRGGBB value; empty if unknown. */
     public Optional<String> resolve(String value) {
         if (value == null || value.isBlank()) {
             return Optional.empty();
@@ -107,14 +107,14 @@ public record ColorConfig(Map<String, String> colors, List<String> palette, Map<
                 : Optional.empty();
     }
 
-    /** Wie {@link #resolve}, aber mit Fehler, wenn die Farbe unbekannt ist. */
+    /** Like {@link #resolve}, but with an error if the color is unknown. */
     public String require(String value) {
         return resolve(value).orElseThrow(() -> new IllegalArgumentException(isName(value)
                 ? tr("Farbe '%s' ist nicht in %s definiert", value, FILE_NAME)
                 : tr("Farbe '%s' ist kein Wert wie C00000 (RRGGBB) und kein Farbname", value)));
     }
 
-    /** Farben für neue Chart-Reihen (RRGGBB) in ihrer Reihenfolge. */
+    /** Colors for new chart series (RRGGBB) in their order. */
     public List<String> effectivePalette() {
         List<String> source = palette.isEmpty() ? List.copyOf(colors.keySet()) : palette;
         List<String> result = new ArrayList<>();
@@ -123,10 +123,10 @@ public record ColorConfig(Map<String, String> colors, List<String> palette, Map<
     }
 
     /**
-     * Farbe für einen Namen aus einer Zuordnung (Reihe oder Kategorie): erst genau, dann ohne Groß-/Kleinschreibung.
+     * Color for a name from a mapping (series or category): first exact, then ignoring case.
      *
-     * @param primary zuerst geprüfte Zuordnung (z. B. die des Bindings), darf leer sein
-     * @param fallback danach geprüfte Zuordnung (z. B. aus {@code colors.json})
+     * @param primary mapping checked first (e.g. that of the binding), may be empty
+     * @param fallback mapping checked afterwards (e.g. from {@code colors.json})
      */
     public Optional<String> lookup(String name, Map<String, String> primary, Map<String, String> fallback) {
         if (name == null) {
@@ -146,14 +146,14 @@ public record ColorConfig(Map<String, String> colors, List<String> palette, Map<
         return Optional.empty();
     }
 
-    /** Fehler in der Datei (ungültige Werte, unbekannte Namen); leer, wenn alles passt. */
+    /** Errors in the file (invalid values, unknown names); empty if everything is fine. */
     public List<String> problems() {
         return problems(this);
     }
 
     /**
-     * Fehler dieser Angaben; Farbnamen in Palette und Zuordnungen werden gegen {@code context} aufgelöst (z. B. die
-     * zentralen und eigenen Farben zusammen).
+     * Errors of these settings; color names in palette and mappings are resolved against {@code context} (e.g. the
+     * central and own colors together).
      */
     public List<String> problems(ColorConfig context) {
         List<String> problems = new ArrayList<>();

@@ -14,7 +14,7 @@ import java.util.Map;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
 import org.junit.jupiter.api.Test;
 
-/** Beispielvorlage und Beispielkonfiguration müssen zusammenpassen. */
+/** Example template and example configuration must match. */
 class ExampleTemplateTest {
 
     private static final Path EXAMPLES = Path.of("..", "examples");
@@ -29,7 +29,7 @@ class ExampleTemplateTest {
             ShapeIndex index = ShapeIndex.of(show);
             for (BindingConfig b : config.config().bindings()) {
                 if (b.type() == BindingType.SHAPE || b.type() == BindingType.SLIDE) {
-                    // Formen sind Autoformen (Art „Text“, weil sie Text aufnehmen können) oder Gruppen
+                    // shapes are autoshapes (kind "text", because they can hold text) or groups
                     assertThat(index.find(b.shape())).as(b.shape()).isNotEmpty();
                     continue;
                 }
@@ -57,7 +57,7 @@ class ExampleTemplateTest {
 
     @Test
     void committedTemplateMatchesGenerator() throws Exception {
-        // Neu einlesen: Chart-Rahmen aus addChart kennt POI erst danach
+        // read again: POI only knows chart frames from addChart afterwards
         try (var created = ExampleTemplate.create(); var generated = TestDecks.roundTrip(created)) {
             var expected = ShapeIndex.of(generated).all().keySet();
             try (InputStream in = Files.newInputStream(EXAMPLES.resolve("MonthlyReport_Template.pptx"));
@@ -99,7 +99,7 @@ class ExampleTemplateTest {
 
     @Test
     void templatesAreSchemaValid() throws Exception {
-        // PowerPoint repariert ungültige Dateien und leert dabei Folien mit Charts; POI und LibreOffice merken nichts
+        // PowerPoint repairs invalid files and empties slides with charts in the process; POI and LibreOffice notice nothing
         try (var created = ExampleTemplate.create(); var generated = TestDecks.roundTrip(created)) {
             assertThat(OoxmlSchema.violations(generated)).as("Generator").isEmpty();
         }

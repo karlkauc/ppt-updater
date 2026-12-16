@@ -1,9 +1,9 @@
 package com.pptupdater.core.run;
 
-/** Fortschritt eines Serienlaufs; Aufrufe kommen aus dem Thread des Laufs. */
+/** Progress of a series run; calls come from the thread of the run. */
 public interface SeriesListener extends RunListener {
 
-    /** Werte der Serie wurden ermittelt. */
+    /** The values of the series have been determined. */
     default void valuesResolved(java.util.List<String> values) {
     }
 

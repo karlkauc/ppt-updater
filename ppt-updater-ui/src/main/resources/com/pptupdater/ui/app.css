@@ -1,9 +1,9 @@
 /*
- * PPT Updater – Erscheinungsbild im Stil von Microsoft Office. Farben und Schrift kommen aus
- * office-light.css / office-dark.css (von ThemeManager über das AtlantaFX-Theme gelegt).
+ * PPT Updater – look in the style of Microsoft Office. Colors and font come from
+ * office-light.css / office-dark.css (laid over the AtlantaFX theme by ThemeManager).
  */
 
-/* Office-Knöpfe: weiß mit dünnem Rahmen, kompakt */
+/* Office buttons: white with a thin border, compact */
 .button {
     -color-button-bg: -color-bg-default;
     -color-button-bg-hover: -color-bg-subtle;
@@ -23,7 +23,7 @@
     -fx-background-radius: 4px, 3px;
 }
 
-/* Tabellen kompakter, Kopf hellgrau wie Excel */
+/* Tables more compact, header light gray like Excel */
 .table-view .column-header,
 .table-view .column-header-background,
 .table-view .filler {
@@ -51,7 +51,7 @@
     -fx-text-fill: -color-fg-default;
 }
 
-/* Reiter wie in Office-Dialogen: Unterstrich in Akzentfarbe */
+/* Tabs as in Office dialogs: underline in the accent color */
 .tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label {
     -fx-text-fill: -color-accent-fg;
 }
@@ -64,7 +64,7 @@
     -fx-padding: 40;
 }
 
-/* Meldungsleiste wie in Office („Geschützte Ansicht“): flach, farbiger Rand links */
+/* Message bar as in Office ("Protected View"): flat, colored border on the left */
 .result-banner {
     -fx-padding: 12 16 12 16;
     -fx-background-radius: 0;
@@ -112,7 +112,7 @@
     -fx-icon-color: -color-fg-muted;
 }
 
-/* SQL-Eingabefelder (SqlEditor, RichTextFX) */
+/* SQL input fields (SqlEditor, RichTextFX) */
 .sql-editor {
     -fx-background-color: -color-bg-default;
     -fx-border-color: -color-border-default;
@@ -158,7 +158,7 @@
     -fx-font-size: 11px;
     -fx-padding: 0 8px 0 0;
 }
-/* Ziehgriff unten rechts: Höhe des SQL-Felds ändern */
+/* Drag handle at the bottom right: change the height of the SQL field */
 .sql-grip {
     -fx-background-color: -color-fg-subtle;
     -fx-scale-shape: false;
@@ -169,7 +169,7 @@
     -fx-background-color: -color-accent-emphasis;
     -fx-opacity: 1;
 }
-/* Vorschläge der Autovervollständigung */
+/* Suggestions of the auto-completion */
 .sql-completion {
     -fx-background-color: -color-bg-overlay;
     -fx-border-color: -color-border-default;
@@ -203,8 +203,8 @@
     -fx-background-radius: 0;
 }
 
-/* Folienvorschau */
-/* Folien sind immer hell; im dunklen Design hebt der Rahmen sie ab */
+/* Slide preview */
+/* Slides are always light; in the dark theme the border sets them apart */
 .slide-stage {
     -fx-border-color: -color-border-default;
     -fx-border-width: 1px;
@@ -243,15 +243,15 @@
     -fx-stroke: -color-warning-emphasis;
 }
 
-/* --- Einheitliches Erscheinungsbild ------------------------------------------------------- */
+/* --- Consistent look ---------------------------------------------------------------------- */
 
-/* Inhaltsbereich leicht abgesetzt, Karten darauf hell */
+/* Content area slightly set off, cards on it light */
 .content-area,
 .content-area > .viewport {
     -fx-background-color: -color-bg-default;
 }
 
-/* Listenspalte wie der Folienbereich in PowerPoint */
+/* List column like the slide pane in PowerPoint */
 .list-panel {
     -fx-background-color: -office-ribbon-bg;
     -fx-border-color: -office-ribbon-border;
@@ -283,7 +283,7 @@
     -fx-padding: 0 0 4 0;
 }
 
-/* Abschnitt wie in Office-Dialogen: Überschrift mit Trennlinie, kein Kasten */
+/* Section as in Office dialogs: heading with separator line, no box */
 .card {
     -fx-background-color: -color-bg-default;
     -fx-background-radius: 0;
@@ -313,7 +313,7 @@
     -fx-icon-color: -color-fg-subtle;
 }
 
-/* Startseite */
+/* Start page */
 .welcome-card {
     -fx-background-color: -color-bg-default;
     -fx-background-radius: 4px;
@@ -343,18 +343,18 @@
     -fx-background-color: -color-bg-subtle;
 }
 
-/* Karte mit Reitern: Reiter bündig oben */
+/* Card with tabs: tabs flush at the top */
 .card-tabs {
     -fx-padding: 6 14 14 14;
 }
 
-/* --- Menüband (Ribbon) --------------------------------------------------------------------- */
+/* --- Ribbon ---------------------------------------------------------------------------------- */
 
 .ribbon {
     -fx-background-color: -office-ribbon-bg;
 }
 
-/* Titelleiste in Akzentfarbe wie PowerPoint („Farbig“) */
+/* Title bar in the accent color like PowerPoint ("Colorful") */
 .ribbon-titlebar {
     -fx-background-color: -office-file-bg;
     -fx-padding: 3 10 3 10;
@@ -422,7 +422,7 @@
     -fx-font-weight: bold;
 }
 
-/* kontextbezogene Registerkarte („Bindingtools“) farbig abgesetzt */
+/* contextual tab ("Binding Tools") set off in color */
 .ribbon-contextual {
     -fx-padding: 0 0 0 8;
 }
@@ -538,7 +538,7 @@
     -fx-padding: 2 0 0 0;
 }
 
-/* Ausführlicher Tooltip */
+/* Detailed tooltip */
 .tooltip.super-tip {
     -fx-padding: 8 10 8 10;
 }
@@ -547,7 +547,7 @@
     -fx-font-weight: bold;
 }
 
-/* --- Statusleiste ------------------------------------------------------------------------- */
+/* --- Status bar --------------------------------------------------------------------------- */
 
 .status-bar {
     -fx-background-color: -office-status-bg;
@@ -584,7 +584,7 @@
     -fx-background-color: -office-hover;
 }
 
-/* Sprachwahl in der Statusleiste: ohne Pfeil, wie die übrigen Einträge */
+/* Language choice in the status bar: without arrow, like the other entries */
 .status-menu > .arrow-button,
 .status-menu > .arrow-button > .arrow {
     -fx-padding: 0;
@@ -601,7 +601,7 @@
     -fx-font-size: 11px;
 }
 
-/* --- Backstage („Datei“) ------------------------------------------------------------------ */
+/* --- Backstage ("File") ------------------------------------------------------------------ */
 
 .backstage {
     -fx-background-color: -office-backstage-bg;
@@ -662,7 +662,7 @@
     -fx-background-color: rgba(0, 0, 0, 0.22);
 }
 
-/* Sprachwahl auf dem Startbildschirm */
+/* Language choice on the start screen */
 .backstage-languages {
     -fx-padding: 0 20 8 24;
 }
@@ -765,7 +765,7 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 3, 0, 0, 1);
 }
 
-/* Seite Farben: Farbfelder */
+/* Page Colors: color fields */
 .color-swatch {
     -fx-background-radius: 4px;
     -fx-border-radius: 4px;
@@ -780,7 +780,7 @@
     -fx-color-label-visible: false;
 }
 
-/* Scrollbereich um die Meldungsleiste der Präsentationen: ohne eigenen Hintergrund und Rahmen */
+/* Scroll area around the message bar of the presentations: without own background and border */
 .banner-scroll,
 .banner-scroll > .viewport {
     -fx-background-color: transparent;

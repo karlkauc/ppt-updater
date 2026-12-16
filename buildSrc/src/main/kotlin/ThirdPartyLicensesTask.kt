@@ -14,29 +14,29 @@ import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
 /**
- * Liste der Drittlizenzen aus der CycloneDX-Stückliste: HTML zum Mitliefern, JSON für die Anzeige in der App.
+ * List of third-party licenses from the CycloneDX bill of materials: HTML to ship, JSON for display in the app.
  *
- * Bricht ab, wenn eine Bibliothek keine Lizenz angibt oder eine Lizenz nicht in der Freigabeliste steht
- * (`config/licenses/allowed-licenses.txt`). Bei mehreren Lizenzen einer Bibliothek müssen alle freigegeben sein.
+ * Fails if a library declares no license or a license is not on the approved list
+ * (`config/licenses/allowed-licenses.txt`). If a library has several licenses, all of them must be approved.
  */
 @CacheableTask
 abstract class ThirdPartyLicensesTask : DefaultTask() {
 
-    /** Stückliste (CycloneDX JSON). */
+    /** Bill of materials (CycloneDX JSON). */
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val sbom: RegularFileProperty
 
-    /** Freigegebene Lizenzen: SPDX-Kennung oder Name, eine je Zeile, `#` leitet Kommentare ein. */
+    /** Approved licenses: SPDX identifier or name, one per line, `#` starts a comment. */
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val allowedLicenses: RegularFileProperty
 
-    /** Eigene Gruppe (eigene Module), die nicht aufgeführt wird. */
+    /** Own group (own modules), which is not listed. */
     @get:Input
     abstract val ownGroup: Property<String>
 
-    /** Weitere ausgelieferte Bestandteile außerhalb von Gradle: `Name|Version|Lizenz|URL`. */
+    /** Further shipped components outside of Gradle: `Name|Version|License|URL`. */
     @get:Input
     abstract val additional: ListProperty<String>
 
@@ -62,7 +62,7 @@ abstract class ThirdPartyLicensesTask : DefaultTask() {
         val entries = mutableListOf<Entry>()
         for (c in components) {
             val group = c["group"] as? String ?: ""
-            // eigene Module und reine Versionslisten (Maven-BOM, type=pom) enthalten keinen ausgelieferten Code
+            // own modules and pure version lists (Maven BOM, type=pom) contain no shipped code
             if (group == ownGroup.get() || (c["purl"] as? String ?: "").contains("type=pom")) continue
             @Suppress("UNCHECKED_CAST")
             val licenses = (c["licenses"] as? List<Map<String, Any?>>).orEmpty().mapNotNull { l ->

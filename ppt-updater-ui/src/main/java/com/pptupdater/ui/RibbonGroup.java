@@ -14,8 +14,8 @@ import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 /**
- * Gruppe im Menüband: Befehle nebeneinander, Beschriftung darunter (wie „Zwischenablage“ in Office).
- * Befehle sind große Knöpfe (Symbol über Text) oder Stapel aus bis zu drei kleinen Knöpfen.
+ * Group in the ribbon: commands side by side, label below (like "Clipboard" in Office).
+ * Commands are large buttons (icon above text) or stacks of up to three small buttons.
  */
 final class RibbonGroup extends VBox {
 
@@ -39,7 +39,7 @@ final class RibbonGroup extends VBox {
         return title;
     }
 
-    /** Großer Befehl: Symbol (26 px) über dem Text. Vorhandene Knöpfe behalten ID, Aktion und Bindungen. */
+    /** Large command: icon (26 px) above the text. Existing buttons keep ID, action and bindings. */
     static <B extends ButtonBase> B large(B button, String text, Ikon icon) {
         style(button, twoLines(text), icon, "ribbon-large");
         button.setContentDisplay(ContentDisplay.TOP);
@@ -47,7 +47,7 @@ final class RibbonGroup extends VBox {
         return button;
     }
 
-    /** Wie in Office: mehrteilige Beschriftung an der Leerstelle nahe der Mitte auf zwei Zeilen verteilen. */
+    /** As in Office: split a multi-word label at the space nearest the middle onto two lines. */
     static String twoLines(String text) {
         int best = -1;
         for (int i = text.indexOf(' '); i >= 0; i = text.indexOf(' ', i + 1)) {
@@ -58,7 +58,7 @@ final class RibbonGroup extends VBox {
         return best < 0 ? text : text.substring(0, best) + "\n" + text.substring(best + 1);
     }
 
-    /** Kleiner Befehl: Symbol (16 px) links vom Text. */
+    /** Small command: icon (16 px) left of the text. */
     static <B extends ButtonBase> B small(B button, String text, Ikon icon) {
         style(button, text, icon, "ribbon-small");
         button.setContentDisplay(ContentDisplay.LEFT);
@@ -66,7 +66,7 @@ final class RibbonGroup extends VBox {
         return button;
     }
 
-    /** Neuer großer Knopf, der eine Aktion ausführt. */
+    /** New large button that runs an action. */
     static Button large(String id, String text, Ikon icon, Runnable action) {
         Button button = large(new Button(), text, icon);
         button.setId(id);
@@ -74,7 +74,7 @@ final class RibbonGroup extends VBox {
         return button;
     }
 
-    /** Neuer kleiner Knopf, der eine Aktion ausführt. */
+    /** New small button that runs an action. */
     static Button small(String id, String text, Ikon icon, Runnable action) {
         Button button = small(new Button(), text, icon);
         button.setId(id);
@@ -82,7 +82,7 @@ final class RibbonGroup extends VBox {
         return button;
     }
 
-    /** Stapel aus kleinen Befehlen untereinander. */
+    /** Stack of small commands one below the other. */
     static VBox stack(Node... commands) {
         VBox box = new VBox(1, commands);
         box.getStyleClass().add("ribbon-stack");
@@ -107,9 +107,9 @@ final class RibbonGroup extends VBox {
     }
 
     /**
-     * Ausführlicher Tooltip wie in Office: Titel fett (mit Tastenkürzel), darunter eine kurze Erklärung.
+     * Detailed tooltip as in Office: title in bold (with shortcut), below it a short explanation.
      *
-     * @param shortcut z. B. „Strg+S“ oder {@code null}
+     * @param shortcut e.g. "Ctrl+S" or {@code null}
      */
     static <B extends ButtonBase> B tip(B button, String title, String shortcut, String description) {
         Label head = new Label(shortcut == null ? title : title + " (" + shortcut + ")");

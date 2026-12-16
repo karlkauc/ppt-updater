@@ -22,7 +22,7 @@ class SlidePreviewTest {
             var image = preview.render(1, 960);
             assertThat(image.getWidth()).isEqualTo(960);
             assertThat(image.getHeight()).isEqualTo(540);
-            // Titelfolie hat einen dunkelblauen Hintergrund
+            // the title slide has a dark blue background
             assertThat(image.getRGB(10, 10) & 0xFFFFFF).isEqualTo(0x1F3A5F);
 
             var slide2 = preview.shapes(2);
@@ -52,7 +52,7 @@ class SlidePreviewTest {
         try (var preview = SlidePreview.open(file)) {
             var box = preview.shapes(1).stream().filter(b -> b.name().equals("txt_in_gruppe")).findFirst()
                     .orElseThrow();
-            // halber Maßstab, verschoben um den Gruppenursprung
+            // half scale, shifted by the group origin
             assertThat(box.x()).isCloseTo(200, within(0.5));
             assertThat(box.y()).isCloseTo(150, within(0.5));
             assertThat(box.width()).isCloseTo(50, within(0.5));

@@ -25,40 +25,40 @@ import org.apache.xmlbeans.XmlCursor;
 import org.apache.xmlbeans.XmlObject;
 
 /**
- * Passt Bereichsbezüge auf ein Blatt an, wenn eine Tabelle Zeilen bekommt oder verliert: in Formeln aller Blätter,
- * in benannten Bereichen, in der bedingten Formatierung des Blatts und in Charts. POI verschiebt beim Einfügen nur
- * Bezüge auf Zeilen unterhalb; dass ein Bereich wie {@code SUMME(D2:D2)} mit seiner letzten Datenzeile wächst,
- * erledigt diese Klasse.
+ * Adjusts range references to a sheet when a table gains or loses rows: in formulas of all sheets,
+ * in named ranges, in the conditional formatting of the sheet and in charts. When inserting, POI only moves
+ * references to rows below; that a range such as {@code SUM(D2:D2)} grows with its last data row
+ * is handled by this class.
  */
 final class XlsxRefs {
 
     private XlsxRefs() {
     }
 
-    /** Neue Zeilen eines Bereichs; {@code null}, wenn er unverändert bleibt. */
+    /** New rows of a range; {@code null} if it stays unchanged. */
     @FunctionalInterface
     interface Rule {
         int[] apply(int firstRow, int lastRow);
     }
 
-    /** Bereiche, die bei Zeile {@code to} enden, enden neu bei {@code end} (Excel: ganze Zeilen einfügen). */
+    /** Ranges that end at row {@code to} now end at {@code end} (Excel: insert whole rows). */
     static Rule endAt(int to, int end) {
         return (first, last) -> last == to ? new int[] {first, end} : null;
     }
 
-    /** Bereiche, die vor {@code limit} beginnen und in {@code limit..to} enden, enden neu bei {@code limit - 1}. */
+    /** Ranges that start before {@code limit} and end in {@code limit..to} now end at {@code limit - 1}. */
     static Rule shrink(int limit, int to) {
         return (first, last) -> first < limit && last >= limit && last <= to ? new int[] {first, limit - 1} : null;
     }
 
-    /** Bezüge auf Zeilen ab {@code from} um {@code delta} verschieben (wie POI bei Formeln). */
+    /** Moves references to rows from {@code from} on by {@code delta} (like POI for formulas). */
     static Rule move(int from, int delta) {
         return (first, last) -> last < from ? null
                 : new int[] {first >= from ? first + delta : first, Math.max(first >= from ? first + delta : first,
                         last + delta)};
     }
 
-    /** Wendet eine Regel auf Formeln, Namen und bedingte Formatierung an. */
+    /** Applies a rule to formulas, names and conditional formatting. */
     static int formulas(XSSFWorkbook workbook, XSSFSheet sheet, Rule rule) {
         XSSFEvaluationWorkbook evaluation = XSSFEvaluationWorkbook.create(workbook);
         int target = workbook.getSheetIndex(sheet);
@@ -113,14 +113,14 @@ final class XlsxRefs {
         return changed;
     }
 
-    /** Neu geschriebene Formel; {@code null}, wenn sie keinen betroffenen Bezug enthält oder nicht lesbar ist. */
+    /** Rewritten formula; {@code null} if it contains no affected reference or cannot be parsed. */
     private static String rewrite(String formula, XSSFEvaluationWorkbook evaluation, FormulaType type,
                                   int formulaSheet, int target, String targetName, Rule rule) {
         Ptg[] ptgs;
         try {
             ptgs = FormulaParser.parse(formula, evaluation, type, formulaSheet);
         } catch (RuntimeException e) {
-            return null; // z. B. Bezüge auf externe Mappen
+            return null; // e.g. references to external workbooks
         }
         boolean changed = false;
         for (Ptg ptg : ptgs) {
@@ -143,7 +143,7 @@ final class XlsxRefs {
         return changed ? FormulaRenderer.toFormulaString(evaluation, ptgs) : null;
     }
 
-    /** Wendet eine Regel auf die Zellbezüge ({@code c:f}) aller Charts der Arbeitsmappe an. */
+    /** Applies a rule to the cell references ({@code c:f}) of all charts of the workbook. */
     static int charts(XSSFWorkbook workbook, XSSFSheet sheet, Rule rule) {
         int changed = 0;
         for (XSSFChart chart : allCharts(workbook)) {
@@ -172,7 +172,7 @@ final class XlsxRefs {
         return charts;
     }
 
-    /** Geänderter Chart-Bezug; {@code null}, wenn er nicht betroffen oder kein einfacher Bereich ist. */
+    /** Changed chart reference; {@code null} if it is not affected or not a simple range. */
     static String chartRef(String formula, String sheetName, Rule rule) {
         if (formula == null || formula.isBlank()) {
             return null;
