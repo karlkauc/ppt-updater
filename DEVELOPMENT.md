@@ -128,8 +128,9 @@ architecture of the build machine (`hostArch`, `javafxClassifier`, `jnaFolder` i
   and, if WiX Toolset 3 is on the `PATH`, the `.msi`. Without WiX only the installer is skipped.
 - **macOS:** the bundle `PPT Updater.app` (icon `ppt-updater.icns`), the command line in
   `Contents/MacOS/ppt-updater`; `.dmg` and portable ZIP. macOS does not allow a version starting with 0, so the
-  bundle carries version 1.0.0 until version 1.0; the program shows its real version. The bundle is not signed:
-  confirm the first start under System Settings → Privacy & Security → "Open Anyway".
+  bundle carries version 1.0.0 until version 1.0; the program shows its real version. Signed only if
+  `MAC_SIGNING_IDENTITY` (and optionally `MAC_SIGNING_KEYCHAIN`) is set, see *Signing* below; otherwise confirm
+  the first start under System Settings → Privacy & Security → "Open Anyway".
 - **Linux:** program folder `PPT Updater` with `bin/PPT Updater` and `bin/ppt-updater`; `.deb` and `.rpm`
   (package name `ppt-updater`, installs to `/opt/ppt-updater`, menu entry) and portable `.tar.gz`. jpackage takes
   the package dependencies of the `.deb` from the build system, so the release builds them on Ubuntu 22.04
@@ -164,8 +165,17 @@ LICENSE/NOTICE files of the libraries.
   installers and portable archive, checks the bundled command line with a demo run and uploads the packages as the
   artifact `ppt-updater-<platform>`. For a tag, the job `release` then creates the GitHub release with all files.
 - **Signing:** if the secrets `WINDOWS_SIGNING_CERT` (PFX file as Base64) and `WINDOWS_SIGNING_PASSWORD` are set, the
-  Windows job signs installer and programs with a timestamp. macOS packages are not signed or notarized; that would
-  need an Apple Developer ID certificate and `jpackage --mac-sign` plus `notarytool` as an additional step.
+  Windows job signs installer and programs with a timestamp.
+- **macOS signing and notarization:** with the secrets `MACOS_SIGNING_CERT` (certificate "Developer ID Application"
+  with private key, exported from the keychain as `.p12`, Base64), `MACOS_SIGNING_PASSWORD` (password of the
+  `.p12`), `APPLE_API_KEY` (content of the App Store Connect API key `.p8`), `APPLE_API_KEY_ID` and
+  `APPLE_API_ISSUER`, the macOS jobs import the certificate into a temporary keychain and set
+  `MAC_SIGNING_IDENTITY`/`MAC_SIGNING_KEYCHAIN`. The build then signs the native libraries inside the package JAR
+  (`signMacNatives`, `SignMacNativesTask` in buildSrc: JavaFX `.dylib`, JNA `.jnilib`; notarization checks them
+  too) and jpackage signs runtime, launchers and bundle (hardened runtime). The workflow notarizes the app with
+  `notarytool`, staples the ticket, signs, notarizes and staples the `.dmg` and checks both with `spctl`. Without
+  the secrets the macOS packages stay unsigned. Set the secrets with
+  `gh secret set MACOS_SIGNING_CERT < <(base64 -i cert.p12)`, `gh secret set APPLE_API_KEY < AuthKey_XXXX.p8` etc.
 
 Releasing a version:
 

@@ -108,8 +108,7 @@ Under [Releases](../../releases) there are packages with bundled Java (no Java i
 | macOS (Apple Silicon, Intel) | `.dmg` | `-portable.zip` |
 | Linux (x64, arm64) | `.deb`, `.rpm` | `-portable.tar.gz` |
 
-The macOS app is not signed by Apple: on the first start, allow it under *System Settings → Privacy & Security →
-Open Anyway*. A demo with sample template, sample database and Excel workbook starts directly in the app
+The macOS app is signed and notarized by Apple. A demo with sample template, sample database and Excel workbook starts directly in the app
 (*Try the demo*).
 
 ## Documentation
