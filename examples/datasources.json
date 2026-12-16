@@ -1,0 +1,45 @@
+{
+  "formatVersion": 1,
+  "datasources": [
+    {
+      "id": "fondsdaten",
+      "description": "Fondsdatenbank (PostgreSQL)",
+      "jdbcUrl": "jdbc:postgresql://db-host:5432/fonds",
+      "user": "report_reader",
+      "passwordEnv": "PPT_FONDSDATEN_PASSWORD"
+    },
+    {
+      "id": "risiko",
+      "description": "Risikosystem (Oracle)",
+      "jdbcUrl": "jdbc:oracle:thin:@//ora-host:1521/RISK",
+      "user": "REPORT_RO",
+      "passwordEnv": "PPT_RISIKO_PASSWORD",
+      "queryTimeoutSeconds": 120
+    },
+    {
+      "id": "renditen",
+      "description": "Jahresrenditen (CSV-Export der Performancemessung)",
+      "type": "csv",
+      "file": {
+        "path": "exporte/jahresrenditen.csv",
+        "table": "jahresrenditen"
+      }
+    },
+    {
+      "id": "ziele",
+      "description": "Zielwerte je Anteilsklasse (fest gepflegt)",
+      "type": "inline",
+      "tables": {
+        "ziele": {
+          "columns": ["fonds", "klasse", "ziel", "sri"],
+          "rows": [
+            ["F001", "A", 0.06, 4],
+            ["F001", "I", 0.065, 4],
+            ["F001", "USD hedged", 0.055, 4],
+            ["F002", "A", 0.02, 2]
+          ]
+        }
+      }
+    }
+  ]
+}

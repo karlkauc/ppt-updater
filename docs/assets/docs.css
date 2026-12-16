@@ -1,0 +1,376 @@
+/*
+ * PPT Updater – Dokumentation im Look der Oberfläche (Office/PowerPoint).
+ * Farben wie ppt-updater-ui/src/main/resources/com/pptupdater/ui/office-light.css und office-dark.css.
+ */
+:root {
+  --accent: #c43e1c;            /* -color-accent-emphasis, Titelleiste */
+  --accent-fg: #b7381a;         /* -color-accent-fg, Links */
+  --accent-soft: #fbe9e3;       /* -office-selected */
+  --accent-muted: rgba(196, 62, 28, .35);
+  --on-accent: #ffffff;
+  --bg: #ffffff;                /* -color-bg-default */
+  --surface: #ffffff;
+  --surface-2: #f5f5f5;         /* -color-bg-subtle */
+  --chrome: #f3f3f3;            /* -office-ribbon-bg, Seitenleiste */
+  --hover: #e6e6e6;             /* -office-hover */
+  --text: #242424;              /* -color-fg-default */
+  --muted: #5c5c5c;             /* -color-fg-muted */
+  --border: #d1d1d1;            /* -color-border-default */
+  --border-muted: #e0e0e0;      /* -color-border-muted */
+  --code-bg: #f5f5f5;
+  --term-bg: #1f1f1f;
+  --term-text: #e8e8e8;
+  --command: #f2a48b;           /* -color-accent-2 */
+  --ok: #107c10;
+  --warn: #9d5d00;
+  --err: #c42b1c;
+  --note-bg: #fbe9e3;
+  --warn-bg: #fff4ce;
+  --ok-bg: #dff6dd;
+  --keytip-bg: #3b3b3b;
+  --keytip-fg: #ffffff;
+  --shadow: 0 2px 8px rgba(0, 0, 0, .10);
+  --titlebar: 40px;
+  --sidebar: 280px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent-fg: #f0805c;
+    --accent-soft: rgba(237, 108, 71, .20);
+    --accent-muted: rgba(237, 108, 71, .40);
+    --bg: #292929;
+    --surface: #2e2e2e;
+    --surface-2: #1f1f1f;
+    --chrome: #2e2e2e;
+    --hover: #3d3d3d;
+    --text: #e8e8e8;
+    --muted: #b3b3b3;
+    --border: #474747;
+    --border-muted: #3b3b3b;
+    --code-bg: #1f1f1f;
+    --term-bg: #1a1a1a;
+    --ok: #6ccb5f;
+    --warn: #fce100;
+    --err: #ff99a4;
+    --note-bg: rgba(237, 108, 71, .16);
+    --warn-bg: #433519;
+    --ok-bg: #393d1b;
+    --keytip-bg: #e8e8e8;
+    --keytip-fg: #1f1f1f;
+    --shadow: 0 2px 8px rgba(0, 0, 0, .45);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --accent-fg: #f0805c;
+  --accent-soft: rgba(237, 108, 71, .20);
+  --accent-muted: rgba(237, 108, 71, .40);
+  --bg: #292929;
+  --surface: #2e2e2e;
+  --surface-2: #1f1f1f;
+  --chrome: #2e2e2e;
+  --hover: #3d3d3d;
+  --text: #e8e8e8;
+  --muted: #b3b3b3;
+  --border: #474747;
+  --border-muted: #3b3b3b;
+  --code-bg: #1f1f1f;
+  --term-bg: #1a1a1a;
+  --ok: #6ccb5f;
+  --warn: #fce100;
+  --err: #ff99a4;
+  --note-bg: rgba(237, 108, 71, .16);
+  --warn-bg: #433519;
+  --ok-bg: #393d1b;
+  --keytip-bg: #e8e8e8;
+  --keytip-fg: #1f1f1f;
+  --shadow: 0 2px 8px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--titlebar) + 16px); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+a { color: var(--accent-fg); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Titelleiste wie in der App (Ribbon-Titelzeile in Akzentfarbe) */
+.titlebar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--titlebar);
+  padding: 0 12px 0 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.titlebar .app { display: flex; align-items: center; gap: 10px; color: inherit; min-width: 0; }
+.titlebar .app:hover { text-decoration: none; }
+.titlebar .app img { flex-shrink: 0; border-radius: 3px; }
+.app-name { font-weight: 600; white-space: nowrap; }
+.app-sub { opacity: .85; font-size: .87rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Sprachumschalter als flache Registerkarten */
+.tabs { display: flex; margin-left: auto; height: 100%; }
+.tabs a {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  color: var(--on-accent);
+  font-size: .9rem;
+  opacity: .9;
+  border-bottom: 3px solid transparent;
+}
+.tabs a:hover { background: rgba(255, 255, 255, .14); text-decoration: none; opacity: 1; }
+.tabs a[aria-current="page"] { opacity: 1; font-weight: 600; border-bottom-color: var(--on-accent); }
+
+.theme-toggle {
+  font: inherit;
+  font-size: .87rem;
+  color: var(--on-accent);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, .55);
+  border-radius: 2px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.theme-toggle:hover { background: rgba(255, 255, 255, .14); }
+
+/* Layout */
+.layout { display: flex; min-height: calc(100vh - var(--titlebar)); }
+
+/* Seitenleiste wie die Datei-Ansicht: flache Einträge, gewählter mit Akzentbalken */
+.sidebar {
+  position: sticky;
+  top: var(--titlebar);
+  align-self: flex-start;
+  width: var(--sidebar);
+  flex-shrink: 0;
+  height: calc(100vh - var(--titlebar));
+  overflow-y: auto;
+  padding: 18px 0 24px;
+  background: var(--chrome);
+  border-right: 1px solid var(--border-muted);
+}
+.sidebar-title {
+  margin: 0 0 8px;
+  padding: 0 18px;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a {
+  display: block;
+  padding: 5px 18px 5px 15px;
+  border-left: 3px solid transparent;
+  color: var(--text);
+  font-size: .9rem;
+}
+.toc ol ol a { padding-left: 31px; color: var(--muted); font-size: .85rem; }
+.toc a:hover { background: var(--hover); text-decoration: none; }
+.toc a[aria-current] { background: var(--accent-soft); border-left-color: var(--accent); color: var(--text); font-weight: 600; }
+
+main { flex: 1; min-width: 0; padding: 36px 56px 80px; }
+.content { max-width: 940px; }
+
+/* Typografie wie die Seitenüberschriften der App */
+h1 { font-size: 2rem; line-height: 1.2; font-weight: 700; margin: 0 0 8px; }
+h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 52px 0 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-muted);
+}
+h3 { font-size: 1.15rem; font-weight: 600; margin: 30px 0 10px; }
+h4 { font-size: 1rem; font-weight: 600; margin: 22px 0 8px; }
+.lead { font-size: 1.1rem; color: var(--muted); margin: 0 0 24px; }
+.meta { color: var(--muted); font-size: .88rem; }
+
+code {
+  font-family: "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: .88em;
+  background: var(--code-bg);
+  padding: 1px 5px;
+  border-radius: 2px;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  margin: 14px 0 20px;
+  padding: 14px 16px;
+  border-radius: 2px;
+  overflow-x: auto;
+  font-size: .84rem;
+  line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+pre.code { background: var(--code-bg); border: 1px solid var(--border-muted); }
+pre.terminal { background: var(--term-bg); color: var(--term-text); }
+pre.command { background: var(--term-bg); color: var(--command); }
+/* Befehl mit Ausgabe darunter: als ein Block darstellen */
+pre.command:has(+ pre.terminal) { margin-bottom: 0; padding-bottom: 6px; }
+pre.command + pre.terminal { margin-top: 0; padding-top: 6px; }
+
+/* Tabellen wie die Tabellen der App */
+.table-wrap { overflow-x: auto; margin: 14px 0 22px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 7px 12px; border: 1px solid var(--border-muted); }
+th { background: var(--chrome); font-weight: 600; }
+td code { white-space: nowrap; }
+
+/* Hinweise wie die Hinweisbalken der App: Balken links, flach */
+.callout {
+  margin: 18px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--accent-muted);
+  border-left: 4px solid var(--accent);
+  background: var(--note-bg);
+}
+.callout.warn { border-color: var(--warn); background: var(--warn-bg); }
+.callout p { margin: 4px 0; }
+.callout strong:first-child { display: block; margin-bottom: 2px; }
+
+/* Status wie im Protokoll der App */
+.status { font-weight: 600; white-space: nowrap; }
+.status.ok { color: var(--ok); }
+.status.warn { color: var(--warn); }
+.status.err { color: var(--err); }
+.status.skip { color: var(--muted); }
+
+/* Ablauf: Kacheln wie die Karten der App */
+.flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 28px;
+}
+.flow .box {
+  background: var(--surface);
+  border: 1px solid var(--border-muted);
+  padding: 12px 14px;
+  font-size: .9rem;
+}
+.flow .box strong { display: block; margin-bottom: 4px; }
+.flow .box.engine { background: var(--accent); border-color: var(--accent); color: var(--on-accent); text-align: center; }
+.flow .arrow { color: var(--muted); font-size: 1.4rem; text-align: center; }
+
+/* Screenshots: flach mit Rahmen und leichtem Schatten wie ein Office-Fenster */
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin: 16px 0 26px; }
+.shots .label { font-size: .84rem; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
+figure { margin: 0; }
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+figcaption { font-size: .84rem; color: var(--muted); margin-top: 6px; }
+.shot-caption { grid-column: 1 / -1; margin: -4px 0 10px; font-size: .88rem; color: var(--muted); }
+
+.ui-shot { margin: 16px 0 24px; }
+.ui-shot img { box-shadow: var(--shadow); }
+
+details { margin: 12px 0 20px; }
+summary { cursor: pointer; color: var(--accent-fg); font-weight: 600; }
+
+/* Tasten wie die KeyTips der App */
+kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  font-family: inherit;
+  font-size: .8em;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  padding: 0 5px;
+  border-radius: 2px;
+  background: var(--keytip-bg);
+  color: var(--keytip-fg);
+}
+
+ul, ol { padding-left: 1.4em; }
+li { margin: 3px 0; }
+
+/* Häufige Fragen */
+dl.faq dt { font-weight: 600; margin-top: 1em; }
+dl.faq dd { margin: .25em 0 0 0; }
+
+/* Startseite: Sprachwahl als Kacheln wie in der Datei-Ansicht */
+.start { max-width: 640px; margin: 48px auto; padding: 0 16px; }
+.start .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+.start .choices a {
+  display: block;
+  padding: 16px 18px;
+  border: 1px solid var(--border-muted);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+.start .choices a:hover { background: var(--accent-soft); text-decoration: none; }
+.start .choices span { display: block; color: var(--muted); font-weight: 400; font-size: .88rem; }
+
+@media (max-width: 900px) {
+  .app-sub { display: none; }
+  .layout { display: block; }
+  .sidebar {
+    position: static;
+    width: auto;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border-muted);
+    padding: 12px 0;
+  }
+  .toc ol ol { display: none; }
+  main { padding: 24px 16px 60px; }
+  .flow { grid-template-columns: 1fr; }
+  .flow .arrow { transform: rotate(90deg); }
+  .shots { grid-template-columns: 1fr; }
+  .shot-caption { margin-bottom: 18px; }
+  h1 { font-size: 1.7rem; }
+}
+
+@media (max-width: 520px) {
+  .theme-toggle { display: none; }
+  .tabs a { padding: 0 10px; }
+}
+
+@media print {
+  .titlebar, .sidebar { display: none; }
+  main { padding: 0; }
+  pre { white-space: pre-wrap; }
+}
+
+/* Diagramme im Text (IT-Handbuch: Datenflüsse), Farben aus den Variablen für hell und dunkel */
+.diagram { margin: 16px 0 24px; }
+.diagram svg { display: block; width: 100%; height: auto; max-width: 900px; }
+.diagram .box { fill: var(--surface-2); stroke: var(--border); stroke-width: 1.2; }
+.diagram .engine { fill: var(--accent); stroke: var(--accent); }
+.diagram text { fill: var(--text); font-family: inherit; font-size: 13px; }
+.diagram text.title { font-weight: 600; font-size: 14px; }
+.diagram text.on-accent { fill: var(--on-accent); }
+.diagram text.label { fill: var(--muted); font-size: 12px; }
+.diagram .flowline { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+.diagram marker path { fill: var(--muted); }

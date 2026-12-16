@@ -1,0 +1,9 @@
+PPT Updater
+Copyright 2026 Karl Kauc
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product bundles third-party libraries under their own licenses. Their license
+texts and NOTICE files are shipped with the application: in the program folder
+"lizenzen" (THIRD-PARTY-LICENSES.html, NOTICE.txt, bibliotheken/<library>/) and
+inside the JAR files under META-INF/third-party/.

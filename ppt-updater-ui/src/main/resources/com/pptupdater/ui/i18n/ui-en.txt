@@ -1,0 +1,2164 @@
+# Englische Oberfläche: je Text eine Zeile "de: <deutscher Text wie im Code>" und darunter "en: <englisch>".
+# \n steht für einen Zeilenumbruch, \\ für einen Backslash. I18nTest prüft, dass alle tr("…")-Texte enthalten sind.
+
+de: Zurück (Esc)
+en: Back (Esc)
+
+de: Öffnen
+en: Open
+
+de: Schließen
+en: Close
+
+de: Arbeitsverzeichnis schließen und zum Startbildschirm
+en: Close the workspace and return to the start screen
+
+de: Info
+en: Info
+
+de: Optionen
+en: Options
+
+de: Arbeitsverzeichnis öffnen
+en: Open workspace
+
+de: Einen vorhandenen Ordner mit Präsentationen und Datenquellen öffnen oder einen leeren Ordner neu einrichten.
+en: Open an existing folder with presentations and data sources, or set up an empty folder.
+
+de: Arbeitsverzeichnis wählen
+en: Choose workspace
+
+de: Demo ausprobieren
+en: Try the demo
+
+de: Legt in einem leeren Ordner eine Beispielpräsentation mit Beispieldatenbank an, die sofort läuft.
+en: Creates a sample presentation with a sample database in an empty folder, ready to run.
+
+de: Leeren Ordner für die Demo wählen
+en: Choose an empty folder for the demo
+
+de: Präsentationen, Vorlagen und Datenquellen liegen in einem Arbeitsverzeichnis. Es kann auf einem Netzlaufwerk liegen und von mehreren Personen genutzt werden.
+en: Presentations, templates and data sources are kept in a workspace. It can be on a network drive and shared by several people.
+
+de: Neu
+en: New
+
+de: Zuletzt verwendet
+en: Recent
+
+de: Guten Morgen
+en: Good morning
+
+de: Guten Tag
+en: Good afternoon
+
+de: Guten Abend
+en: Good evening
+
+de: Durchsuchen
+en: Browse
+
+de: Zuletzt verwendete Arbeitsverzeichnisse
+en: Recent workspaces
+
+de: Noch keine.
+en: None yet.
+
+de: geöffnet
+en: open
+
+de: PowerPoint-Präsentationen aus Datenbanken aktualisieren
+en: Update PowerPoint presentations from databases
+
+de: Version
+en: Version
+
+de: System
+en: System
+
+de: Arbeitsverzeichnis
+en: Workspace
+
+de: Log-Datei
+en: Log file
+
+de: Log-Ordner öffnen
+en: Open log folder
+
+de: Hilfe öffnen
+en: Open help
+
+de: Arbeitsverzeichnis im Explorer
+en: Workspace in Explorer
+
+de: Systemeinstellung verwenden
+en: Use system setting
+
+de: „Systemeinstellung verwenden“ folgt dem Windows-App-Modus (hell oder dunkel). Die Folienvorschau bleibt immer hell wie in PowerPoint.
+en: “Use system setting” follows the Windows app mode (light or dark). The slide preview always stays light, as in PowerPoint.
+
+de: Wie Windows
+en: Same as Windows
+
+de: Menüband reduziert anzeigen (nur Registerkarten)
+en: Show collapsed ribbon (tabs only)
+
+de: Office-Design
+en: Office Theme
+
+de: Menüband
+en: Ribbon
+
+de: Umschalten auch mit Strg+F1 oder Doppelklick auf eine Registerkarte.
+en: Also toggled with Ctrl+F1 or by double-clicking a tab.
+
+de: Wirkt sofort. Auch über die Sprachwahl in der Statusleiste umschaltbar.
+en: Takes effect immediately. Can also be switched with the language selector in the status bar.
+
+de: Sprache der Oberfläche
+en: Language of the user interface
+
+de: Sprache nicht umgeschaltet
+en: Language not switched
+
+de: Ein Lauf ist noch nicht beendet. Die Sprache lässt sich danach umschalten.
+en: A run has not finished yet. The language can be switched afterwards.
+
+de: Sprache: %s
+en: Language: %s
+
+de: Präsentationen
+en: Presentations
+
+de: Datenquellen
+en: Data Sources
+
+de: Ansicht
+en: View
+
+de: Hilfe
+en: Help
+
+de: Speichern
+en: Save
+
+de: Strg+S
+en: Ctrl+S
+
+de: Präsentation erzeugen
+en: Create presentation
+
+de: Strg+Enter
+en: Ctrl+Enter
+
+de: Aktualisieren
+en: Refresh
+
+de: Design
+en: Theme
+
+de: Menüband reduzieren
+en: Collapse the Ribbon
+
+de: Strg+F1
+en: Ctrl+F1
+
+de: Nur die Registerkarten anzeigen; ein Klick auf eine Registerkarte klappt das Menüband vorübergehend auf.
+en: Show only the tabs; clicking a tab expands the ribbon temporarily.
+
+de: Präsentationen erzeugen.
+en: Create presentations.
+
+de: Strg+1
+en: Ctrl+1
+
+de: Strg+2
+en: Ctrl+2
+
+de: Strg+3
+en: Ctrl+3
+
+de: Vorlagen und Bindings einrichten.
+en: Set up templates and bindings.
+
+de: Datenbankverbindungen einrichten.
+en: Set up database connections.
+
+de: Seiten
+en: Pages
+
+de: Dokumentation im Browser öffnen.
+en: Open the documentation in the browser.
+de: IT-Handbuch
+en: IT handbook
+de: Datenflüsse, Sicherheitskonzept, Betrieb und Testnachweis für die IT im Browser öffnen.
+en: Open data flows, security concept, operations and test evidence for IT in the browser.
+
+de: Version, Arbeitsverzeichnis und Log-Datei.
+en: Version, workspace and log file.
+
+de: Log-Ordner
+en: Log Folder
+
+de: Ordner mit der Log-Datei im Explorer öffnen, z. B. für den Support.
+en: Open the folder with the log file in Explorer, e.g. for support.
+
+de: Support
+en: Support
+
+de: Präsentation „%s“
+en: presentation “%s”
+
+de: Hell
+en: Light
+
+de: Dunkel
+en: Dark
+
+de: Datei
+en: File
+
+de: Arbeitsverzeichnis öffnen oder schließen, Info und Optionen.
+en: Open or close the workspace, info and options.
+
+de: Menüband anheften
+en: Pin the Ribbon
+
+de: Menüband immer anzeigen.
+en: Always show the ribbon.
+
+de: Nur die Registerkarten anzeigen, um Platz zu sparen.
+en: Show only the tabs to save space.
+
+de: Möchten Sie die Änderungen im Arbeitsverzeichnis „%s“ speichern?
+en: Do you want to save the changes in workspace “%s”?
+
+de: Ungespeichert: %s.
+en: Unsaved: %s.
+
+de: Arbeitsverzeichnis kann nicht geöffnet werden
+en: The workspace cannot be opened
+
+de: Demo konnte nicht angelegt werden
+en: The demo could not be created
+
+de: Beispielkonfiguration fehlerhaft: %s
+en: Sample configuration is invalid: %s
+
+de: Demo-Datei fehlt im Programm: %s
+en: Demo file missing from the program: %s
+
+de: Abbrechen
+en: Cancel
+
+de: Keine Präsentationen
+en: No presentations
+
+de: Vorlage mit den Laufparametern befüllen und als neue Präsentation im Ausgabeordner speichern. Bei aktiviertem Serienlauf eine je Wert.
+en: Fill the template with the run parameters and save it as a new presentation in the output folder. With series run enabled, one per value.
+
+de: Präsentation öffnen
+en: Open presentation
+
+de: Die erzeugte Präsentation in PowerPoint öffnen.
+en: Open the generated presentation in PowerPoint.
+
+de: Ordner
+en: Folder
+
+de: Ordner öffnen
+en: Open folder
+
+de: Ordner mit Präsentation und Protokoll im Explorer öffnen.
+en: Open the folder with the presentation and run report in Explorer.
+
+de: Excel-Protokoll
+en: Excel report
+
+de: Protokoll des Laufs als Excel-Datei speichern.
+en: Save the run report as an Excel file.
+
+de: Als PDF speichern
+en: Save as PDF
+
+de: Die erzeugte Präsentation zusätzlich als PDF neben der Präsentation speichern und öffnen. Braucht LibreOffice.
+en: Also save the generated presentation as a PDF next to it and open it. Requires LibreOffice.
+
+de: Ausgabeordner
+en: Output folder
+
+de: Ausgabeordner öffnen
+en: Open output folder
+
+de: Alle erzeugten Präsentationen und Protokolle.
+en: All generated presentations and run reports.
+
+de: Präsentationen neu einlesen, z. B. nachdem jemand anderes sie geändert hat.
+en: Reload presentations, e.g. after someone else has changed them.
+
+de: Bearbeiten
+en: Edit
+
+de: Präsentation bearbeiten
+en: Edit presentation
+
+de: Vorlage, Parameter und Bindings einrichten.
+en: Set up template, parameters and bindings.
+
+de: Excel-Protokoll …
+en: Excel report …
+
+de: Kopieren
+en: Copy
+
+de: Erzeugen
+en: Create
+
+de: Ergebnis
+en: Result
+
+de: Einrichten
+en: Setup
+
+de: Präsentationen nicht lesbar: %s
+en: Presentations cannot be read: %s
+
+de: %d Bindings
+en: %d bindings
+
+de: Zu den Präsentationen
+en: Go to presentations
+
+de: Noch keine Präsentation
+en: No presentation yet
+
+de: Unter „Präsentationen“ eine PowerPoint-Vorlage hinterlegen und ihre Shapes mit Abfragen verbinden. Danach lässt sie sich hier mit einem Klick erzeugen.
+en: Under “Presentations”, add a PowerPoint template and connect its shapes to queries. Then you can create it here with one click.
+
+de: Konfiguration fehlerhaft: %s
+en: Invalid configuration: %s
+
+de: Vorlage %s
+en: Template %s
+
+de: Serienlauf möglich
+en: Series run available
+
+de: Serienlauf: eine Präsentation je %s (Werte aus Abfrage)
+en: Series run: one presentation per %s (values from query)
+
+de: Serienlauf: eine Präsentation je %s (%d Werte)
+en: Series run: one presentation per %s (%d values)
+
+de: Serie erzeugen
+en: Create series
+
+de: Diese Präsentation hat keine Laufparameter.
+en: This presentation has no run parameters.
+
+de: Laufende Abfrage abbrechen; es wird keine Präsentation geschrieben
+en: Cancel the running query; no presentation will be written
+
+de: Ergebnis wird gespeichert in: %s
+en: Result will be saved to: %s
+
+de: Laufparameter
+en: Run parameters
+
+de: Verlauf
+en: History
+
+de: Frühere Läufe dieser Präsentation; Auswahl zeigt Ergebnis und Protokoll.
+en: Previous runs of this presentation; select one to see its result and run report.
+
+de: TT.MM.JJJJ
+en: DD.MM.YYYY
+
+de: Datum als TT.MM.JJJJ oder relativ, z. B. monatsende(-1), quartalsende(-1), heute
+en: Date as DD.MM.YYYY or relative, e.g. monatsende(-1), quartalsende(-1), heute
+
+de: Zahl, z. B. 1234,5
+en: Number, e.g. 1234,5
+
+de: Binding %d von %d: %s
+en: Binding %d of %d: %s
+
+de: Wird erzeugt …
+en: Creating …
+
+de: Es wurde keine Präsentation geschrieben.
+en: No presentation was written.
+
+de: Präsentation erzeugt
+en: Presentation created
+
+de: Präsentation erzeugt – bitte Warnungen prüfen
+en: Presentation created – please review warnings
+
+de: Präsentation erzeugt – einzelne Shapes nicht befüllt
+en: Presentation created – some shapes not filled
+
+de: %d OK · %d Warnung · %d Fehler · %d übersprungen · %s s
+en: %d OK · %d warning(s) · %d error(s) · %d skipped · %s s
+
+de: Gestartet %s · Parameter: %s
+en: Started %s · Parameters: %s
+
+de: Prüfungen: %s
+en: Checks: %s
+
+de: Ordner mit Präsentation und Protokoll öffnen
+en: Open the folder with the presentation and run report
+
+de: Protokoll als Excel-Datei exportieren
+en: Export the run report as an Excel file
+
+de: Präsentation zusätzlich als PDF speichern und öffnen (braucht LibreOffice)
+en: Also save the presentation as a PDF and open it (requires LibreOffice)
+
+de: Zeile auswählen, um alle Meldungen, Datenquelle und Abfrage zu sehen.
+en: Select a row to see all messages, the data source and the query.
+
+de: %s %s (%d von %d)
+en: %s %s (%d of %d)
+
+de: %s %s (%d von %d) · Binding %d von %d
+en: %s %s (%d of %d) · Binding %d of %d
+
+de: Bereits erzeugte Präsentationen der Serie liegen im Ausgabeordner.
+en: Presentations of the series created so far are in the output folder.
+
+de: Serie erzeugt: %d Präsentation(en) je %s
+en: Series created: %d presentation(s) per %s
+
+de: %d OK · %d Warnung · %d Fehler
+en: %d OK · %d warning(s) · %d error(s)
+
+de: Lauf für %s nicht möglich
+en: Run for %s not possible
+
+de: Läufe der Serie
+en: Runs of the series
+
+de: Zeile auswählen, um Ergebnis und Protokoll dieses Laufs zu sehen.
+en: Select a row to see the result and run report of that run.
+
+de: Noch keine Läufe.
+en: No runs yet.
+
+de: PDF wird erzeugt …
+en: Creating PDF …
+
+de: PDF gespeichert: %s
+en: PDF saved: %s
+
+de: Protokoll exportieren
+en: Export run report
+
+de: Excel-Arbeitsmappe
+en: Excel workbook
+
+de: Excel-Protokoll gespeichert: %s
+en: Excel report saved: %s
+
+de: Export fehlgeschlagen: %s
+en: Export failed: %s
+
+de: Herkunft der Werte:
+en: Origin of the values:
+
+de: Keine Abfrage (nur Laufparameter oder manuell gepflegt).
+en: No query (run parameters only or maintained manually).
+
+de: Datenquelle: %s
+en: Data source: %s
+
+de: Prüfsumme der Daten: %s…
+en: Data checksum: %s…
+
+de: %s\nKlicken: anderes Arbeitsverzeichnis öffnen
+en: %s\nClick: open another workspace
+
+de: Version %s
+en: Version %s
+
+de: Bereit
+en: Ready
+
+de: Nicht speichern
+en: Don't Save
+
+de: Passwort
+en: Password
+
+de: %s wurde inzwischen geändert
+en: %s has been changed
+
+de: %s wurde seit dem Laden außerhalb dieses Fensters geändert, z. B. von jemand anderem im selben Arbeitsverzeichnis. Überschreiben verwirft diese Änderungen; mit „Abbrechen“ und dann „Verwerfen“ wird der neue Stand geladen.
+en: %s has been changed outside this window since it was loaded, e.g. by someone else in the same workspace. Overwriting discards those changes; choose “Cancel” and then “Discard” to load the new state.
+
+de: Überschreiben
+en: Overwrite
+
+de: Passwort speichern …
+en: Store Password …
+
+de: Entfernen
+en: Remove
+
+de: Verbindung testen
+en: Test Connection
+
+de: Neue Datenquelle
+en: New Data Source
+
+de: Datenbankverbindung anlegen (PostgreSQL, Oracle oder andere JDBC-Datenbank).
+en: Create a database connection (PostgreSQL, Oracle or another JDBC database).
+
+de: Duplizieren
+en: Duplicate
+
+de: Kopie der gewählten Datenquelle anlegen.
+en: Create a copy of the selected data source.
+
+de: Löschen
+en: Delete
+
+de: Gewählte Datenquelle löschen (wird erst mit Speichern wirksam).
+en: Delete the selected data source (takes effect when saved).
+
+de: Datenquellen speichern; umbenannte IDs werden in allen Präsentationen angepasst.
+en: Save the data sources; renamed IDs are updated in all presentations.
+
+de: Verwerfen
+en: Discard
+
+de: Änderungen verwerfen
+en: Discard Changes
+
+de: Zum zuletzt gespeicherten Stand zurückkehren.
+en: Return to the last saved state.
+
+de: Mit der Datenbank verbinden und das Ergebnis anzeigen.
+en: Connect to the database and show the result.
+
+de: Passwort speichern
+en: Store Password
+
+de: Passwort in der %s ablegen.
+en: Store the password in the %s.
+
+de: Verbindung
+en: Connection
+
+de: Ungespeicherte Änderungen
+en: Unsaved changes
+
+de: datasources.json fehlerhaft: %s
+en: datasources.json is invalid: %s
+
+de: Nicht gespeichert:\n%s
+en: Not saved:\n%s
+
+de: Die Datei datasources.json
+en: The file datasources.json
+
+de: Gespeichert; Verweise in %d Präsentation(en) angepasst.
+en: Saved; references updated in %d presentation(s).
+
+de: Gespeichert.
+en: Saved.
+
+de: Speichern fehlgeschlagen: %s
+en: Save failed: %s
+
+de: Passwort nicht übertragen: %s
+en: Password not transferred: %s
+
+de: Keine Datenquellen
+en: No data sources
+
+de: Umbenennen
+en: Rename
+
+de: Die Datenquelle wird von keiner Präsentation verwendet.
+en: The data source is not used by any presentation.
+
+de: Verwendet von: %s.\nDiese Bindings schlagen danach fehl, bis eine andere Datenquelle eingetragen ist.
+en: Used by: %s.\nThese bindings will fail until another data source is entered.
+
+de: Datenquelle '%s' löschen?
+en: Delete data source '%s'?
+
+de: Datenquellen (Datenbanken, Excel- und CSV-Dateien, REST-Schnittstellen oder feste Werte) gelten für alle Präsentationen. Passwörter stehen nie in der Konfiguration, sondern in der %s oder in einer Umgebungsvariable.
+en: Data sources (databases, Excel and CSV files, REST interfaces or fixed values) apply to all presentations. Passwords are never stored in the configuration, but in the %s or in an environment variable.
+
+de: Datenquellen (Datenbanken, Excel- und CSV-Dateien, REST-Schnittstellen oder feste Werte) gelten für alle Präsentationen. Passwörter stehen nie in der Konfiguration, sondern in einer Umgebungsvariable.
+en: Data sources (databases, Excel and CSV files, REST interfaces or fixed values) apply to all presentations. Passwords are never stored in the configuration, but in an environment variable.
+
+de: z. B. %s
+en: e.g. %s
+
+de: Standard: %s
+en: Default: %s
+
+de: Beschreibung
+en: Description
+
+de: JDBC-URL
+en: JDBC URL
+
+de: Benutzer
+en: User
+
+de: oder aus Umgebungsvariable
+en: or from environment variable
+
+de: Passwort aus Umgebungsvariable
+en: Password from environment variable
+
+de: Abfrage-Timeout (Sekunden)
+en: Query timeout (seconds)
+
+de: Höchstzahl Zeilen je Abfrage
+en: Maximum rows per query
+
+de: Bindings verweisen über die ID auf die Datenquelle. Wird sie umbenannt, passt Speichern die Verweise in allen Präsentationen an.
+en: Bindings refer to the data source by its ID. If it is renamed, saving updates the references in all presentations.
+
+de: Datenquelle anlegen
+en: Create Data Source
+
+de: Noch keine Datenquelle
+en: No data source yet
+
+de: Eine Datenbankverbindung (PostgreSQL, Oracle oder andere JDBC-Datenbank) anlegen. Sie steht danach allen Präsentationen zur Verfügung.
+en: Create a database connection (PostgreSQL, Oracle or another JDBC database). It is then available to all presentations.
+
+de: Passwort ist in der %s gespeichert (%s).
+en: Password is stored in the %s (%s).
+
+de: Kein Passwort gespeichert: Anmeldung ohne Passwort (z. B. Windows-Anmeldung oder Demo).
+en: No password stored: sign-in without a password (e.g. Windows authentication or demo).
+
+de: Ohne Passwort (z. B. Windows-Anmeldung oder Demo).
+en: Without a password (e.g. Windows authentication or demo).
+
+de: Umgebungsvariable ist gesetzt.
+en: Environment variable is set.
+
+de: Umgebungsvariable ist nicht gesetzt. Unter Windows: setx %s "Passwort" in einer Eingabeaufforderung ausführen und die App neu starten.
+en: Environment variable is not set. On Windows: run setx %s "password" in a command prompt and restart the app.
+
+de: Passwort für Datenquelle '%s' speichern
+en: Store password for data source '%s'
+
+de: Das Passwort wird verschlüsselt in der %s des angemeldeten Benutzers gespeichert, nicht in der Konfiguration.
+en: The password is stored encrypted in the %s of the signed-in user, not in the configuration.
+
+de: Passwort für '%s' gespeichert.
+en: Password for '%s' stored.
+
+de: Passwort für Datenquelle '%s' entfernen?
+en: Remove password for data source '%s'?
+
+de: Der Eintrag %s wird aus der %s gelöscht.
+en: The entry %s will be deleted from the %s.
+
+de: JDBC-URL fehlt.
+en: JDBC URL is missing.
+
+de: Verbinde …
+en: Connecting …
+
+de: (ohne ID)
+en: (no ID)
+
+de: Serienlauf: eine Präsentation je Wert eines Parameters
+en: Series run: one presentation per value of a parameter
+
+de: Manuell gepflegt (nie überschreiben)
+en: Maintained manually (never overwrite)
+
+de: Mit Daten
+en: With Data
+
+de: Neue Präsentation
+en: New Presentation
+
+de: Strg+N
+en: Ctrl+N
+
+de: PowerPoint-Vorlage wählen und als neue Präsentation einrichten.
+en: Choose a PowerPoint template and set it up as a new presentation.
+
+de: Strg+D
+en: Ctrl+D
+
+de: Kopie der gewählten Präsentation anlegen.
+en: Create a copy of the selected presentation.
+
+de: Entf
+en: Del
+
+de: Konfiguration löschen; Vorlage und erzeugte Präsentationen bleiben erhalten.
+en: Delete the configuration; the template and generated presentations are kept.
+
+de: Änderungen an der Präsentation speichern.
+en: Save changes to the presentation.
+
+de: Prüfen
+en: Check
+
+de: Konfiguration, Vorlage und Datenquellen auf Fehler prüfen.
+en: Check the configuration, template and data sources for errors.
+
+de: Neues Binding
+en: New Binding
+
+de: Nach oben
+en: Move Up
+
+de: Nach unten
+en: Move Down
+
+de: Bindings werden in dieser Reihenfolge ausgeführt.
+en: Bindings are executed in this order.
+
+de: Abfrage testen
+en: Test Query
+
+de: Abfrage des gewählten Bindings mit den Testwerten ausführen und das Ergebnis anzeigen.
+en: Run the query of the selected binding with the test values and show the result.
+
+de: Shapes der Vorlage
+en: Template Shapes
+
+de: Folienvorschau
+en: Slide Preview
+
+de: Anlegen aus
+en: Create From
+
+de: Bindingtools
+en: Binding Tools
+
+de: Rückgängig
+en: Undo
+
+de: Strg+Z
+en: Ctrl+Z
+
+de: Letzte Änderung an der Präsentation zurücknehmen.
+en: Undo the last change to the presentation.
+
+de: Wiederholen
+en: Redo
+
+de: Strg+Y
+en: Ctrl+Y
+
+de: Rückgängig gemachte Änderung wiederholen.
+en: Redo the change that was undone.
+
+de: Präsentation
+en: Presentation
+
+de: Neue Präsentation …
+en: New Presentation …
+
+de: Duplizieren …
+en: Duplicate …
+
+
+
+de: Name:
+en: Name:
+
+de: Präsentation angelegt. Bindings unter „Shapes der Vorlage“ oder in der Folienvorschau anlegen.
+en: Presentation created. Create bindings under “Template Shapes” or in the slide preview.
+
+de: Präsentation nicht angelegt: %s
+en: Presentation not created: %s
+
+de: Präsentation duplizieren
+en: Duplicate Presentation
+
+de: Name der Kopie:
+en: Name of the copy:
+
+de: %s (Kopie)
+en: %s (Copy)
+
+de: Kopie nicht angelegt: %s
+en: Copy not created: %s
+
+de: Präsentation „%s“ löschen?
+en: Delete presentation “%s”?
+
+de: Die Konfiguration wird gelöscht. Vorlage und bereits erzeugte Präsentationen bleiben erhalten.
+en: The configuration will be deleted. The template and presentations already generated are kept.
+
+de: Löschen fehlgeschlagen: %s
+en: Delete failed: %s
+
+de: Möchten Sie die Änderungen an „%s“ speichern?
+en: Do you want to save the changes to “%s”?
+
+de: Wenn Sie nicht speichern, gehen die Änderungen verloren.
+en: Your changes will be lost if you don’t save them.
+
+de: Allgemein
+en: General
+
+de: Präsentation anlegen
+en: Create Presentation
+
+de: Eine PowerPoint-Vorlage wählen, deren Shapes im Auswahlbereich (Alt+F10) benannt sind. Danach lassen sich die Shapes mit Abfragen verbinden.
+en: Choose a PowerPoint template whose shapes are named in the Selection Pane (Alt+F10). The shapes can then be connected to queries.
+
+de: Vorlage %s  ·  %d Bindings
+en: Template %s  ·  %d bindings
+
+de: Konfiguration fehlerhaft und nicht im Editor bearbeitbar: %s\nDatei: %s
+en: Configuration has errors and cannot be edited in the editor: %s\nFile: %s
+
+de: Standard: de-DE
+en: Default: de-DE
+
+de: Sprache und Land für Zahlen und Datumswerte, z. B. de-AT oder en-GB
+en: Language and country for numbers and dates, e.g. de-AT or en-GB
+
+de: Vorlage ersetzen …
+en: Replace Template …
+
+de: Ausgabedatei
+en: Output file
+
+de: Zahlen- und Datumsformat
+en: Number format
+
+de: Parameter hinzufügen
+en: Add Parameter
+
+de: Prüfregeln
+en: Checks
+
+de: Jede Zeile, die die Abfrage liefert, ist ein Befund (ohne Zeilen bestanden). Blockierende Prüfungen verhindern den Lauf, die übrigen erscheinen als Warnung im Protokoll.
+en: Every row the query returns is a finding (no rows: passed). Blocking checks prevent the run; the others appear as warnings in the run report.
+
+de: Prüfregel hinzufügen
+en: Add Check
+
+de: Prüfung %d
+en: Check %d
+
+de: Erzeugt in einem Lauf eine Präsentation je Wert, z. B. ein Deck je Fonds. Der Parameter muss im Namen der Ausgabedatei vorkommen. Die Werte liefert die erste Spalte der Abfrage oder die feste Liste.
+en: Creates one presentation per value in a single run, e.g. one deck per fund. The parameter must appear in the output file name. The values come from the first column of the query or from the fixed list.
+
+de: alternativ: feste Werte, einer je Zeile
+en: alternatively: fixed values, one per line
+
+de: Werte ermitteln
+en: Determine Values
+
+de: Parameter
+en: Parameter
+
+de: Werte-Abfrage
+en: Values query
+
+de: oder feste Werte
+en: or fixed values
+
+de: Datenquellen fehlerhaft: %s
+en: Data sources have errors: %s
+
+de: Werte werden ermittelt …
+en: Determining values …
+
+de: %d Wert(e): %s
+en: %d value(s): %s
+
+de: verhindert den Lauf
+en: prevents the run
+
+de: Prüfregel entfernen
+en: Remove check
+
+de: SELECT … (jede gelieferte Zeile ist ein Befund)
+en: SELECT … (every returned row is a finding)
+
+de: Datum
+en: Date
+
+de: Zahl
+en: Number
+
+de: Parameter entfernen
+en: Remove parameter
+
+de: Beispiel: %s
+en: Example: %s
+
+de: Muster fehlerhaft: %s
+en: Invalid pattern: %s
+
+de: %s (nicht gefunden)
+en: %s (not found)
+
+
+de: Vorlage nicht übernommen: %s
+en: Template not applied: %s
+
+de: %s (manuell)
+en: %s (manual)
+
+de: In der Vorlage
+en: In template
+
+de: Noch keine Bindings. Unter „Shapes der Vorlage“, in der Folienvorschau oder mit „+“ anlegen.
+en: No bindings yet. Create them under “Template Shapes”, in the slide preview or with “+”.
+
+de: Binding hinzufügen
+en: Add binding
+
+de: Binding entfernen
+en: Remove binding
+
+de: Nach oben (Reihenfolge der Ausführung)
+en: Move up (order of execution)
+
+de: Vorlage nicht lesbar
+en: Template not readable
+
+de: nicht gefunden
+en: not found
+
+de: z. B. nav_date oder nav_date:MMM yy
+en: e.g. nav_date or nav_date:MMM yy
+
+de: optional, eine Regel je Zeile, z. B.\nvalue_month < 0: color=C00000\nrisk_class = 'Hoch': fill=FFC7CE, bold
+en: optional, one rule per line, e.g.\nvalue_month < 0: color=C00000\nrisk_class = 'Hoch': fill=FFC7CE, bold
+
+de: lange Form: Spalte mit dem Reihennamen, z. B. fund_id
+en: long form: column with the series name, e.g. fund_id
+
+de: lange Form: Spalte mit dem Wert, z. B. nav
+en: long form: column with the value, e.g. nav
+
+de: Abfrage (SQL)
+en: Query (SQL)
+
+de: Spalten
+en: Columns
+
+de: Kopfzeilen der Vorlage
+en: Template header rows
+
+de: Formatregeln
+en: Formatting rules
+
+de: Kategorie-Spalte
+en: Category column
+
+de: Reihen-Spalten
+en: Series columns
+
+de: Oder lange Form (eine Zeile je Kategorie und Reihe, Reihen aus den Daten):
+en: Or long form (one row per category and series, series taken from the data):
+
+de: Reihenname-Spalte
+en: Series name column
+
+de: Wert-Spalte
+en: Value column
+
+de: Noch keine Vorschau.
+en: No preview yet.
+
+de: Binding bearbeiten
+en: Edit binding
+
+de: Spalte
+en: Column
+
+de: Spalte aus dem Ergebnis von „Abfrage testen“ übernehmen
+en: Insert a column from the result of “Test Query”
+
+de: Zuerst „Abfrage testen“
+en: Run “Test Query” first
+
+de: Tabellen und Spalten der Datenquelle
+en: Tables and columns of the data source
+
+de: Filtern …
+en: Filter …
+
+de: Doppelklick fügt den Namen an der Cursorposition in die Abfrage ein.
+en: Double-click inserts the name into the query at the cursor position.
+
+de: Zuerst eine Datenquelle wählen.
+en: Choose a data source first.
+
+de: Lade Tabellen …
+en: Loading tables …
+
+de: Keine Tabellen gefunden.
+en: No tables found.
+
+de: 1 Tabelle
+en: 1 table
+
+de: %d Tabellen
+en: %d tables
+
+de: Testwerte:
+en: Test values:
+
+de: Abfrage-Datei nicht gefunden: %s
+en: Query file not found: %s
+
+de: Datenquelle und Abfrage angeben.
+en: Specify a data source and a query.
+
+de: Testwert für %s: %s
+en: Test value for %s: %s
+
+de: Abfrage läuft …
+en: Running query …
+
+de: Mehr als %d Zeilen (die ersten %d angezeigt)
+en: More than %d rows (first %d shown)
+
+de: 1 Zeile
+en: 1 row
+
+de: %d Zeilen
+en: %d rows
+
+de:  · Spalten fehlen im Ergebnis: %s
+en:  · Columns missing from the result: %s
+
+de: Die Vorlage enthält keine benannten Shapes. In PowerPoint im Auswahlbereich (Alt+F10) Namen vergeben.
+en: The template contains no named shapes. Name them in PowerPoint in the Selection Pane (Alt+F10).
+
+de: Binding anlegen
+en: Create Binding
+
+de: Benannte Shapes der Vorlage. Namen vergibt man in PowerPoint im Auswahlbereich (Start → Anordnen → Auswahlbereich oder Alt+F10).
+en: Named shapes of the template. Shapes are named in PowerPoint in the Selection Pane (Home → Arrange → Selection Pane or Alt+F10).
+
+de: Vorige Folie
+en: Previous slide
+
+de: Nächste Folie
+en: Next slide
+
+de: gebunden
+en: bound
+
+de: nicht gebunden
+en: not bound
+
+de: manuell gepflegt
+en: maintained manually
+
+de: Probelauf mit den Testwerten aus dem Reiter Bindings und Vorschau des Ergebnisses; es wird nichts im Ausgabeordner gespeichert
+en: Dry run with the test values from the Bindings tab and preview of the result; nothing is saved in the output folder
+
+de: Vorschau mit Apache POI; Charts werden nur als Fläche angezeigt. Ein Klick auf ein Shape öffnet sein Binding oder legt eines an; „Umbenennen“ ändert seinen Namen in der Vorlage. „Mit Daten“ zeigt das Ergebnis eines Probelaufs.
+en: Preview rendered with Apache POI; charts are shown only as an area. Clicking a shape opens its binding or creates one; “Rename” changes its name in the template. “With Data” shows the result of a dry run.
+
+de: Probelauf …
+en: Dry run …
+
+de: Mit Daten: %s · %s
+en: With data: %s · %s
+
+de: Probelauf nicht möglich: %s
+en: Dry run not possible: %s
+
+de: Lade …
+en: Loading …
+
+de: Vorschau nicht möglich: %s
+en: Preview not possible: %s
+
+de: gebunden als %s (manuell)
+en: bound as %s (manual)
+
+de: gebunden als %s
+en: bound as %s
+
+de: Binding öffnen
+en: Open Binding
+
+de: Die Präsentation „%s“
+en: The presentation “%s”
+
+de: Gespeichert. Die Präsentation ist bereit zum Ausführen.
+en: Saved. The presentation is ready to run.
+
+de: Keine Probleme gefunden.
+en: No problems found.
+
+de: Gespeichert, aber noch nicht lauffähig:\n
+en: Saved, but not ready to run yet:\n
+
+de: Probleme:\n
+en: Problems:\n
+
+de: ungespeicherte Datenquellen
+en: unsaved data sources
+
+de: optional, „Reihenname = Farbe“ je Zeile, z. B.\nBenchmark = ci-grau
+en: optional, “series name = color” per line, e.g.\nBenchmark = ci-grau
+
+de: optional, „Kategorie = Farbe“ je Zeile (Charts mit einer Reihe), z. B.\nAktien = ci-blau
+en: optional, “category = color” per line (charts with one series), e.g.\nEquities = ci-blau
+
+de: Reihenfarben
+en: Series colors
+
+de: Kategoriefarben
+en: Category colors
+
+de: Farben als RRGGBB oder als Name aus %s (neben datasources.json; noch keine Farben definiert).
+en: Colors as RRGGBB or as a name from %s (next to datasources.json; no colors defined yet).
+
+de: Farbnamen aus %s: %s. Ohne Eintrag: feste Farben je Reihe und Kategorie aus %s, neue Reihen in den Farben der Palette.
+en: Color names from %s: %s. Without an entry: fixed colors per series and category from %s, new series in the palette colors.
+
+de: %s fehlerhaft: %s
+en: %s is invalid: %s
+
+de: Neue Farbe
+en: New Color
+
+de: Benannte CI-Farbe anlegen.
+en: Create a named CI color.
+
+de: CI-Farben in farben.json speichern.
+en: Save CI colors to farben.json.
+
+de: Farben
+en: Colors
+
+de: CI-Farben
+en: CI Colors
+
+de: Farben des Corporate Designs für alle Präsentationen. Charts nutzen sie für neue Reihen (Palette) und für feste Farben je Reihe und Kategorie; Formatregeln von Tabellen können die Namen statt RRGGBB verwenden, z. B. color=ci-rot.
+en: Corporate design colors for all presentations. Charts use them for new series (palette) and for fixed colors per series and category; table formatting rules can use the names instead of RRGGBB, e.g. color=ci-rot.
+
+de: Name (Buchstaben, Ziffern, - und _) und Farbwert; die Namen gelten überall statt RRGGBB.
+en: Name (letters, digits, - and _) and color value; the names can be used anywhere instead of RRGGBB.
+
+de: Farbe hinzufügen
+en: Add Color
+
+de: Palette für neue Reihen
+en: Palette for new series
+
+de: Reihen, die beim Lauf zu einem Chart hinzukommen, erhalten die Farbe ihrer Position (dritte Reihe → dritte Farbe). Leer: alle Farben oben in ihrer Reihenfolge.
+en: Series added to a chart during the run get the color of their position (third series → third color). Empty: all colors above in their order.
+
+de: Palettenfarbe hinzufügen
+en: Add Palette Color
+
+de: Feste Farben je Reihe
+en: Fixed colors per series
+
+de: Gilt in allen Charts, z. B. Benchmark immer grau; auch für Reihen, die in der Vorlage schon eingefärbt sind. Groß-/Kleinschreibung egal.
+en: Applies in all charts, e.g. benchmark always grey; also for series already colored in the template. Case does not matter.
+
+de: Reihe hinzufügen
+en: Add Series
+
+de: Feste Farben je Kategorie
+en: Fixed colors per category
+
+de: Für Charts mit einer Reihe (Torte, Ring, Balken), z. B. je Anlage- oder Risikoklasse.
+en: For charts with one series (pie, doughnut, bar), e.g. per asset or risk class.
+
+de: Kategorie hinzufügen
+en: Add Category
+
+de: Reihenname, z. B. Benchmark
+en: Series name, e.g. Benchmark
+
+de: Kategorie, z. B. Aktien
+en: Category, e.g. Equities
+
+de: Farbname oder RRGGBB
+en: Color name or RRGGBB
+
+de: Unbekannte Farbe
+en: Unknown color
+
+de: Keine Palette: neue Reihen erhalten die Akzentfarben des Designs der Vorlage.
+en: No palette: new series get the accent colors of the template's theme.
+
+de: %d Farben
+en: %d colors
+
+de: farben.json fehlerhaft: %s
+en: farben.json is invalid: %s
+
+de: Eine Farbe hat keinen Namen.
+en: A color has no name.
+
+de: Die Datei farben.json
+en: The file farben.json
+
+de: Strg+4
+en: Ctrl+4
+
+de: CI-Farben für Charts und Tabellen pflegen.
+en: Maintain CI colors for charts and tables.
+
+de: Folien anhängen
+en: Append slides
+
+de: Folien aus anderen PowerPoint-Dateien werden am Ende angehängt, z. B. Disclaimer oder Anhang. Auswahl wie 1-3,5; leer = alle Folien.
+en: Slides from other PowerPoint files are appended at the end, e.g. a disclaimer or appendix. Selection like 1-3,5; empty = all slides.
+
+de: Datei anhängen …
+en: Append File …
+
+de: PowerPoint-Präsentationen
+en: PowerPoint presentations
+
+de: alle Folien
+en: all slides
+
+de: Sprechernotizen der Folie
+en: Speaker notes of the slide
+
+de: Shape (Text, Tabelle, Chart-Titel)
+en: Shape (text, table, chart title)
+
+de: Ersetzen in
+en: Replace in
+
+de: entfernen, wenn leer oder 0
+en: remove if empty or 0
+
+de: ausblenden, wenn leer oder 0
+en: hide if empty or 0
+
+de: je Zeile vervielfältigen
+en: repeat per row
+
+de: an Position verschieben
+en: move to position
+
+de: Die Folie wird entfernt, wenn die Abfrage keine Zeilen oder als ersten Wert leer, 0 oder falsch liefert.
+en: The slide is removed if the query returns no rows or an empty, 0 or false first value.
+
+de: Wie entfernen, aber die Folie bleibt ausgeblendet in der Datei.
+en: Like remove, but the slide stays in the file as a hidden slide.
+
+de: Eine Folie je Ergebniszeile; die Spalten der Zeile stehen den anderen Bindings dieser Folie als Platzhalter {spalte} und Parameter :spalte zur Verfügung.
+en: One slide per result row; the row's columns are available to the other bindings on this slide as placeholders {column} and parameters :column.
+
+de: Der erste Wert ist die neue Position der Folie (1 = erste Folie).
+en: The first value is the slide's new position (1 = first slide).
+
+de: je Zeile ein Absatz (Aufzählung)
+en: one paragraph per row (list)
+
+de: nur die erste Zeile
+en: first row only
+
+de: optional, „Platzhalter = Spalte mit Adresse“ je Zeile, z. B.\nfund_name = factsheet_url
+en: optional, “placeholder = column with address” per line, e.g.\nfund_name = factsheet_url
+
+de: optional: Spalte mit Adresse für einen Klick auf die Form
+en: optional: column with the address opened by clicking the shape
+
+de: optional: Spalte mit dem Wert, z. B. quote
+en: optional: column with the value, e.g. quote
+
+de: Wert für volle Größe, Standard 1
+en: value for full size, default 1
+
+de: Höhe (unten bleibt)
+en: Height (bottom stays)
+
+de: Breite (links bleibt)
+en: Width (left stays)
+
+de: optional: Alternativtext für Screenreader, mit Platzhaltern
+en: optional: alternative text for screen readers, with placeholders
+
+de: Spalten nach dem Ergebnis anlegen (Kopf aus Spaltennamen)
+en: Create columns from the result (header from column names)
+
+de: optional, eine Spalte je Zeile: gleiche Werte untereinander verbinden
+en: optional, one column per line: merge equal values below each other
+
+de: Alternativtext
+en: Alternative text
+
+de: Mehrere Zeilen
+en: Several rows
+
+de: Links
+en: Links
+
+de: Größe nach Spalte
+en: Size from column
+
+de: Wert für volle Größe
+en: Value for full size
+
+de: Link-Spalte
+en: Link column
+
+de: Fußzeilen der Vorlage
+en: Template footer rows
+
+de: Zellen verbinden
+en: Merge cells
+
+de: nur Blasendiagramme: Spalte mit der Blasengröße
+en: bubble charts only: column with the bubble size
+
+de: optional: äußere Ebene, z. B. jahr über monat (Vorlage mit zwei Kategorienspalten)
+en: optional: outer level, e.g. year above month (template with two category columns)
+
+de: Minimum
+en: Minimum
+
+de: Maximum
+en: Maximum
+
+de: Intervall
+en: Interval
+
+de: Format, z. B. 0 %
+en: Format, e.g. 0 %
+
+de: wie in der Vorlage
+en: as in the template
+
+de: Wert
+en: Value
+
+de: Prozent
+en: Percent
+
+de: Kategorie und Wert
+en: Category and value
+
+de: keine
+en: none
+
+de: optional: Excel-Format der Werte, z. B. #,##0.0 oder 0.0 %
+en: optional: Excel format of the values, e.g. #,##0.0 or 0.0 %
+
+de: Äußere Kategorie
+en: Outer category
+
+de: Blasengröße-Spalte
+en: Bubble size column
+
+de: Werteachse
+en: Value axis
+
+de: Datenbeschriftungen
+en: Data labels
+
+de: Zahlenformat
+en: Number format
+
+de: Eigenschaften der erzeugten Datei (in PowerPoint unter Datei → Informationen), mit Platzhaltern wie {stichtag}; leer = wie in der Vorlage.
+en: Properties of the created file (in PowerPoint under File → Info), with placeholders like {stichtag}; empty = as in the template.
+
+de: Titel
+en: Title
+
+de: Thema
+en: Subject
+
+de: Autor
+en: Author
+
+de: Stichwörter
+en: Keywords
+
+de: Kategorie
+en: Category
+
+de: benutzerdefiniert, „Name = Wert“ je Zeile, z. B.\nStichtag = {stichtag}
+en: custom, “name = value” per line, e.g.\nStichtag = {stichtag}
+
+de: Eigene Eigenschaften
+en: Custom properties
+
+de: Als abgeschlossen kennzeichnen (PowerPoint öffnet schreibgeschützt)
+en: Mark as final (PowerPoint opens it read-only)
+
+de: optional: Umgebungsvariable mit dem Kennwort, z. B. PPT_REPORT_PASSWORD
+en: optional: environment variable with the password, e.g. PPT_REPORT_PASSWORD
+
+de: Kennwortschutz
+en: Password protection
+
+de: Eigene oder geänderte Farben nur für diese Präsentation; ein Name aus farben.json wird hier übersteuert.
+en: Own or changed colors for this presentation only; a name from farben.json is overridden here.
+
+de: Leer: die Palette aus farben.json. Eine eigene Palette ersetzt sie für diese Präsentation.
+en: Empty: the palette from farben.json. An own palette replaces it for this presentation.
+
+de: Ergänzt bzw. übersteuert die festen Farben je Reihe aus farben.json.
+en: Adds to or overrides the fixed colors per series from farben.json.
+
+de: Ergänzt bzw. übersteuert die festen Farben je Kategorie aus farben.json.
+en: Adds to or overrides the fixed colors per category from farben.json.
+
+de: Die CI-Farben aus farben.json gelten auch für diese Präsentation. Hier lassen sie sich ergänzen oder übersteuern; was leer bleibt, kommt aus farben.json. In Auswahllisten und Vorschau sind beide zusammen zu sehen.
+en: The CI colors from farben.json also apply to this presentation. Here they can be added to or overridden; whatever stays empty comes from farben.json. Selection lists and preview show both together.
+
+de: Höchstens so viele Zeilen je Folie; weitere Zeilen kommen auf Kopien der Folie direkt dahinter. Platzhalter {seite} und {seiten} z. B. im Titel. 0 = alle Zeilen auf einer Folie.
+en: At most this many rows per slide; further rows go onto copies of the slide directly after it. Placeholders {seite} and {seiten}, e.g. in the title. 0 = all rows on one slide.
+
+de: Zeilen je Folie
+en: Rows per slide
+
+de: Parameter stehen in Abfragen als :name und in Texten als {name} zur Verfügung. Der Vorschlagswert füllt das Laufformular vor und gilt auf der Kommandozeile, wenn kein Wert angegeben ist; Datum auch relativ, z. B. monatsende(-1) oder jahresende(-1).
+en: Parameters are available in queries as :name and in texts as {name}. The default value pre-fills the run form and applies on the command line when no value is given; dates also relative, e.g. monatsende(-1) or jahresende(-1).
+
+de: Vorschlagswert
+en: Default value
+
+de: Vorschlagswert, z. B. E77, 31.12.2025 oder relativ monatsende(-1), quartalsende(-1), jahresende(-1), heute
+en: Default value, e.g. E77, 31.12.2025 or relative monatsende(-1), quartalsende(-1), jahresende(-1), heute
+
+de: Standard
+en: Default
+
+de: Ganzzahl (1.234)
+en: Integer (1,234)
+
+de: Zahl (1.234,56)
+en: Number (1,234.56)
+
+de: Zahl, 1 Stelle (1.234,6)
+en: Number, 1 decimal (1,234.6)
+
+de: Prozent (12,34%)
+en: Percent (12.34%)
+
+de: Prozent, 1 Stelle (12,3%)
+en: Percent, 1 decimal (12.3%)
+
+de: Datum (31.10.2026)
+en: Date (31.10.2026)
+
+de: Monat (Okt. 26)
+en: Month (Oct 26)
+
+de: Alle aus Abfrage übernehmen
+en: Take all from query
+
+de: Spalte hinzufügen
+en: Add column
+
+de: Alle Spalten aus dem Ergebnis von „Abfrage testen“ in ihrer Reihenfolge
+en: All columns from the result of “Test query” in their order
+
+de: Spalten übernehmen
+en: Take columns
+
+de: Die vorhandenen Spalten durch alle Spalten der Abfrage ersetzen?
+en: Replace the existing columns by all columns of the query?
+
+de: Ersetzen
+en: Replace
+
+de: Format
+en: Format
+
+de: Vorlage wählen oder eigenes Format eingeben, z. B. #,##0.00 oder dd.MM.yyyy; mit |- erscheint „-“ bei leeren Werten
+en: Choose a preset or enter your own format, e.g. #,##0.00 or dd.MM.yyyy; with |- empty values show “-”
+
+de: leer als „-“
+en: empty as “-”
+
+de: Spalte fehlt im Ergebnis von „Abfrage testen“
+en: Column is missing in the result of “Test query”
+
+de: (leer)
+en: (empty)
+
+de: Format ungültig
+en: Invalid format
+
+de: Keine Spalten gewählt: alle Spalten der Abfrage in ihrer Reihenfolge.
+en: No columns chosen: all columns of the query in their order.
+
+de: Eine Spalte je Reihe, in der Reihenfolge des Charts; leer bei langer Form.
+en: One column per series, in the order of the chart; empty for the long form.
+
+de: So viele Abfragen laufen gleichzeitig; 1 = nacheinander. H2 im Speicher und Adressen mit INIT nutzen immer nur eine Verbindung.
+en: This many queries run at the same time; 1 = one after another. H2 in memory and addresses with INIT always use a single connection.
+
+de: Gleichzeitige Verbindungen
+en: Concurrent connections
+
+de: Abfrage aus Datei %s – Änderungen werden beim Speichern in die Datei geschrieben.
+en: Query from file %s – changes are written to the file when saving.
+
+de: Datei %s nicht gefunden – wird beim Speichern mit dieser Abfrage angelegt.
+en: File %s not found – it is created with this query when saving.
+
+de: Meldungen:
+en: Messages:
+
+de: … und %d weitere – siehe Protokoll
+en: … and %d more – see report
+
+de: Rand in Prozent, Standard 10
+en: Margin in percent, default 10
+
+de: bezogen auf den Wert
+en: relative to the value
+
+de: bezogen auf die Spannweite
+en: relative to the range
+
+de: 0 einschließen
+en: Include 0
+
+de: Die Achse reicht immer bis 0, z. B. für Säulen und Balken
+en: The axis always reaches 0, e.g. for column and bar charts
+
+de: Grenzen
+en: Bounds
+
+de: Rand
+en: Margin
+
+de: Minimum (leer = aus Daten)
+en: Minimum (empty = from data)
+
+de: Maximum (leer = aus Daten)
+en: Maximum (empty = from data)
+
+de: Wie in der Vorlage
+en: As in the template
+
+de: Fest
+en: Fixed
+
+de: PowerPoint automatisch
+en: PowerPoint automatic
+
+de: Aus den Daten
+en: From the data
+
+de: Skalierung der Vorlage bleibt unverändert; das Format gilt trotzdem.
+en: The template's scaling stays unchanged; the format still applies.
+
+de: Feste Werte; leere Felder bleiben wie in der Vorlage.
+en: Fixed values; empty fields stay as in the template.
+
+de: Feste Grenzen der Vorlage werden entfernt, PowerPoint skaliert selbst.
+en: Fixed bounds of the template are removed; PowerPoint scales the axis itself.
+
+de: Kleinster und größter Wert mit Rand, auf runde Werte gerundet. Der Rand reicht nicht über 0 hinaus. Ein eingetragenes Minimum oder Maximum gilt statt des berechneten Werts.
+en: Smallest and largest value plus margin, rounded to round numbers. The margin does not extend past 0. An entered minimum or maximum replaces the calculated value.
+
+de: Bindings filtern (Shape, Typ, Datenquelle, Abfrage, Folie) …
+en: Filter bindings (shape, type, data source, query, slide) …
+
+de: Filter leeren (Esc)
+en: Clear filter (Esc)
+
+de: Strg+F
+en: Ctrl+F
+
+de: %d von %d
+en: %d of %d
+
+de: Kein Binding passt zum Filter.
+en: No binding matches the filter.
+
+de: Zum Umsortieren Filter leeren
+en: Clear the filter to reorder
+
+de: Je Tabelle [Name], darunter die Spaltennamen und die Zeilen; Werte durch ; getrennt. Abfragen wie bei einer Datenbank, z. B. SELECT * FROM ziele.
+en: One [name] per table, followed by the column names and the rows; values separated by ;. Query like a database, e.g. SELECT * FROM ziele.
+
+de: Durchsuchen …
+en: Browse …
+
+de: Relativ zum Arbeitsverzeichnis oder absolut. Excel: je Blatt und je Excel-Tabelle eine Tabelle, z. B. SELECT * FROM blatt1.
+en: Relative to the workspace or absolute. Excel: one table per sheet and per Excel table, e.g. SELECT * FROM sheet1.
+
+de: automatisch
+en: automatic
+
+de: UTF-8, sonst windows-1252
+en: UTF-8, otherwise windows-1252
+
+de: Komma (1.234,5)
+en: Comma (1.234,5)
+
+de: Punkt (1,234.5)
+en: Point (1,234.5)
+
+de: Dateiname ohne Endung
+en: File name without extension
+
+de: Trennzeichen
+en: Delimiter
+
+de: Zeichensatz
+en: Character set
+
+de: Dezimalzeichen
+en: Decimal separator
+
+de: Tabellenname
+en: Table name
+
+de: Excel-Datei wählen
+en: Choose Excel file
+
+de: Excel-Dateien
+en: Excel files
+
+de: CSV-Datei wählen
+en: Choose CSV file
+
+de: CSV- und Textdateien
+en: CSV and text files
+
+de: Keine
+en: None
+
+de: Benutzer und Passwort (Basic)
+en: User and password (Basic)
+
+de: Token (Bearer)
+en: Token (Bearer)
+
+de: Token in eigener Kopfzeile
+en: Token in a custom header
+
+de: Adresse
+en: Address
+
+de: Endpunkte
+en: Endpoints
+
+de: Anmeldung
+en: Authentication
+
+de: Kopfzeile
+en: Header
+
+de: Je Zeile name = pfad | zeilen; der Name ist die Tabelle in Abfragen, :parameter im Pfad werden beim Lauf eingesetzt, | zeilen (z. B. data.items) ist optional.
+en: One line per endpoint: name = path | rows; the name is the table in queries, :parameters in the path are filled in during a run, | rows (e.g. data.items) is optional.
+
+de: Fehlertext kopieren
+en: Copy error text
+
+de: Überschrift und Meldungen in die Zwischenablage kopieren
+en: Copy heading and messages to the clipboard
+
+de: Fehlertext in die Zwischenablage kopiert
+en: Error text copied to the clipboard
+
+de: serie
+en: series
+
+de: Neue Datei …
+en: New file …
+
+de: Die Abfrage steht in der Konfiguration der Präsentation.
+en: The query is stored in the presentation configuration.
+
+de: Die Abfrage steht in einer eigenen .sql-Datei (relativ zur Konfiguration), z. B. zum Pflegen mit einem SQL-Werkzeug oder zum Vergleich in der Versionsverwaltung.
+en: The query is stored in its own .sql file (relative to the configuration), e.g. to maintain it with an SQL tool or to compare it in version control.
+
+de: Im großen Editor öffnen (Strg+Umschalt+E)
+en: Open in large editor (Ctrl+Shift+E)
+
+de: Datei relativ zur Konfiguration, z. B. sql/kennzahlen.sql
+en: File relative to the configuration, e.g. sql/kennzahlen.sql
+
+de: Vorhandene .sql-Datei wählen
+en: Choose an existing .sql file
+
+de: Neue .sql-Datei mit der aktuellen Abfrage anlegen (beim Speichern)
+en: Create a new .sql file with the current query (on save)
+
+de: Abfrage-Datei wählen
+en: Choose query file
+
+de: SQL-Dateien
+en: SQL files
+
+de: Abfrage in Datei speichern
+en: Save query to file
+
+de: Noch keine Datei gewählt: „Durchsuchen …“ wählt eine vorhandene, „Neue Datei …“ legt eine an.
+en: No file chosen yet: “Browse …” picks an existing one, “New file …” creates one.
+
+de: Abfrage bearbeiten – %s
+en: Edit query – %s
+
+de: Abfrage bearbeiten
+en: Edit query
+
+de: Tabellen nicht lesbar
+en: Tables not readable
+
+de: Spalte · %s
+en: Column · %s
+
+de: Schlüsselwort
+en: Keyword
+
+de: Strg+Leertaste: Vorschläge · Strg+/: Zeilen aus-/einkommentieren · Tab/Umschalt+Tab: einrücken · Strg+Enter: Übernehmen
+en: Ctrl+Space: suggestions · Ctrl+/: comment/uncomment lines · Tab/Shift+Tab: indent · Ctrl+Enter: apply
+
+de: Tabellen
+en: Tables
+
+de: Tabellen in %s
+en: Tables in %s
+
+de: Übernehmen
+en: Apply
+
+de: Verwenden
+en: Use
+
+de: Bibliothek '%s' ist nicht beschreibbar
+en: Library '%s' is not writable
+
+de: Ungültige ID '%s': Ordner und Name aus Buchstaben, Ziffern, _ und -, getrennt mit /, z. B. fonds/stammdaten
+en: Invalid ID '%s': folder and name made of letters, digits, _ and -, separated by /, e.g. funds/master-data
+
+de: Die Abfrage %s gibt es schon
+en: The query %s already exists
+
+de: Abfrage-Bibliothek
+en: Query library
+
+de: Abfrage aus der Bibliothek wählen
+en: Choose a query from the library
+
+de: Suchen: ID, Titel, Beschreibung, Schlagwort
+en: Search: ID, title, description, tag
+
+de: Die Bibliothek enthält noch keine Abfragen.
+en: The library does not contain any queries yet.
+
+de: Keine Abfrage passt zur Suche.
+en: No query matches the search.
+
+de: Abfrage in die Bibliothek übernehmen
+en: Add query to the library
+
+de: z. B. fonds/stammdaten
+en: e.g. fonds/stammdaten
+
+de: Schlagworte, durch Komma getrennt
+en: Tags, separated by commas
+
+de: Bibliothek
+en: Library
+
+de: ID
+en: ID
+
+de: Titel (Deutsch)
+en: Title (German)
+
+de: Titel (Englisch)
+en: Title (English)
+
+de: Beschreibung (Deutsch)
+en: Description (German)
+
+de: Beschreibung (Englisch)
+en: Description (English)
+
+de: Schlagworte
+en: Tags
+
+de: Ohne Datenquelle: Bindings müssen eine angeben.
+en: No data source: bindings must specify one.
+
+de: Datenquelle: %s (Bindings können eine andere angeben)
+en: Data source: %s (bindings can specify another one)
+
+de: In Bibliothek übernehmen
+en: Add to Library
+
+de: %s (Bibliothek)
+en: %s (library)
+
+de: Direkt
+en: Inline
+
+de: Aus Datei
+en: From file
+
+de: Aus Bibliothek
+en: From library
+
+de: In Bibliothek übernehmen …
+en: Add to Library …
+
+de: Auswählen …
+en: Choose …
+
+de: Die Abfrage kommt aus der Abfrage-Bibliothek: beschrieben, mit dokumentierten Parametern und in vielen Präsentationen verwendbar.
+en: The query comes from the query library: described, with documented parameters and usable in many presentations.
+
+de: Diese Abfrage mit Beschreibung in die Abfrage-Bibliothek übernehmen und sie von dort verwenden
+en: Add this query with a description to the query library and use it from there
+
+de: Abfrage der Bibliothek, z. B. fonds/stammdaten
+en: Library query, e.g. fonds/stammdaten
+
+de: Abfrage aus der Bibliothek wählen (Suche in Titel und Beschreibung)
+en: Choose a query from the library (search in title and description)
+
+de: Noch keine Abfrage gewählt: „Auswählen …“ zeigt die Abfragen der Bibliothek.
+en: No query chosen yet: “Choose …” shows the queries of the library.
+
+de: Ohne Datenquelle in der Bibliothek: im Binding angeben.
+en: No data source in the library: specify it in the binding.
+
+de: Datenquelle der Bibliothek: %s (eine eigene im Binding hat Vorrang)
+en: Library data source: %s (a data source in the binding takes precedence)
+
+de: Verdeckt die gleichnamige Abfrage in: %s
+en: Hides the query of the same name in: %s
+
+de: Die Abfrage hat keine Parameter.
+en: The query has no parameters.
+
+de: automatisch: :%s
+en: automatic: :%s
+
+de: Wert oder :Parameter angeben
+en: Enter a value or :parameter
+
+de: Keine beschreibbare Bibliothek
+en: No writable library
+
+de: Es ist keine Abfrage-Bibliothek eingerichtet (%s).
+en: No query library is set up (%s).
+
+de: Alle Bibliotheken sind schreibgeschützt (readOnly in %s).
+en: All libraries are read-only (readOnly in %s).
+
+de: Abfrage fehlerhaft
+en: Query is invalid
+
+de: Abfrage nicht gespeichert
+en: Query not saved
+
+# Seite Bibliothek
+de: z. B. Zentrale Abfragen
+en: e.g. Central queries
+
+de: Ordner, z. B. \\\\server\\ppt\\bibliothek
+en: Folder, e.g. \\\\server\\ppt\\library
+
+de: schreibgeschützt
+en: read-only
+
+de: Bibliotheken verwalten
+en: Manage Libraries
+
+de: Ordner wählen …
+en: Choose folder …
+
+de: Ordner der Bibliothek wählen
+en: Choose library folder
+
+de: Nach oben (wird früher durchsucht)
+en: Move up (searched earlier)
+
+de: Entfernen (die Dateien bleiben erhalten)
+en: Remove (the files are kept)
+
+de: Bibliothek hinzufügen
+en: Add library
+
+de: Kurze Referenzen (ordner/name) werden in dieser Reihenfolge gesucht: Es gilt die erste Bibliothek, die die Abfrage enthält. Pfade gelten relativ zu %s oder absolut, auch als Netzlaufwerk (\\\\server\\freigabe); %%USERPROFILE%% und ${NAME} werden durch Umgebungsvariablen ersetzt. Schreibgeschützte Bibliotheken lassen sich hier nicht bearbeiten.
+en: Short references (folder/name) are searched in this order: the first library that contains the query wins. Paths are relative to %s or absolute, also network shares (\\\\server\\share); %%USERPROFILE%% and ${NAME} are replaced by environment variables. Read-only libraries cannot be edited here.
+
+de: Spalten aus dem Testergebnis
+en: Columns from test result
+
+de: Neue Abfrage
+en: New Query
+
+de: Abfrage in der gewählten Bibliothek und im gewählten Ordner anlegen.
+en: Create a query in the selected library and folder.
+
+de: Kopie der Abfrage anlegen, auch aus einer schreibgeschützten Bibliothek in eine eigene.
+en: Create a copy of the query, also from a read-only library into your own.
+
+de: ID ändern oder in einen anderen Ordner verschieben; Präsentationen, die die Abfrage verwenden, werden angepasst.
+en: Change the ID or move to another folder; presentations using the query are updated.
+
+de: Abfrage löschen; nicht möglich, solange eine Präsentation sie verwendet.
+en: Delete the query; not possible while a presentation uses it.
+
+de: Abfrage in ihre .sql-Datei speichern.
+en: Save the query to its .sql file.
+
+de: Abfrage mit den Testwerten ausführen und die ersten Zeilen zeigen.
+en: Run the query with the test values and show the first rows.
+
+de: Bibliotheken anlegen, ordnen und schreibschützen, z. B. eine zentrale Bibliothek auf dem Netzlaufwerk (bibliotheken.json).
+en: Add, order and write-protect libraries, e.g. a central library on a network share (bibliotheken.json).
+
+de: Ordner der gewählten Bibliothek im Explorer öffnen.
+en: Open the folder of the selected library in Explorer.
+
+de: Abfragen
+en: Queries
+
+de: Testen
+en: Test
+
+de: Bibliotheken
+en: Libraries
+
+de: Bibliotheks-Abfrage „%s“
+en: library query “%s”
+
+de: Schreibgeschützt
+en: Read-only
+
+de: Fehlerhafte Dateien:
+en: Invalid files:
+
+de: %d Abfragen in %d Bibliotheken
+en: %d queries in %d libraries
+
+de: ohne: Bindings geben eine an
+en: none: bindings specify one
+
+de: Titel und Beschreibung zeigt die Auswahl im Abfrage-Editor in der Sprache der Oberfläche; die Datenquelle gilt, wenn das Binding keine eigene angibt.
+en: The query editor shows title and description in the language of the user interface; the data source applies when the binding does not specify its own.
+
+de: Abfrage und Parameter
+en: Query and Parameters
+
+de: Nur lesende Abfragen. Jedes :name im SQL ist ein Parameter; Typ, Standardwert und Beschreibung stehen darunter. Ohne Standardwert muss jede Präsentation einen Wert liefern (gleichnamiger Parameter oder Zuordnung).
+en: Read-only queries only. Every :name in the SQL is a parameter; type, default value and description are listed below. Without a default value every presentation must supply a value (parameter of the same name or mapping).
+
+de: Ergebnisspalten
+en: Result Columns
+
+de: Optional: beschreibt die Spalten des Ergebnisses für alle, die die Abfrage verwenden (Tabellen- und Chart-Bindings).
+en: Optional: describes the result columns for everyone who uses the query (table and chart bindings).
+
+de: Noch nicht getestet
+en: Not tested yet
+
+de: Leere Testwerte: Standardwert des Parameters. Datumswerte auch relativ, z. B. monatsende(-1).
+en: Empty test values: default value of the parameter. Dates may be relative, e.g. monatsende(-1).
+
+de: Von keiner Präsentation verwendet.
+en: Not used by any presentation.
+
+de: Verwendet in
+en: Used In
+
+de: Doppelklick öffnet die Präsentation beim Binding.
+en: Double-click opens the presentation at the binding.
+
+de: Keine Abfrage gewählt
+en: No query selected
+
+de: Links eine Abfrage wählen oder eine neue anlegen. Bibliotheks-Abfragen lassen sich in allen Präsentationen verwenden („Aus Bibliothek“ im Abfrage-Editor).
+en: Select a query on the left or create a new one. Library queries can be used in all presentations (“From library” in the query editor).
+
+de: Keine Bibliothek eingerichtet.
+en: No library set up.
+
+de: Die Bibliothek „%s“ ist schreibgeschützt. „Duplizieren“ legt eine bearbeitbare Kopie in einer eigenen Bibliothek an.
+en: The library “%s” is read-only. “Duplicate” creates an editable copy in your own library.
+
+de: ohne
+en: none
+
+de: Standardwert
+en: Default value
+
+de: Keine Parameter: :name im SQL legt einen an.
+en: No parameters: :name in the SQL creates one.
+
+de: Spalte entfernen
+en: Remove column
+
+de: Die Abfrage %s
+en: The query %s
+
+de: Gespeichert. Hinweise:\n%s
+en: Saved. Notes:\n%s
+
+de: Alle Bibliotheken sind schreibgeschützt. Unter „Bibliotheken verwalten“ eine eigene Bibliothek anlegen.
+en: All libraries are read-only. Add your own library under “Manage Libraries”.
+
+de: ID in der Bibliothek „%s“ (Ordner/Name, z. B. fonds/stammdaten):
+en: ID in the library “%s” (folder/name, e.g. fonds/stammdaten):
+
+de: Abfrage duplizieren
+en: Duplicate Query
+
+de: ID der Kopie in der Bibliothek „%s“:
+en: ID of the copy in the library “%s”:
+
+de: Kopie %s angelegt.
+en: Copy %s created.
+
+de: Abfrage umbenennen
+en: Rename Query
+
+de: Neue ID (Ordner/Name):
+en: New ID (folder/name):
+
+de: Neue ID (Ordner/Name); Präsentationen, die die Abfrage verwenden, werden angepasst:
+en: New ID (folder/name); presentations using the query are updated:
+
+de: Abfrage umbenennen?
+en: Rename query?
+
+de: %s wird in %d Präsentationen verwendet. Die Verweise werden auf %s umgestellt.
+en: %s is used in %d presentations. The references are changed to %s.
+
+de: Umbenennen fehlgeschlagen: %s
+en: Rename failed: %s
+
+de: Umbenannt.
+en: Renamed.
+
+de: Umbenannt; %d Präsentationen angepasst.
+en: Renamed; %d presentations updated.
+
+de: Abfrage wird noch verwendet
+en: Query is still in use
+
+de: %s wird noch verwendet und lässt sich erst löschen, wenn keine Präsentation sie mehr nutzt:\n%s
+en: %s is still in use and can only be deleted once no presentation uses it:\n%s
+
+de: Abfrage „%s“ löschen?
+en: Delete query “%s”?
+
+de: Die Datei %s wird gelöscht.
+en: The file %s will be deleted.
+
+de: Die Datei %s
+en: The file %s
+
+de: Bibliotheken gespeichert.
+en: Libraries saved.
+
+de: Ordner der Bibliothek nicht gefunden.
+en: Library folder not found.
+
+de: Wert angeben
+en: Enter a value
+
+de: Datenquelle angeben.
+en: Specify a data source.
+
+de: Strg+5
+en: Ctrl+5
+
+de: Wiederverwendbare SQL-Abfragen für alle Präsentationen pflegen.
+en: Maintain reusable SQL queries for all presentations.
+
+de: In Bibliothek öffnen
+en: Open in Library
+
+de: Abfrage auf der Seite Bibliothek bearbeiten, testen und ihre Verwendungen sehen
+en: Edit and test the query on the Library page and see where it is used
+
+de: Keine Probleme gefunden. Hinweise:\n%s
+en: No problems found. Notes:\n%s
+
+de:  · von %s
+en:  · by %s
+
+de: Lizenz
+en: License
+
+de: Webseite
+en: Website
+
+de: Drittlizenzen
+en: Third-party licenses
+
+de: PPT Updater enthält %d Bibliotheken anderer Hersteller unter den genannten Lizenzen. Die Liste und die Stückliste (SBOM) liegen auch im Ordner „lizenzen“ des Programmverzeichnisses.
+en: PPT Updater includes %d third-party libraries under the licenses listed. The list and the software bill of materials (SBOM) are also in the folder “lizenzen” of the program directory.
+
+de: Shape in der Vorlage umbenennen; Bindings werden angepasst
+en: Rename the shape in the template; bindings are adjusted
+
+de: Präsentation speichern?
+en: Save presentation?
+
+de: Vor dem Umbenennen werden die Änderungen an „%s“ gespeichert.
+en: Changes to “%s” are saved before renaming.
+
+de: Shape umbenennen
+en: Rename shape
+
+de: Neuer Name für „%s“:
+en: New name for “%s”:
+
+de: Shape „%s“ umbenennen?
+en: Rename shape “%s”?
+
+de: Umbenannt wird auf den Folien %s. Angepasst werden die Bindings in: %s
+en: The shape is renamed on slides %s. Bindings are adjusted in: %s
+
+de: Shape umbenannt in „%s“.
+en: Shape renamed to “%s”.
+
+de: Shape umbenannt in „%s“; Bindings in %d Präsentation(en) angepasst.
+en: Shape renamed to “%s”; bindings adjusted in %d presentation(s).
+
+de: Shape nicht umbenannt: %s
+en: Shape not renamed: %s
+
+de: Proxy
+en: Proxy
+
+de: Systemeinstellung
+en: System setting
+
+de: Leer: Proxy aus den Windows-Einstellungen; %s: ohne Proxy; sonst Rechner:Port, z. B. %s
+en: Empty: proxy from the Windows settings; %s: no proxy; otherwise host:port, e.g. %s
+
+de: Vorlage wählen
+en: Choose template
+
+de: Neue Vorlage wählen
+en: Choose new template
+
+de: PowerPoint-, Excel- oder Word-Vorlage
+en: PowerPoint, Excel or Word template
+
+de: Vereinfachte Vorschau: Schriften, Seitenumbrüche und Charts können von Excel und Word abweichen. Ein Klick auf ein Ziel öffnet sein Binding oder legt eines an; umbenennen lassen sich Ziele nur in Excel bzw. Word. „Mit Daten“ zeigt das Ergebnis eines Probelaufs.
+en: Simplified preview: fonts, page breaks and charts may differ from Excel and Word. A click on a target opens its binding or creates one; targets can only be renamed in Excel or Word. “With Data” shows the result of a dry run.
+
+de: Apache License 2.0 (Open Source)
+en: Apache License 2.0 (open source)

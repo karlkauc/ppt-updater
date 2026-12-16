@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "datasources": [
+    {
+      "id": "fondsdaten",
+      "description": "Demo: H2 im Speicher mit Beispieldaten (Aufruf aus dem Projektverzeichnis)",
+      "jdbcUrl": "jdbc:h2:mem:fondsdaten;INIT=RUNSCRIPT FROM 'examples/beispiel-datenbank.sql'"
+    },
+    {
+      "id": "risiko",
+      "description": "Demo: Excel-Export des Risikosystems",
+      "type": "excel",
+      "file": {
+        "path": "beispiel-risiko.xlsx"
+      }
+    },
+    {
+      "id": "renditen",
+      "description": "Demo: CSV-Export der Jahresrenditen",
+      "type": "csv",
+      "file": {
+        "path": "beispiel-jahresrenditen.csv",
+        "table": "jahresrenditen"
+      }
+    },
+    {
+      "id": "ziele",
+      "description": "Demo: feste Zielwerte je Anteilsklasse",
+      "type": "inline",
+      "tables": {
+        "ziele": {
+          "columns": ["fonds", "klasse", "ziel", "sri"],
+          "rows": [
+            ["F001", "A", 0.06, 4],
+            ["F001", "I", 0.065, 4],
+            ["F001", "USD hedged", 0.055, 4],
+            ["F002", "A", 0.02, 2]
+          ]
+        }
+      }
+    }
+  ]
+}

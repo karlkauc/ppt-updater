@@ -1,0 +1,370 @@
+# Englische Texte (cli): je Text eine Zeile "de: <deutscher Text wie im Code>" und darunter "en: <englisch>".
+# \n steht für einen Zeilenumbruch, \\ für einen Backslash. I18nTest (Oberfläche) prüft alle tr("…")-Texte.
+
+de: Sprache der Ausgaben und Meldungen: de oder en (Standard: Umgebungsvariable PPT_UPDATER_LANG, sonst Sprache des Systems).
+en: Language of output and messages: de or en (default: environment variable PPT_UPDATER_LANG, otherwise the system language).
+
+de: Unbekannte Sprache: %s (erlaubt: de, en)
+en: Unknown language: %s (allowed: de, en)
+
+de: <datei>
+en: <file>
+
+de: Aktualisiert PowerPoint-Präsentationen aus Datenbanken.
+en: Updates PowerPoint presentations from databases.
+
+de: %nExit-Codes:%n
+en: %nExit codes:%n
+
+de: Alle Bindings OK
+en: All bindings OK
+
+de: Ausgabe erzeugt, mit Warnungen
+en: Output created, with warnings
+
+de: Ausgabe erzeugt, mindestens ein Binding fehlgeschlagen
+en: Output created, at least one binding failed
+
+de: Kein Lauf möglich (Aufruf, Konfiguration, Parameter, Dateien)
+en: No run possible (command line, configuration, parameters, files)
+
+de: <sprache>
+en: <language>
+
+de: Erzeugt eine aktualisierte Präsentation und ein Protokoll.
+en: Creates an updated presentation and a run report.
+
+de: Beispiel:
+en: Example:
+
+de: Präsentationskonfiguration (JSON)
+en: Presentation configuration (JSON)
+
+de: Datenquellen (JSON); Standard: datasources.json neben der Konfiguration
+en: Data sources (JSON); default: datasources.json next to the configuration
+
+de: Ausführliche Log-Ausgabe
+en: Verbose log output
+
+de: Log in diese Datei schreiben statt auf die Konsole (z. B. für geplante Läufe)
+en: Write the log to this file instead of the console (e.g. for scheduled runs)
+
+de: Laufparameter, z. B. stichtag=31.10.2026 (mehrfach angeben)
+en: Run parameter, e.g. stichtag=31.10.2026 (repeatable)
+
+de: <name=wert>
+en: <name=value>
+
+de: Zielverzeichnis; Standard: Verzeichnis der Konfiguration
+en: Output directory; default: directory of the configuration
+
+de: <verzeichnis>
+en: <directory>
+
+de: Protokoll als JSON statt als Text ausgeben
+en: Print the run report as JSON instead of text
+
+de: Protokoll zusätzlich als Excel-Datei neben der Ausgabe speichern
+en: Also save the run report as an Excel file next to the output
+
+de: Zusätzlich eine PDF neben der Präsentation erzeugen (braucht LibreOffice)
+en: Also create a PDF next to the presentation (requires LibreOffice)
+
+de: Serienlauf: eine Präsentation je Wert des Serienparameters
+en: Series run: one presentation per value of the series parameter
+
+de: Werte für den Serienlauf statt der konfigurierten, z. B. F001,F002
+en: Values for the series run instead of the configured ones, e.g. F001,F002
+
+de: <wert>
+en: <value>
+
+de: Prüft Konfiguration, Datenquellen und Vorlage, ohne Abfragen auszuführen.
+en: Checks configuration, data sources and template without running queries.
+
+de: Mit --queries zusätzlich ein Probelauf: alle Abfragen und Bindings, ohne Dateien zu schreiben.
+en: With --queries also a dry run: all queries and bindings, without writing files.
+
+de: Probelauf: Abfragen und Bindings ausführen, nichts schreiben
+en: Dry run: execute queries and bindings, write nothing
+
+de: Laufparameter für --queries, z. B. stichtag=31.10.2026 (mehrfach angeben)
+en: Run parameter for --queries, e.g. stichtag=31.10.2026 (repeatable)
+
+de: Listet die benannten Shapes bzw. Ziele einer Vorlage; mit --config auch, welche gebunden sind.
+en: Lists the named shapes or targets of a template; with --config also which ones are bound.
+
+de: Vorlage (PPTX, XLSX oder DOCX)
+en: Template (PPTX, XLSX or DOCX)
+
+de: <vorlage>
+en: <template>
+
+de: Präsentationskonfiguration; listet die Shapes ihrer Vorlage mit Bindings
+en: Presentation configuration; lists the shapes of its template with bindings
+
+de: Prüft die Verbindung zu Datenquellen (alle oder die angegebenen).
+en: Checks the connection to data sources (all or the given ones).
+
+de: Datenquellen (JSON)
+en: Data sources (JSON)
+
+de: Log in diese Datei schreiben statt auf die Konsole
+en: Write the log to this file instead of the console
+
+de: IDs der Datenquellen; Standard: alle
+en: IDs of the data sources; default: all
+
+de: <id>
+en: <id>
+
+de: Passwörter der Datenquellen in der Windows-Anmeldeinformationsverwaltung pflegen.
+en: Manage data source passwords in the Windows Credential Manager.
+
+de: Passwort einer Datenquelle speichern (verdeckte Eingabe).
+en: Store the password of a data source (hidden input).
+
+de: Benutzername zur Anzeige im Speicher
+en: User name shown in the credential store
+
+de: <benutzer>
+en: <user>
+
+de: Passwort von der Standardeingabe lesen (für Skripte)
+en: Read the password from standard input (for scripts)
+
+de: ID der Datenquelle, z. B. fondsdaten
+en: ID of the data source, e.g. fondsdaten
+
+de: <datenquelle>
+en: <data-source>
+
+de: Gespeichertes Passwort einer Datenquelle löschen.
+en: Delete the stored password of a data source.
+
+de: ID der Datenquelle
+en: ID of the data source
+
+de: Zeigt, ob für die Datenquellen ein Passwort gespeichert ist (ohne es anzuzeigen).
+en: Shows whether a password is stored for the data sources (without showing it).
+
+de: IDs der Datenquellen
+en: IDs of the data sources
+
+de: Log-Datei kann nicht geöffnet werden: %s (%s)
+en: Cannot open log file: %s (%s)
+
+de: Interner Fehler
+en: Internal error
+
+de: Interner Fehler: %s
+en: Internal error: %s
+
+de: Unterbefehl fehlt: run, validate, shapes, test-connection oder password
+en: Missing subcommand: run, validate, shapes, test-connection or password
+
+de: Auf diesem System gibt es keinen unterstützten Passwortspeicher. Stattdessen in datasources.json eine Umgebungsvariable angeben (passwordEnv).
+en: There is no supported password store on this system. Specify an environment variable in datasources.json instead (passwordEnv).
+
+de: Passwort für Datenquelle '%s' gespeichert (%s, Eintrag %s).
+en: Password for data source '%s' stored (%s, entry %s).
+
+de: Kein Passwort auf der Standardeingabe.
+en: No password on standard input.
+
+de: Keine Konsole für die verdeckte Eingabe; Passwort mit --stdin übergeben.
+en: No console for hidden input; pass the password with --stdin.
+
+de: Passwort für Datenquelle '%s':
+en: Password for data source '%s':
+
+de: Passwort wiederholen:
+en: Repeat password:
+
+de: Passwörter leer oder nicht gleich; nichts gespeichert.
+en: Passwords empty or not equal; nothing stored.
+
+de: Passwort für Datenquelle '%s' gelöscht.
+en: Password for data source '%s' deleted.
+
+de: gespeichert
+en: stored
+
+de: nicht gespeichert
+en: not stored
+
+de: Konfiguration fehlerhaft (%s)
+en: Invalid configuration (%s)
+
+de: Konfiguration fehlerhaft
+en: Invalid configuration
+
+de: Lauf nicht möglich
+en: Run not possible
+
+de: Serienlauf nicht möglich
+en: Series run not possible
+
+de: Excel-Protokoll konnte nicht geschrieben werden: %s
+en: Could not write Excel run report: %s
+
+de: PDF nicht erzeugt: %s
+en: PDF not created: %s
+
+de: Excel-Protokoll: %s
+en: Excel run report: %s
+
+de: Lauf %d von %d: %s …
+en: Run %d of %d: %s …
+
+de: Serienlauf über %s: %d Wert(e) – %s
+en: Series run over %s: %d value(s) – %s
+
+de: PDF für %s nicht erzeugt: %s
+en: PDF for %s not created: %s
+
+de: Excel-Protokoll für %s nicht geschrieben: %s
+en: Excel run report for %s not written: %s
+
+de: Gesamt: %d OK, %d Warnung, %d Fehler
+en: Total: %d OK, %d warning(s), %d error(s)
+
+de: Vorlage nicht gefunden
+en: Template not found
+
+de: Benannte Shapes in %s:
+en: Named shapes in %s:
+
+de: Art
+en: Kind
+
+de: Name
+en: Name
+
+de: Binding
+en: Binding
+
+de: manuell
+en: manual
+
+de: Nicht gefunden: %s (gebunden, aber nicht in der Vorlage)
+en: Not found: %s (bound, but not in the template)
+
+de: Datenquelle '%s' ist nicht definiert; vorhanden: %s
+en: Data source '%s' is not defined; available: %s
+
+de: Verbunden: %s
+en: Connected: %s
+
+de: %d von %d Datenquelle(n) erreichbar
+en: %d of %d data source(s) reachable
+
+de: Konfiguration gültig: %s
+en: Configuration valid: %s
+
+de: Probelauf nicht möglich
+en: Dry run not possible
+
+de: Probelauf (es wurde nichts geschrieben):
+en: Dry run (nothing was written):
+
+de: Binding '%s': Shape nicht in der Vorlage gefunden
+en: Binding '%s': shape not found in the template
+
+de: Ausgabe mit Kennwort aus dieser Umgebungsvariable verschlüsseln (übersteuert 'protection')
+en: Encrypt the output with the password from this environment variable (overrides 'protection')
+
+de: <variable>
+en: <variable>
+
+# library
+
+de: %d Abfrage(n)
+en: %d query(ies)
+
+de: %d fehlerhafte Datei(en); Details mit 'library check'
+en: %d faulty file(s); details with 'library check'
+
+de: Schlagworte
+en: Tags
+
+de: Parameter:
+en: Parameters:
+
+de: Spalten:
+en: Columns:
+
+de: %s wird von %s verdeckt (kurze Referenz '%s')
+en: %s is shadowed by %s (short reference '%s')
+
+de: (schreibgeschützt)
+en: (read-only)
+
+de: Hinweis
+en: Note
+
+de: %d Abfrage(n), %d Fehler, %d Hinweis(e)
+en: %d query(ies), %d error(s), %d note(s)
+
+de: Ordner nicht gefunden: %s
+en: Folder not found: %s
+
+de: %s: %d Verwendung(en)
+en: %s: %d usage(s)
+
+de: Abfrage-Bibliothek anzeigen und prüfen.
+en: Show and check the query library.
+
+de: Alle Abfragen der Bibliotheken mit Titel und Parametern auflisten.
+en: List all queries of the libraries with title and parameters.
+
+de: Datenquellen (JSON); die Bibliotheken stehen daneben (bibliotheken.json bzw. bibliothek/)
+en: Data sources (JSON); the libraries are next to it (bibliotheken.json or bibliothek/)
+
+de: Nur Abfragen mit diesem Schlagwort
+en: Only queries with this tag
+
+de: <schlagwort>
+en: <tag>
+
+de: Nur Abfragen, deren ID, Titel, Beschreibung oder Schlagworte den Text enthalten
+en: Only queries whose ID, title, description or tags contain the text
+
+de: <text>
+en: <text>
+
+de: Eine Abfrage mit Beschreibung, Parametern, Spalten und SQL anzeigen.
+en: Show a query with description, parameters, columns and SQL.
+
+de: ID der Abfrage, z. B. fonds/kennzahlen oder firma:fonds/kennzahlen
+en: ID of the query, e.g. fonds/kennzahlen or firma:fonds/kennzahlen
+
+de: <abfrage>
+en: <query>
+
+de: Alle Abfragen der Bibliotheken prüfen: Kopf, Parameter, Datenquellen, Übersetzungen.
+en: Check all queries of the libraries: header, parameters, data sources, translations.
+
+de: Exit-Code 0 ohne Befund, 1 bei Hinweisen, 3 bei Fehlern.
+en: Exit code 0 without findings, 1 with notes, 3 with errors.
+
+de: Zeigt, welche Präsentationen eine Abfrage verwenden.
+en: Shows which presentations use a query.
+
+de: Ordner mit den Präsentationskonfigurationen; Standard: praesentationen neben der Datenquellen-Datei
+en: Folder with the presentation configurations; default: praesentationen next to the data source file
+
+de: <ordner>
+en: <folder>
+
+de: ID der Abfrage
+en: ID of the query
+
+de: Hinweise:
+en: Notes:
+
+de: Ziele in %s:
+en: Targets in %s:
+
+de: Ort
+en: Location

@@ -1,0 +1,12 @@
+# Einheitliche Zeilenenden: die Doku-Prüfung vergleicht byte-genau, auch unter Windows
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binärdateien
+*.pptx binary
+*.xlsx binary
+*.png binary
+*.ico binary
+*.pdf binary
+*.jar binary

@@ -1,0 +1,353 @@
+<!-- Generiert aus docs/src/it-de.html mit ./gradlew docs – nicht direkt bearbeiten -->
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPT Updater – IT-Handbuch</title>
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<script>
+  try { var t = localStorage.getItem("docs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<header class="titlebar">
+  <a class="app" href="#top"><img src="assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">IT-Handbuch · Version 0.1.0-SNAPSHOT</span></a>
+  <nav class="tabs" aria-label="Sprache"><a href="it-de.html" aria-current="page">Deutsch</a><a href="it-en.html">English</a></nav>
+  <button class="theme-toggle" type="button" onclick="toggleTheme()">Hell/Dunkel</button>
+</header>
+<div class="layout">
+<nav class="sidebar" aria-label="Inhalt">
+  <p class="sidebar-title">Inhalt</p>
+  <div class="toc">
+    <ol>
+      <li><a href="#system">Systemüberblick</a>
+        <ol>
+          <li><a href="#komponenten">Komponenten</a></li>
+          <li><a href="#ablage">Wo was liegt</a></li>
+        </ol>
+      </li>
+      <li><a href="#datenfluesse">Datenflüsse</a>
+        <ol>
+          <li><a href="#daten">Daten im Überblick</a></li>
+          <li><a href="#netz">Netzverbindungen</a></li>
+          <li><a href="#personenbezug">Personenbezogene Daten</a></li>
+        </ol>
+      </li>
+      <li><a href="#sicherheitskonzept">Sicherheitskonzept</a>
+        <ol>
+          <li><a href="#schutzziele">Schutzziele</a></li>
+          <li><a href="#massnahmen">Bedrohungen und Maßnahmen</a></li>
+          <li><a href="#lieferkette">Lieferkette</a></li>
+          <li><a href="#restrisiken">Restrisiken</a></li>
+        </ol>
+      </li>
+      <li><a href="#betrieb">Betriebsanleitung</a>
+        <ol>
+          <li><a href="#installation">Installation</a></li>
+          <li><a href="#datensicherung">Arbeitsverzeichnis und Datensicherung</a></li>
+          <li><a href="#geplante-laeufe">Geplante Läufe und Exit-Codes</a></li>
+          <li><a href="#ueberwachung">Logs und Überwachung</a></li>
+          <li><a href="#aktualisierung">Update und Formatversion</a></li>
+          <li><a href="#deinstallation">Deinstallation</a></li>
+          <li><a href="#fehlerbilder">Typische Fehlerbilder</a></li>
+        </ol>
+      </li>
+      <li><a href="#testnachweis">Testnachweis</a>
+        <ol>
+          <li><a href="#teststrategie">Teststrategie</a></li>
+          <li><a href="#nachweis-je-version">Nachweis je Version</a></li>
+        </ol>
+      </li>
+      <li><a href="#anhang">Anhang</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<div class="content">
+
+<h1 id="top">IT-Handbuch</h1>
+<p class="lead">Unterlagen für IT, Informationssicherheit und Betrieb: was PPT Updater tut, welche Daten wohin fließen, wie die App geschützt ist, wie sie betrieben wird und wie sie getestet wurde.</p>
+<div class="callout"><strong>Zum Handbuch</strong><p>Bedienung, Konfiguration und alle Befehle beschreibt das <a href="de.html">Handbuch</a>. Dieses Dokument verweist an den passenden Stellen darauf.</p></div>
+
+<!-- ================================================================== -->
+<h2 id="system">Systemüberblick</h2>
+<p>PPT Updater befüllt PowerPoint-, Excel- und Word-Vorlagen mit Zahlen aus Datenbanken und Dateien. Ein Power-User verknüpft einmalig benannte Shapes einer Vorlage mit Abfragen; danach erzeugt der Fachbereich für jeden Stichtag eine neue Präsentation. Die Vorlage bleibt unverändert, jeder Lauf schreibt eine neue Datei und ein Protokoll.</p>
+
+<h3 id="komponenten">Komponenten</h3>
+<ul>
+  <li><strong>Desktop-Programm</strong> <code>PPT Updater.exe</code> (Oberfläche, JavaFX) und <strong>Kommandozeile</strong> <code>ppt-updater.exe</code> für geplante Läufe. Beide nutzen denselben Kern und dieselben Dateien.</li>
+  <li><strong>Eingebaute Java-Laufzeit</strong> (Eclipse Temurin, mit jlink verkleinert) im Programmordner. Eine Java-Installation auf dem Rechner ist nicht nötig und wird nicht verwendet.</li>
+  <li><strong>Kein Server, kein Dienst, keine Datenbank der App.</strong> Die App läuft nur, solange jemand sie startet, und mit den Rechten des angemeldeten Benutzers.</li>
+  <li><strong>Keine Telemetrie, keine automatischen Updates, keine Lizenzprüfung über das Netz.</strong> Die App baut nur Verbindungen zu den Datenquellen auf, die in ihrer Konfiguration stehen (siehe <a href="#netz">Netzverbindungen</a>).</li>
+  <li><strong>Optional LibreOffice</strong> für PDF-Ausgaben: wird als lokaler Prozess gestartet (<code>soffice --headless</code>), ohne Netzzugriff.</li>
+</ul>
+<p>Plattform: Windows 10 und 11 (64 Bit). Für Tests und Entwicklung laufen dieselben Pakete auch unter Linux und macOS.</p>
+
+<h3 id="ablage">Wo was liegt</h3>
+<div class="table-wrap"><table>
+  <tr><th>Was</th><th>Ort (Windows)</th><th>Inhalt</th></tr>
+  <tr><td>Programm</td><td><code>%LOCALAPPDATA%\PPT Updater</code> (Installer, je Benutzer) oder entpackter Ordner (portabel)</td><td>Programme, Java-Laufzeit, Handbuch (<code>docs</code>), Drittlizenzen und SBOM (<code>lizenzen</code>). Nur lesend genutzt.</td></tr>
+  <tr><td>Arbeitsverzeichnis</td><td>frei wählbar, lokal oder Netzlaufwerk</td><td>Konfiguration (<code>datasources.json</code>, <code>farben.json</code>, <code>bibliotheken.json</code>, <code>praesentationen/</code>), Vorlagen, Abfrage-Bibliothek, erzeugte Präsentationen und Protokolle (<code>ausgabe/</code>). Siehe <a href="de.html#arbeitsverzeichnis">Arbeitsverzeichnis</a>.</td></tr>
+  <tr><td>Passwörter</td><td>Windows-Anmeldeinformationsverwaltung des Benutzers, Einträge „PPT Updater/&lt;ID&gt;“</td><td>Kennwörter der Datenquellen, verschlüsselt durch Windows (DPAPI). Alternativ Umgebungsvariablen (<code>passwordEnv</code>).</td></tr>
+  <tr><td>Einstellungen</td><td>Registry <code>HKCU\Software\JavaSoft\Prefs\com\pptupdater\ui</code></td><td>Zuletzt verwendete Arbeitsverzeichnisse, Fenstergröße, Design, Sprache. Keine Kennwörter.</td></tr>
+  <tr><td>Log</td><td><code>%LOCALAPPDATA%\PPT Updater\logs\ppt-updater.log</code></td><td>Ablauf der Oberfläche, Fehlermeldungen. Ab 5 MB gewechselt, eine Vorgängerdatei. Kommandozeile: nur mit <code>--log-file</code>.</td></tr>
+  <tr><td>Temporäre Dateien</td><td><code>%TEMP%</code></td><td>Während einer PDF-Erzeugung (danach gelöscht) und für die Folienvorschau mit Daten (beim Beenden der App gelöscht).</td></tr>
+</table></div>
+
+<!-- ================================================================== -->
+<h2 id="datenfluesse">Datenflüsse</h2>
+<figure class="diagram" role="img" aria-label="Datenflüsse: PPT Updater liest Vorlagen und Konfiguration aus dem Arbeitsverzeichnis, Passwörter aus dem Windows-Profil, fragt Datenbanken und REST-Schnittstellen nur lesend ab und schreibt Präsentation, PDF und Protokoll in den Ausgabeordner.">
+<svg viewBox="0 0 1000 390" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+  <rect class="box" x="20" y="20" width="290" height="160" rx="6"/>
+  <text class="title" x="36" y="46">Arbeitsverzeichnis</text>
+  <text x="36" y="70">lokal oder Netzlaufwerk</text>
+  <text x="36" y="96">• Vorlagen .pptx / .xlsx / .docx</text>
+  <text x="36" y="116">• Konfiguration .json</text>
+  <text x="36" y="136">• Abfrage-Bibliothek .sql</text>
+  <text x="36" y="156">• Excel- und CSV-Dateien</text>
+
+  <rect class="box" x="20" y="210" width="290" height="160" rx="6"/>
+  <text class="title" x="36" y="236">Windows-Benutzerprofil</text>
+  <text x="36" y="262">• Passwörter: Anmeldeinformations-</text>
+  <text x="48" y="280">verwaltung oder Umgebungsvariable</text>
+  <text x="36" y="306">• Einstellungen: Registry (HKCU)</text>
+  <text x="36" y="330">• Log-Datei</text>
+
+  <rect class="engine" x="410" y="20" width="180" height="350" rx="6"/>
+  <text class="title on-accent" x="500" y="180" text-anchor="middle">PPT Updater</text>
+  <text class="on-accent" x="500" y="204" text-anchor="middle">Rechner des Benutzers</text>
+  <text class="on-accent" x="500" y="222" text-anchor="middle">liest Daten nur</text>
+
+  <rect class="box" x="690" y="20" width="290" height="160" rx="6"/>
+  <text class="title" x="706" y="46">Datenquellen im Netz</text>
+  <text x="706" y="72">• Datenbanken (JDBC), Benutzer</text>
+  <text x="718" y="90">mit reinen Leserechten</text>
+  <text x="706" y="116">• REST-Schnittstellen (https, GET)</text>
+  <text class="label" x="706" y="156">einzige Netzverbindungen der App</text>
+
+  <rect class="box" x="690" y="210" width="290" height="160" rx="6"/>
+  <text class="title" x="706" y="236">Ausgabe (ausgabe/)</text>
+  <text x="706" y="262">• Präsentation .pptx, optional</text>
+  <text x="718" y="280">verschlüsselt (AES-256)</text>
+  <text x="706" y="306">• PDF über lokales LibreOffice</text>
+  <text x="706" y="330">• Protokoll .json, optional .xlsx</text>
+
+  <path class="flowline" d="M310,100 L408,100" marker-end="url(#pfeil)"/>
+  <text class="label" x="360" y="90" text-anchor="middle">liest</text>
+  <path class="flowline" d="M312,290 L408,290" marker-start="url(#pfeil)" marker-end="url(#pfeil)"/>
+  <text class="label" x="360" y="280" text-anchor="middle">Passwort, Log</text>
+  <path class="flowline" d="M592,100 L688,100" marker-start="url(#pfeil)" marker-end="url(#pfeil)"/>
+  <text class="label" x="640" y="90" text-anchor="middle">Abfrage →</text>
+  <text class="label" x="640" y="118" text-anchor="middle">← Ergebnis</text>
+  <path class="flowline" d="M592,290 L688,290" marker-end="url(#pfeil)"/>
+  <text class="label" x="640" y="280" text-anchor="middle">schreibt</text>
+</svg>
+</figure>
+
+<h3 id="daten">Daten im Überblick</h3>
+<div class="table-wrap"><table>
+  <tr><th>Daten</th><th>Woher → wohin</th><th>Gespeichert</th><th>Aufbewahrung</th><th>Zugriff</th></tr>
+  <tr><td>Geschäftsdaten (Kennzahlen, Texte)</td><td>Datenquelle → Arbeitsspeicher → Präsentation</td><td>nur in der erzeugten Präsentation und PDF; die App hält keine Kopie</td><td>wie die Präsentation (Vorgabe des Fachbereichs)</td><td>Rechte auf <code>ausgabe/</code></td></tr>
+  <tr><td>Vorlagen, Konfiguration, SQL</td><td>Arbeitsverzeichnis → App</td><td>Arbeitsverzeichnis (Text bzw. PowerPoint)</td><td>dauerhaft, idealerweise versioniert</td><td>Lesen: alle Nutzer; Schreiben: Power-User</td></tr>
+  <tr><td>Kennwörter der Datenquellen</td><td>Anmeldeinformationsverwaltung oder Umgebungsvariable → Treiber</td><td>nie in Dateien, Log oder Protokoll</td><td>bis zum Löschen (<code>ppt-updater password delete</code>)</td><td>nur der jeweilige Windows-Benutzer</td></tr>
+  <tr><td>Protokoll je Lauf</td><td>App → <code>&lt;Ausgabe&gt;.protokoll.json</code></td><td>neben der Präsentation</td><td>wie die Präsentation</td><td>wie <code>ausgabe/</code></td></tr>
+  <tr><td>Log der Oberfläche</td><td>App → Benutzerprofil</td><td>zwei Dateien zu höchstens 5 MB</td><td>rollierend</td><td>Benutzer, Support auf Anfrage</td></tr>
+</table></div>
+<p>Das Protokoll enthält je Shape Status, Datenquelle, den SQL-Text bzw. die Referenz in der Abfrage-Bibliothek, Zeilenzahl, Prüfsummen von Vorlage, Abfrage und Ergebnis sowie die eingesetzten Texte (Herkunft je Wert). Inhalte von Tabellen und Charts stehen nicht im Protokoll, nur deren Prüfsumme. Einzelheiten: <a href="de.html#protokoll">Protokoll</a>.</p>
+
+<h3 id="netz">Netzverbindungen</h3>
+<ul>
+  <li><strong>Ausgehend</strong> nur zu den Datenquellen in <code>datasources.json</code>: Datenbanken über JDBC (Host und Port des jeweiligen Servers) und REST-Schnittstellen über <code>https</code>. Excel-, CSV- und feste Werte sind Dateien bzw. Konfiguration ohne Netzverkehr.</li>
+  <li><strong>Eingehend</strong> keine: Die App öffnet keinen Port.</li>
+  <li>REST-Schnittstellen gehen über den Proxy aus den Windows-Einstellungen (Internetoptionen des angemeldeten bzw. des Dienstkontos). Je Datenquelle lässt sich mit <code>proxy</code> ein fester Proxy oder <code>none</code> eintragen (siehe <a href="de.html#rest">REST-Schnittstellen</a>). Startoptionen wie <code>-Dhttps.proxyHost=…</code> oder <code>-Djava.net.useSystemProxies=false</code> haben Vorrang. Proxys mit Anmeldung (HTTP 407) werden nicht unterstützt; JDBC-Verbindungen gehen nie über den Proxy.</li>
+  <li>Das Arbeitsverzeichnis kann auf einem Netzlaufwerk liegen; dann gelten dessen Freigaberechte.</li>
+</ul>
+
+<h3 id="personenbezug">Personenbezogene Daten</h3>
+<ul>
+  <li><strong>Protokoll:</strong> <code>user</code> (angemeldeter Benutzer, z. B. <code>FIRMA\mmuster</code>) und <code>host</code> (Rechnername) jedes Laufs. Zweck: Nachvollziehbarkeit, wer eine Präsentation wann erzeugt hat. Aufbewahren und löschen wie die Präsentation.</li>
+  <li><strong>Log:</strong> Dateipfade, die den Benutzernamen enthalten können, und Fehlermeldungen der Datenquellen. Bleibt auf dem Rechner des Benutzers.</li>
+  <li><strong>Geschäftsdaten:</strong> Ob Präsentationen personenbezogene Daten enthalten, bestimmen Abfragen und Vorlagen des Fachbereichs, nicht die App.</li>
+</ul>
+
+<!-- ================================================================== -->
+<h2 id="sicherheitskonzept">Sicherheitskonzept</h2>
+
+<h3 id="schutzziele">Schutzziele</h3>
+<div class="table-wrap"><table>
+  <tr><th>Ziel</th><th>Bedeutung für PPT Updater</th></tr>
+  <tr><td>Vertraulichkeit</td><td>Kennwörter der Datenquellen und die abgefragten Geschäftsdaten bleiben bei berechtigten Personen.</td></tr>
+  <tr><td>Integrität</td><td>Die App verändert keine Datenquellen und keine Vorlagen; eine Präsentation ist vollständig oder gar nicht geschrieben.</td></tr>
+  <tr><td>Nachvollziehbarkeit</td><td>Jede Zahl lässt sich auf Abfrage, Datenquelle, Datenstand, Benutzer und Rechner zurückführen.</td></tr>
+  <tr><td>Verfügbarkeit</td><td>Fehler in einem Shape oder einer Datenquelle verhindern nicht den Rest; Abfragen haben Zeitlimits.</td></tr>
+</table></div>
+
+<h3 id="massnahmen">Bedrohungen und Maßnahmen</h3>
+<div class="table-wrap"><table>
+  <tr><th>Bedrohung</th><th>Maßnahme</th></tr>
+  <tr><td>Kennwörter in Konfigurationsdateien oder im Netzlaufwerk</td><td>Ein Feld <code>password</code> und Kennwörter in JDBC-URLs werden abgelehnt. Kennwörter kommen aus der Windows-Anmeldeinformationsverwaltung (je Benutzer) oder aus Umgebungsvariablen (<code>passwordEnv</code>). Fehlermeldungen von Treibern werden von Kennwörtern bereinigt (<code>***</code>).</td></tr>
+  <tr><td>Veränderung von Daten in der Datenbank</td><td>Verbindungen schreibgeschützt, Autocommit aus, Rücksetzen am Ende. Nur einzelne <code>SELECT</code>/<code>WITH</code>-Anweisungen; schreibende oder sperrende Schlüsselwörter werden vor dem Senden abgelehnt. Empfehlung: Datenbankbenutzer mit reinen Leserechten (<a href="de.html#administration">Administration</a>).</td></tr>
+  <tr><td>SQL-Injection über Laufparameter</td><td>Parameter werden immer als gebundene Werte übergeben, nie in den SQL-Text eingesetzt.</td></tr>
+  <tr><td>Codeausführung über JDBC-URLs</td><td>JDBC-URLs werden geprüft; bei H2 (nur Demo) ist <code>INIT</code> nur als <code>RUNSCRIPT FROM</code> einer lokalen Datei erlaubt. Eigene Treiber nur aus dem Ordner <code>treiber</code> neben <code>datasources.json</code>.</td></tr>
+  <tr><td>Abfluss über REST-Schnittstellen</td><td>Anmeldung nur über <code>https</code>, keine Zugangsdaten in Adressen, keine Weiterleitungen, nur <code>GET</code>.</td></tr>
+  <tr><td>Überlastung von Datenbanken</td><td>Zeitlimit je Abfrage und Verbindungsaufbau (<code>queryTimeoutSeconds</code>), Höchstzahl Zeilen (<code>maxRows</code>), höchstens <code>maxConnections</code> gleichzeitige Verbindungen je Quelle.</td></tr>
+  <tr><td>Halbfertige oder beschädigte Präsentationen</td><td>Atomares Schreiben über eine temporäre Datei im Zielordner. Fehler eines Bindings werden erkannt, bevor etwas verändert wird; das Shape bleibt wie in der Vorlage, das Protokoll nennt den Fehler.</td></tr>
+  <tr><td>Weitergabe vertraulicher Präsentationen</td><td>Optional verschlüsselte Ausgabe (AES-256, Kennwort aus Umgebungsvariable, <a href="de.html#praesentation"><code>protection</code></a>) und Kennzeichnung als abgeschlossen (<code>markFinal</code>).</td></tr>
+  <tr><td>Unbemerkte Änderung gemeinsam genutzter Abfragen</td><td>Zentrale Abfrage-Bibliothek schreibgeschützt (<code>"readOnly": true</code>); das Protokoll hält Referenz und Prüfsumme der verwendeten Fassung fest.</td></tr>
+  <tr><td>Konfigurationsdateien einer neueren Version</td><td>Jede Datei trägt eine Formatversion (<code>formatVersion</code>); neuere Formate werden mit klarer Meldung abgelehnt statt falsch gelesen.</td></tr>
+  <tr><td>Manipuliertes Installationspaket</td><td>Pakete entstehen nur im Freigabe-Workflow; mit hinterlegtem Zertifikat sind Installer und Programme signiert (mit Zeitstempel).</td></tr>
+</table></div>
+
+<h3 id="lieferkette">Lieferkette</h3>
+<ul>
+  <li><strong>Stückliste (SBOM):</strong> Jedes Paket enthält <code>lizenzen/ppt-updater-sbom.cdx.json</code> (CycloneDX) mit allen ausgelieferten Bibliotheken samt Version, Prüfsumme und Lizenz. Sie lässt sich in Werkzeuge wie Dependency-Track einlesen.</li>
+  <li><strong>Schwachstellen-Scan:</strong> Vor jeder Freigabe prüft OWASP Dependency-Check alle Bibliotheken gegen die National Vulnerability Database. Ab CVSS 7 wird nicht freigegeben; bewusst hingenommene Funde stehen mit Begründung und Ablaufdatum in <code>config/dependency-check/suppressions.xml</code>.</li>
+  <li><strong>Lizenzen:</strong> Der Build bricht ab, wenn eine Bibliothek keine oder eine nicht freigegebene Lizenz hat. Die Liste liegt als <code>lizenzen/THIRD-PARTY-LICENSES.html</code> im Paket und unter <em>Datei → Info</em> in der App (<a href="de.html#lizenzen">Drittlizenzen und Stückliste</a>).</li>
+  <li><strong>Statische Analyse:</strong> SpotBugs läuft in jedem Build und bricht bei neuen Funden ab.</li>
+  <li><strong>Quellcode und Lizenz:</strong> PPT Updater ist Open Source unter der Apache License 2.0; der Quellcode lässt sich vollständig prüfen und selbst bauen (<code>./gradlew build</code>). Sicherheitslücken werden vertraulich über die Funktion „Private vulnerability reporting“ des GitHub-Repositorys gemeldet (<code>SECURITY.md</code>), nicht über öffentliche Issues.</li>
+  <li><strong>Updates der Bibliotheken:</strong> regelmäßig über <code>./gradlew dependencyUpdates</code>; Java und JavaFX in der LTS-Version 25.</li>
+</ul>
+
+<h3 id="restrisiken">Restrisiken</h3>
+<ul>
+  <li>Wer Schreibrechte auf das Arbeitsverzeichnis hat, kann Abfragen ändern. Der Schreibschutz der App verhindert Änderungen an der Datenbank, nicht das Lesen anderer Tabellen, auf die der Datenbankbenutzer Rechte hat. Abhilfe: Leserechte nur auf Berichtssichten, Arbeitsverzeichnis mit getrennten Rechten, Konfiguration versioniert mit Vier-Augen-Prinzip.</li>
+  <li>Kennwörter in Umgebungsvariablen sind für Prozesse desselben Benutzers lesbar. Für Arbeitsplätze die Anmeldeinformationsverwaltung bevorzugen.</li>
+  <li>Die PDF einer verschlüsselten Präsentation ist nicht geschützt; während der Umwandlung liegt eine unverschlüsselte Kopie im Temp-Ordner des Benutzers.</li>
+  <li>Die Prüfung schreibender SQL-Schlüsselwörter ist eine zweite Linie; die erste ist der Datenbankbenutzer mit reinen Leserechten. Bei Treibern ohne Schreibschutz (z. B. DuckDB) hängt alles an diesen Rechten.</li>
+  <li>Ohne Signaturzertifikat sind die Pakete nicht signiert (SmartScreen-Warnung beim ersten Start).</li>
+</ul>
+
+<!-- ================================================================== -->
+<h2 id="betrieb">Betriebsanleitung</h2>
+
+<h3 id="installation">Installation</h3>
+<ul>
+  <li><strong>Installer</strong> (<code>.msi</code>): Installation je Benutzer ohne Administratorrechte, still z. B. mit <code>msiexec /i "PPT Updater-1.0.0.msi" /qn</code>. Ein neuerer Installer ersetzt die vorhandene Version.</li>
+  <li><strong>Portable ZIP-Datei:</strong> entpacken, fertig. Geeignet für Server und Aufgabenplanung; kein Eintrag in der Registry außer den Einstellungen der Oberfläche.</li>
+  <li><strong>Voraussetzungen:</strong> Windows 10/11 64 Bit, Netzzugang zu den Datenquellen. Kein Java nötig. Für PDF-Ausgaben LibreOffice (oder Pfad in <code>PPT_UPDATER_SOFFICE</code>).</li>
+  <li><strong>Datenbankzugang:</strong> je Datenquelle ein Benutzer mit reinen Leserechten (Beispiele unter <a href="de.html#administration">Administration</a>). Kennwörter einmal je Windows-Benutzer mit <code>ppt-updater password set &lt;id&gt;</code> hinterlegen oder <code>passwordEnv</code> nutzen.</li>
+  <li>Prüfen nach der Einrichtung: <code>ppt-updater test-connection -d datasources.json</code> und <code>ppt-updater validate --queries …</code> (<a href="de.html#cmd-test-connection">test-connection</a>, <a href="de.html#cmd-validate">validate</a>).</li>
+</ul>
+
+<h3 id="datensicherung">Arbeitsverzeichnis und Datensicherung</h3>
+<ul>
+  <li>Zu sichern ist das Arbeitsverzeichnis: Konfiguration, Vorlagen, Abfrage-Bibliothek und – je nach Aufbewahrungsvorgabe – <code>ausgabe/</code>. Das Programmverzeichnis lässt sich jederzeit neu installieren.</li>
+  <li>Kennwörter werden nicht mitgesichert; nach einer Wiederherstellung auf einem neuen Rechner neu hinterlegen.</li>
+  <li>Konfiguration und SQL sind Textdateien: In einer Versionsverwaltung (z. B. Git) sind Änderungen vergleichbar und freigebbar.</li>
+  <li>Rechte: Lesen für alle, die Präsentationen erzeugen; Schreiben auf <code>ausgabe/</code> für dieselben; Schreiben auf Konfiguration, Vorlagen und Bibliothek nur für Power-User.</li>
+</ul>
+
+<h3 id="geplante-laeufe">Geplante Läufe und Exit-Codes</h3>
+<p>Geplante Läufe nutzen die Kommandozeile, z. B. über die Windows-Aufgabenplanung (Beispiel unter <a href="de.html#planer">Geplante Läufe</a>). Die Aufgabe läuft unter einem Dienstkonto; dessen Kennwörter unter genau diesem Konto hinterlegen. Der Exit-Code zeigt das Ergebnis und erscheint in der Aufgabenplanung als „Letztes Ergebnis“:</p>
+<div class="table-wrap"><table>
+  <tr><th>Code</th><th>Bedeutung</th><th>Reaktion im Betrieb</th></tr>
+  <tr><td><code>0</code></td><td>Alle Bindings OK.</td><td>keine</td></tr>
+  <tr><td><code>1</code></td><td>Ausgabe erzeugt, mit Warnungen.</td><td>Fachbereich prüft das Protokoll.</td></tr>
+  <tr><td><code>2</code></td><td>Ausgabe erzeugt, mindestens ein Binding ist fehlgeschlagen.</td><td>Protokoll an den Power-User; meist Datenquelle oder Abfrage.</td></tr>
+  <tr><td><code>3</code></td><td>Kein Lauf: Aufruf, Konfiguration, Parameter oder Dateien fehlerhaft.</td><td>Aufruf und Konfiguration prüfen (<code>validate</code>).</td></tr>
+  <tr><td><code>4</code></td><td>Interner Fehler.</td><td>Log (<code>--log-file</code>) an den Support.</td></tr>
+</table></div>
+
+<h3 id="ueberwachung">Logs und Überwachung</h3>
+<ul>
+  <li>Oberfläche: Log unter <code>%LOCALAPPDATA%\PPT Updater\logs</code>, erreichbar über <em>Hilfe → Log-Ordner</em>. <em>Datei → Info</em> zeigt Version, Java, Arbeitsverzeichnis und Log-Datei.</li>
+  <li>Kommandozeile: <code>--log-file &lt;datei&gt;</code> hängt das Log jedes Laufs mit Zeitstempel an; ohne die Option nur Warnungen auf der Konsole.</li>
+  <li>Für eine Überwachung genügen Exit-Code und Protokoll (<code>status</code> im JSON: <code>OK</code>, <code>WARNING</code>, <code>ERROR</code>).</li>
+</ul>
+
+<h3 id="aktualisierung">Update und Formatversion</h3>
+<ul>
+  <li>Ein neuer Installer wird über die alte Version installiert; Arbeitsverzeichnisse, Einstellungen und Kennwörter bleiben erhalten.</li>
+  <li>Jede Konfigurationsdatei trägt <code>formatVersion</code>. Eine neuere App liest ältere Dateien und hebt sie beim nächsten Speichern auf ihr Format. Eine ältere App lehnt Dateien eines neueren Formats mit klarer Meldung ab. Deshalb bei gemeinsam genutzten Arbeitsverzeichnissen <strong>alle Arbeitsplätze gleichzeitig</strong> aktualisieren (<a href="de.html#formatversion">Formatversion und Aktualisierung</a>).</li>
+  <li>Vor einem Update den Testnachweis und die Änderungen der neuen Version lesen (<a href="de.html#aenderungen">Änderungen</a>).</li>
+</ul>
+
+<h3 id="deinstallation">Deinstallation</h3>
+<ul>
+  <li>Installer: über „Apps und Features“ oder still mit <code>msiexec /x "PPT Updater-1.0.0.msi" /qn</code>. Portabel: Ordner löschen.</li>
+  <li>Bleiben bestehen und sind bei Bedarf von Hand zu entfernen: Arbeitsverzeichnisse, Log-Ordner, Einstellungen in der Registry (<code>HKCU\Software\JavaSoft\Prefs\com\pptupdater</code>) und Kennwörter (<code>ppt-updater password delete &lt;id&gt;</code> vor der Deinstallation oder in der Anmeldeinformationsverwaltung).</li>
+</ul>
+
+<h3 id="fehlerbilder">Typische Fehlerbilder</h3>
+<div class="table-wrap"><table>
+  <tr><th>Fehlerbild</th><th>Ursache und Abhilfe</th></tr>
+  <tr><td>Geplanter Lauf meldet fehlendes Kennwort, manuell klappt es</td><td>Kennwort wurde unter einem anderen Windows-Konto gespeichert. Unter dem Konto der Aufgabe <code>ppt-updater password set &lt;id&gt;</code> ausführen.</td></tr>
+  <tr><td>REST-Abruf meldet HTTP 407 oder ist nur ohne Proxy erreichbar</td><td>Der Proxy verlangt eine Anmeldung bzw. die Adresse ist intern. In der Datenquelle <code>proxy</code> auf einen Proxy ohne Anmeldung oder auf <code>none</code> setzen.</td></tr>
+  <tr><td>Verbindung läuft in eine Zeitüberschreitung</td><td>Firewall oder VPN; <code>test-connection</code> prüft jede Quelle einzeln und nennt den Fehler. <code>queryTimeoutSeconds</code> nur erhöhen, wenn die Abfrage wirklich so lange braucht.</td></tr>
+  <tr><td>„Datei wurde mit einer neueren Version erstellt“</td><td>Ein anderer Arbeitsplatz hat eine neuere App; diesen Arbeitsplatz aktualisieren.</td></tr>
+  <tr><td>Kein JDBC-Treiber für diese URL</td><td>Treiber-JAR in den Ordner <code>treiber</code> neben <code>datasources.json</code> legen.</td></tr>
+  <tr><td>PDF wird nicht erzeugt</td><td>LibreOffice fehlt oder ist nicht im Standardpfad: installieren oder <code>PPT_UPDATER_SOFFICE</code> setzen.</td></tr>
+  <tr><td>Ausgabe lässt sich nicht schreiben</td><td>Datei ist in PowerPoint geöffnet oder Schreibrechte auf <code>ausgabe/</code> fehlen.</td></tr>
+  <tr><td>SmartScreen-Warnung beim Start</td><td>Paket ist nicht signiert; „Weitere Informationen → Trotzdem ausführen“ oder signierte Version verteilen.</td></tr>
+</table></div>
+<p>Alle Meldungen der App mit Ursache und Lösung: <a href="de.html#meldungen">Meldungen und Fehlerbehebung</a>.</p>
+
+<!-- ================================================================== -->
+<h2 id="testnachweis">Testnachweis</h2>
+
+<h3 id="teststrategie">Teststrategie</h3>
+<div class="table-wrap"><table>
+  <tr><th>Ebene</th><th>Was geprüft wird</th><th>Werkzeug</th><th>Wann</th></tr>
+  <tr><td>Unit-Tests</td><td>Konfiguration und Prüfung, Parameter und Datumsangaben, SQL-Schreibschutz, Binder für Text, Tabelle, Chart, Folie, Form und Bild, Verschlüsselung, Protokoll</td><td>JUnit 5, AssertJ</td><td>jeder Build</td></tr>
+  <tr><td>Ende-zu-Ende</td><td>Vollständige Läufe mit den Beispieldateien (14 Folien, Excel, CSV, Abfrage-Bibliothek) gegen eine H2-Datenbank; das Ergebnis wird wieder eingelesen und geprüft</td><td>JUnit 5, Apache POI</td><td>jeder Build</td></tr>
+  <tr><td>Kommandozeile</td><td>Alle Befehle, Optionen und Exit-Codes</td><td>JUnit 5, picocli</td><td>jeder Build</td></tr>
+  <tr><td>Oberfläche</td><td>Bedienabläufe aller Seiten ohne Bildschirm, in Deutsch und Englisch; die Screenshots des Handbuchs entstehen dabei</td><td>TestFX, Monocle</td><td>jeder Build</td></tr>
+  <tr><td>PostgreSQL</td><td>Datentypen, Schreibschutz, Abbruch, Beispiel von Anfang bis Ende gegen echtes PostgreSQL</td><td><code>scripts/postgres-test.sh</code> (Docker, nur 127.0.0.1)</td><td>vor Freigaben</td></tr>
+  <tr><td>Windows</td><td>Anmeldeinformationsverwaltung, Oberfläche, Demo-Lauf des gebauten Programms</td><td>Workflow <code>windows.yml</code></td><td>jede Freigabe</td></tr>
+  <tr><td>Statische Analyse</td><td>typische Fehler (null, Ressourcen, Nebenläufigkeit)</td><td>SpotBugs</td><td>jeder Build</td></tr>
+  <tr><td>Dokumentation</td><td>Handbuch aktuell; jeder Befehl, jede Option, jedes Feld und jeder Exit-Code beschrieben, in beiden Sprachen</td><td>DocsTest</td><td>jeder Build</td></tr>
+  <tr><td>Lizenzen, Schwachstellen</td><td>nur freigegebene Lizenzen; keine bekannte Schwachstelle ab CVSS 7</td><td>CycloneDX, OWASP Dependency-Check</td><td>Build bzw. jede Freigabe</td></tr>
+</table></div>
+
+<h3 id="nachweis-je-version">Nachweis je Version</h3>
+<p>Für jede Version entsteht ein Testnachweis aus den Berichten des Builds: <code>./gradlew securityCheck testNachweis</code> führt alle Tests und Prüfungen aus und schreibt <code>build/testnachweis/testnachweis-de.html</code> und <code>-en.html</code>. Er nennt Version, Datum, Git-Commit (und ob nicht eingecheckte Änderungen dabei waren), Java und Betriebssystem, Tests, Fehlschläge und Übersprungene je Modul und Testklasse, Zeilen- und Zweigabdeckung, SpotBugs-Funde, die Lizenzprüfung und das Ergebnis des Schwachstellen-Scans.</p>
+<p>Wurde der Nachweis vor dem Bauen des Pakets erzeugt, liegt er im Programmverzeichnis im Ordner <code>docs</code> neben diesem Handbuch. Er wird nicht im Quellcode eingecheckt, weil sich Zahlen und Dauer mit jedem Lauf ändern.</p>
+
+<!-- ================================================================== -->
+<h2 id="anhang">Anhang</h2>
+<div class="table-wrap"><table>
+  <tr><th>Unterlage</th><th>Ort</th></tr>
+  <tr><td>Drittlizenzen</td><td><code>lizenzen/THIRD-PARTY-LICENSES.html</code> im Programmverzeichnis, <em>Datei → Info</em> in der App</td></tr>
+  <tr><td>Stückliste (SBOM, CycloneDX)</td><td><code>lizenzen/ppt-updater-sbom.cdx.json</code></td></tr>
+  <tr><td>NOTICE-Dateien und Lizenztexte der Bibliotheken</td><td><code>lizenzen/NOTICE.txt</code>, <code>lizenzen/bibliotheken/&lt;Bibliothek&gt;/</code></td></tr>
+  <tr><td>Lizenzen der Java-Laufzeit</td><td><code>runtime/legal</code> im Programmverzeichnis</td></tr>
+  <tr><td>Testnachweis</td><td><code>docs/testnachweis-de.html</code> im Programmverzeichnis (siehe <a href="#nachweis-je-version">Nachweis je Version</a>)</td></tr>
+  <tr><td>Handbuch</td><td><a href="de.html">de.html</a>, in der App über <em>Hilfe</em> (<kbd>F1</kbd>)</td></tr>
+  <tr><td>Sicherheit im Handbuch</td><td><a href="de.html#sicherheit">Sicherheit</a>, <a href="de.html#passwoerter">Passwörter</a>, <a href="de.html#administration">Administration</a></td></tr>
+</table></div>
+
+<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+</div>
+</main>
+</div>
+<script>
+  function toggleTheme() {
+    var root = document.documentElement;
+    var dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("docs-theme", root.dataset.theme); } catch (e) {}
+  }
+  (function () {
+    if (!("IntersectionObserver" in window)) return;
+    var links = {};
+    document.querySelectorAll(".toc a[href^='#']").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+    var current = null;
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting || !links[e.target.id]) return;
+        if (current) current.removeAttribute("aria-current");
+        current = links[e.target.id];
+        current.setAttribute("aria-current", "location");
+      });
+    }, { rootMargin: "-56px 0px -70% 0px" });
+    document.querySelectorAll("h2[id], h3[id]").forEach(function (h) { observer.observe(h); });
+  })();
+</script>
+</body>
+</html>

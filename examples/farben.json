@@ -1,0 +1,27 @@
+{
+  "formatVersion": 1,
+  "colors": {
+    "ci-blau": "2E86AB",
+    "ci-dunkelblau": "1F4E79",
+    "ci-grau": "6B7280",
+    "ci-gelb": "E0A800",
+    "ci-gruen": "4D9078",
+    "ci-orange": "E07A2E",
+    "ci-rot": "C00000"
+  },
+  "palette": ["ci-blau", "ci-grau", "ci-orange", "ci-gruen", "ci-dunkelblau"],
+  "series": {
+    "Benchmark": "ci-grau"
+  },
+  "categories": {
+    "Sehr niedrig": "ci-dunkelblau",
+    "Niedrig": "ci-gruen",
+    "Mittel": "ci-blau",
+    "Erhöht": "ci-gelb",
+    "Hoch": "ci-orange",
+    "Sehr hoch": "ci-rot",
+    "Aktien": "ci-blau",
+    "Anleihen": "ci-dunkelblau",
+    "Liquidität": "ci-grau"
+  }
+}

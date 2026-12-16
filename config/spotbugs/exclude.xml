@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Bewusst ausgeschlossene SpotBugs-Meldungen (jeweils mit Grund). Neue Meldungen lassen den Build fehlschlagen.
+-->
+<FindBugsFilter>
+  <!-- Records und Konfigurationsobjekte geben unveränderliche Listen heraus bzw. übernehmen sie als Kopie;
+       JavaFX- und POI-Objekte werden absichtlich geteilt. -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+  <!-- Path.getParent()/getFileName() liefern nur für Wurzelverzeichnisse null; die App arbeitet immer mit
+       Dateien in Verzeichnissen. -->
+  <Match>
+    <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/>
+  </Match>
+  <!-- JNA-Struktur CREDENTIAL: Felder bilden das native Speicherlayout ab und werden nicht alle gelesen. -->
+  <Match>
+    <Class name="~com\.pptupdater\.core\.secret\.WindowsCredentialStore\$.*"/>
+    <Bug pattern="URF_UNREAD_PUBLIC_OR_PROTECTED_FIELD,UUF_UNUSED_PUBLIC_OR_PROTECTED_FIELD"/>
+  </Match>
+  <!-- Übliche Installationsorte von LibreOffice sind absichtlich fest hinterlegt. -->
+  <Match>
+    <Class name="com.pptupdater.core.pdf.PdfConverter"/>
+    <Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/>
+  </Match>
+  <!-- Die Standardeingabe wird absichtlich nicht geschlossen. -->
+  <Match>
+    <Class name="~com\.pptupdater\.cli\.PasswordCommand.*"/>
+    <Bug pattern="OS_OPEN_STREAM"/>
+  </Match>
+  <!-- Feste Werte in H2 im Speicher: Tabellen- und Spaltennamen sind auf [A-Z0-9_] bereinigt
+       (H2TableWriter.identifier), die Werte werden über Parameter gebunden. -->
+  <Match>
+    <Class name="com.pptupdater.core.data.H2TableWriter"/>
+    <Bug pattern="SQL_NONCONSTANT_STRING_PASSED_TO_EXECUTE,SQL_PREPARED_STATEMENT_GENERATED_FROM_NONCONSTANT_STRING"/>
+  </Match>
+</FindBugsFilter>

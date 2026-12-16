@@ -1,0 +1,6 @@
+{
+  "name": "Falscher Typ",
+  "template": "t.pptx",
+  "output": "o.pptx",
+  "bindings": [ { "shape": "x", "type": "diagram" } ]
+}

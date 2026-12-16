@@ -1,0 +1,41 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+out/
+bin/
+
+# WebDAV-Metadaten
+.DAV/
+
+# Lokale Laufergebnisse
+output/
+*.log
+~$*.pptx
+
+# Ergebnisse von Demo-Läufen in examples/
+examples/Monatsreport_*_*.pptx
+examples/*.protokoll.json
+
+# Echte Präsentationen und Daten (nie committen)
+examples/echtdaten/
+
+# Screenshots der UI-Tests, die keine Doku-Seite verwendet
+docs/images/ui-presentations-bindings-filter.png
+docs/images/ui-presentations-problems.png
+docs/images/ui-presentations-problems-long.png
+
+# macOS Finder (WebDAV)
+.DS_Store
+._*
+
+# Laufergebnisse im Wurzelordner (Arbeitsverzeichnis der Oberfläche)
+ausgabe/
+
+# Interne Unterlagen (nie ins öffentliche Repository)
+requirement/

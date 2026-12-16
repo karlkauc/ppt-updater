@@ -1,0 +1,789 @@
+/*
+ * PPT Updater – Erscheinungsbild im Stil von Microsoft Office. Farben und Schrift kommen aus
+ * office-light.css / office-dark.css (von ThemeManager über das AtlantaFX-Theme gelegt).
+ */
+
+/* Office-Knöpfe: weiß mit dünnem Rahmen, kompakt */
+.button {
+    -color-button-bg: -color-bg-default;
+    -color-button-bg-hover: -color-bg-subtle;
+    -color-button-bg-pressed: -color-base-1;
+    -fx-padding: 5px 12px 5px 12px;
+}
+
+.button.accent,
+.button:default {
+    -color-button-bg: -color-accent-emphasis;
+    -color-button-bg-hover: -color-accent-6;
+    -color-button-bg-pressed: -color-accent-7;
+    -color-button-bg-focused: -color-accent-6;
+}
+
+.text-input, .combo-box-base, .choice-box {
+    -fx-background-radius: 4px, 3px;
+}
+
+/* Tabellen kompakter, Kopf hellgrau wie Excel */
+.table-view .column-header,
+.table-view .column-header-background,
+.table-view .filler {
+    -fx-background-color: -color-bg-subtle;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: normal;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.table-row-cell {
+    -fx-cell-size: 28px;
+}
+
+.table-row-cell:selected,
+.list-view .list-cell:selected {
+    -fx-background-color: -office-selected;
+}
+
+.table-row-cell:selected .label,
+.table-row-cell:selected > .table-cell,
+.list-view .list-cell:selected,
+.list-view .list-cell:selected .label {
+    -fx-text-fill: -color-fg-default;
+}
+
+/* Reiter wie in Office-Dialogen: Unterstrich in Akzentfarbe */
+.tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label {
+    -fx-text-fill: -color-accent-fg;
+}
+
+.page {
+    -fx-padding: 20 28 24 28;
+}
+
+.welcome {
+    -fx-padding: 40;
+}
+
+/* Meldungsleiste wie in Office („Geschützte Ansicht“): flach, farbiger Rand links */
+.result-banner {
+    -fx-padding: 12 16 12 16;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-border-width: 1px 1px 1px 4px;
+}
+
+.banner-success {
+    -fx-background-color: -color-success-subtle;
+    -fx-border-color: -color-success-muted;
+}
+
+.banner-warning {
+    -fx-background-color: -color-warning-subtle;
+    -fx-border-color: -color-warning-muted;
+}
+
+.banner-danger {
+    -fx-background-color: -color-danger-subtle;
+    -fx-border-color: -color-danger-muted;
+}
+
+.banner-muted {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-default;
+}
+
+.status.success, .ikonli-font-icon.success {
+    -fx-text-fill: -color-success-fg;
+    -fx-icon-color: -color-success-fg;
+}
+
+.status.warning, .ikonli-font-icon.warning {
+    -fx-text-fill: -color-warning-fg;
+    -fx-icon-color: -color-warning-fg;
+}
+
+.status.danger, .ikonli-font-icon.danger {
+    -fx-text-fill: -color-danger-fg;
+    -fx-icon-color: -color-danger-fg;
+}
+
+.status.muted, .ikonli-font-icon.muted {
+    -fx-text-fill: -color-fg-muted;
+    -fx-icon-color: -color-fg-muted;
+}
+
+/* SQL-Eingabefelder (SqlEditor, RichTextFX) */
+.sql-editor {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-padding: 4px 6px;
+}
+.sql-editor:focus-within {
+    -fx-border-color: -color-accent-emphasis;
+}
+.sql-editor:disabled {
+    -fx-opacity: 0.6;
+}
+.sql-area {
+    -fx-background-color: transparent;
+    -fx-font-family: "Consolas", "DejaVu Sans Mono", monospace;
+    -fx-font-size: 12px;
+}
+.sql-area .text {
+    -fx-fill: -color-fg-default;
+}
+.sql-area .caret {
+    -fx-stroke: -color-fg-default;
+}
+.sql-area .selection {
+    -fx-fill: -color-accent-muted;
+}
+.sql-prompt {
+    -fx-text-fill: -color-fg-subtle;
+    -fx-font-family: "Consolas", "DejaVu Sans Mono", monospace;
+    -fx-font-size: 12px;
+}
+.sql-area .sql-keyword { -fx-fill: -sql-keyword; -fx-font-weight: bold; }
+.sql-area .sql-string { -fx-fill: -sql-string; }
+.sql-area .sql-identifier { -fx-fill: -sql-identifier; }
+.sql-area .sql-comment { -fx-fill: -sql-comment; -fx-font-style: italic; }
+.sql-area .sql-number { -fx-fill: -sql-number; }
+.sql-area .sql-param { -fx-fill: -sql-param; -fx-font-weight: bold; }
+.sql-area .lineno {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-fg-subtle;
+    -fx-font-family: "Consolas", "DejaVu Sans Mono", monospace;
+    -fx-font-size: 11px;
+    -fx-padding: 0 8px 0 0;
+}
+/* Ziehgriff unten rechts: Höhe des SQL-Felds ändern */
+.sql-grip {
+    -fx-background-color: -color-fg-subtle;
+    -fx-scale-shape: false;
+    -fx-opacity: 0.6;
+    -fx-shape: "M 13 3 L 14 3 L 14 4 L 4 14 L 3 14 L 3 13 Z M 13 8 L 14 8 L 14 9 L 9 14 L 8 14 L 8 13 Z";
+}
+.sql-grip:hover {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-opacity: 1;
+}
+/* Vorschläge der Autovervollständigung */
+.sql-completion {
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -color-border-default;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 8, 0, 0, 2);
+}
+.sql-completion .list-cell {
+    -fx-padding: 2px 8px;
+}
+.sql-completion-name {
+    -fx-font-family: "Consolas", "DejaVu Sans Mono", monospace;
+    -fx-font-size: 12px;
+}
+.sql-completion-kind {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+}
+.sql-completion .list-cell:selected {
+    -fx-background-color: -color-accent-subtle;
+}
+.sql-completion .list-cell:selected .sql-completion-name {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-weight: bold;
+}
+
+.monospace {
+    -fx-font-family: "Consolas", "DejaVu Sans Mono", monospace;
+    -fx-font-size: 12px;
+}
+
+.run-view .list-view {
+    -fx-background-radius: 0;
+}
+
+/* Folienvorschau */
+/* Folien sind immer hell; im dunklen Design hebt der Rahmen sie ab */
+.slide-stage {
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.10), 8, 0, 0, 2);
+}
+
+.shape-box {
+    -fx-fill: transparent;
+    -fx-stroke-width: 2px;
+    -fx-cursor: hand;
+}
+
+.shape-box.shape-bound {
+    -fx-stroke: -color-success-emphasis;
+    -fx-fill: rgba(31, 136, 61, 0.10);
+}
+
+.shape-box.shape-unbound {
+    -fx-stroke: -color-accent-emphasis;
+    -fx-stroke-dash-array: 6 4;
+    -fx-fill: rgba(9, 105, 218, 0.06);
+}
+
+.shape-box.shape-manual {
+    -fx-stroke: -color-fg-muted;
+    -fx-stroke-dash-array: 2 3;
+}
+
+.shape-box:hover {
+    -fx-stroke-width: 3px;
+}
+
+.shape-box.shape-selected {
+    -fx-stroke-width: 3.5px;
+    -fx-fill: rgba(255, 196, 0, 0.20);
+    -fx-stroke: -color-warning-emphasis;
+}
+
+/* --- Einheitliches Erscheinungsbild ------------------------------------------------------- */
+
+/* Inhaltsbereich leicht abgesetzt, Karten darauf hell */
+.content-area,
+.content-area > .viewport {
+    -fx-background-color: -color-bg-default;
+}
+
+/* Listenspalte wie der Folienbereich in PowerPoint */
+.list-panel {
+    -fx-background-color: -office-ribbon-bg;
+    -fx-border-color: -office-ribbon-border;
+    -fx-border-width: 0 1 0 0;
+}
+
+.list-panel .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 6 8 6 8;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 0 3px;
+}
+
+.list-panel .list-cell:hover {
+    -fx-background-color: -office-hover;
+}
+
+.list-panel .list-cell:selected {
+    -fx-background-color: -office-selected;
+    -fx-border-color: transparent transparent transparent -color-accent-emphasis;
+}
+
+.list-panel .list-view {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.page-header {
+    -fx-padding: 0 0 4 0;
+}
+
+/* Abschnitt wie in Office-Dialogen: Überschrift mit Trennlinie, kein Kasten */
+.card {
+    -fx-background-color: -color-bg-default;
+    -fx-background-radius: 0;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 0;
+    -fx-border-width: 1px;
+    -fx-padding: 14 18 16 18;
+}
+
+.card-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.empty-state {
+    -fx-padding: 56 24 56 24;
+}
+
+.empty-icon {
+    -fx-icon-size: 48px;
+    -fx-icon-color: -color-fg-subtle;
+}
+
+.empty-icon-small {
+    -fx-icon-size: 28px;
+    -fx-icon-color: -color-fg-subtle;
+}
+
+/* Startseite */
+.welcome-card {
+    -fx-background-color: -color-bg-default;
+    -fx-background-radius: 4px;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 4px;
+    -fx-padding: 18 20 18 20;
+    -fx-cursor: hand;
+    -fx-alignment: top-left;
+}
+
+.welcome-card:hover {
+    -fx-border-color: -color-accent-emphasis;
+    -fx-background-color: -color-accent-subtle;
+}
+
+.welcome-card .ikonli-font-icon {
+    -fx-icon-size: 26px;
+    -fx-icon-color: -color-accent-emphasis;
+}
+
+.welcome-card .title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.welcome {
+    -fx-background-color: -color-bg-subtle;
+}
+
+/* Karte mit Reitern: Reiter bündig oben */
+.card-tabs {
+    -fx-padding: 6 14 14 14;
+}
+
+/* --- Menüband (Ribbon) --------------------------------------------------------------------- */
+
+.ribbon {
+    -fx-background-color: -office-ribbon-bg;
+}
+
+/* Titelleiste in Akzentfarbe wie PowerPoint („Farbig“) */
+.ribbon-titlebar {
+    -fx-background-color: -office-file-bg;
+    -fx-padding: 3 10 3 10;
+    -fx-min-height: 32px;
+}
+
+.ribbon-title {
+    -fx-text-fill: -office-file-fg;
+    -fx-font-size: 12px;
+}
+
+.qat-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 3px;
+    -fx-padding: 4 6 4 6;
+}
+
+.qat-button .ikonli-font-icon {
+    -fx-icon-color: -office-file-fg;
+    -fx-icon-size: 15px;
+}
+
+.qat-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.18);
+}
+
+.qat-button:pressed {
+    -fx-background-color: rgba(0, 0, 0, 0.15);
+}
+
+.ribbon-tabs {
+    -fx-padding: 4 8 0 0;
+    -fx-spacing: 2;
+}
+
+.ribbon-file {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-text-fill: -color-accent-fg;
+    -fx-padding: 6 16 7 16;
+    -fx-font-weight: bold;
+}
+
+.ribbon-file:hover {
+    -fx-background-color: -office-hover;
+}
+
+.ribbon-tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px 4px 0 0;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 3px 0;
+    -fx-text-fill: -color-fg-default;
+    -fx-padding: 6 12 4 12;
+}
+
+.ribbon-tab:hover {
+    -fx-background-color: -office-hover;
+}
+
+.ribbon-tab:selected {
+    -fx-border-color: transparent transparent -color-accent-emphasis transparent;
+    -fx-text-fill: -color-accent-fg;
+    -fx-font-weight: bold;
+}
+
+/* kontextbezogene Registerkarte („Bindingtools“) farbig abgesetzt */
+.ribbon-contextual {
+    -fx-padding: 0 0 0 8;
+}
+
+.ribbon-tab.contextual {
+    -fx-background-color: -office-contextual-bg;
+    -fx-text-fill: -office-contextual;
+}
+
+.ribbon-tab.contextual:selected {
+    -fx-border-color: transparent transparent -office-contextual transparent;
+    -fx-text-fill: -office-contextual;
+}
+
+.ribbon-collapse {
+    -fx-background-color: transparent;
+    -fx-padding: 4 8 4 8;
+}
+
+.ribbon-collapse:hover {
+    -fx-background-color: -office-hover;
+}
+
+.ribbon-collapse .ikonli-font-icon {
+    -fx-icon-size: 14px;
+}
+
+.ribbon-body {
+    -fx-background-color: -color-bg-default;
+    -fx-background-radius: 6px;
+    -fx-border-color: -office-ribbon-border;
+    -fx-border-radius: 6px;
+    -fx-background-insets: 0;
+    -fx-padding: 4 4 2 4;
+    -fx-min-height: 96px;
+    -fx-pref-height: 96px;
+}
+
+.ribbon {
+    -fx-padding: 0 0 6 0;
+}
+
+.ribbon-group {
+    -fx-padding: 0 4 0 4;
+    -fx-spacing: 0;
+}
+
+.ribbon-group-title {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 2 0 0 0;
+}
+
+.ribbon-separator {
+    -fx-padding: 4 2 6 2;
+}
+
+.ribbon-command {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-text-fill: -color-fg-default;
+}
+
+.ribbon-command:hover {
+    -fx-background-color: -office-hover;
+}
+
+.ribbon-command:pressed,
+.ribbon-command:selected {
+    -fx-background-color: -office-pressed;
+}
+
+.ribbon-command:focused {
+    -fx-border-color: transparent;
+}
+
+.ribbon-large {
+    -fx-padding: 4 6 4 6;
+    -fx-min-width: 56px;
+    -fx-pref-height: 70px;
+    -fx-min-height: 70px;
+    -fx-alignment: top-center;
+    -fx-text-alignment: center;
+    -fx-graphic-text-gap: 4px;
+    -fx-font-size: 12px;
+}
+
+.ribbon-large .ribbon-icon {
+    -fx-icon-size: 26px;
+    -fx-icon-color: -color-fg-default;
+}
+
+.ribbon-small {
+    -fx-padding: 2 8 2 6;
+    -fx-alignment: center-left;
+    -fx-graphic-text-gap: 6px;
+    -fx-font-size: 12px;
+    -fx-min-height: 22px;
+}
+
+.ribbon-small .ribbon-icon {
+    -fx-icon-size: 15px;
+    -fx-icon-color: -color-fg-default;
+}
+
+.ribbon-command.primary .ribbon-icon {
+    -fx-icon-color: -color-accent-fg;
+}
+
+.ribbon-stack {
+    -fx-padding: 2 0 0 0;
+}
+
+/* Ausführlicher Tooltip */
+.tooltip.super-tip {
+    -fx-padding: 8 10 8 10;
+}
+
+.super-tip-title {
+    -fx-font-weight: bold;
+}
+
+/* --- Statusleiste ------------------------------------------------------------------------- */
+
+.status-bar {
+    -fx-background-color: -office-status-bg;
+    -fx-border-color: -office-ribbon-border;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 2 10 2 10;
+    -fx-spacing: 8;
+    -fx-min-height: 26px;
+}
+
+.status-bar .label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.status-bar .status-separator {
+    -fx-padding: 3 0 3 0;
+}
+
+.status-item {
+    -fx-background-color: transparent;
+    -fx-padding: 1 6 1 6;
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-background-radius: 3px;
+}
+
+.status-item .ikonli-font-icon {
+    -fx-icon-size: 13px;
+    -fx-icon-color: -color-fg-muted;
+}
+
+.status-item:hover {
+    -fx-background-color: -office-hover;
+}
+
+/* Sprachwahl in der Statusleiste: ohne Pfeil, wie die übrigen Einträge */
+.status-menu > .arrow-button,
+.status-menu > .arrow-button > .arrow {
+    -fx-padding: 0;
+    -fx-shape: null;
+}
+
+.status-menu > .label {
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 0;
+}
+
+.status-bar .version {
+    -fx-text-fill: -color-fg-subtle;
+    -fx-font-size: 11px;
+}
+
+/* --- Backstage („Datei“) ------------------------------------------------------------------ */
+
+.backstage {
+    -fx-background-color: -office-backstage-bg;
+}
+
+.backstage-nav {
+    -fx-background-color: -office-file-bg;
+    -fx-padding: 8 0 16 0;
+    -fx-pref-width: 200px;
+    -fx-min-width: 200px;
+}
+
+.backstage-brand {
+    -fx-padding: 14 20 18 20;
+}
+
+.backstage-brand .label {
+    -fx-text-fill: -office-file-fg;
+    -fx-font-size: 15px;
+}
+
+.backstage-back {
+    -fx-background-color: transparent;
+    -fx-background-radius: 50%;
+    -fx-padding: 10;
+    -fx-translate-x: 12;
+}
+
+.backstage-back .ikonli-font-icon {
+    -fx-icon-color: -office-file-fg;
+    -fx-icon-size: 22px;
+}
+
+.backstage-back:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.18);
+}
+
+.backstage-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-text-fill: -office-file-fg;
+    -fx-alignment: center-left;
+    -fx-padding: 10 20 10 24;
+    -fx-graphic-text-gap: 12px;
+    -fx-font-size: 14px;
+}
+
+.backstage-item .ikonli-font-icon {
+    -fx-icon-color: -office-file-fg;
+    -fx-icon-size: 18px;
+}
+
+.backstage-item:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.15);
+}
+
+.backstage-item:selected {
+    -fx-background-color: rgba(0, 0, 0, 0.22);
+}
+
+/* Sprachwahl auf dem Startbildschirm */
+.backstage-languages {
+    -fx-padding: 0 20 8 24;
+}
+
+.backstage-languages .ikonli-font-icon {
+    -fx-icon-color: -office-file-fg;
+    -fx-icon-size: 14px;
+}
+
+.backstage-language {
+    -fx-background-color: transparent;
+    -fx-background-radius: 3px;
+    -fx-text-fill: -office-file-fg;
+    -fx-padding: 3 8 3 8;
+    -fx-font-size: 12px;
+    -fx-opacity: 0.8;
+}
+
+.backstage-language:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.15);
+}
+
+.backstage-language.selected {
+    -fx-background-color: rgba(0, 0, 0, 0.22);
+    -fx-opacity: 1;
+}
+
+.backstage-scroll,
+.backstage-scroll > .viewport {
+    -fx-background-color: -office-backstage-bg;
+}
+
+.backstage-content {
+    -fx-padding: 28 48 36 48;
+    -fx-max-width: 960px;
+}
+
+.backstage-heading {
+    -fx-font-size: 30px;
+    -fx-font-weight: normal;
+    -fx-padding: 0 0 6 0;
+}
+
+.backstage-section {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.backstage-command {
+    -fx-padding: 10 18 10 14;
+    -fx-graphic-text-gap: 10px;
+}
+
+.recent-list {
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1 0 0 0;
+}
+
+.recent-item {
+    -fx-padding: 8 10 8 10;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 0 0 1 0;
+    -fx-text-fill: -color-fg-default;
+    -fx-underline: false;
+}
+
+.recent-item:hover {
+    -fx-background-color: -office-hover;
+    -fx-underline: false;
+}
+
+.recent-item:visited {
+    -fx-text-fill: -color-fg-default;
+}
+
+.recent-item .ikonli-font-icon {
+    -fx-icon-color: #c9a227;
+}
+
+.recent-name {
+    -fx-text-fill: -color-fg-default;
+}
+
+.recent-current {
+    -fx-text-fill: -color-accent-fg;
+    -fx-padding: 0 0 0 12;
+}
+
+/* --- KeyTips (Alt) ------------------------------------------------------------------------ */
+
+.keytip {
+    -fx-background-color: -color-fg-default;
+    -fx-text-fill: -color-bg-default;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 4 0 4;
+    -fx-background-radius: 2px;
+    -fx-min-width: 16px;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 3, 0, 0, 1);
+}
+
+/* Seite Farben: Farbfelder */
+.color-swatch {
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-border-color: -color-border-default;
+}
+.color-swatch:unknown {
+    -fx-background-color: transparent;
+    -fx-border-color: -color-danger-emphasis;
+    -fx-border-style: dashed;
+}
+.colors-view .color-picker {
+    -fx-color-label-visible: false;
+}
+
+/* Scrollbereich um die Meldungsleiste der Präsentationen: ohne eigenen Hintergrund und Rahmen */
+.banner-scroll,
+.banner-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}

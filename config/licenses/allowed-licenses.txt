@@ -1,0 +1,28 @@
+# Freigegebene Lizenzen der ausgelieferten Bibliotheken (Prüfung: ./gradlew :ppt-updater-ui:thirdPartyLicenses,
+# läuft in build). SPDX-Kennung oder Name, wie ihn die Stückliste (CycloneDX) nennt. Neue Einträge nur nach Prüfung
+# der Lizenzbedingungen; Begründung als Kommentar.
+
+# freizügige Lizenzen
+Apache-2.0
+MIT
+BSD-2-Clause
+BSD-3-Clause
+# curvesapi (über Apache POI): BSD mit Werbeklausel, nur Namensnennung in der Lizenzliste nötig
+BSD-4-Clause
+SAX-PD
+# xml-apis (über Batik)
+The W3C License
+
+# schwache Copyleft-Lizenzen: unverändert als eigene JAR-Datei mitgeliefert, dynamisch gelinkt
+# H2 (wahlweise MPL-2.0 oder EPL-1.0)
+MPL-2.0
+EPL-1.0
+# JNA (wahlweise mit Apache-2.0), MariaDB-JDBC-Treiber
+LGPL-2.1-or-later
+
+# GPL mit Classpath-Ausnahme: JavaFX, RichTextFX, Java-Laufzeit (Temurin); erlaubt die Nutzung durch eigenen Code
+GPL-2.0-with-classpath-exception
+GPLv2 with the Classpath Exception
+
+# Oracle-JDBC-Treiber (ojdbc11): Weitergabe erlaubt
+Oracle Free Use Terms and Conditions (FUTC)

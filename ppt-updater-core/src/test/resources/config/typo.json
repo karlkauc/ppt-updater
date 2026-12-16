@@ -1,0 +1,6 @@
+{
+  "name": "Tippfehler",
+  "template": "t.pptx",
+  "output": "o.pptx",
+  "bindings": [ { "shape": "x", "type": "text", "querry": "SELECT 1" } ]
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="80" viewBox="0 0 240 80">
+  <rect width="240" height="80" rx="10" fill="#4D9078"/>
+  <rect x="20" y="44" width="10" height="18" fill="#FFFFFF"/>
+  <rect x="35" y="34" width="10" height="28" fill="#FFFFFF"/>
+  <rect x="50" y="24" width="10" height="38" fill="#FFFFFF"/>
+  <text x="76" y="36" font-family="Calibri, Arial, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">Euro</text>
+  <text x="76" y="60" font-family="Calibri, Arial, sans-serif" font-size="20" fill="#E3F1EC">Renten Fonds</text>
+</svg>

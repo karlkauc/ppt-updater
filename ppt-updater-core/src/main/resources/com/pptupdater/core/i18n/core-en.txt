@@ -1,0 +1,1389 @@
+# Englische Texte (core): je Text eine Zeile "de: <deutscher Text wie im Code>" und darunter "en: <englisch>".
+# \n steht für einen Zeilenumbruch, \\ für einen Backslash. I18nTest (Oberfläche) prüft alle tr("…")-Texte.
+
+de: Protokoll: %s
+en: Run report: %s
+
+de: Vorlage nicht gefunden: %s
+en: Template not found: %s
+
+de: Folie
+en: Slide
+
+de: Fehler
+en: Error
+
+de: Vorlage nicht lesbar: %s (%s)
+en: Template not readable: %s (%s)
+
+de: Start
+en: Home
+
+de: Lauf abgebrochen
+en: Run cancelled
+
+de: Protokoll
+en: Run report
+
+de: Status
+en: Status
+
+de: Shape
+en: Shape
+
+de: Zeilen
+en: Rows
+
+de: Meldungen
+en: Messages
+
+de: Text
+en: Text
+
+de: Tabelle
+en: Table
+
+de: Chart
+en: Chart
+
+de: Bild
+en: Image
+
+de: OK
+en: OK
+
+de: Warnung
+en: Warning
+
+de: Übersprungen
+en: Skipped
+
+de: Datenquelle
+en: Data source
+
+de: Vorlage
+en: Template
+
+de: Windows-Anmeldeinformationsverwaltung
+en: Windows Credential Manager
+
+de: Abfrage
+en: Query
+
+de: Bindings
+en: Bindings
+
+de: Serienlauf
+en: Series run
+
+de: Typ
+en: Type
+
+de: Datenquelle '%s' ist nicht definiert
+en: Data source '%s' is not defined
+
+de: Gruppe
+en: Group
+
+de: Grafikrahmen
+en: Graphic frame
+
+de: Form
+en: Shape
+
+de: Datenquelle #%d
+en: Data source #%d
+
+de: Datenquelle '%s'
+en: Data source '%s'
+
+de: 'id' fehlt
+en: 'id' is missing
+
+de: ID ist doppelt vergeben
+en: ID is used more than once
+
+de: 'jdbcUrl' fehlt
+en: 'jdbcUrl' is missing
+
+de: 'jdbcUrl' muss mit 'jdbc:' beginnen
+en: 'jdbcUrl' must start with 'jdbc:'
+
+de: 'passwordEnv' ist kein gültiger Name einer Umgebungsvariable
+en: 'passwordEnv' is not a valid environment variable name
+
+de: 'queryTimeoutSeconds' muss größer als 0 sein
+en: 'queryTimeoutSeconds' must be greater than 0
+
+de: 'maxRows' muss größer als 0 sein
+en: 'maxRows' must be greater than 0
+
+de: 'name' fehlt
+en: 'name' is missing
+
+de: 'template' fehlt
+en: 'template' is missing
+
+de: 'locale': '%s' ist keine Sprachkennung mit Land wie de-AT oder en-GB
+en: 'locale': '%s' is not a language tag with country such as de-AT or en-GB
+
+de: 'shape' fehlt
+en: 'shape' is missing
+
+de: Shape ist mehrfach gebunden
+en: Shape is bound more than once
+
+de: 'type' fehlt (text, table oder chart)
+en: 'type' is missing (text, table or chart)
+
+de: Parameter '%s': Name darf nur Buchstaben, Ziffern und _ enthalten
+en: Parameter '%s': name may only contain letters, digits and _
+
+de: Parameter '%s': Typ fehlt (date oder string)
+en: Parameter '%s': type is missing (date or string)
+
+de: 'output' fehlt
+en: 'output' is missing
+
+de: 'output' muss auf %s enden
+en: 'output' must end with %s
+
+de: 'output': Platzhalter {%s} ist kein definierter Parameter
+en: 'output': placeholder {%s} is not a defined parameter
+
+de: 'output' darf nicht die Vorlage sein
+en: 'output' must not be the template
+
+de: 'parameter' fehlt
+en: 'parameter' is missing
+
+de: '%s' ist kein definierter Parameter
+en: '%s' is not a defined parameter
+
+de: 'output' muss {%s} enthalten, sonst überschreiben sich die Präsentationen der Serie
+en: 'output' must contain {%s}, otherwise the presentations of the series overwrite each other
+
+de: entweder 'values' oder 'source' und 'query' angeben
+en: specify either 'values' or 'source' and 'query'
+
+de: 'source' fehlt
+en: 'source' is missing
+
+de: Abfrage darf den Serienparameter :%s nicht verwenden
+en: Query must not use the series parameter :%s
+
+de: Abfrage verwendet :%s, das ist kein definierter Parameter
+en: Query uses :%s, which is not a defined parameter
+
+de: 'source' und 'query' nur gemeinsam angeben (oder beide weglassen für reine Parameter-Texte)
+en: specify 'source' and 'query' together (or omit both for parameter-only texts)
+
+de: 'query' fehlt
+en: 'query' is missing
+
+de: 'query' oder 'queryFile' angeben, nicht beides
+en: specify 'query' or 'queryFile', not both
+
+de: 'mapping' fehlt (category und series)
+en: 'mapping' is missing (category and series)
+
+de: 'mapping.category' fehlt
+en: 'mapping.category' is missing
+
+de: 'mapping.series' oder 'mapping.seriesColumn'/'valueColumn' angeben, nicht beides
+en: specify 'mapping.series' or 'mapping.seriesColumn'/'valueColumn', not both
+
+de: 'mapping.seriesColumn' und 'mapping.valueColumn' nur gemeinsam angeben
+en: specify 'mapping.seriesColumn' and 'mapping.valueColumn' together
+
+de: 'mapping.series' braucht mindestens eine Spalte
+en: 'mapping.series' needs at least one column
+
+de: 'mapping.series' enthält einen leeren Spaltennamen
+en: 'mapping.series' contains an empty column name
+
+de: 'mapping' gilt nur für Charts
+en: 'mapping' only applies to charts
+
+de: 'headerRows' darf nicht negativ sein
+en: 'headerRows' must not be negative
+
+de: 'columns' enthält einen leeren Spaltennamen
+en: 'columns' contains an empty column name
+
+de: 'columns' gilt nur für Tabellen
+en: 'columns' only applies to tables
+
+de: 'headerRows' gilt nur für Tabellen
+en: 'headerRows' only applies to tables
+
+de: Prüfung #%d
+en: Check #%d
+
+de: Prüfung '%s'
+en: Check '%s'
+
+de: Name ist doppelt vergeben
+en: Name is used more than once
+
+de: Datei nicht gefunden
+en: File not found
+
+de: Datei ist leer
+en: File is empty
+
+de: Ungültiger Wert '%s' bei %s
+en: Invalid value '%s' at %s
+
+de: Ungültiges JSON: %s
+en: Invalid JSON: %s
+
+de: Datei nicht lesbar: %s
+en: File not readable: %s
+
+de: Passwörter gehören nicht in die Konfiguration; stattdessen 'passwordEnv' mit dem Namen einer Umgebungsvariable angeben
+en: Passwords do not belong in the configuration; specify 'passwordEnv' with the name of an environment variable instead
+
+de: Unbekanntes Feld '%s'
+en: Unknown field '%s'
+
+de: ; erlaubt: %s
+en: ; allowed: %s
+
+de:  (Zeile %d, Spalte %d)
+en:  (line %d, column %d)
+
+de: Binding '%s': Abfrage-Datei nicht lesbar: %s
+en: Binding '%s': query file not readable: %s
+
+de: Serienlauf: Abfrage-Datei nicht lesbar: %s
+en: Series run: query file not readable: %s
+
+de: Passwort nicht in der JDBC-URL angeben, sondern über 'passwordEnv' oder den Passwortspeicher
+en: Do not put the password in the JDBC URL; use 'passwordEnv' or the password store instead
+
+de: H2: INIT ist nur als RUNSCRIPT FROM '<lokale Datei>' erlaubt
+en: H2: INIT is only allowed as RUNSCRIPT FROM '<local file>'
+
+de: Regel '%s' nicht lesbar; erwartet z. B. "value_month < 0: color=C00000"
+en: Rule '%s' not readable; expected e.g. "value_month < 0: color=C00000"
+
+de: Regel '%s': unbekanntes Format '%s'; erlaubt: color=RRGGBB, fill=RRGGBB, line=RRGGBB, bold, italic, row, hidden (statt RRGGBB auch Farbnamen)
+en: Rule '%s': unknown format '%s'; allowed: color=RRGGBB, fill=RRGGBB, line=RRGGBB, bold, italic, row, hidden (color names instead of RRGGBB are allowed)
+
+de: Regel '%s': Farbe '%s' ist kein Wert wie C00000 (RRGGBB) und kein Farbname
+en: Rule '%s': color '%s' is neither a value like C00000 (RRGGBB) nor a color name
+
+de: Wert fehlt
+en: Value is missing
+
+de: '%s' ist kein gültiges Datum (erwartet 2026-10-31, 31.10.2026 oder z. B. monatsende(-1))
+en: '%s' is not a valid date (expected 2026-10-31, 31.10.2026 or e.g. monatsende(-1))
+
+de: '%s' ist keine gültige Zahl (erwartet z. B. 1234,5)
+en: '%s' is not a valid number (expected e.g. 1234.5)
+
+de: Nur lesende Abfragen erlaubt (SELECT oder WITH)
+en: Only read-only queries are allowed (SELECT or WITH)
+
+de: Nur eine Anweisung je Abfrage erlaubt (kein ';' in der Mitte)
+en: Only one statement per query is allowed (no ';' in the middle)
+
+de: Nur lesende Abfragen erlaubt: '%s' ist nicht zulässig
+en: Only read-only queries are allowed: '%s' is not permitted
+
+de: kein Passwortspeicher
+en: no password store
+
+de: Auf diesem System gibt es keinen unterstützten Passwortspeicher; stattdessen eine Umgebungsvariable verwenden (passwordEnv)
+en: There is no supported password store on this system; use an environment variable instead (passwordEnv)
+
+de: Umgebungsvariable %s mit dem Passwort für Datenquelle '%s' ist nicht gesetzt
+en: Environment variable %s with the password for data source '%s' is not set
+
+de: Passwort für Datenquelle '%s' nicht lesbar: %s
+en: Password for data source '%s' not readable: %s
+
+de: Testspeicher
+en: Test store
+
+de: Windows-Anmeldeinformationsverwaltung nicht erreichbar: %s
+en: Windows Credential Manager not available: %s
+
+de: Anmeldeinformation '%s' nicht lesbar (Windows-Fehler %d)
+en: Credential '%s' not readable (Windows error %d)
+
+de: Anmeldeinformation '%s' nicht gespeichert (Windows-Fehler %d)
+en: Credential '%s' not saved (Windows error %d)
+
+de: Anmeldeinformation '%s' nicht gelöscht (Windows-Fehler %d)
+en: Credential '%s' not deleted (Windows error %d)
+
+de: Ungültige ID: %s
+en: Invalid ID: %s
+
+de: Name fehlt
+en: Name is missing
+
+de: Ungültiges Zahlenformat '%s'
+en: Invalid number format '%s'
+
+de: Ungültiges Datumsformat '%s'
+en: Invalid date format '%s'
+
+de: LibreOffice nicht gefunden; für PDF LibreOffice installieren oder den Pfad zu soffice in der Umgebungsvariable %s angeben
+en: LibreOffice not found; to create PDFs, install LibreOffice or set the path to soffice in the environment variable %s
+
+de: LibreOffice hat die PDF nicht innerhalb von %d Sekunden erzeugt
+en: LibreOffice did not create the PDF within %d seconds
+
+de: LibreOffice konnte keine PDF erzeugen (Exit-Code %d): %s
+en: LibreOffice could not create the PDF (exit code %d): %s
+
+de: LibreOffice nicht startbar (%s): %s
+en: LibreOffice could not be started (%s): %s
+
+de: PDF-Erzeugung unterbrochen
+en: PDF creation interrupted
+
+de: Chart-Binding braucht eine Abfrage
+en: Chart binding requires a query
+
+de: Chart-Binding braucht ein 'mapping'
+en: Chart binding requires a 'mapping'
+
+de: Abfrage lieferte keine Zeilen; Chart bleibt wie in der Vorlage
+en: Query returned no rows; chart stays as in the template
+
+de: Folie %d
+en: Slide %d
+
+de: %d Kategorien, %d Reihe(n) geschrieben in %d Charts
+en: %d categories, %d series written in %d charts
+
+de: %d Kategorien, %d Reihe(n) geschrieben
+en: %d categories, %d series written
+
+de: Kategorie '%s' und Reihe '%s' kommen mehrfach vor (Zeile %d)
+en: Category '%s' and series '%s' occur more than once (row %d)
+
+de: Wert '%s' in Zeile %d, Spalte '%s' ist keine Zahl
+en: Value '%s' in row %d, column '%s' is not a number
+
+de: Shape auf Folie %d ist kein unterstützter Chart, sondern %s (neuere Charttypen wie Wasserfall oder think-cell-Charts werden nicht unterstützt)
+en: Shape on slide %d is not a supported chart but %s (newer chart types such as waterfall or think-cell charts are not supported)
+
+de: Charttyp %s auf Folie %d wird nicht unterstützt
+en: Chart type %s on slide %d is not supported
+
+de: Chart auf Folie %d hat keine Datenreihen
+en: Chart on slide %d has no data series
+
+de: Spalte '%s' fehlt im Abfrageergebnis; vorhanden: %s
+en: Column '%s' is missing from the query result; available: %s
+
+de: Kategorie: %s
+en: Category: %s
+
+de: Punktdiagramm braucht Zahlen oder Datumswerte als X-Werte in Spalte '%s'
+en: Scatter chart requires numbers or dates as X values in column '%s'
+
+de: Vorlage hat %d Reihe(n); ergänzt: %s mit automatischen Farben
+en: Template has %d series; added: %s with automatic colors
+
+de: Chart hat %d Reihen, Daten liefern %d; Reihe(n) %s entfernt
+en: Chart has %d series, data provides %d; series %s removed
+
+de: Chart hat %d Reihen, Mapping nennt %d; Reihe(n) %s entfernt
+en: Chart has %d series, mapping names %d; series %s removed
+
+de: Eingebettete Arbeitsmappe nicht lesbar (%s); nur die Chartdaten wurden aktualisiert
+en: Embedded workbook not readable (%s); only the chart data was updated
+
+de: Bild-Binding braucht eine Abfrage
+en: Image binding requires a query
+
+de: Abfrage lieferte keine Zeilen; Bild bleibt wie in der Vorlage
+en: Query returned no rows; image stays as in the template
+
+de: Abfrage lieferte %d Zeilen; nur die erste wird verwendet
+en: Query returned %d rows; only the first is used
+
+de: Wert ist leer; Bild bleibt wie in der Vorlage
+en: Value is empty; image stays as in the template
+
+de: Bild ersetzt (%s, %d×%d Pixel) in %d Shapes
+en: Image replaced (%s, %d×%d pixels) in %d shapes
+
+de: Bild ersetzt (%s, %d×%d Pixel)
+en: Image replaced (%s, %d×%d pixels)
+
+de: Binärdaten
+en: binary data
+
+de: '%s' ist kein gültiger Dateipfad
+en: '%s' is not a valid file path
+
+de: Bilddatei nicht lesbar: %s
+en: Image file not readable: %s
+
+de: Erwartet Binärdaten oder einen Dateipfad, nicht %s
+en: Expected binary data or a file path, not %s
+
+de: Bild in %s nicht lesbar
+en: Image in %s not readable
+
+de: Folien-Binding braucht eine Abfrage
+en: Slide binding requires a query
+
+de: Shape liegt auf keiner Folie (sondern im Folienmaster, einem Layout oder den Notizen)
+en: Shape is not on a slide (but in the slide master, a layout or the notes)
+
+de: Folien %s
+en: Slides %s
+
+de: %s entfernt: Abfrage lieferte keine Zeilen
+en: %s removed: query returned no rows
+
+de: %s entfernt: erster Wert ist %s
+en: %s removed: first value is %s
+
+de: %s bleibt
+en: %s kept
+
+de: leer
+en: empty
+
+de: Tabellen-Binding braucht eine Abfrage
+en: Table binding requires a query
+
+de: Shape auf Folie %d ist keine Tabelle, sondern %s
+en: Shape on slide %d is not a table but %s
+
+de: %d Zeilen, %d Spalten geschrieben in %d Tabellen
+en: %d rows, %d columns written in %d tables
+
+de: %d Zeilen, %d Spalten geschrieben
+en: %d rows, %d columns written
+
+de: %d Zelle bedingt formatiert
+en: %d cell conditionally formatted
+
+de: %d Zellen bedingt formatiert
+en: %d cells conditionally formatted
+
+de: Spalte(n) %s fehlen im Abfrageergebnis; vorhanden: %s
+en: Column(s) %s missing from the query result; available: %s
+
+de: Regel '%s': Spalte '%s' wird in der Tabelle nicht angezeigt
+en: Rule '%s': column '%s' is not shown in the table
+
+de: Spalte '%s': %s
+en: Column '%s': %s
+
+de: Abfrage liefert %d Spalten, Tabelle hat %d; überzählige Spalten werden nicht geschrieben
+en: Query returns %d columns, table has %d; extra columns are not written
+
+de: Abfrage liefert %d Spalten, Tabelle hat %d; restliche Zellen bleiben leer
+en: Query returns %d columns, table has %d; remaining cells stay empty
+
+de: Abfrage lieferte keine Zeilen; alle Datenzeilen entfernt
+en: Query returned no rows; all data rows removed
+
+de: Vorlage hat %d Datenzeile(n), Abfrage lieferte %d; %d Zeile(n) ergänzt
+en: Template has %d data row(s), query returned %d; %d row(s) added
+
+de: Vorlage hat %d Datenzeile(n), Abfrage lieferte %d; %d Zeile(n) entfernt
+en: Template has %d data row(s), query returned %d; %d row(s) removed
+
+de: Letzte Datenzeile enthält verbundene Zellen; ergänzte Zeilen prüfen
+en: Last data row contains merged cells; check the added rows
+
+de: Keine Platzhalter im Text gefunden
+en: No placeholders found in the text
+
+de: Platzhalter %s nicht ersetzt: %s
+en: Placeholder %s not replaced: %s
+
+de: %d Platzhalter ersetzt in %d Shapes
+en: %d placeholder(s) replaced in %d shapes
+
+de: %d Platzhalter ersetzt
+en: %d placeholder(s) replaced
+
+de: Shape auf Folie %d enthält keinen Text, sondern ist %s
+en: Shape on slide %d contains no text but is %s
+
+de: Abfrage lieferte keine Zeilen
+en: Query returned no rows
+
+de: Spalte %s, Zeile 1
+en: Column %s, row 1
+
+de: Parameter %s
+en: Parameter %s
+
+de: weder Laufparameter noch Spalte der Abfrage
+en: neither a run parameter nor a column of the query
+
+de: Vorlage nicht lesbar: %s
+en: Template not readable: %s
+
+de: Folie %d gibt es nicht (1 bis %d)
+en: Slide %d does not exist (1 to %d)
+
+de: Ausgabe würde die Vorlage überschreiben: %s
+en: Output would overwrite the template: %s
+
+de: Folien-Bindings würden alle Folien entfernen; es wurde nichts geschrieben (liegt das Shape eines slide-Bindings auf jeder Folie?)
+en: Slide bindings would remove all slides; nothing was written (is the shape of a slide binding on every slide?)
+
+de: Ausgabe konnte nicht geschrieben werden: %s (%s)
+en: Could not write output: %s (%s)
+
+de: Protokoll konnte nicht geschrieben werden: %s
+en: Could not write run report: %s
+
+de: Parameter '%s' fehlt
+en: Parameter '%s' is missing
+
+de: Parameter '%s': %s
+en: Parameter '%s': %s
+
+de: Parameter '%s' ist für diese Präsentation nicht definiert; erlaubt: %s
+en: Parameter '%s' is not defined for this presentation; allowed: %s
+
+de: Manuell gepflegt, nicht überschrieben
+en: Maintained manually, not overwritten
+
+de: Abfrage fehlgeschlagen: %s
+en: Query failed: %s
+
+de: Interner Fehler: %s: %s
+en: Internal error: %s: %s
+
+de: ; gemeint ist vielleicht '%s'
+en: ; did you mean '%s'?
+
+de: Shape '%s' nicht in der Vorlage gefunden
+en: Shape '%s' not found in the template
+
+de: Bestanden
+en: Passed
+
+de: %d Befund
+en: %d finding
+
+de: %d Befunde
+en: %d findings
+
+de: … und %d weitere
+en: … and %d more
+
+de: Prüfung '%s' verhindert den Lauf: %s
+en: Check '%s' blocks the run: %s
+
+de: Für diese Präsentation ist kein Serienlauf eingerichtet
+en: No series run is set up for this presentation
+
+de: Serienlauf: keine Werte für '%s'
+en: Series run: no values for '%s'
+
+de: Serienlauf: Parameter '%s' fehlt für die Werte-Abfrage
+en: Series run: parameter '%s' is missing for the values query
+
+de: Serienlauf: Werte-Abfrage fehlgeschlagen: %s
+en: Series run: values query failed: %s
+
+de: Ausgabe:   
+en: Output:    
+
+de: Vorlage:   
+en: Template:  
+
+de: Parameter: 
+en: Parameters: 
+
+de: Bindings:  %d OK, %d Warnung, %d Fehler, %d übersprungen (%d ms)%n
+en: Bindings:  %d OK, %d warning(s), %d error(s), %d skipped (%d ms)%n
+
+de: Folie %s
+en: Slide %s
+
+de: Prüfungen:
+en: Checks:
+
+de: Kein Wert für Parameter :%s
+en: No value for parameter :%s
+
+de: Abfrage liefert mehr als %s Zeilen (Grenze 'maxRows' der Datenquelle '%s')
+en: Query returns more than %s rows (limit 'maxRows' of data source '%s')
+
+de: Abfrage abgebrochen
+en: Query cancelled
+
+de: Verbindung zu Datenquelle '%s' ist nicht gültig
+en: Connection to data source '%s' is not valid
+
+de: Tabellen nicht lesbar: %s
+en: Tables not readable: %s
+
+de: Datenquelle '%s': %s
+en: Data source '%s': %s
+
+de: Verbindung zu Datenquelle '%s' fehlgeschlagen: %s
+en: Connection to data source '%s' failed: %s
+
+de: CLOB nicht lesbar: %s
+en: CLOB not readable: %s
+
+de: Kein JDBC-Treiber für diese URL gefunden
+en: No JDBC driver found for this URL
+
+de: Zeitüberschreitung der Abfrage: %s
+en: Query timed out: %s
+
+de: Zeile hat %d Werte, erwartet %d
+en: Row has %d values, expected %d
+
+de: %d Zeile, Spalten %s
+en: %d row, columns %s
+
+de: %d Zeilen, Spalten %s
+en: %d rows, columns %s
+
+de: Gesamtstatus
+en: Overall status
+
+de: Dauer
+en: Duration
+
+de: Ausgabe
+en: Output
+
+de: Prüfsumme Vorlage (SHA-256)
+en: Template checksum (SHA-256)
+
+de: Konfiguration
+en: Configuration
+
+de: %d OK, %d Warnung, %d Fehler, %d übersprungen
+en: %d OK, %d warning(s), %d error(s), %d skipped
+
+de: App-Version
+en: App version
+
+de: Folien
+en: Slides
+
+de: Dauer (ms)
+en: Duration (ms)
+
+de: Herkunft der Werte
+en: Origin of values
+
+de: Prüfsumme Daten (SHA-256)
+en: Data checksum (SHA-256)
+
+de: Prüfung (blockierend)
+en: Check (blocking)
+
+de: Prüfung
+en: Check
+
+de: Farbe '%s' ist nicht in %s definiert
+en: Color '%s' is not defined in %s
+
+de: Farbe '%s' ist kein Wert wie C00000 (RRGGBB) und kein Farbname
+en: Color '%s' is neither a value like C00000 (RRGGBB) nor a color name
+
+de: 'colors': Name '%s' ungültig (Buchstaben, Ziffern, - und _, beginnend mit einem Buchstaben)
+en: 'colors': name '%s' is invalid (letters, digits, - and _, starting with a letter)
+
+de: 'colors': '%s' = '%s' ist kein Wert wie C00000 (RRGGBB)
+en: 'colors': '%s' = '%s' is not a value like C00000 (RRGGBB)
+
+de: Vorlage hat %d Reihe(n); ergänzt: %s mit Farben der Palette
+en: Template has %d series; added: %s with palette colors
+
+de: CI-Farben: %d Reihe(n), %d Datenpunkt(e)
+en: CI colors: %d series, %d data point(s)
+
+de: 'seriesColors' und 'categoryColors' gelten nur für Charts
+en: 'seriesColors' and 'categoryColors' only apply to charts
+
+de: Datei zum Anhängen nicht gefunden: %s
+en: File to append not found: %s
+
+de: Folie %d entfernt: Abfrage lieferte keine Zeilen
+en: Slide %d removed: query returned no rows
+
+de: Folie %d: 1 Zeile, keine Kopie
+en: Slide %d: 1 row, no copy
+
+de: Folie %d: %d Folien, eine je Zeile
+en: Slide %d: %d slides, one per row
+
+de: Folien aus %s nicht angehängt: %s
+en: Slides from %s not appended: %s
+
+de: %s ausgeblendet
+en: %s hidden
+
+de: %s bleibt sichtbar
+en: %s stays visible
+
+de: %s wird an Position %d verschoben
+en: %s is moved to position %d
+
+de: Folien vervielfältigen übernimmt der Lauf selbst
+en: Repeating slides is handled by the run itself
+
+de: Folienposition muss eine Zahl ab 1 sein, nicht %s
+en: Slide position must be a number from 1, not %s
+
+de: Folie hat keine Sprechernotizen
+en: Slide has no speaker notes
+
+de: Folienauswahl '%s' ungültig (z. B. 1-3,5; die Datei hat %d Folien)
+en: Slide selection '%s' is invalid (e.g. 1-3,5; the file has %d slides)
+
+de: 'mode' gilt nur für Folien-Bindings (slide)
+en: 'mode' only applies to slide bindings (slide)
+
+de: 'target' gilt nur für Text-Bindings (text)
+en: 'target' only applies to text bindings (text)
+
+de: Anhang #%d
+en: Appendix #%d
+
+de: 'file' fehlt
+en: 'file' is missing
+
+de: 'slides' ungültig: %s (z. B. 1-3,5)
+en: 'slides' is invalid: %s (e.g. 1-3,5)
+
+de: Alternativtext gesetzt: %s
+en: Alternative text set: %s
+
+de: Form-Binding braucht 'rules', 'size' oder 'link'
+en: Shape binding needs 'rules', 'size' or 'link'
+
+de: Abfrage lieferte keine Zeilen; Form bleibt wie in der Vorlage
+en: Query returned no rows; shape stays as in the template
+
+de: Shape auf Folie %d ist keine Form, sondern %s
+en: Shape on slide %d is not a shape but %s
+
+de: Keine Regel trifft zu
+en: No rule applies
+
+de: %d Regel(n) angewendet
+en: %d rule(s) applied
+
+de: Größe %s %% der Vorlage
+en: Size %s %% of the template
+
+de: Link gesetzt: %s
+en: Link set: %s
+
+de: Link-Spalte '%s' ist leer; kein Link gesetzt
+en: Link column '%s' is empty; no link set
+
+de: 'size': Wert der Spalte '%s' ist keine Zahl: %s
+en: 'size': value of column '%s' is not a number: %s
+
+de: 'size': Wert %s liegt außerhalb von 0 bis %s; begrenzt
+en: 'size': value %s is outside 0 to %s; limited
+
+de: Regel für '%s': weder Spalte der Abfrage noch Laufparameter
+en: Rule for '%s': neither a query column nor a run parameter
+
+de: Tabelle auf Folie %d hat %d Zeile(n) bei %d Kopfzeile(n) und %d Fußzeile(n); dazwischen muss mindestens eine Datenzeile als Formatvorlage stehen
+en: Table on slide %d has %d row(s) with %d header row(s) and %d footer row(s); at least one data row must be in between as a formatting template
+
+de: %d Zellgruppe(n) verbunden
+en: %d cell group(s) merged
+
+de: Regel '%s': 'hidden' und 'line' gelten nur für Formen (shape)
+en: Rule '%s': 'hidden' and 'line' only apply to shapes (shape)
+
+de: 'mergeColumns': Spalte '%s' wird in der Tabelle nicht angezeigt
+en: 'mergeColumns': column '%s' is not shown in the table
+
+de: Platzhalter %s in der Fußzeile nicht ersetzt
+en: Placeholder %s in the footer row not replaced
+
+de: Abfrage lieferte keine Zeilen; Absätze mit Spalten entfernt
+en: Query returned no rows; paragraphs with columns removed
+
+de: %d Zeile(n) als Absätze geschrieben
+en: %d row(s) written as paragraphs
+
+de: Kein Absatz enthält einen Platzhalter mit einer Spalte der Abfrage
+en: No paragraph contains a placeholder with a query column
+
+de: %d Link(s) gesetzt
+en: %d link(s) set
+
+de: Link-Spalte '%s' fehlt im Abfrageergebnis
+en: Link column '%s' is missing from the query result
+
+de: 'rules' gilt nur für Tabellen, Texte und Formen
+en: 'rules' only applies to tables, texts and shapes
+
+de: 'rows' und 'links' gelten nur für Text-Bindings (text)
+en: 'rows' and 'links' only apply to text bindings (text)
+
+de: 'size' und 'link' gelten nur für Form-Bindings (shape)
+en: 'size' and 'link' only apply to shape bindings (shape)
+
+de: 'size.column' fehlt
+en: 'size.column' is missing
+
+de: 'dynamicColumns', 'mergeColumns' und 'footerRows' gelten nur für Tabellen
+en: 'dynamicColumns', 'mergeColumns' and 'footerRows' only apply to tables
+
+de: 'footerRows' darf nicht negativ sein
+en: 'footerRows' must not be negative
+
+de: 'mapping.categoryGroup' braucht einen Chart mit mehrstufigen Kategorien in der Vorlage (in PowerPoint unter „Daten bearbeiten“ zwei Kategorienspalten markieren)
+en: 'mapping.categoryGroup' needs a chart with multi-level categories in the template (in PowerPoint, select two category columns under “Edit Data”)
+
+de: Shape auf Folie %d ist kein Bild und keine Form, sondern %s
+en: Shape on slide %d is neither a picture nor a shape but %s
+
+de: Unbekanntes Bildformat in %s (erwartet PNG, JPEG, GIF, BMP, TIFF, SVG, EMF oder WMF)
+en: Unknown image format in %s (expected PNG, JPEG, GIF, BMP, TIFF, SVG, EMF or WMF)
+
+de: SVG-Bild in %s nicht lesbar: %s
+en: SVG image in %s cannot be read: %s
+
+de: 'axis', 'dataLabels' und 'numberFormat' gelten nur für Charts
+en: 'axis', 'dataLabels' and 'numberFormat' only apply to charts
+
+de: 'axis': 'min' muss kleiner als 'max' sein
+en: 'axis': 'min' must be less than 'max'
+
+de: 'axis': 'majorUnit' muss größer als 0 sein
+en: 'axis': 'majorUnit' must be greater than 0
+
+de: Kennwortschutz: Umgebungsvariable %s ist nicht gesetzt
+en: Password protection: environment variable %s is not set
+
+de: SmartArt auf Folie %d nicht lesbar: %s
+en: SmartArt on slide %d cannot be read: %s
+
+de: SmartArt nicht gespeichert: %s
+en: SmartArt not saved: %s
+
+de: 'protection': 'passwordEnv' fehlt (Umgebungsvariable mit dem Kennwort)
+en: 'protection': 'passwordEnv' is missing (environment variable with the password)
+
+de: Präsentation ist verschlüsselt; ohne Kennwort keine PDF
+en: Presentation is encrypted; no PDF without the password
+
+de: Verschlüsselung fehlgeschlagen: %s
+en: Encryption failed: %s
+
+de: Kennwort für %s falsch
+en: Wrong password for %s
+
+de: Entschlüsselung fehlgeschlagen: %s
+en: Decryption failed: %s
+
+de: SmartArt
+en: SmartArt
+
+de: 'rowsPerSlide' gilt nur für Tabellen
+en: 'rowsPerSlide' only applies to tables
+
+de: 'rowsPerSlide' muss mindestens 1 sein
+en: 'rowsPerSlide' must be at least 1
+
+de: Verknüpfung zur externen Arbeitsmappe %s durch eingebettete Daten ersetzt
+en: Link to the external workbook %s replaced by embedded data
+
+de: 'defaults': Parameter '%s' ist nicht definiert
+en: 'defaults': parameter '%s' is not defined
+
+de: 'defaults': Parameter '%s': %s
+en: 'defaults': parameter '%s': %s
+
+de: 'maxConnections' muss zwischen 1 und 64 liegen
+en: 'maxConnections' must be between 1 and 64
+
+de: 'axis': 'padding' darf nicht negativ sein
+en: 'axis': 'padding' must not be negative
+
+de: 'axis': 'padding', 'paddingOf' und 'includeZero' gelten nur für "scale": "data"
+en: 'axis': 'padding', 'paddingOf' and 'includeZero' only apply to "scale": "data"
+
+de: 'axis': "scale": "fixed" braucht 'min', 'max' oder 'majorUnit'
+en: 'axis': "scale": "fixed" needs 'min', 'max' or 'majorUnit'
+
+de: 'axis': 'min', 'max' und 'majorUnit' gelten nicht für "scale": "%s"
+en: 'axis': 'min', 'max' and 'majorUnit' do not apply to "scale": "%s"
+
+de: 'axis': Minimum %s ist nicht kleiner als Maximum %s (Werte von %s bis %s)
+en: 'axis': minimum %s is not less than maximum %s (values from %s to %s)
+
+de: Chart hat keine Werteachse; 'axis' wird ignoriert
+en: Chart has no value axis; 'axis' is ignored
+
+de: 'axis': 100-%%-gestapelter Chart, Skalierung aus den Daten nicht möglich; Achse bleibt wie in der Vorlage
+en: 'axis': 100%% stacked chart, scaling from the data is not possible; axis stays as in the template
+
+de: 'axis': keine Werte für die Skalierung; Achse bleibt wie in der Vorlage
+en: 'axis': no values for the scaling; axis stays as in the template
+
+de: Werteachse aus den Daten: %s bis %s, Intervall %s
+en: Value axis from the data: %s to %s, interval %s
+
+de: Datumsachse von %s bis %s, %d Abschnitt(e)
+en: Date axis from %s to %s, %d interval(s)
+
+de: Feste Werte
+en: Fixed values
+
+de: Datenbank (JDBC)
+en: Database (JDBC)
+
+de: '%s' gilt nur für den Typ '%s'
+en: '%s' only applies to type '%s'
+
+de: 'tables' fehlt (mindestens eine Tabelle mit festen Werten)
+en: 'tables' is missing (at least one table with fixed values)
+
+de: Tabelle '%s'
+en: Table '%s'
+
+de: Name ist (ohne Groß-/Kleinschreibung und Sonderzeichen) doppelt vergeben
+en: Name is used twice (ignoring case and special characters)
+
+de: 'columns' fehlt
+en: 'columns' is missing
+
+de: Zeile %d hat %d Werte, erwartet %d
+en: Row %d has %d values, expected %d
+
+de: Zeile %d: Werte müssen Zahl, Text, true/false oder null sein
+en: Row %d: values must be a number, text, true/false or null
+
+de: Zeile %d: Tabellenname fehlt
+en: Line %d: table name is missing
+
+de: Zeile %d: zuerst einen Tabellennamen in eckigen Klammern angeben, z. B. [ziele]
+en: Line %d: start with a table name in square brackets, e.g. [targets]
+
+de: Zeile %d: %d Werte, erwartet %d
+en: Line %d: %d values, expected %d
+
+de: Tabelle '%s': Zeile mit den Spaltennamen fehlt
+en: Table '%s': line with the column names is missing
+
+de: Tabelle '%s' ist doppelt vorhanden
+en: Table '%s' appears twice
+
+de: Zeile %d: Anführungszeichen nicht geschlossen
+en: Line %d: quotation mark not closed
+
+de: Datenquelle '%s', Tabelle '%s', Zeile %d: %d Werte, erwartet %d
+en: Data source '%s', table '%s', row %d: %d values, expected %d
+
+de: Verbindungstest wird von dieser Datenquelle nicht unterstützt
+en: This data source does not support a connection test
+
+de: Tabelle '%s' konnte nicht angelegt werden: %s
+en: Table '%s' could not be created: %s
+
+de: %s: %d Tabelle(n)
+en: %s: %d table(s)
+
+de: Datenquelle '%s' konnte nicht geöffnet werden: %s
+en: Data source '%s' could not be opened: %s
+
+de: 'file.path' fehlt
+en: 'file.path' is missing
+
+de: 'file.path' muss ein Dateipfad sein, keine Adresse
+en: 'file.path' must be a file path, not an address
+
+de: Excel-Datei muss auf .xlsx, .xlsm oder .xls enden
+en: Excel file must end in .xlsx, .xlsm or .xls
+
+de: 'file.delimiter' muss genau ein Zeichen sein (oder \\t für Tabulator)
+en: 'file.delimiter' must be exactly one character (or \\t for tab)
+
+de: Unbekannter Zeichensatz: %s
+en: Unknown character set: %s
+
+de: Excel-Datei
+en: Excel file
+
+de: CSV-Datei
+en: CSV file
+
+de: Datenquelle '%s': ungültiger Dateipfad
+en: Data source '%s': invalid file path
+
+de: Ungültiger Dateipfad: %s
+en: Invalid file path: %s
+
+de: Datei nicht gefunden: %s
+en: File not found: %s
+
+de: CSV-Datei nicht lesbar: %s (%s)
+en: CSV file not readable: %s (%s)
+
+de: CSV-Datei ist leer: %s
+en: CSV file is empty: %s
+
+de: CSV-Datei %s, Zeile %d: %d Werte, erwartet %d
+en: CSV file %s, line %d: %d values, expected %d
+
+de: Trennzeichen muss genau ein Zeichen sein: %s
+en: Delimiter must be exactly one character: %s
+
+de: CSV: Anführungszeichen ab Zeile %d nicht geschlossen
+en: CSV: quotation mark from line %d is not closed
+
+de: Excel-Datei nicht lesbar: %s (%s)
+en: Excel file not readable: %s (%s)
+
+de: 'rest.baseUrl' fehlt
+en: 'rest.baseUrl' is missing
+
+de: 'rest.baseUrl' ist keine gültige Adresse: %s
+en: 'rest.baseUrl' is not a valid address: %s
+
+de: 'rest.baseUrl' muss mit http:// oder https:// beginnen
+en: 'rest.baseUrl' must start with http:// or https://
+
+de: Zugangsdaten nicht in die Adresse schreiben, sondern über 'auth' und den Passwortspeicher bzw. 'passwordEnv' angeben
+en: Do not put credentials into the address; use 'auth' and the password store or 'passwordEnv' instead
+
+de: Anmeldung nur über https (Passwort bzw. Token würde unverschlüsselt gesendet)
+en: Authentication only via https (the password or token would be sent unencrypted)
+
+de: 'rest.authHeader' fehlt oder ist kein gültiger Name einer Kopfzeile
+en: 'rest.authHeader' is missing or not a valid header name
+
+de: 'rest.authHeader' gilt nur für 'auth': 'header'
+en: 'rest.authHeader' only applies to 'auth': 'header'
+
+de: 'rest.endpoints' fehlt (mindestens ein Endpunkt)
+en: 'rest.endpoints' is missing (at least one endpoint)
+
+de: Endpunkt '%s'
+en: Endpoint '%s'
+
+de: 'path' ist relativ zu 'rest.baseUrl' anzugeben
+en: 'path' must be relative to 'rest.baseUrl'
+
+de: Zeile %d: erwartet name = pfad, z. B. fonds = /funds
+en: Line %d: expected name = path, e.g. funds = /funds
+
+de: Zeile %d: Name des Endpunkts fehlt
+en: Line %d: endpoint name is missing
+
+de: Zeile %d: Endpunkt '%s' ist doppelt vorhanden
+en: Line %d: endpoint '%s' appears twice
+
+de: REST-Schnittstelle
+en: REST interface
+
+de: Datenquelle '%s', Endpunkt '%s': ungültige Adresse %s
+en: Data source '%s', endpoint '%s': invalid address %s
+
+de: Zeitüberschreitung nach %d Sekunden
+en: Timeout after %d seconds
+
+de: Datenquelle '%s', Endpunkt '%s': %s nicht erreichbar (%s)
+en: Data source '%s', endpoint '%s': %s not reachable (%s)
+
+de: Anmeldung prüfen (Benutzer, Passwort bzw. Token).
+en: Check the credentials (user, password or token).
+
+de: Weiterleitungen werden nicht verfolgt; die Zieladresse direkt eintragen.
+en: Redirects are not followed; enter the target address directly.
+
+de: Datenquelle '%s', Endpunkt '%s': HTTP %d von %s%s
+en: Data source '%s', endpoint '%s': HTTP %d from %s%s
+
+de: Datenquelle '%s', Endpunkt '%s': Antwort ist kein gültiges JSON (%s)
+en: Data source '%s', endpoint '%s': response is not valid JSON (%s)
+
+de: Datenquelle '%s': kein Passwort bzw. Token gefunden (Passwortspeicher oder 'passwordEnv')
+en: Data source '%s': no password or token found (password store or 'passwordEnv')
+
+de: Endpunkt '%s': '%s' nicht in der Antwort gefunden
+en: Endpoint '%s': '%s' not found in the response
+
+de: %s: %d Tabelle(n) geladen, %d Endpunkt(e) mit Parametern erst beim Lauf
+en: %s: %d table(s) loaded, %d endpoint(s) with parameters only during a run
+
+# Abfrage-Bibliothek
+
+de: 'libraryQuery' schließt 'query' und 'queryFile' aus
+en: 'libraryQuery' excludes 'query' and 'queryFile'
+
+de: 'arguments' gilt nur mit 'libraryQuery'
+en: 'arguments' only applies with 'libraryQuery'
+
+de: 'source' fehlt (die Bibliotheks-Abfrage '%s' hat kein '@source')
+en: 'source' is missing (library query '%s' has no '@source')
+
+de: Datenquelle '%s' (aus der Bibliotheks-Abfrage '%s') ist nicht definiert
+en: Data source '%s' (from library query '%s') is not defined
+
+de: Binding '%s': %s
+en: Binding '%s': %s
+
+de: Bibliothek %s: 'id' fehlt oder ist ungültig (Buchstaben, Ziffern, - und _)
+en: Library %s: 'id' is missing or invalid (letters, digits, - and _)
+
+de: Bibliothek '%s' ist doppelt definiert
+en: Library '%s' is defined twice
+
+de: Bibliothek %s: 'path' fehlt
+en: Library %s: 'path' is missing
+
+de: Zeile %d: '@%s' ist doppelt
+en: Line %d: '@%s' appears twice
+
+de: Zeile %d: unbekannter Schlüssel '@%s'; erlaubt: %s
+en: Line %d: unknown key '@%s'; allowed: %s
+
+de: '@title.de' fehlt (Titel auf Deutsch)
+en: '@title.de' is missing (German title)
+
+de: '@title.en' fehlt (Titel auf Englisch)
+en: '@title.en' is missing (English title)
+
+de: Die Datei enthält nach dem Kopf keine Abfrage
+en: The file contains no query after the header
+
+de: Keine Beschreibung ('@desc.de', '@desc.en')
+en: No description ('@desc.de', '@desc.en')
+
+de: Beschreibung nur in einer Sprache ('@desc.de', '@desc.en')
+en: Description in one language only ('@desc.de', '@desc.en')
+
+de: Parameter '%s': Beschreibung fehlt auf Deutsch oder Englisch
+en: Parameter '%s': description is missing in German or English
+
+de: Zeile %d: '@param' braucht Name und Typ, z. B. '@param stichtag date Stichtag | Reporting date'
+en: Line %d: '@param' needs a name and a type, e.g. '@param stichtag date Stichtag | Reporting date'
+
+de: Zeile %d: ungültiger Parametername '%s'
+en: Line %d: invalid parameter name '%s'
+
+de: Zeile %d: Parameter '%s' ist doppelt
+en: Line %d: parameter '%s' appears twice
+
+de: Zeile %d: unbekannter Typ '%s'; erlaubt: date, string, number
+en: Line %d: unknown type '%s'; allowed: date, string, number
+
+de: Zeile %d: Standardwert von '%s': %s
+en: Line %d: default value of '%s': %s
+
+de: Zeile %d: '@column' braucht Name und Typ, z. B. '@column kurs number NAV'
+en: Line %d: '@column' needs a name and a type, e.g. '@column kurs number NAV'
+
+de: Die Abfrage verwendet :%s, aber es gibt kein '@param %s'
+en: The query uses :%s, but there is no '@param %s'
+
+de: '@param %s' wird in der Abfrage nicht verwendet
+en: '@param %s' is not used in the query
+
+de: Kein Wert für Parameter :%s (zugeordnet zu :%s der Bibliotheks-Abfrage)
+en: No value for parameter :%s (mapped to :%s of the library query)
+
+de: Parameter :%s der Bibliotheks-Abfrage hat keinen Wert
+en: Parameter :%s of the library query has no value
+
+de: Parameter :%s der Bibliotheks-Abfrage: %s
+en: Parameter :%s of the library query: %s
+
+de: 'arguments': '%s' ist kein Parameter der Bibliotheks-Abfrage; vorhanden: %s
+en: 'arguments': '%s' is not a parameter of the library query; available: %s
+
+de: 'arguments.%s': ':%s' ist kein definierter Parameter
+en: 'arguments.%s': ':%s' is not a defined parameter
+
+de: 'arguments.%s': Parameter '%s' hat den Typ %s, die Bibliotheks-Abfrage erwartet %s
+en: 'arguments.%s': parameter '%s' has type %s, the library query expects %s
+
+de: 'arguments.%s' ist leer
+en: 'arguments.%s' is empty
+
+de: 'arguments.%s': %s
+en: 'arguments.%s': %s
+
+de: Parameter '%s' hat den Typ %s, die Bibliotheks-Abfrage erwartet %s
+en: Parameter '%s' has type %s, the library query expects %s
+
+de: Parameter :%s der Bibliotheks-Abfrage hat keinen Wert: in 'arguments' zuordnen oder einen gleichnamigen Parameter definieren
+en: Parameter :%s of the library query has no value: map it in 'arguments' or define a parameter with the same name
+
+de: Bibliothek '%s': Ordner nicht gefunden: %s
+en: Library '%s': folder not found: %s
+
+de: Ungültige Bibliotheks-Referenz '%s'
+en: Invalid library reference '%s'
+
+de: Bibliothek '%s' ist nicht definiert; vorhanden: %s
+en: Library '%s' is not defined; available: %s
+
+de: Abfrage '%s' nicht in der Bibliothek gefunden
+en: Query '%s' not found in the library
+
+de: Bibliotheks-Abfrage '%s': %s
+en: Library query '%s': %s
+
+de: Ordner nicht lesbar: %s
+en: Folder not readable: %s
+
+de: Serienlauf: %s
+en: Series run: %s
+
+de: Spalte '%s' ist in der Bibliotheks-Abfrage '%s' nicht beschrieben (@column: %s)
+en: Column '%s' is not described in the library query '%s' (@column: %s)
+
+de: Gestartet: 
+en: Started by: 
+
+de: Gestartet von
+en: Started by
+
+de: Ungültige Formatversion '%s' (erwartet: ganze Zahl ab 1)
+en: Invalid format version '%s' (expected: whole number from 1)
+
+de: Datei wurde mit einer neueren Version von PPT Updater erstellt (Format %d, unterstützt bis %d); bitte PPT Updater aktualisieren
+en: File was created with a newer version of PPT Updater (format %d, supported up to %d); please update PPT Updater
+
+de: Der neue Name darf nicht leer sein
+en: The new name must not be empty
+
+de: Der neue Name darf keine Steuerzeichen enthalten
+en: The new name must not contain control characters
+
+de: Shape „%s“ gibt es auf Folie %d nicht
+en: Shape “%s” does not exist on slide %d
+
+de: Auf Folie %d gibt es schon ein Shape „%s“
+en: Slide %d already has a shape “%s”
+
+de: Vorlage nicht gespeichert, sie ist gesperrt (in PowerPoint geöffnet?): %s
+en: Template not saved, it is locked (open in PowerPoint?): %s
+
+de: Die Vorlage ist in PowerPoint geöffnet. Bitte schließen und erneut versuchen: %s
+en: The template is open in PowerPoint. Please close it and try again: %s
+
+de: Shape „%s“ hat keinen Namen im XML
+en: Shape “%s” has no name in the XML
+
+de: 'rest.proxy' muss %s, %s oder Rechner:Port sein, z. B. %s
+en: 'rest.proxy' must be %s, %s or host:port, e.g. %s
+
+de: Der Proxy verlangt eine Anmeldung; das wird nicht unterstützt. In 'rest.proxy' einen Proxy ohne Anmeldung oder 'none' eintragen.
+en: The proxy requires authentication, which is not supported. Enter a proxy without authentication or 'none' in 'rest.proxy'.
+
+de: 'template' muss eine PowerPoint-, Excel- oder Word-Datei sein (.pptx, .potx, .xlsx, .xltx, .docx, .dotx)
+en: 'template' must be a PowerPoint, Excel or Word file (.pptx, .potx, .xlsx, .xltx, .docx, .dotx)
+
+de: 'append' gibt es nur für PowerPoint-Vorlagen
+en: 'append' is only available for PowerPoint templates
+
+de: Binding-Typ '%s' gibt es für %s-Vorlagen nicht
+en: Binding type '%s' is not available for %s templates
+
+de: 'rowsPerSlide' gibt es nur für PowerPoint-Vorlagen
+en: 'rowsPerSlide' is only available for PowerPoint templates
+
+de: 'target: notes' gibt es nur für PowerPoint-Vorlagen
+en: 'target: notes' is only available for PowerPoint templates
+de: 'rows: paragraphs' gibt es nur für PowerPoint-Vorlagen
+en: 'rows: paragraphs' is only available for PowerPoint templates
+de: Bereich
+en: Range
+de: Blatt
+en: Sheet
+de: Ziel %s ist kein Chart, sondern %s
+en: Target %s is not a chart but %s
+de: Charttyp %s in %s wird nicht unterstützt
+en: Chart type %s in %s is not supported
+de: Chart in %s hat keine Datenreihen
+en: Chart in %s has no data series
+de: Ziel '%s' nicht in der Vorlage gefunden (Excel-Tabelle, benannter Bereich, Objektname oder Blattname)
+en: Target '%s' not found in the template (Excel table, named range, object name or sheet name)
+de: Ziel %s ist kein Bild, sondern %s
+en: Target %s is not a picture but %s
+de: Bildformat %s wird in Excel nicht unterstützt
+en: Image format %s is not supported in Excel
+de: Ziel %s ist keine Excel-Tabelle und kein benannter Bereich, sondern %s
+en: Target %s is neither an Excel table nor a named range but %s
+de: %s hat %d Zeile(n) bei %d Kopfzeile(n) und %d Fußzeile(n); dazwischen muss mindestens eine Datenzeile als Formatvorlage stehen
+en: %s has %d row(s) with %d header row(s) and %d footer row(s); at least one data row must lie in between as a format template
+de: 'dynamicColumns' braucht eine Kopfzeile (%s)
+en: 'dynamicColumns' needs a header row (%s)
+de: Abfrage liefert %d Spalten, Tabelle hat %d; Spalten rechts davon bleiben unverändert
+en: Query returns %d columns, table has %d; columns to the right stay unchanged
+de: Abfrage lieferte keine Zeilen; eine leere Datenzeile bleibt stehen
+en: Query returned no rows; one empty data row remains
+de: Ziel %s enthält keinen Text, sondern ist %s
+en: Target %s contains no text but is %s
+de: Wert in %s geschrieben
+en: Value written to %s
+de: %d Platzhalter ersetzt in %d Zielen
+en: %d placeholder(s) replaced in %d targets
+de: In Excel erhält eine Zelle höchstens einen Link; es gilt '%s'
+en: In Excel a cell gets at most one link; '%s' applies
+de: Blatt %s
+en: Sheet %s
+de: 'links' gibt es nur für PowerPoint- und Excel-Vorlagen
+en: 'links' is only available for PowerPoint and Excel templates
+de: 'dynamicColumns' gibt es nur für PowerPoint- und Excel-Vorlagen
+en: 'dynamicColumns' is only available for PowerPoint and Excel templates
+de: Ziel '%s' nicht in der Vorlage gefunden (Tag eines Inhaltssteuerelements, Textmarke, Alternativtext-Titel einer Tabelle, Name eines Bilds oder Charts, oder '%s')
+en: Target '%s' not found in the template (tag of a content control, bookmark, alt text title of a table, name of a picture or chart, or '%s')
+de: Bild in %s kann nicht ersetzt werden
+en: Picture in %s cannot be replaced
+de: Bildformat %s wird in Word nicht unterstützt
+en: Image format %s is not supported in Word
+de: Haupttext
+en: Main text
+de: Kopfzeile %d
+en: Header %d
+de: Fußzeile %d
+en: Footer %d
+de: Ziel %s ist keine Tabelle, sondern %s
+en: Target %s is not a table but %s
+de: Inhaltssteuerelement %s
+en: Content control %s
+de: Textmarke %s
+en: Bookmark %s
+de: Tabelle %s
+en: Table %s
+de: ganzes Dokument
+en: whole document
+de: Textmarke
+en: Bookmark
+de: Dokument
+en: Document
+
+de: Folie %d von %d
+en: Slide %d of %d
+
+de: Blatt %s (%d von %d)
+en: Sheet %s (%d of %d)
+
+de: Blatt %d gibt es nicht (1 bis %d)
+en: Sheet %d does not exist (1 to %d)
+
+de: Seite %d von %d
+en: Page %d of %d
+
+de: Seite %d gibt es nicht (1 bis %d)
+en: Page %d does not exist (1 to %d)

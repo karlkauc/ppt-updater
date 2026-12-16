@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPT Updater – Dokumentation / Documentation</title>
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<script>
+  // Sprache des Browsers wählen; ohne JavaScript bleiben die Links
+  try {
+    var lang = (navigator.language || "de").toLowerCase();
+    location.replace(lang.indexOf("de") === 0 ? "de.html" : "en.html");
+  } catch (e) {}
+</script>
+</head>
+<body>
+<header class="titlebar">
+  <a class="app" href="index.html"><img src="assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Dokumentation · Documentation</span></a>
+</header>
+<main class="start">
+  <h1>PPT Updater</h1>
+  <div class="choices">
+    <a href="de.html">Deutsch<span>Dokumentation</span></a>
+    <a href="en.html">English<span>Documentation</span></a>
+    <a href="it-de.html">IT-Handbuch<span>Datenflüsse, Sicherheit, Betrieb</span></a>
+    <a href="it-en.html">IT handbook<span>Data flows, security, operations</span></a>
+  </div>
+</main>
+</body>
+</html>

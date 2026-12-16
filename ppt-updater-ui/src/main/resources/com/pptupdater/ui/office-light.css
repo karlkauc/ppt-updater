@@ -1,0 +1,58 @@
+/*
+ * Office-Farben (hell) über AtlantaFX Primer Light. Wird von ThemeManager an das Primer-Stylesheet angehängt
+ * und gilt damit auch für Dialoge, Menüs und Tooltips.
+ */
+.root {
+    /* SQL-Hervorhebung */
+    -sql-keyword: #0b4f9c;
+    -sql-string: #a31515;
+    -sql-identifier: #795e26;
+    -sql-comment: #6a8a35;
+    -sql-number: #098658;
+    -sql-param: #c43e1c;
+
+    -color-accent-0: #fce4dc;
+    -color-accent-1: #f8c9b8;
+    -color-accent-2: #f2a48b;
+    -color-accent-3: #ea7b5b;
+    -color-accent-4: #d9562f;
+    -color-accent-5: #c43e1c;
+    -color-accent-6: #a5371b;
+    -color-accent-7: #862d16;
+    -color-accent-8: #692311;
+    -color-accent-9: #4d1a0c;
+    -color-accent-fg: #b7381a;
+    -color-accent-emphasis: #c43e1c;
+    -color-accent-muted: rgba(196, 62, 28, 0.35);
+    -color-accent-subtle: #fbe9e3;
+
+    -color-fg-default: #242424;
+    -color-fg-muted: #5c5c5c;
+    -color-fg-subtle: #707070;
+    -color-bg-default: #ffffff;
+    -color-bg-overlay: #ffffff;
+    -color-bg-subtle: #f5f5f5;
+    -color-bg-inset: #f0f0f0;
+    -color-border-default: #d1d1d1;
+    -color-border-muted: #e0e0e0;
+    -color-border-subtle: #e6e6e6;
+    -color-base-0: #f5f5f5;
+    -color-base-1: #ebebeb;
+    -color-base-2: #d1d1d1;
+
+    /* Office: Ribbon und Statusleiste */
+    -office-ribbon-bg: #f3f3f3;
+    -office-ribbon-border: #e1e1e1;
+    -office-hover: #e6e6e6;
+    -office-pressed: #d6d6d6;
+    -office-selected: #fbe9e3;
+    -office-status-bg: #f3f3f3;
+    -office-backstage-bg: #ffffff;
+    -office-file-bg: #c43e1c;
+    -office-file-fg: #ffffff;
+    -office-contextual: #6b8e23;
+    -office-contextual-bg: #eef3e4;
+
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+}
