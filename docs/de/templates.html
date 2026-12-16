@@ -118,6 +118,11 @@
   Blatt        Report                     Report                       text
   Blatt        Positions                  Positions                    -
   Blatt        Data                       Data                         -</code></pre>
+<p>Im Beispiel <code>risk-report.json</code> erhält das Blatt <code>Report</code> den Fondsnamen im Kopftext (<code>text</code> mit der Bibliotheksabfrage <code>funds/master-data</code>), die benannte Zelle <code>kf_volatility</code> einen einzelnen typisierten Wert, die Excel-Tabelle <code>tbl_key_figures</code> und der benannte Bereich <code>positions</code> (auf dem Blatt <code>Positions</code>) je Ergebniszeile eine Zeile, die Charts <code>chart_performance</code> und <code>chart_risk</code> neue Reihendaten (geschrieben auf das Blatt <code>Data</code>) und das Bild <code>img_logo</code> das Fondslogo:</p>
+<pre class="code"><code>{ "shape": "Report", "type": "text", "libraryQuery": "funds/master-data" },
+{ "shape": "kf_volatility", "type": "text", "source": "funddata",
+  "query": "SELECT value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate AND label = 'Volatility'" },
+{ "shape": "positions", "type": "table", "libraryQuery": "funds/positions" }</code></pre>
 
 <h3 id="excel-text">Text in Zellen</h3>
 <ul>
@@ -137,7 +142,7 @@
 
 <h3 id="excel-chart">Charts und Bilder</h3>
 <ul>
-  <li>Ein Chart in Excel liest seine Werte aus Zellen. Die App schreibt die Daten in die Zellen, auf die die Reihen der Vorlage verweisen (Kategorien und Werte je Reihe, ab der ersten Zelle nach unten), und passt die Bezüge an die neue Zeilenzahl an. <strong>Zellen unterhalb dieser Bereiche werden überschrieben</strong> – die Chartdaten am besten auf ein eigenes Blatt legen, wie in der Demo das Blatt „Daten“.</li>
+  <li>Ein Chart in Excel liest seine Werte aus Zellen. Die App schreibt die Daten in die Zellen, auf die die Reihen der Vorlage verweisen (Kategorien und Werte je Reihe, ab der ersten Zelle nach unten), und passt die Bezüge an die neue Zeilenzahl an. <strong>Zellen unterhalb dieser Bereiche werden überschrieben</strong> – die Chartdaten am besten auf ein eigenes Blatt legen, wie in der Demo das Blatt „Data“.</li>
   <li>Optionen wie bei PowerPoint: <code>mapping</code>, <code>axis</code>, <code>dataLabels</code>, <code>numberFormat</code>, Farben, <code>altText</code>.</li>
   <li>Bilder werden im Rahmen der Vorlage mit Seitenverhältnis eingepasst; SVG-Bilder als PNG-Vorschau.</li>
 </ul>
@@ -168,6 +173,11 @@
   Chart        chart_risk                 Haupttext                    chart
   Text         Comment                    Haupttext                    -
   Dokument     document                   ganzes Dokument              text</code></pre>
+<p>Im Beispiel <code>factsheet.json</code> ersetzt das Binding auf <code>document</code> die Platzhalter im ganzen Text (Titel, Kopf- und Fußzeile) durch die Stammdaten des Fonds, die Textmarke <code>bm_currency</code> erhält die Fondswährung, das Inhaltssteuerelement <code>ctl_comment</code> einen Satz mit der Wertentwicklung im Monat und seit Jahresbeginn, die Tabellen <code>tbl_key_figures</code> und <code>tbl_positions</code> (Titel in den Tabelleneigenschaften) ihre Zeilen und <code>chart_performance</code>, <code>chart_risk</code> und <code>img_logo</code> neue Chartdaten und das Logo:</p>
+<pre class="code"><code>{ "shape": "document", "type": "text", "libraryQuery": "funds/master-data" },
+{ "shape": "bm_currency", "type": "text", "source": "funddata",
+  "query": "SELECT currency FROM fund WHERE fund_id = :fundId" },
+{ "shape": "tbl_positions", "type": "table", "libraryQuery": "funds/positions" }</code></pre>
 
 <h3 id="word-text">Text</h3>
 <ul>

@@ -24,7 +24,7 @@
   <tr><td>Workspace</td><td>freely chosen, local or network drive</td><td>Configuration (<code>datasources.json</code>, <code>colors.json</code>, <code>libraries.json</code>, <code>presentations/</code>), templates, query library, created presentations and run reports (<code>output/</code>). See <a href="en.html#workspace">workspace</a>.</td></tr>
   <tr><td>Passwords</td><td>the user's Windows Credential Manager, entries “PPT Updater/&lt;id&gt;”</td><td>Passwords of the data sources, encrypted by Windows (DPAPI). Alternatively environment variables (<code>passwordEnv</code>).</td></tr>
   <tr><td>Settings</td><td>Registry <code>HKCU\Software\JavaSoft\Prefs\com\pptupdater\ui</code></td><td>Recently used workspaces, window size, theme, language. No passwords.</td></tr>
-  <tr><td>Log</td><td><code>%LOCALAPPDATA%\PPT Updater\logs\ppt-updater.log</code></td><td>Activity of the user interface, error messages. Rotated at 5 MB, one previous file. Command line: only with <code>--log-file</code>.</td></tr>
+  <tr><td>Log</td><td><code>%LOCALAPPDATA%\PPT Updater\logs\ppt-updater.log</code></td><td>Activity of the user interface, error messages (written in German regardless of the interface language). Rotated at 5 MB, one previous file. Command line: only with <code>--log-file</code>.</td></tr>
   <tr><td>Temporary files</td><td><code>%TEMP%</code></td><td>During PDF creation (deleted afterwards) and for the slide preview with data (deleted when the app exits).</td></tr>
 </table></div>
 

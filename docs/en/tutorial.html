@@ -31,7 +31,18 @@
       <li><a href="index.html">Introduction</a></li>
       <li><a href="user-interface.html">User interface</a></li>
       <li><a href="templates.html">Templates</a></li>
-      <li class="current"><a href="tutorial.html" aria-current="page">Tutorial</a></li>
+      <li class="current"><a href="tutorial.html" aria-current="page">Tutorial</a>
+        <ol>
+          <li><a href="#tutorial-template">1. Prepare the template</a></li>
+          <li><a href="#tutorial-workspace">2. Open a workspace and add a data source</a></li>
+          <li><a href="#tutorial-presentation">3. Create the presentation</a></li>
+          <li><a href="#tutorial-bindings">4. Bind the shapes</a></li>
+          <li><a href="#tutorial-check">5. Check and preview</a></li>
+          <li><a href="#tutorial-run">6. Run and check the result</a></li>
+          <li><a href="#tutorial-series">7. One file per fund: series run</a></li>
+          <li><a href="#tutorial-automate">8. Automate</a></li>
+        </ol>
+      </li>
       <li><a href="configuration.html">Configuration</a></li>
       <li><a href="bindings.html">Bindings</a></li>
       <li><a href="formats.html">Number and date formats</a></li>
@@ -53,16 +64,72 @@
 <div class="content">
 
 <h1 id="tutorial">Tutorial: setting up your own presentation</h1>
-<p>From your own PowerPoint file to the first automatic run, in the user interface and without editing JSON by hand. Example: a quarterly report with reporting date, fund name, key figures table and chart.</p>
+<p>This tutorial takes you from your own PowerPoint file to automated runs – entirely in the user interface, without editing JSON by hand. The example is a quarterly report for a fund with a title, a key figures table, a performance chart, the fund logo, a status light and a slide that is only shown when there is something to report. Adapt names, tables and columns to your own database.</p>
+<p>If you want to look at a finished example first, start the app in an empty folder and choose <em>Try the demo</em>: the presentation “Fund Monthly Report” uses every feature described here.</p>
+
+<h3 id="tutorial-template">1. Prepare the template</h3>
 <ol>
-  <li><strong>Prepare the template.</strong> In PowerPoint, name the shapes in the Selection Pane (<kbd>Alt</kbd>+<kbd>F10</kbd>), e.g. <code>txt_titel</code>, <code>tbl_key_figures</code>, <code>chart_wertentwicklung</code>. Write a placeholder into the title: “Quarterly report {fund_name} as of {asOfDate:d. MMMM yyyy}”. Create the table with a header row and one formatted data row, the chart with sample data and the desired look. See <a href="templates.html#template">preparing a template</a>.</li>
-  <li><strong>Create a data source.</strong> Page <em>Data Sources</em> → <em>New Data Source</em>, ID e.g. <code>funddata</code>, insert and adjust the JDBC URL via <em>Template</em>, enter the user, <em>Store Password …</em>, <em>Test Connection</em>, <em>Save</em>. Ideally have a database account with read-only privileges created (see <a href="operation.html#administration">administration</a>).</li>
-  <li><strong>Create the presentation.</strong> Page <em>Presentations</em> → <em>New Presentation</em> (or drag the PPTX file onto the list), give it a name. On the <em>General</em> tab, check the run parameter <code>asOfDate</code> (type date) and add e.g. <code>fundId</code> (text); adjust the output file pattern, e.g. <code>Quartalsbericht_{fundId}_{asOfDate:yyyyMM}.pptx</code>.</li>
-  <li><strong>Create bindings.</strong> On the <em>Slide Preview</em> tab, click a shape and choose <em>Create Binding</em> – the type matches the kind of shape. Choose the data source and write the query; <em>Tables and columns of the data source</em> helps with the names. Enter test values and <em>Test Query</em> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>); then take over columns and series via the <em>Column</em> menu.</li>
-  <li><strong>Check and look.</strong> <em>Check</em> shows what is still missing for a run. In the <em>Slide Preview</em>, <em>With Data</em> shows the result of a dry run. Add formatting rules (e.g. negative values in red) and <a href="configuration.html#checks">checks</a> (e.g. “key figures for the reporting date present”). <em>Save</em>.</li>
-  <li><strong>Create.</strong> Page <em>Home</em>: choose the presentation, set the parameters, <em>Create presentation</em>. Check warnings in the report, open the result, save it as PDF if needed.</li>
-  <li><strong>Automate.</strong> Check the run on the command line with <code>validate --queries</code> and then set it up in the Task Scheduler with <code>asOfDate=endOfQuarter(-1)</code> (see <a href="operation.html#scheduler">scheduled runs</a>). A <a href="configuration.html#series">series run</a> creates one report per fund.</li>
+  <li>Open your presentation in PowerPoint and open the Selection Pane (<kbd>Alt</kbd>+<kbd>F10</kbd>).</li>
+  <li>Give every shape that will receive data a unique name, for example <code>txt_title</code> (title), <code>tbl_key_figures</code> (table), <code>chart_performance</code> (chart), <code>img_logo</code> (picture), <code>light_status</code> (a circle used as a status light) and <code>txt_warning</code> (a text box on a slide with risk warnings).</li>
+  <li>Write placeholders directly into texts, e.g. the title “Quarterly report {fund_name} as of {asOfDate:MMMM d, yyyy}”. Format the placeholder the way the value should look.</li>
+  <li>Create the table with its header row and <em>one</em> data row formatted like all data rows. Insert the chart as a normal PowerPoint chart with sample data and style it; the number of series should match what your query will return.</li>
+  <li>Save the file as <code>.pptx</code>. Details: <a href="templates.html#template">preparing a template</a>.</li>
 </ol>
+
+<h3 id="tutorial-workspace">2. Open a workspace and add a data source</h3>
+<ol>
+  <li>Start PPT Updater and choose <em>Open workspace</em> with an empty folder (or a shared folder on a network drive). The app creates the <a href="user-interface.html#workspace">workspace structure</a> there.</li>
+  <li>Page <em>Data Sources</em> → <em>New Data Source</em>. Enter an ID such as <code>funddata</code>; this name is what presentations refer to.</li>
+  <li>Choose the type. For a database, <em>Template</em> inserts a JDBC URL for PostgreSQL, Oracle, SQL Server, MariaDB/MySQL or H2 to adjust. Enter the user and <em>Store Password …</em> (kept in the Windows Credential Manager). For Excel, CSV, REST or fixed values the form shows the matching fields.</li>
+  <li><em>Test Connection</em>, then <em>Save</em>. Ideally use a database account with read-only privileges (see <a href="operation.html#administration">administration</a>); the app only runs <code>SELECT</code> queries anyway.</li>
+</ol>
+
+<h3 id="tutorial-presentation">3. Create the presentation</h3>
+<ol>
+  <li>Page <em>Presentations</em> → <em>New Presentation</em> (<kbd>Ctrl</kbd>+<kbd>N</kbd>), choose the template and a name, e.g. “Quarterly Report”. The template is copied to <code>templates/</code>. Dragging the file onto the list does the same.</li>
+  <li>On the <em>General</em> tab, the run parameter <code>asOfDate</code> (type date) already exists. Add <code>fundId</code> (type text). Optionally give <code>asOfDate</code> the default value <code>endOfQuarter(-1)</code> so that the run form always suggests the last quarter end.</li>
+  <li>Adjust the output file pattern, e.g. <code>QuarterlyReport_{fundId}_{asOfDate:yyyyMM}.pptx</code>. The example file name below the field shows the result.</li>
+  <li>Set <em>Number format</em> to the locale of your readers, e.g. <code>en-GB</code> or <code>de-DE</code>; it decides decimal separators and month names (see <a href="formats.html#formats">number and date formats</a>).</li>
+</ol>
+
+<h3 id="tutorial-bindings">4. Bind the shapes</h3>
+<p>On the <em>Slide Preview</em> tab, click a shape and choose <em>Create Binding</em>: the binding type matches the kind of shape. For each binding choose the data source and write the query; parameters are written as <code>:asOfDate</code> and <code>:fundId</code>. <em>Tables and columns of the data source</em> lists the names of the database, and auto-completion suggests them while typing. Enter test values and click <em>Test Query</em> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>) to see the result; the <em>Column</em> menu then takes over columns and series.</p>
+<ul>
+  <li><strong>Text</strong> (<code>txt_title</code>): <code>SELECT fund_name FROM fund WHERE fund_id = :fundId</code>. The placeholder <code>{fund_name}</code> gets the column of the same name; <code>{asOfDate}</code> comes from the run parameter. See <a href="bindings.html#text">text</a>.</li>
+  <li><strong>Table</strong> (<code>tbl_key_figures</code>): a query with one row per table row, e.g. <code>SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY sort_order</code>. In the column list, give formats such as <code>value_ytd:0.00 %</code> and add a <a href="bindings.html#rules">formatting rule</a> like <code>value_ytd &lt; 0: color=C00000</code>. See <a href="bindings.html#table">table</a>.</li>
+  <li><strong>Chart</strong> (<code>chart_performance</code>): one row per category, one column per series, e.g. date, fund and benchmark. Choose the <em>Category column</em> and the <em>Series columns</em>. See <a href="bindings.html#chart">chart</a>.</li>
+  <li><strong>Image</strong> (<code>img_logo</code>): a query returning the picture as binary data or a file path, e.g. <code>SELECT logo FROM fund_share_class WHERE fund_id = :fundId</code>. See <a href="bindings.html#image">image</a>.</li>
+  <li><strong>Shape</strong> (<code>light_status</code>): a query with a status column and rules such as <code>status = 'red': fill=C00000</code> colour the circle. See <a href="bindings.html#shape-binding">shape</a>.</li>
+  <li><strong>Slide</strong> (<code>txt_warning</code>): a query that returns a row only when there is something to report (e.g. a breached limit). With mode <code>remove</code>, the slide disappears from the result when the query returns nothing. See <a href="bindings.html#slide">slide</a>.</li>
+</ul>
+<p>Queries used in several presentations belong in the <a href="configuration.html#query-library">query library</a>: <em>Add to Library …</em> moves a tested query there, and the binding refers to it from then on.</p>
+
+<h3 id="tutorial-check">5. Check and preview</h3>
+<ol>
+  <li><em>Check</em> lists everything that would stop or disturb a run: unknown shapes, missing data sources, parameters without value, columns that the query does not return.</li>
+  <li>In the <em>Slide Preview</em>, <em>With Data</em> runs a dry run with the test values and shows the filled slides without writing a file.</li>
+  <li>Optionally add <a href="configuration.html#checks">checks</a> on the <em>General</em> tab, e.g. “Key figures available for the reporting date” as a blocking check, so that a run with incomplete data does not produce a misleading report.</li>
+  <li><em>Save</em>.</li>
+</ol>
+
+<h3 id="tutorial-run">6. Run and check the result</h3>
+<ol>
+  <li>Page <em>Home</em>: select “Quarterly Report”, set the reporting date and the fund, click <em>Create presentation</em> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>).</li>
+  <li>The result shows the overall status and the report per binding. Warnings (for example a table that received more rows than the template had) are worth a quick look at the slide; errors name the shape, the query and the cause. Shapes with errors keep the template content, the run continues.</li>
+  <li>Open the presentation or the folder; <em>PDF</em> saves a PDF copy (needs LibreOffice), <em>Excel report</em> exports the report.</li>
+</ol>
+
+<h3 id="tutorial-series">7. One file per fund: series run</h3>
+<ol>
+  <li>On the <em>General</em> tab of the presentation, set up the <a href="configuration.html#series">series run</a>: parameter <code>fundId</code>, data source <code>funddata</code> and a value query such as <code>SELECT fund_id FROM fund ORDER BY fund_id</code> (or a fixed list of values). <em>Determine Values</em> shows the values in advance.</li>
+  <li>Make sure the output pattern contains <code>{fundId}</code>, otherwise the files would overwrite each other.</li>
+  <li>On the <em>Home</em> page, switch on <em>Series run</em> and click <em>Create series</em>. A table lists every run with its status and file.</li>
+</ol>
+
+<h3 id="tutorial-automate">8. Automate</h3>
+<p>For regular reports without anyone clicking, use the command line with the same configuration. First check it including the queries:</p>
+<pre class="command"><code>ppt-updater validate -c presentations\quarterly-report.json -d datasources.json --queries -p asOfDate=endOfQuarter(-1) -p fundId=F001</code></pre>
+<p>Then create a task in the Windows Task Scheduler that runs <code>ppt-updater run … --series -p asOfDate=endOfQuarter(-1)</code> after each quarter end; the exit code tells the scheduler whether the run succeeded. See <a href="operation.html#scheduler">scheduled runs</a> and <a href="cli.html#cmd-run"><code>run</code></a>.</p>
 <div class="callout"><strong>Tip</strong><p>If something goes wrong, the report helps: every row names the shape, the query and the cause; <a href="messages-faq.html#messages">messages and troubleshooting</a> explains the most common ones.</p></div>
 
 <nav class="pager"><a class="previous" href="templates.html"><small>Previous</small>Templates</a><a class="next" href="configuration.html"><small>Next</small>Configuration</a></nav>

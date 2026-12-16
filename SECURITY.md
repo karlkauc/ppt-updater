@@ -1,27 +1,27 @@
-# Sicherheit / Security
+# Security
 
-## Sicherheitslücke melden
+## Reporting a vulnerability
 
-Bitte Sicherheitslücken **nicht** über öffentliche Issues melden, sondern vertraulich über GitHub:
-*Security → Report a vulnerability* („Private vulnerability reporting“) in diesem Repository.
+Please do **not** report security vulnerabilities through public issues. Use GitHub's private vulnerability
+reporting instead: *Security → Report a vulnerability* in this repository.
 
-Hilfreich sind: betroffene Version, Beschreibung, Schritte zum Nachstellen und mögliche Auswirkungen. Bitte keine echten
-Zugangsdaten oder Daten mitschicken. Du erhältst eine Rückmeldung, sobald die Meldung geprüft ist; nach der Behebung
-wird die Lücke in den Release-Notes genannt.
+Helpful are: the affected version, a description, steps to reproduce and the possible impact. Please do not send real
+credentials or data. You will get a response once the report has been reviewed; after the fix, the vulnerability is
+named in the release notes.
 
-## Unterstützte Versionen
+## Supported versions
 
-Sicherheitskorrekturen gibt es für die jeweils neueste veröffentlichte Version.
+Security fixes are provided for the latest released version.
 
-## Hintergrund
+## Background
 
-PPT Updater greift nur lesend auf Datenquellen zu und speichert keine Passwörter in Konfigurationsdateien
-(Umgebungsvariable oder Windows-Anmeldeinformationsverwaltung). Datenflüsse und Betrieb beschreibt das IT-Handbuch
-(<https://karlkauc.github.io/ppt-updater/en/it-handbook.html>, German: `de/it-handbook.html`).
+PPT Updater accesses data sources read-only and never stores passwords in configuration files (environment variable
+or Windows Credential Manager). Data flows, security concept and operation are described in the
+[IT handbook](https://karlkauc.github.io/ppt-updater/en/it-handbook.html).
 
 ---
 
-**English:** Please do **not** report security vulnerabilities through public issues. Use GitHub's private
-vulnerability reporting instead (*Security → Report a vulnerability*). Include the affected version, a description,
-steps to reproduce and the possible impact, but no real credentials or data. Fixes are provided for the latest
-release.
+**Deutsch:** Sicherheitslücken bitte **nicht** über öffentliche Issues melden, sondern vertraulich über
+*Security → Report a vulnerability*. Hilfreich sind Version, Beschreibung, Schritte zum Nachstellen und mögliche
+Auswirkungen – ohne echte Zugangsdaten oder Daten. Korrekturen gibt es für die jeweils neueste Version.
+IT-Handbuch auf Deutsch: <https://karlkauc.github.io/ppt-updater/de/it-handbook.html>.

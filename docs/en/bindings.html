@@ -72,8 +72,8 @@
   <tr><td><code>type</code></td><td>all</td><td><code>text</code>, <code>table</code>, <code>chart</code>, <code>image</code>, <code>shape</code> or <code>slide</code>.</td></tr>
   <tr><td><code>source</code></td><td>all</td><td>ID of the data source. Omit for text bindings without a query.</td></tr>
   <tr><td><code>query</code></td><td>all</td><td>SQL query. Only <code>SELECT</code> or <code>WITH</code>. Parameters as <code>:name</code>; they are bound safely and never inserted into the SQL text.</td></tr>
-  <tr><td><code>queryFile</code></td><td>all</td><td>Instead of <code>query</code>: file containing the query, relative to the presentation configuration, e.g. <code>"sql/kennzahlen.sql"</code> (UTF-8). Long queries can thus be maintained in an SQL editor and compared in version control. The report contains the query text.</td></tr>
-  <tr><td><code>libraryQuery</code></td><td>all</td><td>Instead of <code>query</code>/<code>queryFile</code>: query from the <a href="configuration.html#query-library">query library</a>, e.g. <code>"funds/master-data"</code> or fully qualified <code>"firma:funds/master-data"</code>. <code>source</code> may then be omitted if the library query names a data source.</td></tr>
+  <tr><td><code>queryFile</code></td><td>all</td><td>Instead of <code>query</code>: file containing the query, relative to the presentation configuration, e.g. <code>"sql/key-figures.sql"</code> (UTF-8). Long queries can thus be maintained in an SQL editor and compared in version control. The report contains the query text.</td></tr>
+  <tr><td><code>libraryQuery</code></td><td>all</td><td>Instead of <code>query</code>/<code>queryFile</code>: query from the <a href="configuration.html#query-library">query library</a>, e.g. <code>"funds/master-data"</code> or fully qualified <code>"company:funds/master-data"</code>. <code>source</code> may then be omitted if the library query names a data source.</td></tr>
   <tr><td><code>arguments</code></td><td>all</td><td>Only with <code>libraryQuery</code>: values for the parameters of the library query, e.g. <code>{ "fund": ":fundId", "dimension": "rating" }</code>; see <a href="configuration.html#library-usage">Using library queries</a>.</td></tr>
   <tr><td><code>mapping</code></td><td>chart</td><td><code>category</code>: column with the categories; <code>series</code>: columns with the data series. Alternatively the long form with <code>seriesColumn</code> (column with the series name) and <code>valueColumn</code> (column with the value), see <a href="#chart">Chart</a>. Plus <code>size</code> (bubble size for bubble charts) and <code>categoryGroup</code> (outer category level).</td></tr>
   <tr><td><code>columns</code></td><td>table</td><td>Columns in order, optionally with a format (<code>"value_ytd:#,##0.00 %"</code>). Empty: all columns of the result.</td></tr>
@@ -99,7 +99,7 @@
 </table></div>
 
 <h3 id="text">Text</h3>
-<p>Replaces placeholders in a text box, in all cells of a table or in the title and axis titles of a chart. A placeholder is <code>{name}</code> or, with a format, <code>{name:format}</code>, e.g. <code>{asOfDate:d. MMMM yyyy}</code> → “31. Oktober 2026”. After <code>|</code> follows the text for empty values: <code>{rendite_pa:0.00%|-}</code> writes “-” when the value is missing. This also applies to column formats of tables (<code>"duration:0.00|-"</code>).</p>
+<p>Replaces placeholders in a text box, in all cells of a table or in the title and axis titles of a chart. A placeholder is <code>{name}</code> or, with a format, <code>{name:format}</code>, e.g. <code>{asOfDate:MMMM d, yyyy}</code> → “October 31, 2026” (month names follow the presentation’s <a href="formats.html#locale">locale</a>; with <code>de-DE</code>, <code>{asOfDate:d. MMMM yyyy}</code> gives “31. Oktober 2026”). After <code>|</code> follows the text for empty values: <code>{return_pa:0.00%|-}</code> writes “-” when the value is missing. This also applies to column formats of tables (<code>"duration:0.00|-"</code>).</p>
 <ul>
   <li><strong>Where values come from:</strong> first a column of the <em>first result row</em> (case-insensitive), otherwise a run parameter. If both exist, the column wins.</li>
   <li><strong>Without a query:</strong> omit <code>source</code> and <code>query</code>; only run parameters are available then.</li>
@@ -129,10 +129,10 @@
   <li><strong>More result rows</strong> than data rows in the template: the last data row is copied including its formatting. <strong>Fewer:</strong> surplus rows are removed. Both produce a warning because the layout should be checked. The height of the table frame is adjusted.</li>
   <li>A different number of columns produces a warning; surplus columns are not written, missing cells stay empty.</li>
   <li>At least one data row must exist below the header rows as a formatting template.</li>
-  <li><strong>Footer rows:</strong> <code>"footerRows": 1</code> keeps the last template row (e.g. “Total”) below the data. Placeholders in it: <code>{column}</code> is the column sum over all rows, <code>{count}</code> the number of rows (formerly <code>{anzahl}</code>, still accepted), plus the run parameters; formats like <code>{value_month:#,##0.00 %}</code> apply.</li>
+  <li><strong>Footer rows:</strong> <code>"footerRows": 1</code> keeps the last template row (e.g. “Total”) below the data. Placeholders in it: <code>{column}</code> is the column sum over all rows, <code>{count}</code> the number of rows (the older German name <code>{anzahl}</code> still works), plus the run parameters; formats like <code>{value_month:#,##0.00 %}</code> apply.</li>
   <li><strong>Columns from the result:</strong> <code>"dynamicColumns": true</code> creates as many columns as the result has (copy of the last column, the total width stays) and writes the column names into the (last) header row – useful for funds or months as columns.</li>
   <li><strong>Merging cells:</strong> <code>"mergeColumns": ["asset_class"]</code> merges equal values below each other into one cell (groups as in Excel).</li>
-  <li><strong>Whole rows by a column that is not shown:</strong> a rule with <code>row</code> may test any column of the query result, even one that is not in the table, e.g. <code>"ebene = 0: bold, row"</code> for main and sub rows.</li>
+  <li><strong>Whole rows by a column that is not shown:</strong> a rule with <code>row</code> may test any column of the query result, even one that is not in the table, e.g. <code>"level = 0: bold, row"</code> for main and sub rows.</li>
   <li><strong>Following slides:</strong> <code>"rowsPerSlide": 28</code> writes at most 28 rows onto the slide; further rows go onto copies of the slide directly after it (header and footer rows of the table and all other shapes are copied too). The query runs once. On each of these slides the parameters <code>{page}</code> and <code>{pages}</code> are available (the former names <code>{seite}</code>/<code>{seiten}</code> still work), e.g. for the title “Transactions ({page}/{pages})” (title as a text binding without query). The template table should have as many data rows as <code>rowsPerSlide</code>; a different row count gives no warning here.</li>
 </ul>
 <pre class="code"><code>{
@@ -212,29 +212,29 @@
 
 <h4 id="waterfall">Waterfall</h4>
 <p>The app does not bind PowerPoint’s newer waterfall charts (see <a href="operation.html#limits">limitations</a>). A waterfall can, however, be built with an ordinary <strong>stacked column chart</strong>: create three series in the template – <em>base</em> without fill and outline, <em>increase</em> e.g. green, <em>decrease</em> e.g. red. The query computes for each step where the column starts (running total) and how high it is. Example with the demo database: contribution of the asset classes to performance, with the total column at the end:</p>
-<pre class="code"><code>WITH beitrag AS (
-  SELECT asset_class AS kategorie, SUM(contribution) AS betrag
+<pre class="code"><code>WITH contribution AS (
+  SELECT asset_class AS category, SUM(contribution) AS amount
   FROM fund_contribution
   WHERE fund_id = :fundId AND as_of = :asOfDate
   GROUP BY asset_class
-), schritte AS (
-  SELECT kategorie, betrag,
-         ROW_NUMBER() OVER (ORDER BY betrag DESC, kategorie) AS reihenfolge,
-         SUM(betrag) OVER (ORDER BY betrag DESC, kategorie) AS bis_hier
-  FROM beitrag
+), steps AS (
+  SELECT category, amount,
+         ROW_NUMBER() OVER (ORDER BY amount DESC, category) AS step,
+         SUM(amount) OVER (ORDER BY amount DESC, category) AS running_total
+  FROM contribution
 )
-SELECT kategorie,
-       LEAST(bis_hier, bis_hier - betrag) AS basis,
-       GREATEST(betrag, 0)  AS zuwachs,
-       GREATEST(-betrag, 0) AS rueckgang,
-       reihenfolge
-FROM schritte
+SELECT category,
+       LEAST(running_total, running_total - amount) AS base,
+       GREATEST(amount, 0)  AS increase,
+       GREATEST(-amount, 0) AS decrease,
+       step
+FROM steps
 UNION ALL
-SELECT 'Gesamt', 0, GREATEST(SUM(betrag), 0), GREATEST(-SUM(betrag), 0), 999
-FROM beitrag
-ORDER BY reihenfolge</code></pre>
-<pre class="code"><code>"mapping": { "category": "kategorie", "series": ["basis", "zuwachs", "rueckgang"] }</code></pre>
-<p>The formula for <code>basis</code> assumes that the running total does not fall below zero; if the waterfall crosses the zero line, drop the base series or choose a different chart. <code>LEAST</code>, <code>GREATEST</code> and window functions (<code>OVER</code>) exist in PostgreSQL, Oracle, H2 and MariaDB/MySQL; on SQL Server write <code>CASE WHEN … THEN … ELSE … END</code> instead.</p>
+SELECT 'Total', 0, GREATEST(SUM(amount), 0), GREATEST(-SUM(amount), 0), 999
+FROM contribution
+ORDER BY step</code></pre>
+<pre class="code"><code>"mapping": { "category": "category", "series": ["base", "increase", "decrease"] }</code></pre>
+<p>The formula for <code>base</code> assumes that the running total does not fall below zero; if the waterfall crosses the zero line, drop the base series or choose a different chart. <code>LEAST</code>, <code>GREATEST</code> and window functions (<code>OVER</code>) exist in PostgreSQL, Oracle, H2 and MariaDB/MySQL; on SQL Server write <code>CASE WHEN … THEN … ELSE … END</code> instead.</p>
 <h4 id="ci-colors">CI colors</h4>
 <p>So that charts show the corporate design colors even when series come from the data, there is the file <code>colors.json</code> next to <code>datasources.json</code> (in the workspace of the user interface, or next to the file given with <code>-d</code>). It applies to all presentations and can be edited on the <a href="user-interface.html#ui-colors">Colors</a> page:</p>
 <pre class="code"><code>{
@@ -297,7 +297,7 @@ ORDER BY reihenfolge</code></pre>
 }</code></pre>
 <p>Typically a shape that is on the slide anyway (here the chart, which also has its own <code>chart</code> binding), or a dedicated invisible marker shape.</p>
 
-<p><strong>Slide master, layouts and notes:</strong> if the shape name exists on no slide, the app also searches the slide master, the layouts and the notes pages. This way, e.g. a text box “Stand {asOfDate}” in the master is filled once for all slides, or a source note in the notes. A shape on a slide always takes precedence.</p>
+<p><strong>Slide master, layouts and notes:</strong> if the shape name exists on no slide, the app also searches the slide master, the layouts and the notes pages. This way, e.g. a text box “As of {asOfDate}” in the master is filled once for all slides, or a source note in the notes. A shape on a slide always takes precedence.</p>
 
 <h3 id="shape-binding">Shape</h3>
 <p>A <code>shape</code> binding changes a shape (rectangle, circle, arrow, text box, group) based on the first result row or the run parameters – without touching its text:</p>
@@ -306,10 +306,11 @@ ORDER BY reihenfolge</code></pre>
   <li><strong>Size</strong> (<code>size</code>): width (left stays) or height (bottom stays) in proportion to the value; the template shows the full size at <code>max</code> (default 1). This creates progress bars or simple bar graphics.</li>
   <li><strong>Link</strong> (<code>link</code>): column with an address opened by clicking the shape.</li>
 </ul>
-<pre class="code"><code>{ "shape": "bar_ratio", "type": "shape", "source": "funddata",
-  "query": "SELECT quote, status, factsheet_url FROM fund_status WHERE fund_id = :fundId",
-  "size": { "column": "quote", "max": 1 }, "link": "factsheet_url",
-  "rules": ["status = 'red': fill=ci-red", "status = 'green': fill=ci-green"] }</code></pre>
+<pre class="code"><code>{ "shape": "light_status", "type": "shape", "libraryQuery": "funds/status",
+  "rules": ["status = 'green': fill=ci-green", "status = 'yellow': fill=ci-yellow", "status = 'red': fill=ci-red"] },
+{ "shape": "bar_ratio", "type": "shape", "libraryQuery": "funds/status",
+  "size": { "column": "invested", "max": 1 } },
+{ "shape": "btn_factsheet", "type": "shape", "libraryQuery": "funds/share-class", "link": "factsheet_url" }</code></pre>
 <p>For all types, <code>altText</code> sets the shape's alternative text (screen readers, accessibility), e.g. <code>"Risk classes {fund_name} as of {asOfDate}"</code>.</p>
 
 <h3 id="image">Image</h3>

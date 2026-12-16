@@ -30,7 +30,7 @@
     <ol>
       <li class="current"><a href="index.html" aria-current="page">Introduction</a>
         <ol>
-          <li><a href="#overview">Overview</a></li>
+          <li><a href="#overview">Overview</a><ol><li><a href="#concepts">Concepts</a></li></ol></li>
           <li><a href="#quickstart">Quick start</a><ol><li><a href="#before-after">Before and after</a></li></ol></li>
         </ol>
       </li>
@@ -58,9 +58,9 @@
 <div class="content">
 
 <h1 id="top">PPT Updater</h1>
-<p class="lead">Refresh recurring PowerPoint presentations from databases with a single command – with native, still editable charts and a report for every shape.</p>
+<p class="lead">Refresh recurring PowerPoint presentations, Excel workbooks and Word documents from databases and files with a single command – with native, still editable charts and a report for every shape.</p>
 
-<div class="callout"><strong>Language of the application</strong><p>The user interface is available in English and German (status bar <em>DE</em>/<em>EN</em> or <em>File → Options → Sprache / Language</em>, takes effect immediately; by default it follows the Windows language). Messages from processing and the run report follow the same language; the command line chooses its language with <a href="cli.html#cli"><code>--lang</code></a> (otherwise <code>PPT_UPDATER_LANG</code> or the system language). This page shows the English output. Only the log file stays German.</p></div>
+<div class="callout"><strong>Language of the application</strong><p>The user interface is available in English and German (status bar <em>DE</em>/<em>EN</em> or <em>File → Options → Sprache / Language</em>, takes effect immediately; by default it follows the Windows language). Messages from processing and the run report follow the same language; the command line chooses its language with <a href="cli.html#cli"><code>--lang</code></a> (otherwise <code>PPT_UPDATER_LANG</code> or the system language). This manual shows the English output. Only the technical log file (<code>ppt-updater.log</code>, see <a href="operation.html#log">log file</a>) is written in German.</p></div>
 
 
 <h2 id="overview">Overview</h2>
@@ -89,6 +89,22 @@
   <tr><td>Business user</td><td>Choose a presentation, set the reporting date, start the run, check the report</td><td>No SQL knowledge</td></tr>
   <tr><td>Power user</td><td>Name template shapes, configure data sources and bindings, test queries</td><td>SQL, knowledge of the data models</td></tr>
   <tr><td>IT and operations</td><td>Distribution, read-only database accounts, passwords as environment variables</td><td>–</td></tr>
+</table></div>
+
+<h3 id="concepts">Concepts</h3>
+<p>A few terms are used throughout this manual:</p>
+<div class="table-wrap"><table>
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td>Template</td><td>A PowerPoint (<code>.pptx</code>, <code>.potx</code>), Excel (<code>.xlsx</code>, <code>.xltx</code>) or Word (<code>.docx</code>, <code>.dotx</code>) file with the finished layout and sample content. It is never changed; every run writes a new file.</td></tr>
+  <tr><td>Shape / target</td><td>A named element of the template that receives data: in PowerPoint a shape (text box, table, chart, picture), in Excel a table, named range, chart or sheet, in Word a content control, bookmark, table, picture or chart. The name is set in the Office application (see <a href="templates.html#template">preparing a template</a>).</td></tr>
+  <tr><td>Data source</td><td>Where the data come from: a database (JDBC, read-only), an Excel or CSV file, a REST interface or fixed values. Data sources are shared by all presentations (<code>datasources.json</code>, see <a href="configuration.html#datasources">data sources</a>).</td></tr>
+  <tr><td>Presentation</td><td>The configuration of one report: template, output file name, run parameters, bindings, checks and optionally a series run (one JSON file per presentation, see <a href="configuration.html#presentation">presentation</a>). The term is also used for Excel and Word reports.</td></tr>
+  <tr><td>Binding</td><td>Links one shape to data: a query (or none) plus the binding type – <code>text</code>, <code>table</code>, <code>chart</code>, <code>image</code>, <code>shape</code> or <code>slide</code> – and its options (see <a href="bindings.html#bindings">bindings</a>).</td></tr>
+  <tr><td>Query</td><td>A read-only SQL statement (<code>SELECT</code> or <code>WITH</code>) with parameters such as <code>:asOfDate</code>. It is stored in the binding, in its own <code>.sql</code> file or in the query library.</td></tr>
+  <tr><td>Query library</td><td>A folder of reusable, documented queries shared by many presentations (see <a href="configuration.html#query-library">query library</a>).</td></tr>
+  <tr><td>Run parameters</td><td>Values chosen for each run, typically the reporting date <code>asOfDate</code> and an ID such as <code>fundId</code>. Queries use them as <code>:name</code>, texts as <code>{name}</code> (see <a href="configuration.html#parameters">run parameters</a>).</td></tr>
+  <tr><td>Run</td><td>One execution: check parameters, run the queries, fill all shapes, write the result file (see <a href="run-report.html#run">a run in detail</a>). A series run creates one file per value, e.g. per fund.</td></tr>
+  <tr><td>Report</td><td>The record of a run: status, data source, query, row count and messages per binding, written as <code>*.report.json</code> next to the result (see <a href="run-report.html#report">run report</a>).</td></tr>
 </table></div>
 
 <div class="callout"><strong>Operation</strong><p>Setup and runs are done in the <a href="user-interface.html#user-interface">user interface</a>. For batch runs and schedulers, the same runs are available from the <a href="cli.html#cli">command line</a>.</p></div>

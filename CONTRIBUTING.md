@@ -1,58 +1,56 @@
-# Mitmachen / Contributing
+# Contributing
 
-*English below.*
+Thank you for your interest in PPT Updater! Bug reports, ideas and pull requests are welcome.
+*Deutsch: siehe unten.*
 
-Danke für dein Interesse an PPT Updater! Fehlermeldungen, Ideen und Pull Requests sind willkommen.
+## Reporting bugs and ideas
 
-## Fehler melden und Ideen
+- Use [Issues](../../issues) with the matching template. Please include the version (*File → About*), the operating
+  system, steps to reproduce and – if possible – the run report `<output>.report.json`.
+- **Never upload real data, presentations, credentials or connection URLs.** A small example with made-up data is
+  enough, e.g. based on `examples/`.
+- Do not report security issues publicly; follow [SECURITY.md](SECURITY.md).
 
-- Über [Issues](../../issues) mit der passenden Vorlage. Bitte Version (*Datei → Info*), Betriebssystem, Schritte zum
-  Nachstellen und – wenn möglich – das Protokoll `<ausgabe>.report.json` angeben.
-- **Keine echten Daten, Präsentationen, Zugangsdaten oder Verbindungs-URLs** in Issues hochladen. Ein kleines
-  Beispiel mit erfundenen Daten genügt, etwa auf Basis von `examples/`.
-- Sicherheitslücken nicht öffentlich melden, sondern wie in [SECURITY.md](SECURITY.md) beschrieben.
+## Development
 
-## Entwickeln
-
-Voraussetzung: JDK 25 (Temurin; Gradle lädt es bei Bedarf). Die Pakete selbst werden unter Windows gebaut.
+Prerequisite: any JDK 17 or newer to start Gradle. The build itself runs on Temurin 25, which Gradle downloads if
+needed (also for the Gradle daemon, see `gradle/gradle-daemon-jvm.properties`). The packages are built on Windows.
 
 ```
-./gradlew build                     # alles inkl. Tests, SpotBugs, Lizenz- und Doku-Prüfung
-./gradlew :ppt-updater-ui:run       # Oberfläche starten
-./gradlew docs                      # Handbuch und Screenshots neu erzeugen (braucht LibreOffice Impress)
+./gradlew build                     # everything incl. tests, SpotBugs, license and documentation checks
+./gradlew :ppt-updater-ui:run       # start the user interface
+./gradlew docs                      # regenerate the manual and screenshots (needs LibreOffice Impress)
 ```
 
-Aufbau, Pakete und Freigabe beschreibt [DEVELOPMENT.md](DEVELOPMENT.md) (englisch).
+Architecture, packages and release are described in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## Konventionen
+## Conventions
 
-- Bezeichner, Kommentare, Javadoc und Commit-Messages auf Englisch; Meldungen für Anwender zweisprachig (siehe unten).
-- Texte der Oberfläche stehen deutsch in `tr("…")`, die englische Übersetzung in `<modul>-en.txt`
-  (`I18nTest` prüft beides).
-- Jede Änderung an Funktionen, Optionen oder Meldungen gehört in das Handbuch **beider** Sprachen
-  (`ppt-updater-docs/src/site/de.html`, `en.html`); danach `./gradlew docs` und die erzeugten Dateien mit einchecken.
-- Beispieldaten nicht von Hand ändern, sondern über die Generatoren (`ExampleDatabase`, `ExampleWorkbook`, …).
-- Neue Bibliotheken nur mit einer Lizenz aus `config/licenses/allowed-licenses.txt`.
-- Vor dem Pull Request: `./gradlew build` grün.
+- Identifiers, comments, Javadoc and commit messages in English.
+- Texts of the user interface are written in German in `tr("…")` (the German text is the lookup key); the English
+  translation goes into `<module>-en.txt` (`I18nTest` checks both).
+- Every change to features, options or messages goes into the manual in **both** languages
+  (`ppt-updater-docs/src/site/en.html` and `de.html`); then run `./gradlew docs` and commit the generated files.
+- Do not edit example data by hand; use the generators (`ExampleDatabase`, `ExampleWorkbook`, …).
+- New libraries only with a license listed in `config/licenses/allowed-licenses.txt`.
+- Before a pull request: `./gradlew build` passes.
 
-## Lizenz der Beiträge
+## License of contributions
 
-Mit einem Beitrag stimmst du zu, dass er unter der [Apache License 2.0](LICENSE) des Projekts steht
-(Abschnitt 5 der Lizenz).
+By contributing you agree that your contribution is licensed under the project's [Apache License 2.0](LICENSE)
+(section 5 of the license).
 
 ---
 
-## English
+## Deutsch
 
-Thank you for your interest in PPT Updater! Bug reports, ideas and pull requests are welcome.
+Fehlermeldungen, Ideen und Pull Requests sind willkommen – gern auch auf Deutsch.
 
-- Report bugs and ideas via [Issues](../../issues). Include the version (*File → About*), operating system, steps
-  to reproduce and, if possible, the run log `<output>.report.json`. **Never upload real data, presentations,
-  credentials or connection URLs** – a small example with made-up data is enough.
-- Report security issues privately as described in [SECURITY.md](SECURITY.md).
-- Build with JDK 25: `./gradlew build` must pass before a pull request. Architecture and release process:
-  [DEVELOPMENT.md](DEVELOPMENT.md).
-- Conventions: identifiers, comments, Javadoc and commit messages in English; UI texts in German in
-  `tr("…")` with the English translation in `<module>-en.txt`; every change to features or messages goes into the
-  manual in both languages (`ppt-updater-docs/src/site/en.html`, `de.html`, then `./gradlew docs`).
-- Contributions are licensed under the project's [Apache License 2.0](LICENSE) (section 5).
+- Fehler und Ideen über [Issues](../../issues) melden, mit Version (*Datei → Info*), Betriebssystem, Schritten zum
+  Nachstellen und wenn möglich dem Protokoll `<ausgabe>.report.json`. **Keine echten Daten, Präsentationen,
+  Zugangsdaten oder Verbindungs-URLs** hochladen.
+- Sicherheitslücken vertraulich melden, siehe [SECURITY.md](SECURITY.md).
+- Vor einem Pull Request muss `./gradlew build` grün sein. Konventionen wie oben: Code, Kommentare und
+  Commit-Messages englisch, Texte der Oberfläche deutsch in `tr("…")` mit Übersetzung in `<modul>-en.txt`, Handbuch
+  in beiden Sprachen.
+- Beiträge stehen unter der [Apache License 2.0](LICENSE) des Projekts.

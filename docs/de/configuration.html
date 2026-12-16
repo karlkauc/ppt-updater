@@ -181,7 +181,7 @@ SELECT SUM(volumen) AS summe FROM volumen</code></pre>
   <tr><td><code>endpoints</code></td><td>Je Tabellenname ein Endpunkt: <code>path</code> relativ zu <code>baseUrl</code>, optional mit <code>:parameter</code>; <code>rowsPath</code> ist der Weg zu den Zeilen in der Antwort, durch Punkte getrennt (z. B. <code>data.items</code>), ohne Angabe die ganze Antwort. In der Oberfläche: <em>Endpunkte</em>, je Zeile <code>name = pfad | zeilen</code>.</td></tr>
   <tr><td><code>auth</code></td><td>Anmeldung: <code>none</code> (Standard), <code>basic</code> (Benutzer aus <code>user</code> und Passwort), <code>bearer</code> (Token als <code>Authorization: Bearer …</code>) oder <code>header</code> (Token in der Kopfzeile <code>authHeader</code>). Passwort bzw. Token kommen wie bei Datenbanken aus dem Passwortspeicher oder <code>passwordEnv</code> (siehe <a href="#passwoerter">Passwörter</a>). In der Oberfläche: <em>Anmeldung</em>.</td></tr>
   <tr><td><code>authHeader</code></td><td>Bei <code>header</code>: Name der Kopfzeile, z. B. <code>X-API-Key</code>. In der Oberfläche: <em>Kopfzeile</em>.</td></tr>
-  <tr><td><code>proxy</code></td><td>Proxy für die Abrufe: ohne Angabe oder <code>system</code> die Proxy-Einstellung von Windows (Internetoptionen) bzw. des Systems, <code>none</code> direkt ohne Proxy, sonst <code>Rechner:Port</code>, z. B. <code>proxy.firma.local:8080</code>. Proxys mit Anmeldung (HTTP 407) werden nicht unterstützt; automatische Konfigurationsskripte (PAC) wertet Java nur eingeschränkt aus, dann den Proxy fest eintragen. In der Oberfläche: <em>Proxy</em>.</td></tr>
+  <tr><td><code>proxy</code></td><td>Proxy für die Abrufe: ohne Angabe oder <code>system</code> die Proxy-Einstellung von Windows (Internetoptionen) bzw. des Systems, <code>none</code> direkt ohne Proxy, sonst <code>Rechner:Port</code>, z. B. <code>proxy.example.local:8080</code>. Proxys mit Anmeldung (HTTP 407) werden nicht unterstützt; automatische Konfigurationsskripte (PAC) wertet Java nur eingeschränkt aus, dann den Proxy fest eintragen. In der Oberfläche: <em>Proxy</em>.</td></tr>
 </table></div>
 <ul>
   <li><strong>Antwort:</strong> Eine Liste von Objekten ergibt je Objekt eine Zeile, eine Liste einfacher Werte eine Spalte <code>VALUE</code>, ein einzelnes Objekt eine Zeile. Verschachtelte Objekte werden zu Spalten wie <code>DETAIL_YTD</code> (aus <code>detail.ytd</code>), Listen innerhalb eines Objekts bleiben JSON-Text. Namen wie <code>asOf</code> werden zu <code>AS_OF</code>.</li>
@@ -601,8 +601,8 @@ export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
       "shape": "chart_contribution",
       "type": "chart",
       "source": "funddata",
-      "query": "SELECT asset_class, SUM(contribution) AS beitrag FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate GROUP BY asset_class ORDER BY SUM(contribution)",
-      "mapping": { "category": "asset_class", "series": ["beitrag"] },
+      "query": "SELECT asset_class, SUM(contribution) AS contribution FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate GROUP BY asset_class ORDER BY SUM(contribution)",
+      "mapping": { "category": "asset_class", "series": ["contribution"] },
       "dataLabels": "value",
       "numberFormat": "0.00 %",
       "axis": { "scale": "data", "includeZero": true, "format": "0.0 %" }
@@ -680,7 +680,7 @@ export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
     {
       "name": "Risk allocation adds up to 100 %",
       "source": "risk",
-      "query": "SELECT SUM(share) AS summe FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001"
+      "query": "SELECT SUM(share) AS total FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001"
     },
     {
       "name": "Key figures available for the reporting date",
@@ -741,7 +741,7 @@ export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
   <tr><td><code>string</code></td><td>beliebiger Text</td><td>Leerzeichen am Anfang und Ende werden entfernt.</td></tr>
   <tr><td><code>number</code></td><td><code>1234,5</code>, <code>1.234,5</code> oder <code>1234.5</code></td><td>Punkte mit drei folgenden Ziffern gelten als Tausendertrennzeichen (<code>1.234</code> = 1234). In Abfragen als Dezimalzahl gebunden.</td></tr>
 </table></div>
-<p id="relative-daten"><strong>Relative Datumsangaben</strong> werden beim Lauf ab dem heutigen Datum berechnet; damit brauchen <a href="operation.html#planer">geplante Läufe</a> kein festes Datum. Die Zahl in Klammern verschiebt um Tage (<code>heute</code>) bzw. Monate, Quartale oder Jahre; ohne Klammer gilt 0. Beispiele für einen Lauf am 18.11.2026:</p>
+<p id="relative-daten"><strong>Relative Datumsangaben</strong> werden beim Lauf ab dem heutigen Datum berechnet; damit brauchen <a href="operation.html#planer">geplante Läufe</a> kein festes Datum. Die Zahl in Klammern verschiebt um Tage (<code>today</code>) bzw. Monate, Quartale oder Jahre; ohne Klammer gilt 0. Beispiele für einen Lauf am 18.11.2026:</p>
 <div class="table-wrap"><table>
   <tr><th>Eingabe</th><th>Bedeutung</th><th>Ergebnis</th></tr>
   <tr><td><code>today</code>, <code>today(-1)</code></td><td>heute, gestern</td><td>18.11.2026, 17.11.2026</td></tr>
@@ -750,11 +750,11 @@ export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
   <tr><td><code>endOfQuarter(-1)</code></td><td>letzter Tag des Vorquartals</td><td>30.09.2026</td></tr>
   <tr><td><code>endOfYear(-1)</code></td><td>letzter Tag des Vorjahres</td><td>31.12.2025</td></tr>
 </table></div>
-<p>Groß- und Kleinschreibung spielt keine Rolle. Die früheren deutschen Namen <code>heute</code>, <code>monatsanfang</code>, <code>monatsende</code>, <code>quartalsende</code> und <code>jahresende</code> gelten weiterhin.</p>
+<p>Groß- und Kleinschreibung spielt keine Rolle. Ältere Konfigurationen verwenden eventuell die früheren deutschen Schlüsselwörter <code>heute</code>, <code>monatsanfang</code>, <code>monatsende</code>, <code>quartalsende</code> und <code>jahresende</code>; sie funktionieren weiterhin und bedeuten dasselbe.</p>
 <p>Das Protokoll zeigt Eingabe und Ergebnis, z. B. <code>endOfMonth(-1) = 31.10.2026</code>. In der Oberfläche lassen sich relative Angaben ebenfalls ins Datumsfeld tippen; sie werden sofort in das Datum umgerechnet.</p>
 <p id="vorschlagswerte"><strong>Vorschlagswerte:</strong> Unter <code>defaults</code> hat jeder Parameter auf Wunsch einen Vorschlagswert, gleiche Schreibweise wie die Eingabe. Er gilt beim Lauf, wenn kein Wert angegeben ist (Kommandozeile, Planer, Serienlauf), und füllt das Laufformular der Oberfläche vor. Dort gewinnt sonst der zuletzt verwendete Wert, ein relatives Datum wie <code>endOfMonth(-1)</code> aber immer, damit es mit der Zeit mitläuft. Im Editor steht der Vorschlagswert neben Name und Typ des Parameters.</p>
-<pre class="code"><code>"parameters": { "asOfDate": "date", "periode_von": "date", "fund": "string" },
-"defaults":   { "asOfDate": "endOfMonth(-1)", "periode_von": "endOfYear(-1)", "fund": "E77" }</code></pre>
+<pre class="code"><code>"parameters": { "asOfDate": "date", "periodFrom": "date", "fundId": "string" },
+"defaults":   { "asOfDate": "endOfMonth(-1)", "periodFrom": "endOfYear(-1)", "fundId": "F001" }</code></pre>
 
 <h3 id="pruefregeln">Prüfregeln</h3>
 <p>Prüfregeln sichern die Daten ab, bevor eine Präsentation entsteht, z. B. „Risikoallokation ergibt 100 %“ oder „Kennzahlen zum Stichtag sind geladen“. Jede Prüfung ist eine Abfrage, die <strong>Befunde</strong> liefert: Jede Ergebniszeile ist ein Befund, ohne Zeilen ist die Prüfung bestanden. Die Prüfungen laufen vor den Bindings, mit denselben Laufparametern.</p>
@@ -768,18 +768,18 @@ export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
 </table></div>
 <pre class="code"><code>"checks": [
   {
-    "name": "Risikoallokation ergibt 100 %",
+    "name": "Risk allocation adds up to 100 %",
     "source": "risk",
-    "query": "SELECT SUM(share) AS summe FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001"
+    "query": "SELECT SUM(share) AS total FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001"
   },
   {
-    "name": "Kennzahlen zum Stichtag vorhanden",
+    "name": "Key figures available for the reporting date",
     "source": "funddata",
     "query": "SELECT :fundId AS fund WHERE NOT EXISTS (SELECT 1 FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate)",
     "blocking": true
   }
 ]</code></pre>
-<p>Das Protokoll nennt je Prüfung den Status, die Zahl der Befunde und die ersten fünf Befunde mit ihren Spalten, z. B. <code>SUMME = 0,95</code>. Unter Oracle braucht eine Abfrage ohne Tabelle <code>FROM dual</code>. Auch <a href="cli.html#cmd-validate"><code>validate --queries</code></a> führt die Prüfungen aus.</p>
+<p>Das Protokoll nennt je Prüfung den Status, die Zahl der Befunde und die ersten fünf Befunde mit ihren Spalten, z. B. <code>TOTAL = 0.95</code>. Unter Oracle braucht eine Abfrage ohne Tabelle <code>FROM dual</code>. Auch <a href="cli.html#cmd-validate"><code>validate --queries</code></a> führt die Prüfungen aus.</p>
 
 <h3 id="serienlauf">Serienlauf</h3>
 <p>Ein Serienlauf erzeugt aus einer Vorlage in einem Durchgang eine Präsentation je Wert eines Laufparameters, z. B. ein Deck je Fonds. Jeder Wert ist ein eigener Lauf mit eigener Präsentation und eigenem Protokoll; schlägt ein Wert fehl, laufen die übrigen weiter.</p>
@@ -811,11 +811,12 @@ export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
 -- @desc.en   Monthly and year-to-date key figures (volatility, Sharpe ratio, max. drawdown …)
 --            as of the reporting date, in factsheet order.
 -- @source    funddata
--- @tags      kennzahlen, factsheet
--- @param  fundId    string  Fonds-ID | Fund ID
--- @param  asOfDate  date    Stichtag | Reporting date
--- @column label     string  Kennzahl | Key figure
--- @column value_ytd number  Wert seit Jahresbeginn | Year-to-date value
+-- @tags      key-figures, factsheet
+-- @param  fundId       string  Fonds-ID | Fund ID
+-- @param  asOfDate     date    Stichtag | Reporting date
+-- @column label        string  Kennzahl | Key figure
+-- @column value_month  number  Wert im Monat | Value for the month
+-- @column value_ytd    number  Wert seit Jahresbeginn | Year-to-date value
 
 SELECT label, value_month, value_ytd
   FROM fund_kpi
@@ -827,29 +828,29 @@ SELECT label, value_month, value_ytd
   <tr><td><code>@desc.de</code>, <code>@desc.en</code></td><td>nein</td><td>Was die Abfrage liefert, wofür sie gedacht ist, Besonderheiten. Weitere Kommentarzeilen ohne <code>@</code> direkt darunter setzen die Beschreibung fort. <code>library check</code> warnt, wenn eine Sprache fehlt.</td></tr>
   <tr><td><code>@source</code></td><td>nein</td><td>Standard-Datenquelle (ID aus der <code>datasources.json</code>). Ein Binding mit eigener <code>source</code> überschreibt sie.</td></tr>
   <tr><td><code>@tags</code></td><td>nein</td><td>Schlagworte, durch Komma getrennt; für die Suche.</td></tr>
-  <tr><td><code>@param</code></td><td>je Parameter</td><td><code>name typ [= standard] Beschreibung | Description</code>. Typ wie bei <a href="#parameter">Laufparametern</a>: <code>date</code>, <code>string</code> oder <code>number</code>. Der Standardwert ist optional und wird wie eine Eingabe gelesen, z. B. <code>= 5</code> oder <code>= endOfMonth(-1)</code>; mit Leerzeichen in Anführungszeichen. Jedes <code>:name</code> im SQL braucht ein <code>@param</code> und umgekehrt.</td></tr>
-  <tr><td><code>@column</code></td><td>nein</td><td><code>name typ Beschreibung | Description</code>: Spalten des Ergebnisses, zur Information für alle, die die Abfrage verwenden. Die Oberfläche bietet sie in den Spalten-Auswahlen von Tabellen und Charts an, ohne die Abfrage auszuführen; nennt ein Binding eine Spalte, die hier fehlt, meldet die Prüfung (<code>validate</code>, <em>Prüfen</em>) einen Hinweis.</td></tr>
+  <tr><td><code>@param</code></td><td>je Parameter</td><td><code>name typ [= standard] deutsche Beschreibung | englische Beschreibung</code>. Typ wie bei <a href="#parameter">Laufparametern</a>: <code>date</code>, <code>string</code> oder <code>number</code>. Der Standardwert ist optional und wird wie eine Eingabe gelesen, z. B. <code>= 5</code> oder <code>= endOfMonth(-1)</code>; mit Leerzeichen in Anführungszeichen. Jedes <code>:name</code> im SQL braucht ein <code>@param</code> und umgekehrt.</td></tr>
+  <tr><td><code>@column</code></td><td>nein</td><td><code>name typ deutsche Beschreibung | englische Beschreibung</code>: Spalten des Ergebnisses, zur Information für alle, die die Abfrage verwenden. Die Oberfläche bietet sie in den Spalten-Auswahlen von Tabellen und Charts an, ohne die Abfrage auszuführen; nennt ein Binding eine Spalte, die hier fehlt, meldet die Prüfung (<code>validate</code>, <em>Prüfen</em>) einen Hinweis.</td></tr>
 </table></div>
 <p>Der Kopf endet an der ersten Zeile, die nicht mit <code>--</code> beginnt; eine Leerzeile trennt ihn von der Abfrage. Unbekannte Schlüssel sind ein Fehler. Für die Abfrage gelten dieselben Regeln wie überall: nur <code>SELECT</code> oder <code>WITH</code>, Parameter als <code>:name</code>.</p>
 <p><strong>ID einer Abfrage</strong> ist ihr Pfad in der Bibliothek ohne <code>.sql</code>, mit <code>/</code> getrennt: <code>library/funds/key-figures.sql</code> hat die ID <code>funds/key-figures</code>. Umbenennen oder Verschieben der Datei ändert also die ID.</p>
-<p><strong>Beispiel-Bibliothek:</strong> <code>examples/bibliothek</code> enthält 27 Abfragen auf die Beispieldatenbank (Datenquelle <code>funddata</code>, in der Demo H2), geordnet nach <code>fund/</code> (Stammdaten, Anteilsklassen, eine Anteilsklasse, Ampel, Mittelfluss, Volumen, Profil, Peergroup), <code>bestand/</code> (Positionen, Anlageklassen, Sektoren, Transaktionen), <code>wertentwicklung/</code> (seit Auflage, ein Jahr, Zeiträume, Monatsrenditen, Vergleich, Kursspanne, Beiträge), <code>anleihen/</code> und <code>risiko/</code> (Risikoklassen, Stresstests). Fast alle nehmen <code>fundId</code> und <code>asOfDate</code>; <code>holdings/top-positions</code> hat zusätzlich den optionalen Parameter <code>anzahl</code> (Standard 10). Die Demo der Oberfläche kopiert sie in ihr Arbeitsverzeichnis; sie eignen sich als Vorlage für eigene Abfragen.</p>
+<p><strong>Beispiel-Bibliothek:</strong> <code>examples/library</code> enthält 27 Abfragen auf die Beispieldatenbank (Datenquelle <code>funddata</code>, in der Demo H2), geordnet nach <code>funds/</code> (Liste, Stammdaten, Kennzahlen, Anteilsklassen, eine Anteilsklasse, Ampel, Mittelfluss, Volumen je Anteilsklasse, Positionen, Profil, Peergroup), <code>holdings/</code> (größte Positionen, Anlageklassen und ihr Verlauf, Sektoren, Transaktionen), <code>performance/</code> (seit Auflage, ein Jahr, Zeiträume, Monatsrenditen, Vergleich, Kursspanne, Beiträge), <code>bonds/</code> (Kennzahlen, Aufteilung nach Rating, Laufzeit oder Währung) und <code>risk/</code> (Risikoklassen, Stresstests). Fast alle nehmen <code>fundId</code> und <code>asOfDate</code>; <code>holdings/top-positions</code> hat zusätzlich den optionalen Parameter <code>count</code> (Standard 10), <code>bonds/breakdown</code> den Parameter <code>dimension</code> (Standard <code>rating</code>) und <code>performance/since-inception</code> die Parameter <code>fund</code> und <code>until</code>. Die Demo der Oberfläche kopiert sie in ihr Arbeitsverzeichnis; sie eignen sich als Vorlage für eigene Abfragen.</p>
 
 <p id="bibliotheken"><strong>Mehrere Bibliotheken:</strong> Ohne weitere Angabe gibt es eine Bibliothek, den Ordner <code>library</code> neben der <code>datasources.json</code>. Weitere – z. B. eine zentrale Firmen-Bibliothek auf einem Netzlaufwerk und eine persönliche – stehen in <code>libraries.json</code> neben der <code>datasources.json</code>:</p>
 <pre class="code"><code>{
   "libraries": [
-    { "id": "lokal", "path": "bibliothek" },
-    { "id": "firma", "path": "\\\\server\\ppt\\bibliothek", "readOnly": true, "description": "Zentral gepflegte Abfragen" },
-    { "id": "privat", "path": "%USERPROFILE%\\PPT-Abfragen" }
+    { "id": "local", "path": "library" },
+    { "id": "company", "path": "\\\\server\\ppt\\library", "readOnly": true, "description": "Zentral gepflegte Abfragen" },
+    { "id": "personal", "path": "%USERPROFILE%\\PPT-Queries" }
   ]
 }</code></pre>
 <div class="table-wrap"><table>
   <tr><th>Feld</th><th>Pflicht</th><th>Bedeutung</th></tr>
-  <tr><td><code>id</code></td><td>ja</td><td>Kurzname der Bibliothek (Buchstaben, Ziffern, <code>-</code>, <code>_</code>), Teil voll qualifizierter Verweise wie <code>firma:funds/key-figures</code>.</td></tr>
+  <tr><td><code>id</code></td><td>ja</td><td>Kurzname der Bibliothek (Buchstaben, Ziffern, <code>-</code>, <code>_</code>), Teil voll qualifizierter Verweise wie <code>company:funds/key-figures</code>.</td></tr>
   <tr><td><code>path</code></td><td>ja</td><td>Ordner; relativ zur <code>libraries.json</code> oder absolut, auch als UNC-Pfad. <code>%NAME%</code> und <code>${NAME}</code> werden durch Umgebungsvariablen ersetzt.</td></tr>
   <tr><td><code>readOnly</code></td><td>nein</td><td><code>true</code>: in der Oberfläche nicht bearbeitbar, z. B. für eine zentral gepflegte Bibliothek. Die Dateirechte auf dem Netzlaufwerk gelten zusätzlich.</td></tr>
   <tr><td><code>description</code></td><td>nein</td><td>Beschreibung für Menschen.</td></tr>
 </table></div>
-<p>Ein kurzer Verweis (<code>funds/key-figures</code>) nimmt die erste Bibliothek der Liste, die die Abfrage enthält. Steht eine eigene Bibliothek vor der zentralen, kann sie einzelne Abfragen bewusst ersetzen; <code>library check</code> nennt solche verdeckten Abfragen. Ein voll qualifizierter Verweis (<code>firma:funds/key-figures</code>) nimmt immer genau diese Bibliothek.</p>
+<p>Ein kurzer Verweis (<code>funds/key-figures</code>) nimmt die erste Bibliothek der Liste, die die Abfrage enthält. Steht eine eigene Bibliothek vor der zentralen, kann sie einzelne Abfragen bewusst ersetzen; <code>library check</code> nennt solche verdeckten Abfragen. Ein voll qualifizierter Verweis (<code>company:funds/key-figures</code>) nimmt immer genau diese Bibliothek.</p>
 
 <p id="bibliothek-verwenden"><strong>Bibliotheks-Abfragen verwenden:</strong> Ein Binding (ebenso eine <a href="#pruefregeln">Prüfregel</a> oder der <a href="#serienlauf">Serienlauf</a>) verweist mit <code>libraryQuery</code> statt <code>query</code> auf die Abfrage. Die Parameter werden so zugeordnet, in dieser Reihenfolge:</p>
 <ol>
@@ -859,7 +860,7 @@ SELECT label, value_month, value_ytd
 </ol>
 <pre class="code"><code>{ "shape": "txt_fund_name", "type": "text", "libraryQuery": "funds/master-data" },
 { "shape": "chart_since_inception", "type": "chart", "libraryQuery": "performance/since-inception",
-  "arguments": { "fund": ":fundId", "bis": ":asOfDate" },
+  "arguments": { "fund": ":fundId", "until": ":asOfDate" },
   "mapping": { "category": "nav_date", "series": ["nav", "benchmark"] } },
 { "shape": "chart_bond_rating", "type": "chart", "libraryQuery": "bonds/breakdown",
   "arguments": { "dimension": "rating" },

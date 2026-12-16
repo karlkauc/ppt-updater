@@ -1134,11 +1134,11 @@
     "status" : "OK",
     "slides" : [ 5 ],
     "source" : "funddata",
-    "query" : "SELECT asset_class, SUM(contribution) AS beitrag FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate GROUP BY asset_class ORDER BY SUM(contribution)",
+    "query" : "SELECT asset_class, SUM(contribution) AS contribution FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate GROUP BY asset_class ORDER BY SUM(contribution)",
     "rows" : 3,
     "durationMs" : 15,
     "messages" : [ "Werteachse aus den Daten: 0 bis 0.08, Intervall 0.02", "CI-Farben: 0 Reihe(n), 2 Datenpunkt(e)", "3 Kategorien, 1 Reihe(n) geschrieben" ],
-    "dataSha256" : "595687060eb8786b8c7c322c5c245fc35f8dc24571e99cfaf4f1078caa98202d"
+    "dataSha256" : "19099b03f602a238a6a24a6c5c8a2a586aadb0c6614a08326229780b12568237"
   }, {
     "shape" : "chart_asset_classes_history",
     "type" : "chart",
@@ -1311,7 +1311,7 @@
     "status" : "OK",
     "blocking" : false,
     "source" : "risk",
-    "query" : "SELECT SUM(share) AS summe FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001",
+    "query" : "SELECT SUM(share) AS total FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001",
     "rows" : 0,
     "durationMs" : 15,
     "messages" : [ "Bestanden" ]

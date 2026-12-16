@@ -31,7 +31,18 @@
       <li><a href="index.html">Einführung</a></li>
       <li><a href="user-interface.html">Oberfläche</a></li>
       <li><a href="templates.html">Vorlagen</a></li>
-      <li class="current"><a href="tutorial.html" aria-current="page">Tutorial</a></li>
+      <li class="current"><a href="tutorial.html" aria-current="page">Tutorial</a>
+        <ol>
+          <li><a href="#tutorial-vorlage">1. Vorlage vorbereiten</a></li>
+          <li><a href="#tutorial-arbeitsverzeichnis">2. Arbeitsverzeichnis öffnen und Datenquelle anlegen</a></li>
+          <li><a href="#tutorial-praesentation">3. Präsentation anlegen</a></li>
+          <li><a href="#tutorial-bindings">4. Shapes verknüpfen</a></li>
+          <li><a href="#tutorial-pruefen">5. Prüfen und ansehen</a></li>
+          <li><a href="#tutorial-ausfuehren">6. Ausführen und Ergebnis prüfen</a></li>
+          <li><a href="#tutorial-serie">7. Eine Datei je Fonds: Serienlauf</a></li>
+          <li><a href="#tutorial-automatisieren">8. Automatisieren</a></li>
+        </ol>
+      </li>
       <li><a href="configuration.html">Konfiguration</a></li>
       <li><a href="bindings.html">Bindings</a></li>
       <li><a href="formats.html">Zahlen- und Datumsformate</a></li>
@@ -53,16 +64,72 @@
 <div class="content">
 
 <h1 id="tutorial">Tutorial: eigene Präsentation einrichten</h1>
-<p>Von der eigenen PowerPoint-Datei zum ersten automatischen Lauf, in der Oberfläche und ohne JSON von Hand. Beispiel: ein Quartalsbericht mit Stichtag, Fondsname, Kennzahlentabelle und Chart.</p>
+<p>Dieses Tutorial führt von der eigenen PowerPoint-Datei bis zu automatischen Läufen – ganz in der Oberfläche, ohne JSON von Hand. Beispiel ist ein Quartalsbericht für einen Fonds mit Titel, Kennzahlentabelle, Performance-Chart, Fondslogo, Statusampel und einer Folie, die nur erscheint, wenn es etwas zu melden gibt. Namen, Tabellen und Spalten an die eigene Datenbank anpassen.</p>
+<p>Wer zuerst ein fertiges Beispiel ansehen möchte, startet die App in einem leeren Ordner und wählt <em>Demo ausprobieren</em>: Die Präsentation „Fund Monthly Report“ nutzt alles, was hier beschrieben ist.</p>
+
+<h3 id="tutorial-vorlage">1. Vorlage vorbereiten</h3>
 <ol>
-  <li><strong>Vorlage vorbereiten.</strong> In PowerPoint im Auswahlbereich (<kbd>Alt</kbd>+<kbd>F10</kbd>) die Shapes benennen, z. B. <code>txt_titel</code>, <code>tbl_key_figures</code>, <code>chart_wertentwicklung</code>. Im Titel einen Platzhalter schreiben: „Quartalsbericht {fund_name} per {asOfDate:d. MMMM yyyy}“. Die Tabelle mit Kopfzeile und einer gestalteten Datenzeile anlegen, den Chart mit Beispieldaten und gewünschtem Aussehen. Siehe <a href="templates.html#vorlage">Vorlage vorbereiten</a>.</li>
-  <li><strong>Datenquelle anlegen.</strong> Seite <em>Datenquellen</em> → <em>Neue Datenquelle</em>, ID z. B. <code>funddata</code>, über <em>Vorlage</em> die JDBC-URL einsetzen und anpassen, Benutzer eintragen, <em>Passwort speichern …</em>, <em>Verbindung testen</em>, <em>Speichern</em>. Den Datenbankbenutzer am besten mit reinen Leserechten anlegen lassen (siehe <a href="operation.html#administration">Administration</a>).</li>
-  <li><strong>Präsentation anlegen.</strong> Seite <em>Präsentationen</em> → <em>Neue Präsentation</em> (oder die PPTX-Datei auf die Liste ziehen), Name vergeben. Im Reiter <em>Allgemein</em> den Laufparameter <code>asOfDate</code> (Typ Datum) prüfen und z. B. <code>fundId</code> (Text) ergänzen; das Muster der Ausgabedatei anpassen, z. B. <code>Quartalsbericht_{fundId}_{asOfDate:yyyyMM}.pptx</code>.</li>
-  <li><strong>Bindings anlegen.</strong> Im Reiter <em>Folienvorschau</em> ein Shape anklicken und <em>Binding anlegen</em> wählen – der Typ passt zur Art des Shapes. Datenquelle wählen und die Abfrage schreiben; <em>Tabellen und Spalten der Datenquelle</em> hilft bei den Namen. Testwerte eintragen und <em>Abfrage testen</em> (<kbd>Strg</kbd>+<kbd>Enter</kbd>); danach Spalten und Reihen über das Menü <em>Spalte</em> übernehmen.</li>
-  <li><strong>Prüfen und ansehen.</strong> <em>Prüfen</em> zeigt, was für einen Lauf noch fehlt. In der <em>Folienvorschau</em> zeigt <em>Mit Daten</em> das Ergebnis eines Probelaufs. Formatregeln (z. B. negative Werte rot) und <a href="configuration.html#pruefregeln">Prüfregeln</a> (z. B. „Kennzahlen zum Stichtag vorhanden“) ergänzen. <em>Speichern</em>.</li>
-  <li><strong>Erzeugen.</strong> Seite <em>Start</em>: Präsentation wählen, Parameter setzen, <em>Präsentation erzeugen</em>. Warnungen im Protokoll prüfen, das Ergebnis öffnen, bei Bedarf als PDF speichern.</li>
-  <li><strong>Automatisieren.</strong> Mit <code>validate --queries</code> den Lauf auf der Kommandozeile prüfen und ihn dann in der Aufgabenplanung mit <code>asOfDate=endOfQuarter(-1)</code> einrichten (siehe <a href="operation.html#planer">Geplante Läufe</a>). Mit einem <a href="configuration.html#serienlauf">Serienlauf</a> entsteht ein Bericht je Fonds.</li>
+  <li>Die Präsentation in PowerPoint öffnen und den Auswahlbereich öffnen (<kbd>Alt</kbd>+<kbd>F10</kbd>).</li>
+  <li>Jedem Shape, das Daten erhalten soll, einen eindeutigen Namen geben, z. B. <code>txt_title</code> (Titel), <code>tbl_key_figures</code> (Tabelle), <code>chart_performance</code> (Chart), <code>img_logo</code> (Bild), <code>light_status</code> (ein Kreis als Statusampel) und <code>txt_warning</code> (ein Textfeld auf einer Folie mit Risikohinweisen).</li>
+  <li>Platzhalter direkt in Texte schreiben, z. B. den Titel „Quartalsbericht {fund_name} per {asOfDate:d. MMMM yyyy}“. Den Platzhalter so formatieren, wie der Wert aussehen soll.</li>
+  <li>Die Tabelle mit Kopfzeile und <em>einer</em> Datenzeile anlegen, die wie alle Datenzeilen gestaltet ist. Den Chart als normales PowerPoint-Diagramm mit Beispieldaten einfügen und gestalten; die Zahl der Reihen sollte zu dem passen, was die Abfrage liefert.</li>
+  <li>Die Datei als <code>.pptx</code> speichern. Einzelheiten: <a href="templates.html#vorlage">Vorlage vorbereiten</a>.</li>
 </ol>
+
+<h3 id="tutorial-arbeitsverzeichnis">2. Arbeitsverzeichnis öffnen und Datenquelle anlegen</h3>
+<ol>
+  <li>PPT Updater starten und <em>Arbeitsverzeichnis öffnen</em> mit einem leeren Ordner wählen (oder einem gemeinsamen Ordner auf einem Netzlaufwerk). Die App legt dort die <a href="user-interface.html#arbeitsverzeichnis">Ordnerstruktur</a> an.</li>
+  <li>Seite <em>Datenquellen</em> → <em>Neue Datenquelle</em>. Eine ID wie <code>funddata</code> eintragen; unter diesem Namen verweisen Präsentationen auf die Datenquelle.</li>
+  <li>Den Typ wählen. Für eine Datenbank setzt <em>Vorlage</em> eine JDBC-URL für PostgreSQL, Oracle, SQL Server, MariaDB/MySQL oder H2 ein, die man anpasst. Benutzer eintragen und <em>Passwort speichern …</em> (liegt in der Windows-Anmeldeinformationsverwaltung). Für Excel, CSV, REST oder feste Werte zeigt das Formular die passenden Felder.</li>
+  <li><em>Verbindung testen</em>, dann <em>Speichern</em>. Am besten einen Datenbankbenutzer mit reinen Leserechten verwenden (siehe <a href="operation.html#administration">Administration</a>); die App führt ohnehin nur <code>SELECT</code>-Abfragen aus.</li>
+</ol>
+
+<h3 id="tutorial-praesentation">3. Präsentation anlegen</h3>
+<ol>
+  <li>Seite <em>Präsentationen</em> → <em>Neue Präsentation</em> (<kbd>Strg</kbd>+<kbd>N</kbd>), Vorlage und Namen wählen, z. B. „Quartalsbericht“. Die Vorlage wird nach <code>templates/</code> kopiert. Die Datei auf die Liste zu ziehen, tut dasselbe.</li>
+  <li>Im Reiter <em>Allgemein</em> gibt es den Laufparameter <code>asOfDate</code> (Typ Datum) schon. <code>fundId</code> (Typ Text) ergänzen. Optional <code>asOfDate</code> den Vorschlagswert <code>endOfQuarter(-1)</code> geben, damit das Ausführen-Formular immer das letzte Quartalsende vorschlägt.</li>
+  <li>Das Muster der Ausgabedatei anpassen, z. B. <code>Quartalsbericht_{fundId}_{asOfDate:yyyyMM}.pptx</code>. Der Beispiel-Dateiname unter dem Feld zeigt das Ergebnis.</li>
+  <li><em>Zahlen- und Datumsformat</em> auf die Sprache der Leser stellen, z. B. <code>de-DE</code> oder <code>en-GB</code>; davon hängen Dezimaltrennzeichen und Monatsnamen ab (siehe <a href="formats.html#formate">Zahlen- und Datumsformate</a>).</li>
+</ol>
+
+<h3 id="tutorial-bindings">4. Shapes verknüpfen</h3>
+<p>Im Reiter <em>Folienvorschau</em> ein Shape anklicken und <em>Binding anlegen</em> wählen: Der Binding-Typ passt zur Art des Shapes. Für jedes Binding die Datenquelle wählen und die Abfrage schreiben; Parameter schreibt man als <code>:asOfDate</code> und <code>:fundId</code>. <em>Tabellen und Spalten der Datenquelle</em> zeigt die Namen der Datenbank, die Autovervollständigung schlägt sie beim Tippen vor. Testwerte eintragen und <em>Abfrage testen</em> (<kbd>Strg</kbd>+<kbd>Enter</kbd>) zeigt das Ergebnis; das Menü <em>Spalte</em> übernimmt danach Spalten und Reihen.</p>
+<ul>
+  <li><strong>Text</strong> (<code>txt_title</code>): <code>SELECT fund_name FROM fund WHERE fund_id = :fundId</code>. Der Platzhalter <code>{fund_name}</code> erhält die gleichnamige Spalte; <code>{asOfDate}</code> kommt aus dem Laufparameter. Siehe <a href="bindings.html#text">Text</a>.</li>
+  <li><strong>Tabelle</strong> (<code>tbl_key_figures</code>): eine Abfrage mit einer Zeile je Tabellenzeile, z. B. <code>SELECT label, value_month, value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate ORDER BY sort_order</code>. In der Spaltenliste Formate wie <code>value_ytd:0.00 %</code> angeben und eine <a href="bindings.html#regeln">Formatregel</a> wie <code>value_ytd &lt; 0: color=C00000</code> ergänzen. Siehe <a href="bindings.html#tabelle">Tabelle</a>.</li>
+  <li><strong>Chart</strong> (<code>chart_performance</code>): eine Zeile je Kategorie, eine Spalte je Reihe, z. B. Datum, Fonds und Benchmark. <em>Kategorie-Spalte</em> und <em>Reihen-Spalten</em> wählen. Siehe <a href="bindings.html#chart">Chart</a>.</li>
+  <li><strong>Bild</strong> (<code>img_logo</code>): eine Abfrage, die das Bild als Binärdaten oder Dateipfad liefert, z. B. <code>SELECT logo FROM fund_share_class WHERE fund_id = :fundId</code>. Siehe <a href="bindings.html#bild">Bild</a>.</li>
+  <li><strong>Form</strong> (<code>light_status</code>): eine Abfrage mit einer Statusspalte; Regeln wie <code>status = 'red': fill=C00000</code> färben den Kreis. Siehe <a href="bindings.html#form">Form</a>.</li>
+  <li><strong>Folie</strong> (<code>txt_warning</code>): eine Abfrage, die nur dann eine Zeile liefert, wenn es etwas zu melden gibt (z. B. eine überschrittene Grenze). Mit dem Modus <code>remove</code> verschwindet die Folie aus dem Ergebnis, wenn die Abfrage nichts liefert. Siehe <a href="bindings.html#folie">Folie</a>.</li>
+</ul>
+<p>Abfragen, die mehrere Präsentationen brauchen, gehören in die <a href="configuration.html#abfrage-bibliothek">Abfrage-Bibliothek</a>: <em>In Bibliothek übernehmen …</em> verschiebt eine getestete Abfrage dorthin, das Binding verweist ab dann auf sie.</p>
+
+<h3 id="tutorial-pruefen">5. Prüfen und ansehen</h3>
+<ol>
+  <li><em>Prüfen</em> listet alles, was einen Lauf verhindern oder stören würde: unbekannte Shapes, fehlende Datenquellen, Parameter ohne Wert, Spalten, die die Abfrage nicht liefert.</li>
+  <li>In der <em>Folienvorschau</em> führt <em>Mit Daten</em> einen Probelauf mit den Testwerten aus und zeigt die befüllten Folien, ohne eine Datei zu schreiben.</li>
+  <li>Optional im Reiter <em>Allgemein</em> <a href="configuration.html#pruefregeln">Prüfregeln</a> ergänzen, z. B. „Kennzahlen zum Stichtag vorhanden“ als blockierende Prüfung, damit ein Lauf mit unvollständigen Daten keinen irreführenden Bericht erzeugt.</li>
+  <li><em>Speichern</em>.</li>
+</ol>
+
+<h3 id="tutorial-ausfuehren">6. Ausführen und Ergebnis prüfen</h3>
+<ol>
+  <li>Seite <em>Start</em>: „Quartalsbericht“ wählen, Stichtag und Fonds setzen, <em>Präsentation erzeugen</em> (<kbd>Strg</kbd>+<kbd>Enter</kbd>).</li>
+  <li>Das Ergebnis zeigt den Gesamtstatus und das Protokoll je Binding. Warnungen (etwa eine Tabelle, die mehr Zeilen erhielt als die Vorlage hatte) sind einen kurzen Blick auf die Folie wert; Fehler nennen Shape, Abfrage und Ursache. Shapes mit Fehlern behalten den Inhalt der Vorlage, der Lauf geht weiter.</li>
+  <li>Präsentation oder Ordner öffnen; <em>PDF</em> speichert eine PDF-Kopie (braucht LibreOffice), <em>Excel-Protokoll</em> exportiert das Protokoll.</li>
+</ol>
+
+<h3 id="tutorial-serie">7. Eine Datei je Fonds: Serienlauf</h3>
+<ol>
+  <li>Im Reiter <em>Allgemein</em> der Präsentation den <a href="configuration.html#serienlauf">Serienlauf</a> einrichten: Parameter <code>fundId</code>, Datenquelle <code>funddata</code> und eine Werteabfrage wie <code>SELECT fund_id FROM fund ORDER BY fund_id</code> (oder eine feste Werteliste). <em>Werte ermitteln</em> zeigt die Werte vorab.</li>
+  <li>Darauf achten, dass das Ausgabemuster <code>{fundId}</code> enthält, sonst überschreiben sich die Dateien gegenseitig.</li>
+  <li>Auf der Seite <em>Start</em> den Serienlauf einschalten und <em>Serie erzeugen</em> wählen. Eine Tabelle zeigt jeden Lauf mit Status und Datei.</li>
+</ol>
+
+<h3 id="tutorial-automatisieren">8. Automatisieren</h3>
+<p>Für regelmäßige Berichte ohne Klicken dient die Kommandozeile mit derselben Konfiguration. Zuerst einschließlich der Abfragen prüfen:</p>
+<pre class="command"><code>ppt-updater validate -c presentations\quarterly-report.json -d datasources.json --queries -p asOfDate=endOfQuarter(-1) -p fundId=F001</code></pre>
+<p>Dann in der Windows-Aufgabenplanung eine Aufgabe anlegen, die nach jedem Quartalsende <code>ppt-updater run … --series -p asOfDate=endOfQuarter(-1)</code> ausführt; der Exit-Code sagt der Aufgabenplanung, ob der Lauf gelungen ist. Siehe <a href="operation.html#planer">Geplante Läufe</a> und <a href="cli.html#cmd-run"><code>run</code></a>.</p>
 <div class="callout"><strong>Tipp</strong><p>Bei Problemen hilft das Protokoll: Jede Zeile nennt Shape, Abfrage und Ursache; <a href="messages-faq.html#meldungen">Meldungen und Fehlerbehebung</a> erklärt die häufigsten.</p></div>
 
 <nav class="pager"><a class="previous" href="templates.html"><small>Zurück</small>Vorlagen</a><a class="next" href="configuration.html"><small>Weiter</small>Konfiguration</a></nav>

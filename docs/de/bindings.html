@@ -72,8 +72,8 @@
   <tr><td><code>type</code></td><td>alle</td><td><code>text</code>, <code>table</code>, <code>chart</code>, <code>image</code>, <code>shape</code> oder <code>slide</code>.</td></tr>
   <tr><td><code>source</code></td><td>alle</td><td>ID der Datenquelle. Bei Text-Bindings ohne Abfrage weglassen.</td></tr>
   <tr><td><code>query</code></td><td>alle</td><td>SQL-Abfrage. Nur <code>SELECT</code> oder <code>WITH</code>. Parameter als <code>:name</code>; sie werden sicher gebunden, nie in den SQL-Text eingefügt.</td></tr>
-  <tr><td><code>queryFile</code></td><td>alle</td><td>Statt <code>query</code>: Datei mit der Abfrage, relativ zur Präsentationskonfiguration, z. B. <code>"sql/kennzahlen.sql"</code> (UTF-8). Lange Abfragen lassen sich so mit einem SQL-Editor pflegen und in der Versionsverwaltung vergleichen. Das Protokoll enthält den Text der Abfrage.</td></tr>
-  <tr><td><code>libraryQuery</code></td><td>alle</td><td>Statt <code>query</code>/<code>queryFile</code>: Abfrage aus der <a href="configuration.html#abfrage-bibliothek">Abfrage-Bibliothek</a>, z. B. <code>"funds/master-data"</code> oder voll qualifiziert <code>"firma:funds/master-data"</code>. <code>source</code> darf dann fehlen, wenn die Bibliotheks-Abfrage eine Datenquelle nennt.</td></tr>
+  <tr><td><code>queryFile</code></td><td>alle</td><td>Statt <code>query</code>: Datei mit der Abfrage, relativ zur Präsentationskonfiguration, z. B. <code>"sql/key-figures.sql"</code> (UTF-8). Lange Abfragen lassen sich so mit einem SQL-Editor pflegen und in der Versionsverwaltung vergleichen. Das Protokoll enthält den Text der Abfrage.</td></tr>
+  <tr><td><code>libraryQuery</code></td><td>alle</td><td>Statt <code>query</code>/<code>queryFile</code>: Abfrage aus der <a href="configuration.html#abfrage-bibliothek">Abfrage-Bibliothek</a>, z. B. <code>"funds/master-data"</code> oder voll qualifiziert <code>"company:funds/master-data"</code>. <code>source</code> darf dann fehlen, wenn die Bibliotheks-Abfrage eine Datenquelle nennt.</td></tr>
   <tr><td><code>arguments</code></td><td>alle</td><td>Nur mit <code>libraryQuery</code>: Werte für die Parameter der Bibliotheks-Abfrage, z. B. <code>{ "fund": ":fundId", "dimension": "rating" }</code>; siehe <a href="configuration.html#bibliothek-verwenden">Bibliotheks-Abfragen verwenden</a>.</td></tr>
   <tr><td><code>mapping</code></td><td>chart</td><td><code>category</code>: Spalte der Kategorien; <code>series</code>: Spalten der Datenreihen. Alternativ lange Form mit <code>seriesColumn</code> (Spalte mit dem Reihennamen) und <code>valueColumn</code> (Spalte mit dem Wert), siehe <a href="#chart">Chart</a>. Dazu <code>size</code> (Blasengröße bei Blasendiagrammen) und <code>categoryGroup</code> (äußere Kategorienebene).</td></tr>
   <tr><td><code>columns</code></td><td>table</td><td>Spalten in Reihenfolge, optional mit Format (<code>"value_ytd:#,##0.00 %"</code>). Leer: alle Spalten des Ergebnisses.</td></tr>
@@ -99,7 +99,7 @@
 </table></div>
 
 <h3 id="text">Text</h3>
-<p>Ersetzt Platzhalter in einem Textfeld, in allen Zellen einer Tabelle oder im Titel und den Achsentiteln eines Charts. Ein Platzhalter ist <code>{name}</code> oder mit Format <code>{name:format}</code>, z. B. <code>{asOfDate:d. MMMM yyyy}</code> → „31. Oktober 2026“. Nach <code>|</code> steht der Text für leere Werte: <code>{rendite_pa:0.00%|-}</code> schreibt „-“, wenn der Wert fehlt. Das gilt auch für Spaltenformate von Tabellen (<code>"duration:0.00|-"</code>).</p>
+<p>Ersetzt Platzhalter in einem Textfeld, in allen Zellen einer Tabelle oder im Titel und den Achsentiteln eines Charts. Ein Platzhalter ist <code>{name}</code> oder mit Format <code>{name:format}</code>, z. B. <code>{asOfDate:d. MMMM yyyy}</code> → „31. Oktober 2026“ (Monatsnamen folgen der <a href="formats.html#locale">Ländereinstellung</a> der Präsentation; mit <code>en-US</code> ergibt <code>{asOfDate:MMMM d, yyyy}</code> „October 31, 2026“). Nach <code>|</code> steht der Text für leere Werte: <code>{return_pa:0.00%|-}</code> schreibt „-“, wenn der Wert fehlt. Das gilt auch für Spaltenformate von Tabellen (<code>"duration:0.00|-"</code>).</p>
 <ul>
   <li><strong>Herkunft der Werte:</strong> zuerst eine Spalte der <em>ersten Ergebniszeile</em> (Groß-/Kleinschreibung egal), sonst ein Laufparameter. Gibt es beides, gewinnt die Spalte.</li>
   <li><strong>Ohne Abfrage:</strong> <code>source</code> und <code>query</code> weglassen, dann stehen nur die Laufparameter zur Verfügung.</li>
@@ -129,10 +129,10 @@
   <li><strong>Mehr Ergebniszeilen</strong> als Datenzeilen in der Vorlage: Die letzte Datenzeile wird mit Format kopiert. <strong>Weniger:</strong> Überzählige Zeilen werden entfernt. Beides erzeugt eine Warnung, weil das Layout geprüft werden sollte. Die Höhe des Tabellenrahmens wird angepasst.</li>
   <li>Abweichende Spaltenzahl erzeugt eine Warnung; überzählige Spalten werden nicht geschrieben, fehlende Zellen bleiben leer.</li>
   <li>Unter den Kopfzeilen muss mindestens eine Datenzeile als Formatvorlage stehen.</li>
-  <li><strong>Fußzeilen:</strong> <code>"footerRows": 1</code> hält die letzte Zeile der Vorlage (z. B. „Summe“) unter den Daten. Platzhalter darin: <code>{spalte}</code> ist die Summe der Spalte über alle Zeilen, <code>{count}</code> die Zeilenzahl (früher <code>{anzahl}</code>, gilt weiterhin), dazu die Laufparameter; Formate wie <code>{value_month:#,##0.00 %}</code> gelten.</li>
+  <li><strong>Fußzeilen:</strong> <code>"footerRows": 1</code> hält die letzte Zeile der Vorlage (z. B. „Summe“) unter den Daten. Platzhalter darin: <code>{spalte}</code> ist die Summe der Spalte über alle Zeilen, <code>{count}</code> die Zeilenzahl (der ältere deutsche Name <code>{anzahl}</code> funktioniert weiterhin), dazu die Laufparameter; Formate wie <code>{value_month:#,##0.00 %}</code> gelten.</li>
   <li><strong>Spalten nach dem Ergebnis:</strong> <code>"dynamicColumns": true</code> legt so viele Spalten an, wie das Ergebnis hat (Kopie der letzten Spalte, Gesamtbreite bleibt), und schreibt die Spaltennamen in die (letzte) Kopfzeile – praktisch bei wechselnden Fonds oder Monaten als Spalten.</li>
   <li><strong>Zellen verbinden:</strong> <code>"mergeColumns": ["asset_class"]</code> verbindet gleiche Werte untereinander zu einer Zelle (Gruppen wie in Excel).</li>
-  <li><strong>Ganze Zeilen nach einer nicht angezeigten Spalte:</strong> Eine Regel mit <code>row</code> darf jede Spalte des Abfrageergebnisses prüfen, auch eine, die nicht in der Tabelle steht, z. B. <code>"ebene = 0: bold, row"</code> für Haupt- und Unterzeilen.</li>
+  <li><strong>Ganze Zeilen nach einer nicht angezeigten Spalte:</strong> Eine Regel mit <code>row</code> darf jede Spalte des Abfrageergebnisses prüfen, auch eine, die nicht in der Tabelle steht, z. B. <code>"level = 0: bold, row"</code> für Haupt- und Unterzeilen.</li>
   <li><strong>Folgefolien:</strong> <code>"rowsPerSlide": 28</code> schreibt höchstens 28 Zeilen auf die Folie; weitere Zeilen kommen auf Kopien der Folie direkt dahinter (Kopf- und Fußzeilen der Tabelle sowie alle anderen Shapes werden mitkopiert). Die Abfrage läuft einmal. Auf jeder dieser Folien gibt es die Parameter <code>{page}</code> und <code>{pages}</code> (die früheren Namen <code>{seite}</code>/<code>{seiten}</code> gelten weiterhin), z. B. für den Titel „Transaktionen ({page}/{pages})“ (Titel als Text-Binding ohne Abfrage). Die Vorlagentabelle hat am besten so viele Datenzeilen wie <code>rowsPerSlide</code>; Abweichungen der Zeilenzahl ergeben hier keine Warnung.</li>
 </ul>
 <pre class="code"><code>{
@@ -211,29 +211,29 @@
 
 <h4 id="wasserfall">Wasserfall</h4>
 <p>Die neueren Wasserfall-Charts von PowerPoint bindet die App nicht (siehe <a href="operation.html#grenzen">Grenzen</a>). Ein Wasserfall lässt sich aber mit einem gewöhnlichen <strong>gestapelten Säulendiagramm</strong> bauen: In der Vorlage drei Reihen anlegen – <em>Basis</em> ohne Füllung und ohne Rahmen, <em>Zuwachs</em> z. B. grün, <em>Rückgang</em> z. B. rot. Die Abfrage berechnet je Schritt, wo die Säule beginnt (laufende Summe) und wie hoch sie ist. Beispiel mit der Demo-Datenbank: Beitrag der Anlageklassen zur Wertentwicklung, zum Schluss die Gesamtsäule:</p>
-<pre class="code"><code>WITH beitrag AS (
-  SELECT asset_class AS kategorie, SUM(contribution) AS betrag
+<pre class="code"><code>WITH contribution AS (
+  SELECT asset_class AS category, SUM(contribution) AS amount
   FROM fund_contribution
   WHERE fund_id = :fundId AND as_of = :asOfDate
   GROUP BY asset_class
-), schritte AS (
-  SELECT kategorie, betrag,
-         ROW_NUMBER() OVER (ORDER BY betrag DESC, kategorie) AS reihenfolge,
-         SUM(betrag) OVER (ORDER BY betrag DESC, kategorie) AS bis_hier
-  FROM beitrag
+), steps AS (
+  SELECT category, amount,
+         ROW_NUMBER() OVER (ORDER BY amount DESC, category) AS step,
+         SUM(amount) OVER (ORDER BY amount DESC, category) AS running_total
+  FROM contribution
 )
-SELECT kategorie,
-       LEAST(bis_hier, bis_hier - betrag) AS basis,
-       GREATEST(betrag, 0)  AS zuwachs,
-       GREATEST(-betrag, 0) AS rueckgang,
-       reihenfolge
-FROM schritte
+SELECT category,
+       LEAST(running_total, running_total - amount) AS base,
+       GREATEST(amount, 0)  AS increase,
+       GREATEST(-amount, 0) AS decrease,
+       step
+FROM steps
 UNION ALL
-SELECT 'Gesamt', 0, GREATEST(SUM(betrag), 0), GREATEST(-SUM(betrag), 0), 999
-FROM beitrag
-ORDER BY reihenfolge</code></pre>
-<pre class="code"><code>"mapping": { "category": "kategorie", "series": ["basis", "zuwachs", "rueckgang"] }</code></pre>
-<p>Die Formel für <code>basis</code> setzt voraus, dass die laufende Summe nicht unter null fällt; kreuzt der Wasserfall die Nulllinie, die Basis-Reihe weglassen oder die Darstellung anders wählen. <code>LEAST</code>, <code>GREATEST</code> und Fensterfunktionen (<code>OVER</code>) gibt es in PostgreSQL, Oracle, H2 und MariaDB/MySQL; unter SQL Server stattdessen <code>CASE WHEN … THEN … ELSE … END</code> schreiben.</p>
+SELECT 'Total', 0, GREATEST(SUM(amount), 0), GREATEST(-SUM(amount), 0), 999
+FROM contribution
+ORDER BY step</code></pre>
+<pre class="code"><code>"mapping": { "category": "category", "series": ["base", "increase", "decrease"] }</code></pre>
+<p>Die Formel für <code>base</code> setzt voraus, dass die laufende Summe nicht unter null fällt; kreuzt der Wasserfall die Nulllinie, die Basis-Reihe weglassen oder die Darstellung anders wählen. <code>LEAST</code>, <code>GREATEST</code> und Fensterfunktionen (<code>OVER</code>) gibt es in PostgreSQL, Oracle, H2 und MariaDB/MySQL; unter SQL Server stattdessen <code>CASE WHEN … THEN … ELSE … END</code> schreiben.</p>
 <h4 id="ci-farben">CI-Farben</h4>
 <p>Damit Charts die Farben des Corporate Designs zeigen, auch wenn Reihen aus den Daten entstehen, gibt es die Datei <code>colors.json</code> neben der <code>datasources.json</code> (im Arbeitsverzeichnis der Oberfläche bzw. neben der mit <code>-d</code> angegebenen Datei). Sie gilt für alle Präsentationen und lässt sich auf der Seite <a href="user-interface.html#ui-farben">Farben</a> bearbeiten:</p>
 <pre class="code"><code>{
@@ -296,7 +296,7 @@ ORDER BY reihenfolge</code></pre>
 }</code></pre>
 <p>Typisch ist ein Shape, das ohnehin auf der Folie liegt (hier der Chart, der zusätzlich ein eigenes <code>chart</code>-Binding hat), oder ein eigenes, unsichtbares Markierungs-Shape.</p>
 
-<p><strong>Folienmaster, Layouts und Notizen:</strong> Gibt es den Shape-Namen auf keiner Folie, sucht die App auch im Folienmaster, in den Layouts und auf den Notizenseiten. So lässt sich z. B. ein Textfeld „Stand {asOfDate}“ im Master einmal für alle Folien befüllen, oder eine Quellenangabe in den Notizen. Ein Shape auf einer Folie hat immer Vorrang.</p>
+<p><strong>Folienmaster, Layouts und Notizen:</strong> Gibt es den Shape-Namen auf keiner Folie, sucht die App auch im Folienmaster, in den Layouts und auf den Notizenseiten. So lässt sich z. B. ein Textfeld „As of {asOfDate}“ im Master einmal für alle Folien befüllen, oder eine Quellenangabe in den Notizen. Ein Shape auf einer Folie hat immer Vorrang.</p>
 
 <h3 id="form">Form</h3>
 <p>Ein <code>shape</code>-Binding verändert eine Form (Rechteck, Kreis, Pfeil, Textfeld, Gruppe) nach der ersten Ergebniszeile oder den Laufparametern – ohne ihren Text anzufassen:</p>
@@ -305,10 +305,11 @@ ORDER BY reihenfolge</code></pre>
   <li><strong>Größe</strong> (<code>size</code>): Breite (links bleibt) oder Höhe (unten bleibt) anteilig zum Wert; die Vorlage zeigt die volle Größe bei <code>max</code> (Standard 1). So entstehen Fortschrittsbalken oder einfache Balkengrafiken.</li>
   <li><strong>Link</strong> (<code>link</code>): Spalte mit einer Adresse, die ein Klick auf die Form öffnet.</li>
 </ul>
-<pre class="code"><code>{ "shape": "bar_ratio", "type": "shape", "source": "funddata",
-  "query": "SELECT quote, status, factsheet_url FROM fund_status WHERE fund_id = :fundId",
-  "size": { "column": "quote", "max": 1 }, "link": "factsheet_url",
-  "rules": ["status = 'red': fill=ci-red", "status = 'green': fill=ci-green"] }</code></pre>
+<pre class="code"><code>{ "shape": "light_status", "type": "shape", "libraryQuery": "funds/status",
+  "rules": ["status = 'green': fill=ci-green", "status = 'yellow': fill=ci-yellow", "status = 'red': fill=ci-red"] },
+{ "shape": "bar_ratio", "type": "shape", "libraryQuery": "funds/status",
+  "size": { "column": "invested", "max": 1 } },
+{ "shape": "btn_factsheet", "type": "shape", "libraryQuery": "funds/share-class", "link": "factsheet_url" }</code></pre>
 <p>Für alle Typen setzt <code>altText</code> den Alternativtext des Shapes (Screenreader, Barrierefreiheit), z. B. <code>"Risikoklassen {fund_name} per {asOfDate}"</code>.</p>
 
 <h3 id="bild">Bild</h3>

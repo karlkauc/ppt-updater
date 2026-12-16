@@ -181,7 +181,7 @@ SELECT SUM(volume) AS total FROM volume</code></pre>
   <tr><td><code>endpoints</code></td><td>One endpoint per table name: <code>path</code> relative to <code>baseUrl</code>, optionally with <code>:parameter</code>; <code>rowsPath</code> is the way to the rows in the response, separated by dots (e.g. <code>data.items</code>); if omitted, the whole response. In the UI: <em>Endpoints</em>, one line <code>name = path | rows</code> each.</td></tr>
   <tr><td><code>auth</code></td><td>Authentication: <code>none</code> (default), <code>basic</code> (user from <code>user</code> and password), <code>bearer</code> (token as <code>Authorization: Bearer …</code>) or <code>header</code> (token in the header <code>authHeader</code>). Password or token come from the password store or <code>passwordEnv</code> as for databases (see <a href="#passwords">Passwords</a>). In the UI: <em>Authentication</em>.</td></tr>
   <tr><td><code>authHeader</code></td><td>For <code>header</code>: name of the header, e.g. <code>X-API-Key</code>. In the UI: <em>Header</em>.</td></tr>
-  <tr><td><code>proxy</code></td><td>Proxy for the requests: without a value or <code>system</code> the proxy setting of Windows (Internet Options) or the system, <code>none</code> directly without a proxy, otherwise <code>host:port</code>, e.g. <code>proxy.firma.local:8080</code>. Proxies requiring authentication (HTTP 407) are not supported; Java evaluates automatic configuration scripts (PAC) only partly, so enter the proxy explicitly in that case. In the UI: <em>Proxy</em>.</td></tr>
+  <tr><td><code>proxy</code></td><td>Proxy for the requests: without a value or <code>system</code> the proxy setting of Windows (Internet Options) or the system, <code>none</code> directly without a proxy, otherwise <code>host:port</code>, e.g. <code>proxy.example.local:8080</code>. Proxies requiring authentication (HTTP 407) are not supported; Java evaluates automatic configuration scripts (PAC) only partly, so enter the proxy explicitly in that case. In the UI: <em>Proxy</em>.</td></tr>
 </table></div>
 <ul>
   <li><strong>Response:</strong> a list of objects yields one row per object, a list of simple values one column <code>VALUE</code>, a single object one row. Nested objects become columns such as <code>DETAIL_YTD</code> (from <code>detail.ytd</code>), lists inside an object stay JSON text. Names such as <code>asOf</code> become <code>AS_OF</code>.</li>
@@ -601,8 +601,8 @@ export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
       "shape": "chart_contribution",
       "type": "chart",
       "source": "funddata",
-      "query": "SELECT asset_class, SUM(contribution) AS beitrag FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate GROUP BY asset_class ORDER BY SUM(contribution)",
-      "mapping": { "category": "asset_class", "series": ["beitrag"] },
+      "query": "SELECT asset_class, SUM(contribution) AS contribution FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate GROUP BY asset_class ORDER BY SUM(contribution)",
+      "mapping": { "category": "asset_class", "series": ["contribution"] },
       "dataLabels": "value",
       "numberFormat": "0.00 %",
       "axis": { "scale": "data", "includeZero": true, "format": "0.0 %" }
@@ -680,7 +680,7 @@ export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
     {
       "name": "Risk allocation adds up to 100 %",
       "source": "risk",
-      "query": "SELECT SUM(share) AS summe FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001"
+      "query": "SELECT SUM(share) AS total FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001"
     },
     {
       "name": "Key figures available for the reporting date",
@@ -741,7 +741,7 @@ export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
   <tr><td><code>string</code></td><td>any text</td><td>Leading and trailing spaces are removed.</td></tr>
   <tr><td><code>number</code></td><td><code>1234,5</code>, <code>1.234,5</code> or <code>1234.5</code></td><td>A dot followed by three digits is a thousands separator (<code>1.234</code> = 1234). Bound as a decimal number in queries.</td></tr>
 </table></div>
-<p id="relative-dates"><strong>Relative dates</strong> are computed from today's date when the run starts, so <a href="operation.html#scheduler">scheduled runs</a> need no fixed date. The keywords are German. The number in brackets shifts by days (<code>heute</code>, today) or by months, quarters or years; without brackets it is 0. Examples for a run on 18.11.2026:</p>
+<p id="relative-dates"><strong>Relative dates</strong> are computed from today's date when the run starts, so <a href="operation.html#scheduler">scheduled runs</a> need no fixed date. The number in brackets shifts by days (<code>today</code>) or by months, quarters or years; without brackets it is 0. Examples for a run on 18.11.2026:</p>
 <div class="table-wrap"><table>
   <tr><th>Input</th><th>Meaning</th><th>Result</th></tr>
   <tr><td><code>today</code>, <code>today(-1)</code></td><td>today, yesterday</td><td>18.11.2026, 17.11.2026</td></tr>
@@ -750,11 +750,11 @@ export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
   <tr><td><code>endOfQuarter(-1)</code></td><td>last day of the previous quarter</td><td>30.09.2026</td></tr>
   <tr><td><code>endOfYear(-1)</code></td><td>last day of the previous year</td><td>31.12.2025</td></tr>
 </table></div>
-<p>Case does not matter. The former German names <code>heute</code>, <code>monatsanfang</code>, <code>monatsende</code>, <code>quartalsende</code> and <code>jahresende</code> are still accepted.</p>
+<p>Case does not matter. Older configurations may use the former German keywords <code>heute</code>, <code>monatsanfang</code>, <code>monatsende</code>, <code>quartalsende</code> and <code>jahresende</code>; they still work and mean the same.</p>
 <p>The report shows input and result, e.g. <code>endOfMonth(-1) = 31.10.2026</code>. In the user interface, relative dates can also be typed into the date field; they are converted to the date right away.</p>
 <p id="defaults"><strong>Default values:</strong> under <code>defaults</code>, each parameter can have a default value, written like the input. It applies to the run when no value is given (command line, scheduler, series run) and pre-fills the run form of the UI. There the last used value wins otherwise, but a relative date such as <code>endOfMonth(-1)</code> always wins so that it moves with time. In the editor, the default value is next to the parameter’s name and type.</p>
-<pre class="code"><code>"parameters": { "asOfDate": "date", "periode_von": "date", "fund": "string" },
-"defaults":   { "asOfDate": "endOfMonth(-1)", "periode_von": "endOfYear(-1)", "fund": "E77" }</code></pre>
+<pre class="code"><code>"parameters": { "asOfDate": "date", "periodFrom": "date", "fundId": "string" },
+"defaults":   { "asOfDate": "endOfMonth(-1)", "periodFrom": "endOfYear(-1)", "fundId": "F001" }</code></pre>
 
 <h3 id="checks">Checks</h3>
 <p>Checks validate the data before a presentation is created, e.g. “risk allocation adds up to 100 %” or “key figures for the reporting date are loaded”. Each check is a query that returns <strong>findings</strong>: every result row is a finding; without rows the check passes. Checks run before the bindings, with the same run parameters.</p>
@@ -768,18 +768,18 @@ export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
 </table></div>
 <pre class="code"><code>"checks": [
   {
-    "name": "Risikoallokation ergibt 100 %",
+    "name": "Risk allocation adds up to 100 %",
     "source": "risk",
-    "query": "SELECT SUM(share) AS summe FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001"
+    "query": "SELECT SUM(share) AS total FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) &gt; 0.0001"
   },
   {
-    "name": "Kennzahlen zum Stichtag vorhanden",
+    "name": "Key figures available for the reporting date",
     "source": "funddata",
     "query": "SELECT :fundId AS fund WHERE NOT EXISTS (SELECT 1 FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate)",
     "blocking": true
   }
 ]</code></pre>
-<p>The report lists for each check its status, the number of findings and the first five findings with their columns, e.g. <code>SUMME = 0,95</code>. On Oracle, a query without a table needs <code>FROM dual</code>. <a href="cli.html#cmd-validate"><code>validate --queries</code></a> runs the checks as well.</p>
+<p>The report lists for each check its status, the number of findings and the first five findings with their columns, e.g. <code>TOTAL = 0.95</code>. On Oracle, a query without a table needs <code>FROM dual</code>. <a href="cli.html#cmd-validate"><code>validate --queries</code></a> runs the checks as well.</p>
 
 <h3 id="series">Series run</h3>
 <p>A series run creates one presentation per value of a run parameter from one template in a single pass, e.g. one deck per fund. Each value is a separate run with its own presentation and report; if one value fails, the others continue.</p>
@@ -811,11 +811,12 @@ export PPT_FUNDDATA_PASSWORD="…"      # Linux/macOS</code></pre>
 -- @desc.en   Monthly and year-to-date key figures (volatility, Sharpe ratio, max. drawdown …)
 --            as of the reporting date, in factsheet order.
 -- @source    funddata
--- @tags      kennzahlen, factsheet
--- @param  fundId    string  Fonds-ID | Fund ID
--- @param  asOfDate  date    Stichtag | Reporting date
--- @column label     string  Kennzahl | Key figure
--- @column value_ytd number  Wert seit Jahresbeginn | Year-to-date value
+-- @tags      key-figures, factsheet
+-- @param  fundId       string  Fonds-ID | Fund ID
+-- @param  asOfDate     date    Stichtag | Reporting date
+-- @column label        string  Kennzahl | Key figure
+-- @column value_month  number  Wert im Monat | Value for the month
+-- @column value_ytd    number  Wert seit Jahresbeginn | Year-to-date value
 
 SELECT label, value_month, value_ytd
   FROM fund_kpi
@@ -827,29 +828,29 @@ SELECT label, value_month, value_ytd
   <tr><td><code>@desc.de</code>, <code>@desc.en</code></td><td>no</td><td>What the query returns, what it is meant for, special cases. Further comment lines without <code>@</code> directly below continue the description. <code>library check</code> warns if a language is missing.</td></tr>
   <tr><td><code>@source</code></td><td>no</td><td>Default data source (ID from <code>datasources.json</code>). A binding with its own <code>source</code> overrides it.</td></tr>
   <tr><td><code>@tags</code></td><td>no</td><td>Keywords separated by commas; for searching.</td></tr>
-  <tr><td><code>@param</code></td><td>per parameter</td><td><code>name type [= default] Beschreibung | Description</code>. Type as for <a href="#parameters">run parameters</a>: <code>date</code>, <code>string</code> or <code>number</code>. The default value is optional and read like an input, e.g. <code>= 5</code> or <code>= endOfMonth(-1)</code>; values with spaces in quotes. Every <code>:name</code> in the SQL needs a <code>@param</code> and vice versa.</td></tr>
-  <tr><td><code>@column</code></td><td>no</td><td><code>name type Beschreibung | Description</code>: columns of the result, as information for everyone using the query. The user interface offers them in the column choices of tables and charts without running the query; if a binding names a column missing here, the check (<code>validate</code>, <em>Check</em>) reports a note.</td></tr>
+  <tr><td><code>@param</code></td><td>per parameter</td><td><code>name type [= default] German description | English description</code>. Type as for <a href="#parameters">run parameters</a>: <code>date</code>, <code>string</code> or <code>number</code>. The default value is optional and read like an input, e.g. <code>= 5</code> or <code>= endOfMonth(-1)</code>; values with spaces in quotes. Every <code>:name</code> in the SQL needs a <code>@param</code> and vice versa.</td></tr>
+  <tr><td><code>@column</code></td><td>no</td><td><code>name type German description | English description</code>: columns of the result, as information for everyone using the query. The user interface offers them in the column choices of tables and charts without running the query; if a binding names a column missing here, the check (<code>validate</code>, <em>Check</em>) reports a note.</td></tr>
 </table></div>
 <p>The header ends at the first line that does not start with <code>--</code>; a blank line separates it from the query. Unknown keys are an error. The query follows the same rules as everywhere: only <code>SELECT</code> or <code>WITH</code>, parameters as <code>:name</code>.</p>
 <p><strong>The ID of a query</strong> is its path in the library without <code>.sql</code>, separated by <code>/</code>: <code>library/funds/key-figures.sql</code> has the ID <code>funds/key-figures</code>. Renaming or moving the file therefore changes the ID.</p>
-<p><strong>Example library:</strong> <code>examples/bibliothek</code> contains 27 queries on the example database (data source <code>funddata</code>, H2 in the demo), organised in <code>fund/</code> (master data, share classes, one share class, status light, net flows, volume, profile, peer group), <code>bestand/</code> (holdings, asset classes, sectors, transactions), <code>wertentwicklung/</code> (since inception, one year, periods, monthly returns, comparison, price range, contributions), <code>anleihen/</code> and <code>risiko/</code> (risk classes, stress tests). Almost all take <code>fundId</code> and <code>asOfDate</code>; <code>holdings/top-positions</code> also has the optional parameter <code>anzahl</code> (default 10). The demo of the user interface copies them into its working folder; they are a good starting point for your own queries.</p>
+<p><strong>Example library:</strong> <code>examples/library</code> contains 27 queries on the example database (data source <code>funddata</code>, H2 in the demo), organised in <code>funds/</code> (list, master data, key figures, share classes, one share class, status light, net flows, volume per share class, positions, profile, peer group), <code>holdings/</code> (top positions, asset classes and their history, sectors, transactions), <code>performance/</code> (since inception, one year, periods, monthly returns, comparison, price range, contributions), <code>bonds/</code> (key figures, breakdown by rating, maturity or currency) and <code>risk/</code> (risk classes, stress tests). Almost all take <code>fundId</code> and <code>asOfDate</code>; <code>holdings/top-positions</code> also has the optional parameter <code>count</code> (default 10), <code>bonds/breakdown</code> the parameter <code>dimension</code> (default <code>rating</code>) and <code>performance/since-inception</code> the parameters <code>fund</code> and <code>until</code>. The demo of the user interface copies them into its working folder; they are a good starting point for your own queries.</p>
 
 <p id="libraries"><strong>Several libraries:</strong> by default there is one library, the folder <code>library</code> next to <code>datasources.json</code>. Further ones – e.g. a central company library on a network drive and a personal one – are listed in <code>libraries.json</code> next to <code>datasources.json</code>:</p>
 <pre class="code"><code>{
   "libraries": [
-    { "id": "lokal", "path": "bibliothek" },
-    { "id": "firma", "path": "\\\\server\\ppt\\bibliothek", "readOnly": true, "description": "Zentral gepflegte Abfragen" },
-    { "id": "privat", "path": "%USERPROFILE%\\PPT-Abfragen" }
+    { "id": "local", "path": "library" },
+    { "id": "company", "path": "\\\\server\\ppt\\library", "readOnly": true, "description": "Centrally maintained queries" },
+    { "id": "personal", "path": "%USERPROFILE%\\PPT-Queries" }
   ]
 }</code></pre>
 <div class="table-wrap"><table>
   <tr><th>Field</th><th>Required</th><th>Meaning</th></tr>
-  <tr><td><code>id</code></td><td>yes</td><td>Short name of the library (letters, digits, <code>-</code>, <code>_</code>), part of fully qualified references such as <code>firma:funds/key-figures</code>.</td></tr>
+  <tr><td><code>id</code></td><td>yes</td><td>Short name of the library (letters, digits, <code>-</code>, <code>_</code>), part of fully qualified references such as <code>company:funds/key-figures</code>.</td></tr>
   <tr><td><code>path</code></td><td>yes</td><td>Folder; relative to <code>libraries.json</code> or absolute, also as a UNC path. <code>%NAME%</code> and <code>${NAME}</code> are replaced by environment variables.</td></tr>
   <tr><td><code>readOnly</code></td><td>no</td><td><code>true</code>: cannot be edited in the user interface, e.g. for a centrally maintained library. File permissions on the network drive apply in addition.</td></tr>
   <tr><td><code>description</code></td><td>no</td><td>Description for humans.</td></tr>
 </table></div>
-<p>A short reference (<code>funds/key-figures</code>) takes the first library in the list that contains the query. A personal library listed before the central one can therefore deliberately replace individual queries; <code>library check</code> lists such shadowed queries. A fully qualified reference (<code>firma:funds/key-figures</code>) always takes exactly that library.</p>
+<p>A short reference (<code>funds/key-figures</code>) takes the first library in the list that contains the query. A personal library listed before the central one can therefore deliberately replace individual queries; <code>library check</code> lists such shadowed queries. A fully qualified reference (<code>company:funds/key-figures</code>) always takes exactly that library.</p>
 
 <p id="library-usage"><strong>Using library queries:</strong> a binding (likewise a <a href="#checks">check</a> or the <a href="#series">series run</a>) refers to the query with <code>libraryQuery</code> instead of <code>query</code>. Parameters are mapped as follows, in this order:</p>
 <ol>
@@ -859,7 +860,7 @@ SELECT label, value_month, value_ytd
 </ol>
 <pre class="code"><code>{ "shape": "txt_fund_name", "type": "text", "libraryQuery": "funds/master-data" },
 { "shape": "chart_since_inception", "type": "chart", "libraryQuery": "performance/since-inception",
-  "arguments": { "fund": ":fundId", "bis": ":asOfDate" },
+  "arguments": { "fund": ":fundId", "until": ":asOfDate" },
   "mapping": { "category": "nav_date", "series": ["nav", "benchmark"] } },
 { "shape": "chart_bond_rating", "type": "chart", "libraryQuery": "bonds/breakdown",
   "arguments": { "dimension": "rating" },

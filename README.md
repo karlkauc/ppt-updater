@@ -1,126 +1,132 @@
 # PPT Updater
 
-> **English:** PPT Updater fills recurring PowerPoint, Excel and Word reports with current figures from databases
-> (JDBC), Excel/CSV files and REST services – texts, tables, native charts and images, in the layout of your own
-> template. Windows desktop app (JavaFX) plus command line, user interface and manual in German and English
-> ([manual](https://karlkauc.github.io/ppt-updater/)). Open source under the [Apache License 2.0](LICENSE).
+**Fill recurring PowerPoint, Excel and Word reports with current figures automatically – no more copy and paste.**
 
-**Wiederkehrende PowerPoint-Berichte automatisch mit aktuellen Zahlen befüllen – ohne Copy & Paste.**
+Monthly reports, fund factsheets, KPI overviews: many presentations look the same every month, only the figures
+change. Copying values, tables and chart data by hand takes time and is error-prone. PPT Updater does this work.
+Once set up, one click produces a new, completely filled presentation for every reporting date – in the layout of
+your own template.
 
-Monatsreports, Fondsberichte, Kennzahlen-Übersichten: Viele Präsentationen sehen jeden Monat gleich aus, nur die Zahlen
-ändern sich. Das Übertragen von Werten, Tabellen und Diagrammdaten kostet Zeit und ist fehleranfällig. PPT Updater
-übernimmt diese Arbeit. Einmal eingerichtet, entsteht für jeden Stichtag mit einem Klick eine neue, vollständig
-befüllte Präsentation – im Layout der eigenen Vorlage.
+**Manual:** <https://karlkauc.github.io/ppt-updater/> (English and German) ·
+**Download:** [Releases](../../releases) · **License:** [Apache 2.0](LICENSE)
 
 <p>
-  <img src="docs/images/template-3.png" alt="Vorlage: Liniendiagramm mit sechs Monaten Beispieldaten" width="49%">
-  <img src="docs/images/result-3.png" alt="Ergebnis: Liniendiagramm mit zwölf Monaten NAV und Benchmark" width="49%">
+  <img src="docs/images/template-3.png" alt="Template: line chart with six months of sample data" width="49%">
+  <img src="docs/images/result-3.png" alt="Result: line chart with twelve months of NAV and benchmark" width="49%">
 </p>
-<p align="center"><em>Links die Vorlage mit Beispieldaten, rechts das Ergebnis eines Laufs: echtes PowerPoint-Diagramm mit den
-aktuellen Werten, Farben und Legende aus der Vorlage.</em></p>
+<p align="center"><em>Left the template with sample data, right the result of a run: a real PowerPoint chart with
+the current values, colors and legend from the template.</em></p>
 
-## Worum es geht
+## What it does
 
-- **Das Layout bleibt in PowerPoint.** Gestaltet wird wie gewohnt in PowerPoint. Die App ersetzt nur Inhalte: Texte,
-  Tabellenzellen, Diagrammdaten und Bilder. Schriften, Farben und Positionen kommen aus der Vorlage.
-- **Echte PowerPoint-Diagramme.** Diagramme bleiben bearbeitbar; „Daten bearbeiten“ zeigt die neuen Werte.
-- **Die Vorlage bleibt unverändert.** Jeder Lauf schreibt eine neue Datei, auf Wunsch zusätzlich als PDF.
-- **Nachvollziehbar.** Zu jeder Präsentation gibt es ein Protokoll: welcher Wert aus welcher Quelle und Abfrage kam,
-  wie viele Zeilen geliefert wurden, was auffällig war.
-- **Robust.** Ein Fehler bei einem einzelnen Element bricht den Lauf nicht ab. Das Element bleibt wie in der Vorlage,
-  das Protokoll nennt den Grund.
+- **The layout stays in PowerPoint.** You design as usual in PowerPoint. The app only replaces content: texts, table
+  cells, chart data and images. Fonts, colors and positions come from the template.
+- **Real PowerPoint charts.** Charts stay editable; "Edit Data" shows the new values.
+- **The template is never modified.** Every run writes a new file, optionally also as PDF.
+- **Traceable.** Every presentation comes with a report: which value came from which source and query, how many rows
+  were returned, what was noticeable.
+- **Robust.** An error in a single element does not stop the run. The element stays as in the template and the
+  report names the reason.
+- **Excel and Word too.** Excel workbooks (tables, named ranges, charts) and Word documents (content controls,
+  bookmarks, tables, charts) are filled the same way.
 
-## Für wen
+## Who it is for
 
-| Rolle | Aufgabe | Voraussetzung |
+| Role | Task | Prerequisite |
 |---|---|---|
-| **Fachbereich** | Präsentation wählen, Stichtag setzen, Lauf starten, Ergebnis und Protokoll prüfen | keine SQL-Kenntnisse |
-| **Power-User** | Vorlage vorbereiten, Datenquellen und Verknüpfungen einrichten, Abfragen testen | SQL, Kenntnis der Datenmodelle |
-| **IT und Betrieb** | Verteilung, Datenbankzugänge mit Leserechten, geplante Läufe | – |
+| **Business user** | Choose a presentation, set the reporting date, start the run, check result and report | no SQL knowledge |
+| **Power user** | Prepare templates, set up data sources and bindings, test queries | SQL, knowledge of the data models |
+| **IT and operations** | Distribution, read-only database accounts, scheduled runs | – |
 
-## So funktioniert es
+## How it works
 
-1. **Vorlage vorbereiten.** In PowerPoint erhalten die Elemente, die befüllt werden sollen, einen Namen
-   (Auswahlbereich, z. B. `chart_nav` oder `tbl_key_figures`). Texte können Platzhalter wie `{asOfDate}` enthalten.
-2. **Verknüpfen.** Ein Power-User legt in der App fest, welches Element mit welcher Abfrage befüllt wird. Mit
-   *Abfrage testen* und der Folienvorschau lässt sich das sofort prüfen.
-3. **Erzeugen.** Der Fachbereich wählt Präsentation und Stichtag und startet den Lauf. Heraus kommen die fertige
-   Präsentation und das Protokoll.
+1. **Prepare the template.** In PowerPoint, the elements to be filled get a name (Selection Pane, e.g. `chart_nav`
+   or `tbl_key_figures`). Texts may contain placeholders such as `{asOfDate}`.
+2. **Link.** A power user defines in the app which element is filled by which query. *Test query* and the slide
+   preview show the result immediately.
+3. **Generate.** The business user chooses presentation and reporting date and starts the run. The result is the
+   finished presentation and its report.
 
-![Hauptfenster von PPT Updater](docs/images/ui-main.png)
+![Main window of PPT Updater](docs/images/ui-en-main.png)
 
-## Was befüllt werden kann
+## What can be filled
 
-- **Texte** mit Platzhaltern in Folien, Tabellenzellen, Diagrammtiteln, Master und Sprechernotizen, mit Zahlen- und
-  Datumsformaten (z. B. `{rendite:0.00%}`, `{asOfDate:MMMM yyyy}`) und Aufzählungen je Datenzeile.
-- **Tabellen**, die mit den Daten wachsen oder schrumpfen, auf Wunsch über mehrere Folien verteilt, mit
-  Formatregeln (z. B. negative Werte rot).
-- **Diagramme** – Linien, Balken, Torten, Flächen, Blasen und mehr – mit beliebig vielen Kategorien und Reihen, festen
-  CI-Farben je Reihe oder Kategorie und steuerbarer Achsenskalierung.
-- **Bilder**, z. B. das Logo eines Fonds oder eine extern erzeugte Grafik.
-- **Formen** als Ampel, Fortschrittsbalken oder Link.
-- **Folien** abhängig von den Daten entfernen, ausblenden, verschieben oder je Datenzeile vervielfältigen
-  (z. B. eine Folie je Region).
-- **Manuell gepflegte Inhalte** wie Kommentare bleiben unangetastet.
+- **Texts** with placeholders on slides, in table cells, chart titles, masters and speaker notes, with number and
+  date formats (e.g. `{return:0.00%}`, `{asOfDate:MMMM yyyy}`) and bullet lists per data row.
+- **Tables** that grow or shrink with the data, optionally spread over several slides, with formatting rules
+  (e.g. negative values in red).
+- **Charts** – line, bar, pie, area, bubble and more – with any number of categories and series, fixed corporate
+  colors per series or category and controllable axis scaling.
+- **Images**, e.g. the logo of a fund or a chart rendered elsewhere.
+- **Shapes** as traffic light, progress bar or link.
+- **Slides** removed, hidden, moved or repeated per data row depending on the data (e.g. one slide per region).
+- **Manually maintained content** such as comments stays untouched.
 
-## Weitere fachliche Funktionen
+## More features
 
-- **Laufparameter** wie Stichtag oder Fonds, auch relativ: `endOfMonth(-1)` ist immer der letzte Tag des Vormonats.
-  Damit brauchen geplante Läufe kein festes Datum.
-- **Serienlauf:** eine Präsentation je Fonds, Region oder Kunde in einem Durchgang.
-- **Prüfregeln** sichern die Daten vor dem Lauf ab, z. B. „Allokation ergibt 100 %“ oder „Kennzahlen zum Stichtag
-  sind geladen“. Auf Wunsch verhindert ein Befund den Lauf.
-- **CI-Farben** zentral pflegen und in Diagrammen und Formatregeln über ihren Namen verwenden.
-- **Ausgabe:** Dateiname mit Platzhaltern (z. B. `MonthlyReport_{fundId}_{asOfDate}.pptx`), PDF-Export,
-  Dokumenteigenschaften, Kennwortschutz, Kennzeichnung als abgeschlossen.
-- **Deutsch und Englisch** in Oberfläche, Meldungen und Protokoll.
+- **Run parameters** such as reporting date or fund, also relative: `endOfMonth(-1)` is always the last day of the
+  previous month, so scheduled runs need no fixed date.
+- **Series run:** one presentation per fund, region or client in a single pass.
+- **Checks** secure the data before the run, e.g. "allocation adds up to 100 %" or "key figures for the reporting
+  date are loaded". A finding can stop the run.
+- **Query library:** maintain shared SQL queries once and use them in all presentations.
+- **Corporate colors** maintained centrally and used by name in charts and formatting rules.
+- **Output:** file name with placeholders (e.g. `MonthlyReport_{fundId}_{asOfDate}.pptx`), PDF export, document
+  properties, password protection, marking as final.
+- **English and German** in the user interface, messages and report.
 
-## Datenquellen
+## Data sources
 
-- **Datenbanken** über JDBC: PostgreSQL, Oracle, SQL Server und MariaDB/MySQL sind enthalten, weitere lassen sich
-  nachrüsten – z. B. DuckDB, um CSV- und Parquet-Dateien direkt mit SQL auszuwerten.
-- **Excel- und CSV-Dateien**, z. B. Planungsmappen oder Exporte aus anderen Systemen: Blätter und Excel-Tabellen
-  werden wie Datenbanktabellen abgefragt.
-- **REST-Schnittstellen** mit JSON-Antworten, z. B. interne Kennzahlen-Services; Stichtag oder Fonds werden in die
-  Adresse eingesetzt.
-- **Feste Werte** direkt in der Konfiguration, z. B. Zielwerte, Schwellen oder Kommentare, die in keiner Datenbank
-  stehen.
+- **Databases** via JDBC: drivers for PostgreSQL, Oracle, SQL Server and MariaDB/MySQL are included, more can be
+  added – e.g. DuckDB to query CSV and Parquet files directly with SQL.
+- **Excel and CSV files**, e.g. planning workbooks or exports from other systems: sheets and Excel tables are queried
+  like database tables.
+- **REST interfaces** with JSON responses, e.g. internal KPI services; reporting date or fund are inserted into the
+  address.
+- **Fixed values** directly in the configuration, e.g. targets, thresholds or comments that are in no database.
 
-Zugriffe sind ausschließlich lesend. Passwörter stehen nie in Konfigurationsdateien, sondern verschlüsselt in der
-Windows-Anmeldeinformationsverwaltung oder in Umgebungsvariablen.
+Access is read-only. Passwords are never stored in configuration files, but encrypted in the Windows Credential
+Manager or in environment variables.
 
-## Oberfläche und Automatisierung
+## User interface and automation
 
-Die Oberfläche ist an Microsoft Office angelehnt (Menüband, Datei-Ansicht, Tastenkürzel, helles und dunkles Design).
-Für Batch-Betrieb und Windows-Aufgabenplanung gibt es dieselben Läufe über die Kommandozeile.
+The user interface follows Microsoft Office (ribbon, File view, keyboard shortcuts, light and dark theme). For batch
+operation and the Windows Task Scheduler the same runs are available on the command line.
 
 <p>
-  <img src="docs/images/ui-presentations-bindings.png" alt="Verknüpfung eines Diagramms mit Abfrage und Datenvorschau" width="49%">
-  <img src="docs/images/ui-run-result.png" alt="Ergebnis eines Laufs mit Protokoll je Element" width="49%">
+  <img src="docs/images/ui-en-presentations-bindings.png" alt="Binding of a chart with query and data preview" width="49%">
+  <img src="docs/images/ui-en-run-result.png" alt="Result of a run with report per element" width="49%">
 </p>
 
 ## Installation
 
-Für Windows gibt es einen Installer (`.msi`, ohne Administratorrechte) und eine portable ZIP-Datei, beide mit
-eingebautem Java. Die Pakete stehen unter [Releases](../../releases). Eine Demo mit Beispielvorlage,
-Beispieldatenbank und Excel-Mappe lässt sich direkt in der App starten (*Demo ausprobieren*).
+For Windows there is an installer (`.msi`, no administrator rights needed) and a portable ZIP file, both with
+bundled Java, under [Releases](../../releases). A demo with sample template, sample database and Excel workbook
+starts directly in the app (*Try the demo*).
 
-## Dokumentation
+## Documentation
 
-- **Anwenderhandbuch:** [Deutsch](https://karlkauc.github.io/ppt-updater/de/) · [English](https://karlkauc.github.io/ppt-updater/en/) – Bedienung, Konfiguration, alle
-  Verknüpfungsarten, Formate, Meldungen und häufige Fragen. Die Seiten liegen im Ordner `docs/` und werden im Browser
-  geöffnet (z. B. nach dem Herunterladen oder Klonen des Repositorys).
-- **Technische Dokumentation:** [DEVELOPMENT.md](DEVELOPMENT.md) – Aufbau, Bauen und Testen, Pakete, Freigabe
-  und Konventionen.
+- **User manual:** <https://karlkauc.github.io/ppt-updater/> – [English](https://karlkauc.github.io/ppt-updater/en/) ·
+  [Deutsch](https://karlkauc.github.io/ppt-updater/de/): user interface, configuration, all binding types, formats,
+  command line, messages and FAQ. The same pages are installed with the app (*Help*, <kbd>F1</kbd>).
+- **IT handbook:** [data flows, security concept, operation, test evidence](https://karlkauc.github.io/ppt-updater/en/it-handbook.html).
+- **For developers:** [DEVELOPMENT.md](DEVELOPMENT.md) – architecture, build and test, packages, release.
 
-## Mitmachen
+## Contributing
 
-Fehlermeldungen, Ideen und Pull Requests sind willkommen. Bauen, Testen und Konventionen beschreibt
-[CONTRIBUTING.md](CONTRIBUTING.md); Sicherheitslücken bitte vertraulich melden, siehe [SECURITY.md](SECURITY.md).
+Bug reports, ideas and pull requests are welcome. Building, testing and conventions are described in
+[CONTRIBUTING.md](CONTRIBUTING.md); please report security issues privately, see [SECURITY.md](SECURITY.md).
 
-## Lizenz
+## License
 
-PPT Updater steht unter der [Apache License 2.0](LICENSE), siehe auch [NOTICE](NOTICE). Mitgelieferte Bibliotheken
-behalten ihre eigenen Lizenzen; die vollständige Liste mit Stückliste (SBOM) zeigt die App unter *Datei → Info* und
-liegt im Ordner `licenses` des Programmverzeichnisses. Der enthaltene Oracle-JDBC-Treiber steht unter den
-*Oracle Free Use Terms and Conditions*: Er darf frei genutzt und weitergegeben werden, ist aber selbst nicht Open Source.
+PPT Updater is licensed under the [Apache License 2.0](LICENSE), see also [NOTICE](NOTICE). Bundled libraries keep
+their own licenses; the app shows the complete list with a software bill of materials (SBOM) under *File → About*,
+and it is in the `licenses` folder of the program directory. The included Oracle JDBC driver is licensed under the
+*Oracle Free Use Terms and Conditions*: it may be used and redistributed freely but is not open source itself.
+
+## Deutsch
+
+PPT Updater befüllt wiederkehrende PowerPoint-, Excel- und Word-Berichte automatisch mit aktuellen Zahlen aus
+Datenbanken (JDBC), Excel-/CSV-Dateien und REST-Schnittstellen – Texte, Tabellen, echte Diagramme und Bilder im
+Layout der eigenen Vorlage. Windows-Desktop-App mit Kommandozeile; Oberfläche, Meldungen und Handbuch auf Deutsch und
+Englisch. Das vollständige Handbuch auf Deutsch: <https://karlkauc.github.io/ppt-updater/de/>.

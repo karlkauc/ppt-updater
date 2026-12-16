@@ -30,7 +30,7 @@
     <ol>
       <li class="current"><a href="index.html" aria-current="page">Einführung</a>
         <ol>
-          <li><a href="#ueberblick">Überblick</a></li>
+          <li><a href="#ueberblick">Überblick</a><ol><li><a href="#begriffe">Begriffe</a></li></ol></li>
           <li><a href="#schnellstart">Schnellstart</a><ol><li><a href="#vorher-nachher">Vorher und nachher</a></li></ol></li>
         </ol>
       </li>
@@ -58,7 +58,9 @@
 <div class="content">
 
 <h1 id="top">PPT Updater</h1>
-<p class="lead">Wiederkehrende PowerPoint-Präsentationen per Knopfdruck aus Datenbanken aktualisieren – mit nativen, weiter editierbaren Charts und einem Protokoll für jedes Shape.</p>
+<p class="lead">Wiederkehrende PowerPoint-Präsentationen, Excel-Arbeitsmappen und Word-Dokumente per Knopfdruck aus Datenbanken und Dateien aktualisieren – mit nativen, weiter editierbaren Charts und einem Protokoll für jedes Shape.</p>
+
+<div class="callout"><strong>Sprache der Anwendung</strong><p>Die Oberfläche gibt es auf Deutsch und Englisch (Statusleiste <em>DE</em>/<em>EN</em> oder <em>Datei → Optionen → Sprache / Language</em>, wirkt sofort; ohne Einstellung gilt die Sprache von Windows). Meldungen der Verarbeitung und das Protokoll folgen derselben Sprache; die Kommandozeile wählt ihre Sprache mit <a href="cli.html#kommandozeile"><code>--lang</code></a> (sonst <code>PPT_UPDATER_LANG</code> oder die Systemsprache). Dieses Handbuch zeigt die deutschen Ausgaben. Nur die technische Log-Datei (<code>ppt-updater.log</code>, siehe <a href="operation.html#log">Log-Datei</a>) ist immer deutsch.</p></div>
 
 
 <h2 id="ueberblick">Überblick</h2>
@@ -87,6 +89,22 @@
   <tr><td>Fachbereich</td><td>Präsentation wählen, Stichtag setzen, Lauf starten, Protokoll prüfen</td><td>Keine SQL-Kenntnisse</td></tr>
   <tr><td>Power-User</td><td>Vorlagen benennen, Datenquellen und Bindings konfigurieren, Abfragen testen</td><td>SQL, Kenntnis der Datenmodelle</td></tr>
   <tr><td>IT und Betrieb</td><td>Verteilung, Datenbankzugänge mit Leserechten, Passwörter als Umgebungsvariablen</td><td>–</td></tr>
+</table></div>
+
+<h3 id="begriffe">Begriffe</h3>
+<p>Einige Begriffe kommen im ganzen Handbuch vor:</p>
+<div class="table-wrap"><table>
+  <tr><th>Begriff</th><th>Bedeutung</th></tr>
+  <tr><td>Vorlage</td><td>Eine PowerPoint- (<code>.pptx</code>, <code>.potx</code>), Excel- (<code>.xlsx</code>, <code>.xltx</code>) oder Word-Datei (<code>.docx</code>, <code>.dotx</code>) mit fertigem Layout und Beispielinhalt. Sie wird nie verändert; jeder Lauf schreibt eine neue Datei.</td></tr>
+  <tr><td>Shape / Ziel</td><td>Ein benanntes Element der Vorlage, das Daten erhält: in PowerPoint ein Shape (Textfeld, Tabelle, Chart, Bild), in Excel eine Tabelle, ein benannter Bereich, ein Chart oder ein Blatt, in Word ein Inhaltssteuerelement, eine Textmarke, eine Tabelle, ein Bild oder ein Chart. Den Namen vergibt man in der Office-Anwendung (siehe <a href="templates.html#vorlage">Vorlage vorbereiten</a>).</td></tr>
+  <tr><td>Datenquelle</td><td>Woher die Daten kommen: eine Datenbank (JDBC, nur lesend), eine Excel- oder CSV-Datei, eine REST-Schnittstelle oder feste Werte. Alle Präsentationen nutzen dieselben Datenquellen (<code>datasources.json</code>, siehe <a href="configuration.html#datenquellen">Datenquellen</a>).</td></tr>
+  <tr><td>Präsentation</td><td>Die Konfiguration eines Berichts: Vorlage, Name der Ausgabedatei, Laufparameter, Bindings, Prüfregeln und optional ein Serienlauf (eine JSON-Datei je Präsentation, siehe <a href="configuration.html#praesentation">Präsentation</a>). Der Begriff gilt auch für Excel- und Word-Berichte.</td></tr>
+  <tr><td>Binding</td><td>Verknüpft ein Shape mit Daten: eine Abfrage (oder keine) und der Binding-Typ – <code>text</code>, <code>table</code>, <code>chart</code>, <code>image</code>, <code>shape</code> oder <code>slide</code> – mit seinen Optionen (siehe <a href="bindings.html#bindings">Bindings</a>).</td></tr>
+  <tr><td>Abfrage</td><td>Eine lesende SQL-Anweisung (<code>SELECT</code> oder <code>WITH</code>) mit Parametern wie <code>:asOfDate</code>. Sie steht im Binding, in einer eigenen <code>.sql</code>-Datei oder in der Abfrage-Bibliothek.</td></tr>
+  <tr><td>Abfrage-Bibliothek</td><td>Ein Ordner mit wiederverwendbaren, beschriebenen Abfragen für viele Präsentationen (siehe <a href="configuration.html#abfrage-bibliothek">Abfrage-Bibliothek</a>).</td></tr>
+  <tr><td>Laufparameter</td><td>Werte, die je Lauf gewählt werden, typischerweise der Stichtag <code>asOfDate</code> und eine Kennung wie <code>fundId</code>. Abfragen nutzen sie als <code>:name</code>, Texte als <code>{name}</code> (siehe <a href="configuration.html#parameter">Laufparameter</a>).</td></tr>
+  <tr><td>Lauf</td><td>Eine Ausführung: Parameter prüfen, Abfragen ausführen, alle Shapes befüllen, Ergebnisdatei schreiben (siehe <a href="run-report.html#lauf">Ein Lauf im Detail</a>). Ein Serienlauf erzeugt eine Datei je Wert, z. B. je Fonds.</td></tr>
+  <tr><td>Protokoll</td><td>Die Aufzeichnung eines Laufs: Status, Datenquelle, Abfrage, Zeilenzahl und Meldungen je Binding, geschrieben als <code>*.report.json</code> neben das Ergebnis (siehe <a href="run-report.html#protokoll">Protokoll</a>).</td></tr>
 </table></div>
 
 <div class="callout"><strong>Bedienung</strong><p>Eingerichtet und ausgeführt wird über die <a href="user-interface.html#oberflaeche">Oberfläche</a>. Für Batch-Läufe und Planer gibt es dieselben Läufe über die <a href="cli.html#kommandozeile">Kommandozeile</a>.</p></div>

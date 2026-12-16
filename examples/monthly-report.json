@@ -309,8 +309,8 @@
       "shape": "chart_contribution",
       "type": "chart",
       "source": "funddata",
-      "query": "SELECT asset_class, SUM(contribution) AS beitrag FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate GROUP BY asset_class ORDER BY SUM(contribution)",
-      "mapping": { "category": "asset_class", "series": ["beitrag"] },
+      "query": "SELECT asset_class, SUM(contribution) AS contribution FROM fund_contribution WHERE fund_id = :fundId AND as_of = :asOfDate GROUP BY asset_class ORDER BY SUM(contribution)",
+      "mapping": { "category": "asset_class", "series": ["contribution"] },
       "dataLabels": "value",
       "numberFormat": "0.00 %",
       "axis": { "scale": "data", "includeZero": true, "format": "0.0 %" }
@@ -388,7 +388,7 @@
     {
       "name": "Risk allocation adds up to 100 %",
       "source": "risk",
-      "query": "SELECT SUM(share) AS summe FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) > 0.0001"
+      "query": "SELECT SUM(share) AS total FROM risk_allocation WHERE fund_id = :fundId AND as_of = :asOfDate HAVING ABS(SUM(share) - 1) > 0.0001"
     },
     {
       "name": "Key figures available for the reporting date",

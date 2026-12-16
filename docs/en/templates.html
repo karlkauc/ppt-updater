@@ -118,6 +118,11 @@
   Sheet        Report                     Report                       text
   Sheet        Positions                  Positions                    -
   Sheet        Data                       Data                         -</code></pre>
+<p>In the example <code>risk-report.json</code> the sheet <code>Report</code> receives the fund name in its header text (<code>text</code> with the library query <code>funds/master-data</code>), the named cell <code>kf_volatility</code> a single typed value, the Excel table <code>tbl_key_figures</code> and the named range <code>positions</code> (on the sheet <code>Positions</code>) one row per result row, the charts <code>chart_performance</code> and <code>chart_risk</code> new series data (written to the sheet <code>Data</code>), and the picture <code>img_logo</code> the fund logo:</p>
+<pre class="code"><code>{ "shape": "Report", "type": "text", "libraryQuery": "funds/master-data" },
+{ "shape": "kf_volatility", "type": "text", "source": "funddata",
+  "query": "SELECT value_ytd FROM fund_kpi WHERE fund_id = :fundId AND as_of = :asOfDate AND label = 'Volatility'" },
+{ "shape": "positions", "type": "table", "libraryQuery": "funds/positions" }</code></pre>
 
 <h3 id="excel-text">Text in cells</h3>
 <ul>
@@ -137,7 +142,7 @@
 
 <h3 id="excel-chart">Charts and pictures</h3>
 <ul>
-  <li>A chart in Excel reads its values from cells. The app writes the data into the cells the series of the template refer to (categories and values per series, downwards from the first cell) and adjusts the references to the new number of rows. <strong>Cells below these ranges are overwritten</strong> – best put chart data on a sheet of its own, like the sheet “Daten” in the demo.</li>
+  <li>A chart in Excel reads its values from cells. The app writes the data into the cells the series of the template refer to (categories and values per series, downwards from the first cell) and adjusts the references to the new number of rows. <strong>Cells below these ranges are overwritten</strong> – best put chart data on a sheet of its own, like the sheet “Data” in the demo.</li>
   <li>Options as with PowerPoint: <code>mapping</code>, <code>axis</code>, <code>dataLabels</code>, <code>numberFormat</code>, colours, <code>altText</code>.</li>
   <li>Pictures are fitted into the frame of the template keeping their aspect ratio; SVG images as a PNG preview.</li>
 </ul>
@@ -168,6 +173,11 @@
   Chart        chart_risk                 Main text                    chart
   Text         Comment                    Main text                    -
   Document     document                   whole document               text</code></pre>
+<p>In the example <code>factsheet.json</code> the binding on <code>document</code> replaces the placeholders of the whole text (title, header and footer) with the master data of the fund, the bookmark <code>bm_currency</code> receives the fund currency, the content control <code>ctl_comment</code> a sentence with the month and year-to-date performance, the tables <code>tbl_key_figures</code> and <code>tbl_positions</code> (titles set in the table properties) their rows, and <code>chart_performance</code>, <code>chart_risk</code> and <code>img_logo</code> new chart data and the logo:</p>
+<pre class="code"><code>{ "shape": "document", "type": "text", "libraryQuery": "funds/master-data" },
+{ "shape": "bm_currency", "type": "text", "source": "funddata",
+  "query": "SELECT currency FROM fund WHERE fund_id = :fundId" },
+{ "shape": "tbl_positions", "type": "table", "libraryQuery": "funds/positions" }</code></pre>
 
 <h3 id="word-text">Text</h3>
 <ul>
