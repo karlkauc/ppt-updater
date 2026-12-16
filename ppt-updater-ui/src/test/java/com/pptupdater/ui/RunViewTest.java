@@ -145,7 +145,7 @@ class RunViewTest {
     void runsSeriesForAllFunds() throws Exception {
         var toggle = robot.lookup("#seriesToggle").queryAs(javafx.scene.control.CheckBox.class);
         assertThat(toggle.isVisible()).isTrue();
-        assertThat(toggle.getText()).isEqualTo("Serienlauf: eine Präsentation je Fund Id (Werte aus Abfrage)");
+        assertThat(toggle.getText()).isEqualTo("Serienlauf: eine Präsentation je Fund ID (Werte aus Abfrage)");
         DatePicker date = robot.lookup("#param-asOfDate").queryAs(DatePicker.class);
         robot.interact(() -> date.getEditor().setText("31.10.2026"));
         robot.interact(() -> toggle.setSelected(true));
@@ -156,7 +156,7 @@ class RunViewTest {
         waitFor("#seriesStatus");
 
         assertThat(robot.lookup("#seriesStatus").queryAs(Label.class).getText())
-                .isEqualTo("Serie erzeugt: 2 Präsentation(en) je Fund Id");
+                .isEqualTo("Serie erzeugt: 2 Präsentation(en) je Fund ID");
         @SuppressWarnings("unchecked")
         TableView<com.pptupdater.core.run.SeriesRunner.Item> items =
                 robot.lookup("#seriesTable").queryAs(TableView.class);
@@ -190,8 +190,11 @@ class RunViewTest {
 
     @Test
     void helpers() {
-        assertThat(RunView.label("fundId")).isEqualTo("Fund Id");
-        assertThat(RunView.label("asOfDate")).isEqualTo("As Of Date");
+        assertThat(RunView.label("fundId")).isEqualTo("Fund ID");
+        assertThat(RunView.label("asOfDate")).isEqualTo("As of date");
+        assertThat(RunView.label("fund_name")).isEqualTo("Fund name");
+        assertThat(RunView.label("ISIN")).isEqualTo("ISIN");
+        assertThat(RunView.label("stichtag")).isEqualTo("Stichtag");
         assertThat(RunView.defaultReportingDate(LocalDate.of(2026, 11, 18))).isEqualTo(LocalDate.of(2026, 10, 31));
         assertThat(RunView.defaultReportingDate(LocalDate.of(2026, 3, 1))).isEqualTo(LocalDate.of(2026, 2, 28));
         var converter = new RunView.GermanDateConverter();

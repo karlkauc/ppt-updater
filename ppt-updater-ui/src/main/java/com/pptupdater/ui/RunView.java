@@ -404,10 +404,31 @@ final class RunView extends SplitPane implements Refreshable, PageActions, Ribbo
         }
     }
 
-    /** Display name of a parameter: "asOfDate" → "As Of Date", "fundId" → "Fund Id". */
+    /**
+     * Display name of a parameter in sentence case: "asOfDate" → "As of date", "fund_name" → "Fund name",
+     * "fundId" → "Fund ID". Words written in capitals ("ISIN") stay as they are.
+     */
     static String label(String name) {
-        String spaced = name.replaceAll("([a-zäöü])([A-ZÄÖÜ])", "$1 $2").replace('_', ' ');
-        return Character.toUpperCase(spaced.charAt(0)) + spaced.substring(1);
+        String spaced = name.replaceAll("([a-zäöü0-9])([A-ZÄÖÜ])", "$1 $2").replace('_', ' ').strip();
+        if (spaced.isEmpty()) {
+            return name;
+        }
+        StringBuilder sb = new StringBuilder();
+        String[] words = spaced.split(" +");
+        for (int i = 0; i < words.length; i++) {
+            String word = words[i];
+            boolean allCaps = word.length() > 1 && word.equals(word.toUpperCase(java.util.Locale.ROOT));
+            if (word.equalsIgnoreCase("id")) {
+                word = "ID";
+            } else if (!allCaps) {
+                word = word.toLowerCase(java.util.Locale.ROOT);
+            }
+            if (i == 0) {
+                word = Character.toUpperCase(word.charAt(0)) + word.substring(1);
+            }
+            sb.append(i == 0 ? "" : " ").append(word);
+        }
+        return sb.toString();
     }
 
     /** Inputs as text, dates as DD.MM.YYYY (as on the command line). */
