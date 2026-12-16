@@ -9,7 +9,7 @@ import java.util.Map;
  * <p>The system properties {@code pptupdater.user} and {@code pptupdater.host} set fixed values
  * (tests, documentation).
  *
- * @param user signed-in user, on Windows with domain ({@code DOMAIN\user}); {@code null} = unknown
+ * @param user signed-in user, on Windows with domain ({@code DOMAIN\jdoe}); {@code null} = unknown
  * @param host computer name; {@code null} = unknown
  */
 public record RunEnvironment(String user, String host) {
