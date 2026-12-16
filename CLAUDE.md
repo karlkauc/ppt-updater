@@ -154,7 +154,8 @@ Instanz nach den Tests stoppen.
 
 ## Konventionen
 
-- Meldungen für Anwender, Kommentare und Javadoc auf Deutsch; Bezeichner im Code auf Englisch.
+- Primary language is **English**: identifiers, comments, Javadoc, commit messages, docs (German second).
+  User-facing texts: German source text in `tr("…")` (lookup key), English in `<modul>-en.txt`.
 - Fehler eines Bindings werden als `BindingException` gemeldet, **bevor** etwas verändert wird (F16).
 - Beispieldaten nicht von Hand ändern, sondern in `ExampleDatabase` (tägliche Kurse mit festem Startwert, alles
   Weitere daraus abgeleitet) bzw. `ExampleWorkbook`; Tests prüfen, dass eingecheckte Dateien zum Generator passen.

@@ -14,7 +14,8 @@ import java.util.Map;
  * Sprache von Meldungen, Kommandozeile und Oberfläche. Texte stehen im Code auf Deutsch und werden mit {@link #tr}
  * übersetzt; die englischen Entsprechungen liegen je Modul in {@code i18n/<modul>-en.txt} (Paare aus {@code de: …}
  * und {@code en: …}). Fehlt eine Übersetzung, bleibt der deutsche Text stehen ({@code I18nTest} verhindert das).
- * Ohne Aufruf von {@link #use} gilt Deutsch.
+ * Without a call to {@link #use} the system property {@value #PROPERTY} applies, otherwise the system language
+ * (German for a German system, English otherwise).
  */
 public final class I18n {
 
@@ -38,9 +39,15 @@ public final class I18n {
             "/com/pptupdater/cli/i18n/cli-en.txt", "/com/pptupdater/ui/i18n/ui-en.txt");
 
     private static volatile Map<String, String> english;
-    private static volatile Language current = Language.GERMAN;
+    private static volatile Language current = initial();
 
     private I18n() {
+    }
+
+    /** Initial language: the system property {@value #PROPERTY}, otherwise the system language. */
+    private static Language initial() {
+        String forced = System.getProperty(PROPERTY);
+        return (forced == null ? Language.SYSTEM : parse(forced).orElse(Language.SYSTEM)).resolved();
     }
 
     /** Legt die Sprache fest; die Systemeigenschaft {@value #PROPERTY} hat Vorrang. */
