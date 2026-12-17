@@ -160,7 +160,7 @@
 <p>Each package contains two programs: the user interface and <code>ppt-updater</code> for the <a href="#cli">command line</a>:</p>
 <ul>
   <li><strong>Windows:</strong> <code>PPT Updater.exe</code> and <code>ppt-updater.exe</code> in the program folder.</li>
-  <li><strong>macOS:</strong> <code>/Applications/PPT Updater.app/Contents/MacOS/ppt-updater</code>. The app of the releases is signed with a Developer ID and notarized by Apple, so it starts without a warning. A package built yourself without a certificate is unsigned: on the first start macOS refuses to open it; open <em>System Settings → Privacy &amp; Security</em> and click <em>Open Anyway</em>, or remove the download flag with <code>xattr -dr com.apple.quarantine "/Applications/PPT Updater.app"</code>.</li>
+  <li><strong>macOS:</strong> <code>/Applications/PPT Updater.app/Contents/MacOS/ppt-updater</code>. The app is not signed by Apple: on the first start macOS refuses to open it; open <em>System Settings → Privacy &amp; Security</em> and click <em>Open Anyway</em> (older macOS: right-click → <em>Open</em>), or remove the download flag with <code>xattr -dr com.apple.quarantine "/Applications/PPT Updater.app"</code>.</li>
   <li><strong>Linux:</strong> <code>/opt/ppt-updater/bin/ppt-updater</code> (installed) or <code>PPT Updater/bin/ppt-updater</code> (portable).</li>
 </ul>
 <p>On macOS and Linux there is no Windows Credential Manager: passwords of the data sources come from environment variables (<code>passwordEnv</code>, see <a href="#passwords">passwords</a>). How the packages are built is described in <a href="https://github.com/karlkauc/ppt-updater/blob/main/DEVELOPMENT.md">DEVELOPMENT.md</a>.</p>

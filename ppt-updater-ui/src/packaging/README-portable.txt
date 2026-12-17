@@ -12,9 +12,9 @@ English
 
   macOS
   - Move "PPT Updater.app" to "Applications" and start it.
-  - The app of the releases is signed and notarized by Apple. A package built without a certificate is
-    unsigned: then allow it under System Settings → Privacy & Security → "Open Anyway", or in the Terminal:
-    xattr -dr com.apple.quarantine "/Applications/PPT Updater.app"
+  - The app is not signed by Apple. On the first start macOS refuses to open it: open
+    System Settings → Privacy & Security and click "Open Anyway" (older macOS: right-click → Open).
+    Alternatively in the Terminal:  xattr -dr com.apple.quarantine "/Applications/PPT Updater.app"
   - Command line:    "/Applications/PPT Updater.app/Contents/MacOS/ppt-updater" --help
 
   Linux
@@ -35,9 +35,9 @@ Deutsch
 
   macOS
   - "PPT Updater.app" nach "Programme" ziehen und starten.
-  - Die App der Releases ist von Apple signiert und notarisiert. Ein ohne Zertifikat gebautes Paket ist
-    unsigniert: dann unter Systemeinstellungen → Datenschutz & Sicherheit → "Dennoch öffnen" freigeben oder im
-    Terminal:  xattr -dr com.apple.quarantine "/Applications/PPT Updater.app"
+  - Die App ist nicht von Apple signiert. Beim ersten Start verweigert macOS das Öffnen:
+    Systemeinstellungen → Datenschutz & Sicherheit → "Dennoch öffnen" (ältere Versionen: Rechtsklick → Öffnen).
+    Alternativ im Terminal:  xattr -dr com.apple.quarantine "/Applications/PPT Updater.app"
   - Kommandozeile:   "/Applications/PPT Updater.app/Contents/MacOS/ppt-updater" --help
 
   Linux

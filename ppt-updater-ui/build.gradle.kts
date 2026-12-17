@@ -341,23 +341,8 @@ val jlinkRuntime = tasks.register<Exec>("jlinkRuntime") {
     )
 }
 
-// macOS signing (optional): identity "Developer ID Application: …" and keychain from the environment, set by the
-// release workflow from the repository secrets; without them the macOS packages stay unsigned
-val macSigningIdentity: String = if (isMac) providers.environmentVariable("MAC_SIGNING_IDENTITY").getOrElse("") else ""
-val macSigningKeychain: String = providers.environmentVariable("MAC_SIGNING_KEYCHAIN").getOrElse("")
-val macSigning = macSigningIdentity.isNotEmpty()
-// native libraries inside the package JAR (JavaFX, JNA) signed as well, otherwise notarization rejects the app
-val signMacNatives = tasks.register<SignMacNativesTask>("signMacNatives") {
-    group = "distribution"
-    description = "Signs the native macOS libraries inside the package JAR (only with MAC_SIGNING_IDENTITY)"
-    inputJar = packageJar.flatMap { it.archiveFile }
-    outputJar = layout.buildDirectory.file("signed/ppt-updater-ui-${project.version}-app.jar")
-    identity = macSigningIdentity
-    keychain = macSigningKeychain
-}
-
 val prepareJpackageInput = tasks.register<Sync>("prepareJpackageInput") {
-    from(if (macSigning) signMacNatives else packageJar)
+    from(packageJar)
     into(jpackageInput)
 }
 
@@ -407,12 +392,7 @@ val jpackageCommon: List<String> = listOf(
     "--app-content", jpackageLicenses.get().asFile.absolutePath,
     // own runtime from jlinkRuntime instead of the default modules of jpackage
     "--runtime-image", jlinkOutput.get().asFile.absolutePath,
-) + (if (macSigning) {
-    // jpackage signs runtime, launchers and bundle with the hardened runtime and its default entitlements
-    // (JIT for Java, loading of native libraries)
-    listOf("--mac-sign", "--mac-app-image-sign-identity", macSigningIdentity) +
-        (if (macSigningKeychain.isNotEmpty()) listOf("--mac-signing-keychain", macSigningKeychain) else emptyList())
-} else emptyList())
+)
 // on macOS jpackage creates an application bundle "PPT Updater.app"
 val appImageName = if (isMac) "$appName.app" else appName
 val appImageDir = jpackageOutput.get().dir(appImageName).asFile
