@@ -15,7 +15,7 @@
 <body data-page="index">
 <header class="titlebar">
   <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menü">&#9776;</button>
-  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Handbuch · Version 0.1.0-SNAPSHOT</span></a>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Handbuch · Version 0.1.0</span></a>
   <div class="search" role="search">
     <input id="search" type="search" placeholder="Suchen" aria-label="Suchen" autocomplete="off" data-none="Keine Treffer">
     <div id="search-results" class="search-results" hidden></div>
@@ -118,9 +118,9 @@
   <li>Programm bauen (im Projektverzeichnis):
 <pre class="command"><code>./gradlew :ppt-updater-cli:shadowJar</code></pre>
 <pre class="terminal"><code>BUILD SUCCESSFUL</code></pre>
-  Das Ergebnis ist <code>ppt-updater-cli/build/libs/ppt-updater-0.1.0-SNAPSHOT-all.jar</code>. Unter Windows <code>gradlew.bat</code> verwenden.</li>
+  Das Ergebnis ist <code>ppt-updater-cli/build/libs/ppt-updater-0.1.0-all.jar</code>. Unter Windows <code>gradlew.bat</code> verwenden.</li>
   <li>Demo ausführen (ebenfalls im Projektverzeichnis, weil die Demo-Datenbank ihr Skript relativ dazu lädt):
-<pre class="command"><code>java -jar ppt-updater-cli/build/libs/ppt-updater-0.1.0-SNAPSHOT-all.jar run \
+<pre class="command"><code>java -jar ppt-updater-cli/build/libs/ppt-updater-0.1.0-all.jar run \
      -c examples/monthly-report.json -d examples/datasources-demo.json \
      -p asOfDate=31.10.2026 -p fundId=F001</code></pre>
 <pre class="terminal"><code>Fund Monthly Report – Warnung
@@ -423,7 +423,7 @@ Exit-Code: 1</code></pre>
 </div>
 
 <nav class="pager"><a class="next" href="user-interface.html"><small>Weiter</small>Oberfläche</a></nav>
-<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+<p class="meta">PPT Updater 0.1.0</p>
 </div>
 </main>
 </div>

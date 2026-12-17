@@ -15,7 +15,7 @@
 <body data-page="user-interface">
 <header class="titlebar">
   <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menü">&#9776;</button>
-  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Handbuch · Version 0.1.0-SNAPSHOT</span></a>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Handbuch · Version 0.1.0</span></a>
   <div class="search" role="search">
     <input id="search" type="search" placeholder="Suchen" aria-label="Suchen" autocomplete="off" data-none="Keine Treffer">
     <div id="search-results" class="search-results" hidden></div>
@@ -83,7 +83,7 @@
   <li><strong>Linux:</strong> <code>/opt/ppt-updater/bin/ppt-updater</code> (installiert) bzw. <code>PPT Updater/bin/ppt-updater</code> (portabel).</li>
 </ul>
 <p>Unter macOS und Linux gibt es keine Windows-Anmeldeinformationsverwaltung: Passwörter der Datenquellen kommen aus Umgebungsvariablen (<code>passwordEnv</code>, siehe <a href="configuration.html#passwoerter">Passwörter</a>). Wie die Pakete entstehen, beschreibt <a href="https://github.com/karlkauc/ppt-updater/blob/main/DEVELOPMENT.md">DEVELOPMENT.md</a> (englisch).</p>
-<p>Für Entwickler startet <code>./gradlew :ppt-updater-ui:run</code> die Oberfläche direkt; <code>./gradlew :ppt-updater-ui:shadowJar</code> baut ein JAR, das mit installiertem Java 25 läuft (<code>java -jar ppt-updater-ui-0.1.0-SNAPSHOT-all.jar</code>).</p>
+<p>Für Entwickler startet <code>./gradlew :ppt-updater-ui:run</code> die Oberfläche direkt; <code>./gradlew :ppt-updater-ui:shadowJar</code> baut ein JAR, das mit installiertem Java 25 läuft (<code>java -jar ppt-updater-ui-0.1.0-all.jar</code>).</p>
 
 <h3 id="arbeitsverzeichnis">Arbeitsverzeichnis</h3>
 <p>Präsentationen, Vorlagen und Datenquellen liegen in einem Arbeitsverzeichnis. Es kann auf einem Netzlaufwerk liegen und von mehreren Personen genutzt werden; die App merkt sich das zuletzt verwendete.</p>
@@ -259,7 +259,7 @@
 <p><strong>Fenster:</strong> Größe, Position, die Breite der Listen und ob das Menüband reduziert ist merkt sich die App für den nächsten Start; fehlt ein zweiter Bildschirm, holt sie das Fenster auf den vorhandenen zurück.</p>
 
 <nav class="pager"><a class="previous" href="index.html"><small>Zurück</small>Einführung</a><a class="next" href="templates.html"><small>Weiter</small>Vorlagen</a></nav>
-<p class="meta">PPT Updater 0.1.0-SNAPSHOT</p>
+<p class="meta">PPT Updater 0.1.0</p>
 </div>
 </main>
 </div>
