@@ -15,7 +15,7 @@
 <body data-page="index">
 <header class="titlebar">
   <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
-  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0</span></a>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.2.0-SNAPSHOT</span></a>
   <div class="search" role="search">
     <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
     <div id="search-results" class="search-results" hidden></div>
@@ -118,9 +118,9 @@
   <li>Build the program (in the project directory):
 <pre class="command"><code>./gradlew :ppt-updater-cli:shadowJar</code></pre>
 <pre class="terminal"><code>BUILD SUCCESSFUL</code></pre>
-  The result is <code>ppt-updater-cli/build/libs/ppt-updater-0.1.0-all.jar</code>. On Windows use <code>gradlew.bat</code>.</li>
+  The result is <code>ppt-updater-cli/build/libs/ppt-updater-0.2.0-SNAPSHOT-all.jar</code>. On Windows use <code>gradlew.bat</code>.</li>
   <li>Run the demo (also from the project directory, because the demo database loads its script relative to it):
-<pre class="command"><code>java -jar ppt-updater-cli/build/libs/ppt-updater-0.1.0-all.jar run \
+<pre class="command"><code>java -jar ppt-updater-cli/build/libs/ppt-updater-0.2.0-SNAPSHOT-all.jar run \
      -c examples/monthly-report.json -d examples/datasources-demo.json \
      -p asOfDate=31.10.2026 -p fundId=F001</code></pre>
 <pre class="terminal"><code>Fund Monthly Report – Warning
@@ -423,7 +423,7 @@ Exit code: 1</code></pre>
 </div>
 
 <nav class="pager"><a class="next" href="user-interface.html"><small>Next</small>User interface</a></nav>
-<p class="meta">PPT Updater 0.1.0</p>
+<p class="meta">PPT Updater 0.2.0-SNAPSHOT</p>
 </div>
 </main>
 </div>

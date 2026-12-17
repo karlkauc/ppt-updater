@@ -15,7 +15,7 @@
 <body data-page="user-interface">
 <header class="titlebar">
   <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" title="Menu">&#9776;</button>
-  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.1.0</span></a>
+  <a class="app" href="index.html"><img src="../assets/icon.png" alt="" width="20" height="20"><span class="app-name">PPT Updater</span><span class="app-sub">Manual · Version 0.2.0-SNAPSHOT</span></a>
   <div class="search" role="search">
     <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-none="No results">
     <div id="search-results" class="search-results" hidden></div>
@@ -83,7 +83,7 @@
   <li><strong>Linux:</strong> <code>/opt/ppt-updater/bin/ppt-updater</code> (installed) or <code>PPT Updater/bin/ppt-updater</code> (portable).</li>
 </ul>
 <p>On macOS and Linux there is no Windows Credential Manager: passwords of the data sources come from environment variables (<code>passwordEnv</code>, see <a href="configuration.html#passwords">passwords</a>). How the packages are built is described in <a href="https://github.com/karlkauc/ppt-updater/blob/main/DEVELOPMENT.md">DEVELOPMENT.md</a>.</p>
-<p>For developers, <code>./gradlew :ppt-updater-ui:run</code> starts the user interface directly; <code>./gradlew :ppt-updater-ui:shadowJar</code> builds a JAR that runs with an installed Java 25 (<code>java -jar ppt-updater-ui-0.1.0-all.jar</code>).</p>
+<p>For developers, <code>./gradlew :ppt-updater-ui:run</code> starts the user interface directly; <code>./gradlew :ppt-updater-ui:shadowJar</code> builds a JAR that runs with an installed Java 25 (<code>java -jar ppt-updater-ui-0.2.0-SNAPSHOT-all.jar</code>).</p>
 
 <h3 id="workspace">Workspace</h3>
 <p>Presentations, templates and data sources live in a workspace folder. It can be on a network drive and shared by several people; the app remembers the last one used.</p>
@@ -258,7 +258,7 @@
 <p><strong>Window:</strong> the app remembers size, position, the width of the lists and whether the ribbon is collapsed for the next start; if a second screen is missing, it moves the window back onto an available one.</p>
 
 <nav class="pager"><a class="previous" href="index.html"><small>Previous</small>Introduction</a><a class="next" href="templates.html"><small>Next</small>Templates</a></nav>
-<p class="meta">PPT Updater 0.1.0</p>
+<p class="meta">PPT Updater 0.2.0-SNAPSHOT</p>
 </div>
 </main>
 </div>
